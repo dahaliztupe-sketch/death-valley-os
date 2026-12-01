@@ -74,6 +74,12 @@ export const CRISIS_CHOICE_TONES = {
   'buyout-offer': ['smart', 'bold'],
   'final-storm': ['cautious', 'bold', 'smart', 'honor'],
   'legacy-question': ['smart', 'honor'],
+  'arc-angel-1': ['bold', 'smart', 'cautious'], 'arc-angel-2': ['honor', 'smart', 'smart'], 'arc-angel-3': ['bold', 'cautious', 'honor'],
+  'arc-tender-1': ['smart', 'cautious', 'cautious'], 'arc-tender-2': ['honor', 'cautious', 'smart'], 'arc-tender-3': ['smart', 'bold', 'cautious'],
+  'arc-clone-1': ['harsh', 'bold', 'honor'], 'arc-clone-2': ['honor', 'cheap', 'smart'], 'arc-clone-3': ['cheap', 'honor', 'cautious'],
+  'arc-friend-1': ['smart', 'honor', 'cautious'], 'arc-friend-2': ['bold', 'smart', 'harsh'], 'arc-friend-3': ['honor', 'smart', 'cautious'],
+  'arc-genius-1': ['honor', 'cheap', 'harsh'], 'arc-genius-2': ['honor', 'cautious', 'harsh'], 'arc-genius-3': ['honor', 'smart', 'cheap'],
+  'arc-family-1': ['honor', 'cautious', 'cheap'], 'arc-family-2': ['honor', 'cautious', 'cheap'], 'arc-family-3': ['honor', 'cautious'],
 };
 
 // ذاكرة النبرات: لو نفس النبرة اتكررت 3 مرات، الفريق يبدأ يبني صورة عنك

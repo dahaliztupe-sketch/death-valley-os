@@ -11,6 +11,8 @@ function soften(deltas, mult) {
   return out;
 }
 
+import { STORY_EVENTS } from './stories.js';
+
 export const CHAOS_EVENTS = [
   {
     id: 'currency-crash', weight: 3, minMonth: 3, bookTag: 'runway',
@@ -171,7 +173,7 @@ export const CHAOS_EVENTS = [
       // التكرار: حملة اصطياد ثانية تكون أصعب، والولاء لا يُشترى مرتين بالطريقة نفسها
       if (seen > 0) {
         const targets = state.employees.filter(e => e.ego > 55 || e.trait === 'mercenary');
-        const t = targets.length ? rng.pick(targets) : rng.pick(state.employees[0]);
+        const t = targets.length ? rng.pick(targets) : rng.pick(state.employees);
         return {
           narrative: `حملة اصطياد جديدة، وهذه المرة ${t.name} يعرف قيمته السوقية بدقة ويعرف أنك تعرف. المال وحده لن يحسمها؛ الرسالة وصلتك قبل أن تصله: «اعرض عليه ما لا يُرفض».`,
           choices: [
@@ -472,6 +474,11 @@ export const CHAOS_EVENTS = [
     ],
   },
 ];
+CHAOS_EVENTS.push(...STORY_EVENTS);
+
+// معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
+let directorFn = null;
+export function setDirector(fn) { directorFn = fn; }
 
 // خيار مقيد بنبرة اللاعب المسجلة: لا يظهر إلا إذا بلغت النبرة الحد المطلوب
 function filterGated(state, choices) {
@@ -479,23 +486,38 @@ function filterGated(state, choices) {
   return choices.filter(c => !c.gate || ((state.stats.tones || {})[c.gate.tone] || 0) >= c.gate.min);
 }
 
-export function rollChaos(state, rng) {
-  if (state.month < 2) return null;
-  const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);
-  if (!rng.chance(baseChance)) return null;
-  const pool = CHAOS_EVENTS.filter(e =>
-    state.month >= (e.minMonth || 1) &&
+function eligible(state, e) {
+  return state.month >= (e.minMonth || 1) &&
     (!e.needsStaff || state.employees.length > 0) &&
     (!e.needsDebt || state.techDebt >= e.needsDebt) &&
     (!e.needsMrr || state.mrr >= e.needsMrr) &&
     (!e.needsReputation || state.reputation >= e.needsReputation) &&
-    (!e.needsFlag || state.flags[e.needsFlag])
-  );
-  if (!pool.length) return null;
-  const total = pool.reduce((s, e) => s + e.weight, 0);
+    (!e.needsFlag || state.flags[e.needsFlag]) &&
+    (!e.when || e.when(state));
+}
+
+function weightedPick(pool, state, rng) {
+  const w = (e) => e.weight * (directorFn && !e.arc ? Math.max(0.1, directorFn(state, e)) : 1);
+  const total = pool.reduce((s, e) => s + w(e), 0);
   let roll = rng.next() * total;
   let picked = pool[0];
-  for (const e of pool) { roll -= e.weight; if (roll <= 0) { picked = e; break; } }
+  for (const e of pool) { roll -= w(e); if (roll <= 0) { picked = e; break; } }
+  return picked;
+}
+
+export function rollChaos(state, rng) {
+  if (state.month < 2) return null;
+  // حلقات القصص أولًا: لو حلقة جاهزة فاحتمال ظهورها 40% كل شهر
+  const storyPool = STORY_EVENTS.filter(e => eligible(state, e));
+  let picked = null;
+  if (storyPool.length && rng.chance(0.4)) picked = weightedPick(storyPool, state, rng);
+  if (!picked) {
+    const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);
+    if (!rng.chance(baseChance)) return null;
+    const pool = CHAOS_EVENTS.filter(e => !e.arc && eligible(state, e));
+    if (!pool.length) return null;
+    picked = weightedPick(pool, state, rng);
+  }
 
   // حدث بخيارات: يُبنى ويُعلّق بانتظار قرار اللاعب (لا يطبق شيئًا الآن)
   if (picked.choices || picked.buildChoices) {
@@ -503,6 +525,8 @@ export function rollChaos(state, rng) {
     const seen = state.flags[seenKey] || 0;
     state.flags[seenKey] = seen + 1;
     const built = picked.buildChoices ? picked.buildChoices(state, rng, seen) : null;
+    // حدث ديناميكي لم يجد ما يبنيه (مثلًا لا هدف للاصطياد): لا شيء يحدث هذا الشهر
+    if (picked.buildChoices && (!built || !built.choices || !built.choices.length)) { state.flags[seenKey] = seen; return null; }
     let choices = built ? built.choices : picked.choices;
     let narrative = built ? built.narrative : picked.narrative;
     // نسخة التكرار: الأزمة الثانية من نفس النوع تتذكر اختيارك الأول
@@ -521,6 +545,7 @@ export function rollChaos(state, rng) {
   }
 
   // حدث مباشر (العواقب أو البشائر)
+  if (typeof picked.apply !== 'function') return null;
   state.flags[`seen:${picked.id}`] = (state.flags[`seen:${picked.id}`] || 0) + 1;
   const deltas = picked.apply(state, rng) || {};
   const narrative = rng.pick(picked.narratives || [picked.narrative]);

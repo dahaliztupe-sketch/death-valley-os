@@ -23,6 +23,8 @@ import { renderCodex } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderTasks } from './ui/tasksui.js';
 import { showPostmortem } from './ui/postmortem.js';
+import { loadRiskModel } from './engine/director.js';
+import { REAL_TICKER, realityComparison } from './data/realdata.js';
 
 let state = null;
 
@@ -298,6 +300,7 @@ async function handleDecision(text) {
   await print('— حسم الشهر —', 'term-delta');
   for (const l of res.log) printInstant(l, 'term-sys');
   if (res.ticker.length) pushTicker(res.ticker);
+  else if (state.month % 3 === 0) pushTicker([REAL_TICKER[(state.month / 3) % REAL_TICKER.length | 0]]);
 
   if (res.crisis) {
     crisisFlash();
@@ -319,6 +322,7 @@ async function handleDecision(text) {
 
   if (res.ending) {
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
+    report.reality = realityComparison(report.months, report.victory);
     const pmState = state;
     setTimeout(() => showPostmortem(pmState, report, {
       onWhatIf() {
@@ -350,6 +354,7 @@ document.addEventListener('pointerdown', () => { initAudio(); startAmbient(); },
 
 document.addEventListener('DOMContentLoaded', async () => {
   await restoreIfMissing();
+  loadRiskModel();
   state = loadOrRedirect();
   if (!state) return;
 

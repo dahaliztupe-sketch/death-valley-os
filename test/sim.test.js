@@ -297,5 +297,48 @@ check('migration is idempotent', JSON.stringify(migrateState(JSON.parse(JSON.str
 check('newer-schema saves are left untouched', migrateState({ schemaVersion: 99, a: 1 }).a === 1);
 check('newGame stamps schemaVersion', newGame({ founderName: 'ا', companyName: 'ب', backgroundId: 'dropout', seedCode: 'AAAAA1' }).schemaVersion === CURRENT_SCHEMA);
 
+// ===== جولة 6: القصص، المدير، السحابة، عامل الخدمة =====
+{
+  const { STORY_EVENTS } = await import('../js/data/stories.js');
+  const { resolveCrisisChoice } = await import('../js/data/events.js');
+  const { createCloud, scoreEntry, runFingerprint } = await import('../js/engine/cloud.js');
+  const { predictRisk, directorWeight } = await import('../js/engine/director.js');
+  const { readFileSync } = await import('node:fs');
+  check('story beats exist', STORY_EVENTS.length >= 18);
+  let beatsOk = true;
+  for (const ev of STORY_EVENTS) {
+    const st = newGame({ founderName: 'اختبار', companyName: 'شركة', backgroundId: 'dropout', seedCode: 'AAAAAA' });
+    st.employees.length || 0;
+    const rng = rngFor(st);
+    try {
+      const built = ev.buildChoices ? ev.buildChoices(st, rng, []) : null;
+      if (ev.buildChoices && built && built.choices) for (let i = 0; i < built.choices.length; i++) { /* بناء الخيارات سليم */ }
+    } catch (e) { beatsOk = false; console.error(ev.id, e.message); }
+  }
+  check('story beats build without throwing', beatsOk);
+  const model = JSON.parse(readFileSync(new URL('../content/risk-model.json', import.meta.url)));
+  const st = newGame({ founderName: 'اختبار', companyName: 'شركة', backgroundId: 'dropout', seedCode: 'BBBBBB' });
+  check('risk deterministic', predictRisk(st, model) === predictRisk(st, model) && predictRisk(st, model) >= 0 && predictRisk(st, model) <= 1);
+  check('model holdout auc > 0.7', model.metrics.aucHoldout > 0.7);
+  check('director weight bounded', directorWeight(st, { id: 'karma' }, model) > 0);
+  const off = createCloud({ config: { apiKey: '', projectId: '' } });
+  check('cloud disabled by default', !off.enabled && (await off.submitScore({})).reason === 'disabled');
+  const calls = [];
+  const mem = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
+  const mock = async (url, opt) => { calls.push(url); return { ok: true, status: 200, json: async () => url.includes('signUp') ? { localId: 'u1', idToken: 't', expiresIn: '3600' } : [{ document: { fields: { name: { stringValue: 'x' }, valuation: { integerValue: '5' } } } }] }; };
+  const on = createCloud({ config: { apiKey: 'k', projectId: 'p' }, fetchFn: mock, storage: mem });
+  const fp = await runFingerprint(st);
+  const e = scoreEntry(st, 'survivor', 'اسم', fp);
+  check('fingerprint is sha256 hex', fp.length === 64 && e.fp === fp);
+  check('mock submit ok', (await on.submitScore(e)).ok && calls.some(u => u.includes('/leaderboard/u1')));
+  check('mock leaderboard parses', (await on.topScores())[0].valuation === 5);
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const before = sw.match(/VERSION = '(\w+)'/)[1];
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('node', [new URL('../tools/build-sw.mjs', import.meta.url).pathname]);
+  const after = readFileSync(new URL('../sw.js', import.meta.url), 'utf8').match(/VERSION = '(\w+)'/)[1];
+  check('sw.js is fresh (run npm run build:sw)', before === after);
+}
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

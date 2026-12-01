@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "type": "logistic-regression",
+ "horizonMonths": 6,
+ "featureNames": [
+  "bias",
+  "runway",
+  "cash",
+  "mrr",
+  "pmf",
+  "debt",
+  "health",
+  "mental",
+  "loyalty",
+  "month",
+  "rep",
+  "team",
+  "burnCover"
+ ],
+ "weights": [
+  7.4812,
+  -0.763,
+  -0.5112,
+  -1.1721,
+  -2.0411,
+  0.3865,
+  -1.0035,
+  -6.4138,
+  -2.0597,
+  -1.7821,
+  -0.7241,
+  3.8808,
+  0.7931
+ ],
+ "trainedOn": {
+  "source": "simulated bot play (headless engine)",
+  "runs": 900,
+  "policies": [
+   "random",
+   "prudent",
+   "reckless"
+  ],
+  "samples": 13753,
+  "positiveShare": 0.165
+ },
+ "metrics": {
+  "aucTrain": 0.87,
+  "aucHoldout": 0.889,
+  "holdoutBaseRate": 0.164
+ }
+}

@@ -1,0 +1,32 @@
+rules_version = '2';
+// قواعد Firestore للّعبة. لا تُنشر إلا بعد موافقة المالك (انظر docs/CLOUD-SETUP.md).
+// حدود صريحة: القواعد تتحقق من الشكل والحدود وأن اللاعب يكتب وثيقته فقط وأن النتيجة لا تنقص.
+// لا تستطيع إثبات أن النتيجة جاءت من لعب حقيقي. من يعرف الواجهة يستطيع إرسال أرقام ضمن الحدود.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function validScore(d) {
+      return d.keys().hasOnly(['name', 'months', 'valuation', 'ending', 'seed', 'fp'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.months is int && d.months >= 0 && d.months <= 24
+        && d.valuation is int && d.valuation >= 0 && d.valuation <= 10000000000
+        && d.ending is string && d.ending.size() <= 24
+        && d.seed is string && d.seed.size() <= 16
+        && d.fp is string && d.fp.size() == 64;
+    }
+    match /leaderboard/{uid} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == uid && validScore(request.resource.data);
+      // لا يُستبدل إلا بنتيجة أفضل (تقييم أعلى) من وثيقة اللاعب نفسه
+      allow update: if signedIn() && request.auth.uid == uid && validScore(request.resource.data)
+        && request.resource.data.valuation > resource.data.valuation;
+      allow delete: if false;
+    }
+    match /saves/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['state', 'month'])
+        && request.resource.data.state is string && request.resource.data.state.size() < 200000;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
