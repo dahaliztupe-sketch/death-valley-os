@@ -1,5 +1,6 @@
 // حسم الشهر: اقتصاد، فريق، مهام، منافسون، فوضى، ونهايات.
 
+import { checkAchievements, causeLine } from '../data/progress.js';
 import { founderTicker } from '../data/founders.js';
 import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
 import { computeBurn, computeValuation, avgLoyalty } from './state.js';
@@ -93,6 +94,8 @@ export function endMonth(state, rng) {
   state.cash = Math.round(state.cash + state.mrr - burn);
   log.push(`الحرق: $${burn.toLocaleString('en-US')} | الإيراد: $${state.mrr.toLocaleString('en-US')} | السيولة الآن: $${Math.round(state.cash).toLocaleString('en-US')}.`);
 
+  state.lastBurn = burn;
+  log.push(causeLine(state, burn, state.employees.reduce((a, e) => a + e.salary, 0)));
   monthlyPassives(state, burn);
   { const hf = hqMonthlyFx(state); if (Object.keys(hf).length) applyDeltas(state, hf); }
   addXp(state, 25);
@@ -187,6 +190,7 @@ export function endMonth(state, rng) {
     log.push(`انتقلت الشركة إلى: ${names[state.stage]}.`);
   }
 
+  checkAchievements(state, log);
   state.month += 1;
 
   // 9) النهايات

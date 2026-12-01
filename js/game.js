@@ -28,6 +28,7 @@ import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
 import { loadRiskModel } from './engine/director.js';
 import { REAL_TICKER, realityComparison } from './data/realdata.js';
+import { closestFounder } from './data/progress.js';
 
 let state = null;
 
@@ -134,7 +135,6 @@ function renderCompany() {
     host.appendChild(c);
   }
   renderCodex(host, state);
-  renderFounders(host, state, (msg) => { saveGame(state); printInstant(msg, 'term-sys'); renderAll(); });
 }
 
 function renderCloudPanel() {
@@ -346,12 +346,13 @@ async function handleDecision(text) {
 
   saveGame(state);
   renderAll();
-  autoSave(state).then(() => renderCloudPanel());
+  autoSave(state).then((r) => { const cs = document.querySelector('#cloud-status'); if (cs && r && !r.skipped) cs.textContent = r.ok ? '☁ تم الحفظ' : '☁ تعذر الحفظ (اللعبة محلية)'; renderCloudPanel(); }).catch(() => { const cs = document.querySelector('#cloud-status'); if (cs) cs.textContent = '☁ تعذر الحفظ (اللعبة محلية)'; });
 
   if (res.ending) {
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
     report.endingType = res.ending.type;
     report.reality = realityComparison(report.months, report.victory);
+    { const cf = closestFounder(state); if (cf && report.reality) report.reality.push(cf); }
     const pmState = state;
     setTimeout(() => showPostmortem(pmState, report, {
       onWhatIf() {

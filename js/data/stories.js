@@ -18,6 +18,11 @@ export const ARCS = [
   { id: 'family', kind: 'side', title: 'ضغط العائلة' },
   { id: 'mentor', kind: 'side', title: 'المرشد القديم' },
   { id: 'press', kind: 'side', title: 'الصحفي الفضولي' },
+  { id: 'why', kind: 'side', title: 'لماذا بدأت؟' },
+  { id: 'home', kind: 'side', title: 'البيت والمال' },
+  { id: 'agents', kind: 'side', title: 'وكلاء التوزيع (مستوحى من مدام ووكر)' },
+  { id: 'simple', kind: 'side', title: 'المنتج البسيط (مستوحى من يان كوم)' },
+  { id: 'nos', kind: 'side', title: 'عشر رفضات (مستوحى من جاك ما)' },
   { id: 'buyer', kind: 'side', title: 'العرض أمام المشتري (مستوحى من سارا بليكلي)' },
   { id: 'salvage', kind: 'side', title: 'ما تبقى بعد الدمار (مستوحى من سويتشيرو هوندا)' },
   { id: 'license', kind: 'side', title: 'الترخيص المرفوض (مستوحى من ستريف ماسيوا)' },
@@ -314,8 +319,8 @@ export const STORY_EVENTS = [
   },
   // ---------------- الصحفي الفضولي (جانبية) ----------------
   {
-    id: 'arc-press-1', arc: 'press', stage: 1, weight: 3, minMonth: 6, bookTag: 'pr',
-    when: (s) => stage(s, 'press') === 0 && s.pmf >= 30,
+    id: 'arc-press-1', arc: 'press', stage: 1, weight: 4, minMonth: 3, bookTag: 'pr',
+    when: (s) => stage(s, 'press') === 0 && s.pmf >= 20,
     headline: 'صحفي تقني يطلب حوارًا عنك',
     narrative: 'كاتب في مدونة تقنية معروفة بين الشباب كتب لك: يريد حوارًا قصيرًا عن «شركة تعيش في الوادي». يبدو صادقًا، لكن عنوان مقاله قد يكون أقسى من كلامه. الظهور يجلب مستخدمين، والفضول قد يجلب أسئلة محرجة.',
     choices: [
@@ -325,9 +330,9 @@ export const STORY_EVENTS = [
     ],
   },
   {
-    id: 'arc-press-2', arc: 'press', stage: 2, weight: 3, minMonth: 9, bookTag: 'pr',
+    id: 'arc-press-2', arc: 'press', stage: 2, weight: 4, minMonth: 6, bookTag: 'pr',
     headline: 'المقال نُشر',
-    when: (s) => ready(s, 'press', 1, 2) && path(s, 'press') !== 'declined',
+    when: (s) => ready(s, 'press', 1, 1) && path(s, 'press') !== 'declined',
     buildChoices(s) {
       const p = path(s, 'press');
       return { narrative: p === 'honest' ? 'نُشر الحوار. العنوان لاذع قليلًا: «مؤسس يعترف: أخطأنا في التسعير مرتين». ردود القراء منقسمة: بعضهم يقدر الشفافية وبعضهم يسأل إن كنت تعرف ما تفعل. الهاتف لا يتوقف.' : 'نُشر الحوار نظيفًا ومنضبطًا. العنوان مهذب والردود قليلة، لكن عميلًا محتملًا ذكره في رسالة. تأثيره أصغر وأقل خطرًا.',
@@ -338,7 +343,7 @@ export const STORY_EVENTS = [
     },
   },
   {
-    id: 'arc-press-3', arc: 'press', stage: 3, weight: 3, minMonth: 12, bookTag: 'pr',
+    id: 'arc-press-3', arc: 'press', stage: 3, weight: 4, minMonth: 9, bookTag: 'pr',
     when: (s) => ready(s, 'press', 2, 3),
     headline: 'مقال آخر يعيد فتح الموضوع',
     narrative: 'بعد أشهر يعود الصحفي نفسه بسؤال: «لقد وعدت بأمور في الحوار الأول. ماذا تحقق منها؟». لا يتهمك، لكنه سيكتب الجواب أيًّا كان. من يتكلم علنًا يُحاسب علنًا.',
@@ -394,7 +399,83 @@ export const STORY_EVENTS = [
       { label: 'انتظر الله: لا تفعل شيئًا', result: 'مر الشهر. المشكلة كما هي.', apply: (s) => { finish(s, 'cereal'); return { mental: -1 }; } },
     ],
   },
+// ---------------- حلقات إضافية: الدافع، البيت، ورواد ----------------
+  {
+    id: 'arc-why-1', arc: 'why', stage: 1, weight: 40, minMonth: 2,
+    when: (s) => stage(s, 'why') === 0,
+    headline: 'لماذا تركت الأمان وجئت إلى الوادي؟',
+    narrative: 'في ليلة هادئة سألت نفسك السؤال الذي سيسألك إياه كل من يقابلك. جوابك الصادق سيحدد ما تتحمله وما لا تتحمله.',
+    choices: [
+      { label: 'أحتاج المال وأريد الاستقلال', result: 'جوابك عملي. الضغط المالي سيلازمك، لكنه يعلمك قيمة كل دولار.', apply: (s) => { s.flags.why = 'money'; finish(s, 'why'); return { cash: 0, mental: -1, reputation: 0 }; } },
+      { label: 'أريد أن أثبت لنفسي وللجميع أنني أستطيع', result: 'الدافع قوي لكنه يعرضك للإرهاق والعناد. تذكر أن الإثبات لا يطعم أحدًا.', apply: (s) => { s.flags.why = 'proof'; finish(s, 'why'); return { mental: 2, reputation: 0 }; } },
+      { label: 'رأيت مشكلة حقيقية ولا أحد يحلها', result: 'أصدق الأسباب وأطولها نفسًا. العميل يشعر بذلك في كل مكالمة.', apply: (s) => { s.flags.why = 'problem'; finish(s, 'why'); return { pmf: 3, mental: 1 }; } },
+    ],
+  },
+  {
+    id: 'arc-home-1', arc: 'home', stage: 1, weight: 4, minMonth: 4,
+    when: (s) => stage(s, 'home') === 0,
+    headline: 'البيت يسأل: إلى أين يتجه المال؟',
+    narrative: 'تعود متأخرًا للمرة الثالثة هذا الأسبوع. في البيت من يقدّر جهدك، وفيه من يسأل بهدوء عن الاستقرار. السؤال ليس اتهامًا بل قلق.',
+    choices: [
+      { label: 'اجلس معهم واشرح الخطة بصراحة', result: 'تحدثتم ساعة. لم تُحل كل الأسئلة، لكنك لم تعد وحدك في الوادي.', apply: (s) => { advance(s, 'home', 'open'); return { mental: 3, cash: 0 }; } },
+      { label: 'اكتفِ بطمأنة سريعة وعد للعمل', result: 'ابتسمت وقلت إن كل شيء بخير. بقي السؤال معلقًا في الهواء.', apply: (s) => { advance(s, 'home', 'brush'); return { mental: -1 }; } },
+      { label: 'خصص يومًا ثابتًا في الأسبوع للبيت', result: 'يوم واحد أسبوعيًا بلا هاتف. خسرت ساعات عمل، وكسبت صبرًا تحتاجه.', apply: (s) => { advance(s, 'home', 'ritual'); return { mental: 2, health: 2, mrr: -Math.round(s.mrr * 0.01) }; } },
+    ],
+  },
+  {
+    id: 'arc-home-2', arc: 'home', stage: 2, weight: 4, minMonth: 7, headline: 'المال والبيت يتقاطعان',
+    when: (s) => ready(s, 'home', 1, 2),
+    buildChoices(s) {
+      const p = path(s, 'home');
+      return { narrative: p === 'brush' ? 'عادت الأسئلة وهذه المرة بحدة: الأقساط والمصاريف لا تنتظر. إهمال الحديث السابق جعل النقاش أصعب.' : 'يطلب أحدهم منك قرضًا صغيرًا من الشركة لظرف عائلي. الطلب مفهوم، لكن السيولة محدودة.',
+        choices: [
+          { label: 'ساعد من السيولة بحدود معقولة', result: 'دفعت مبلغًا صغيرًا. نقص المدرج قليلًا، وارتفعت راحتك النفسية.', apply: (s2) => { advance(s2, 'home', p); return { cash: -700, mental: 3 }; } },
+          { label: 'اعتذر واشرح أن الشركة لا تحتمل', result: 'كان الحديث ثقيلًا لكنه صادق. السيولة بقيت كما هي.', apply: (s2) => { advance(s2, 'home', p); return { mental: -2 }; } },
+        ] };
+    },
+  },
+  {
+    id: 'arc-home-3', arc: 'home', stage: 3, weight: 4, minMonth: 10,
+    when: (s) => ready(s, 'home', 2, 3),
+    headline: 'الصحة تطلب فاتورتها',
+    narrative: 'شهور من السهر والوجبات العشوائية. جسدك يرسل إنذارًا لا يشبه الأعطال التي تعرفها. هذه مشكلة لا تُؤجل.',
+    choices: [
+      { label: 'خذ إجازة قصيرة وافحص نفسك', result: 'أسبوع بعيدًا عن الشاشة وفحص طبي. لا شيء خطير، لكنك فهمت حدودك.', apply: (s) => { finish(s, 'home'); return { health: 12, mental: 4, mrr: -Math.round(s.mrr * 0.03), cash: -300 }; } },
+      { label: 'استمر وأجّل للشهر القادم', result: 'مر الشهر. الإنذار لم يختف، وصبر جسدك له سقف.', apply: (s) => { finish(s, 'home'); return { health: -10, mental: -2 }; } },
+    ],
+  },
+  {
+    id: 'arc-agents-1', arc: 'agents', stage: 1, weight: 3, minMonth: 6, needsMrr: 1500, bookTag: 'marketing',
+    when: (s) => stage(s, 'agents') === 0,
+    headline: 'مبيعاتك تعتمد عليك وحدك',
+    narrative: 'كل عميل يمر عبرك. هذا يجعلك عنق الزجاجة. (مستوحى من واقعة موثقة: مدام ووكر باعت من الباب إلى الباب ثم أسست مدرسة لتدريب وكيلات يبعن منتجها.)',
+    choices: [
+      { label: 'درّب ثلاثة وكلاء بعمولة وأعطهم نصًا واضحًا', result: 'قضيت أسبوعًا في التدريب. بدأ الوكلاء يجلبون عملاء لا تصل إليهم أنت.', apply: (s) => { finish(s, 'agents'); return { cash: -900, mrr: Math.round(s.mrr * 0.1) + 120, mental: -1 }; } },
+      { label: 'ابقَ وحدك واعمل أكثر', result: 'تواصل العمل كما هو. لا شيء تغير سوى إرهاقك.', apply: (s) => { finish(s, 'agents'); return { mental: -2 }; } },
+    ],
+  },
+  {
+    id: 'arc-simple-1', arc: 'simple', stage: 1, weight: 3, minMonth: 5, needsMrr: 600, bookTag: 'product',
+    when: (s) => stage(s, 'simple') === 0 && s.techDebt >= 25,
+    headline: 'المنتج يكبر أكثر مما يحتاج العميل',
+    narrative: 'فريقك يريد إضافة عشر ميزات. العملاء يستخدمون واحدة فقط. (مستوحى من واقعة موثقة: واتساب بدأ كتطبيق بسيط لغرض واحد قبل أن يكبر.)',
+    choices: [
+      { label: 'قلّص المنتج إلى الوظيفة الأهم وأتقنها', result: 'حذفتم ما لا يُستخدم. المنتج أخف وأسرع، وبعض الميزات المحببة اختفت.', apply: (s) => { finish(s, 'simple'); return { techDebt: -15, pmf: 4, mrr: -Math.round(s.mrr * 0.02) }; } },
+      { label: 'أضف كل ما طلبه الفريق', result: 'تضخم المنتج. الدين التقني يزحف والعملاء لم يطلبوا شيئًا منها.', apply: (s) => { finish(s, 'simple'); return { techDebt: 12, pmf: -2 }; } },
+    ],
+  },
+  {
+    id: 'arc-nos-1', arc: 'nos', stage: 1, weight: 4, minMonth: 5, bookTag: 'runway',
+    when: (s) => stage(s, 'nos') === 0 && s.cash < 15000,
+    headline: 'مستثمر آخر يعتذر',
+    narrative: 'الرفض الخامس هذا الشهر. التعليقات متشابهة وباردة. (مستوحى من واقعة موثقة: جاك ما حصل على تمويل علي بابا بعد سنوات من الرفض. أما أرقام رفضه الشخصية فمن كلامه فقط.)',
+    choices: [
+      { label: 'اطلب منهم أسباب الرفض واكتبها كلها', result: 'ثلاثة منهم ردوا بصراحة. صححت العرض وفهمت سوقك أفضل.', apply: (s) => { finish(s, 'nos'); return { pmf: 3, mental: -1, reputation: 1 }; } },
+      { label: 'توقف عن البحث عن مستثمرين وركز على العملاء', result: 'أغلقت صفحة التمويل. الإيراد أهم الآن من أي مجلس إدارة.', apply: (s) => { finish(s, 'nos'); return { mrr: Math.round(s.mrr * 0.04) + 100, mental: 1 }; } },
+    ],
+  },
 ];
+
 
 
 export function arcStatus(state) {

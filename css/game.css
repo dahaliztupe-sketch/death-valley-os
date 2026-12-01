@@ -483,3 +483,5 @@
 .sk-svg { vertical-align: middle; }
 .founder p { margin: 6px 0; line-height: 1.7; }
 .founder a { color: #5fd38d; }
+.goal-row { width: 100%; font-size: 12px; color: #9fe8c7; padding: 4px 10px; display: flex; justify-content: space-between; gap: 8px; }
+#cloud-status { color: #7f948b; white-space: nowrap; }

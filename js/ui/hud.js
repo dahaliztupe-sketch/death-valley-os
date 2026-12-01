@@ -2,6 +2,7 @@
 
 import { qs, fmtMoney, clamp } from '../lib/dom.js';
 import { computeRunway } from '../engine/state.js';
+import { monthGoal } from '../data/progress.js';
 
 const prev = {};
 
@@ -27,6 +28,7 @@ export function updateHUD(state) {
   const runwayText = runway === Infinity ? '∞' : runway < 1 ? '<1' : `${Math.floor(runway)}`;
   setStat('#hud-runway', runwayText, runway !== Infinity && runway < 2 ? 'danger' : runway < 4 ? 'warn' : '');
   setStat('#hud-month', String(state.month));
+  const g = qs('#month-goal'); if (g) g.textContent = monthGoal(state);
 }
 
 export function pushTicker(items) {

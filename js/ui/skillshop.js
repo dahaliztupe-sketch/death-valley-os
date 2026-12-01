@@ -1,5 +1,7 @@
 // تبويب المهارات والمتجر: مهاراتك وندرتها، شجرة الشراء بحسب المستوى، وأدوات.
 import { qs, el, fmtMoney } from '../lib/dom.js';
+import { renderFounders } from './codex.js';
+import { ACHIEVEMENTS } from '../data/progress.js';
 import { HQS, hqIndex, canBuyHq, buyHq } from '../data/hq.js';
 import { SKILLS, TOOLS, TIERS, MAX_SKILLS, skillById, ensureProg, levelOf, xpForLevel, canBuy, buy, activeFx } from '../data/skills.js';
 
@@ -111,4 +113,14 @@ export function renderSkills(state, onChange) {
     row.appendChild(b); tools.appendChild(row);
   }
   host.appendChild(tools);
+  const ach = el('div', 'panel');
+  ach.appendChild(el('h3', '', 'الإنجازات'));
+  for (const a of ACHIEVEMENTS) {
+    const d = (p.ach || []).includes(a.id);
+    const row = el('div', 'sk-row');
+    row.innerHTML = `<b>${d ? '✔' : '○'} ${a.name}</b> <span class="sk-sub">${a.desc} • +${a.xp} خبرة</span>`;
+    ach.appendChild(row);
+  }
+  host.appendChild(ach);
+  renderFounders(host, state, onChange);
 }
