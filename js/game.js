@@ -13,7 +13,9 @@ import { bookForIntent } from './data/books.js';
 import { buildPostmortem } from './data/endings.js';
 import { updateHUD, pushTicker } from './ui/hud.js';
 import { renderGauges, renderRadar } from './ui/gauges.js';
-import { initTerminal, print, printInstant, shakeTerminal, staticTransition, crisisFlash } from './ui/terminal.js';
+import { initTerminal, print, printInstant, shakeTerminal, staticTransition, crisisFlash, showCrisisChoices } from './ui/terminal.js';
+import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/events.js';
+import { bookById } from './data/books.js';
 import { renderScene } from './ui/scene.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderTasks } from './ui/tasksui.js';
@@ -172,10 +174,57 @@ const handlers = {
   },
 };
 
+// ---------- أزمة معلقة بخيارين ----------
+
+function presentCrisisChoices() {
+  const pc = state.pendingCrisis;
+  if (!pc) return;
+  printInstant('الأزمة تنتظر ردك. اختر 1 أو 2 (بالزر أو بكتابة الرقم):', 'term-delta');
+  showCrisisChoices(pc.choices.map(c => c.label), pickCrisisChoice);
+}
+
+async function pickCrisisChoice(idx) {
+  const pc = state.pendingCrisis;
+  if (!pc) return;
+  state.pendingCrisis = null;
+  const rng = rngFor(state);
+  const res = resolveCrisisChoice(state, rng, pc.id, idx);
+  syncRng(state, rng);
+  if (!res) { saveGame(state); renderAll(); return; }
+  const ev = CHAOS_EVENTS.find(e => e.id === pc.id);
+  const mit = mitigateWithBooks(state, ev && ev.bookTag, res.deltas);
+  applyDecisionDeltas(state, mit.deltas);
+  state.decisionsLog.push({ month: state.month, text: `أزمة «${pc.headline}» — الخيار ${idx + 1}`, intent: 'crisis_choice', deltas: mit.deltas });
+  printInstant(`> ${pc.choices[idx] ? pc.choices[idx].label : 'الخيار ' + (idx + 1)}`, 'term-user');
+  await print(res.result, 'term-sys');
+  if (mit.bookId) {
+    const bk = bookById(mit.bookId);
+    if (bk) printInstant(`درس «${bk.title}» خفّف الضربة: خسائر الأزمة -40%.`, 'term-book');
+  }
+  const d = mit.deltas;
+  const parts = [];
+  if (d.cash) parts.push(`سيولة ${d.cash > 0 ? '+' : ''}${fmtMoney(d.cash)}`);
+  if (d.mrr) parts.push(`إيراد ${d.mrr > 0 ? '+' : ''}$${d.mrr}`);
+  if (d.pmf) parts.push(`PMF ${d.pmf > 0 ? '+' : ''}${d.pmf}`);
+  if (d.techDebt) parts.push(`دين ${d.techDebt > 0 ? '+' : ''}${d.techDebt}`);
+  if (d.reputation) parts.push(`سمعة ${d.reputation > 0 ? '+' : ''}${d.reputation}`);
+  if (parts.length) printInstant(parts.join(' | '), 'term-delta');
+  saveGame(state);
+  renderAll();
+}
+
 // ---------- دورة القرار ----------
 
 async function handleDecision(text) {
   if (state.gameOver) return;
+  // أزمة معلقة: الرقم 1 أو 2 يحسمها قبل أي قرار شهري جديد
+  if (state.pendingCrisis) {
+    const t = text.trim();
+    if (t === '1' || t === '١') { pickCrisisChoice(0); return; }
+    if (t === '2' || t === '٢') { pickCrisisChoice(1); return; }
+    printInstant('الأزمة تنتظر ردك أولًا: اكتب 1 أو 2 أو اضغط أحد الزرين.', 'term-delta');
+    return;
+  }
   printInstant(`> ${text}`, 'term-user');
 
   const { intent } = classify(text);
@@ -228,6 +277,14 @@ async function handleDecision(text) {
     shakeTerminal();
     await print(`خبر عاجل: ${res.crisis.headline}`, 'term-news');
     await print(res.crisis.narrative, 'term-bad');
+    if (res.crisis.pending) {
+      state.pendingCrisis = { id: res.crisis.id, headline: res.crisis.headline, narrative: res.crisis.narrative, choices: res.crisis.choices };
+      saveGame(state);
+      presentCrisisChoices();
+    } else if (res.crisis.mitigatedBy) {
+      const bk = bookById(res.crisis.mitigatedBy);
+      if (bk) printInstant(`درس «${bk.title}» خفّف الضربة: خسائر الأزمة -40%.`, 'term-book');
+    }
   }
 
   saveGame(state);
@@ -293,5 +350,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     await print('اكتب قرار شهرك الأول في الأسفل، أو المس اقتراحًا جاهزًا. لا إجابات خاطئة هنا؛ عواقب فقط.', 'term-sys');
   } else {
     printInstant(`عدت. الشهر ${state.month}، والسيولة ${fmtMoney(state.cash)}. الوادي لم يشتاق إليك.`, 'term-sys');
+  }
+  // أزمة معلقة من جلسة سابقة: أعد عرض خياريها
+  if (state.pendingCrisis) {
+    printInstant(`خبر عاجل (لم يُحسم): ${state.pendingCrisis.headline}`, 'term-news');
+    if (state.pendingCrisis.narrative) printInstant(state.pendingCrisis.narrative, 'term-bad');
+    presentCrisisChoices();
   }
 });

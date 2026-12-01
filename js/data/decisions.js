@@ -217,7 +217,7 @@ export const OUTCOMES = {
         };
       }
       const r = state.rivals.length ? rng.pick(state.rivals) : null;
-      if (r) r.pmf = Math.max(0, r.pmf - 5);
+      if (r) { r.pmf = Math.max(0, r.pmf - 5); r.cash -= 4000; r.retaliate = 2; }
       return {
         deltas: { reputation: -4, mental: -5, mrr: rng.int(150, 400) },
         narrative: `نجحت المناورة ولم يعرف أحد. منافسك تعثر قليلًا وأنت كسبت قليلًا. لكنك تعرف، والذي يعرف يتغير. هذه بذرة دفنتها في أرض شركتك، والبذور في هذا الوادي تنبت دائمًا.`,

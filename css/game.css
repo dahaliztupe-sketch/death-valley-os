@@ -250,6 +250,15 @@
   cursor: pointer; background: rgba(3, 14, 9, 0.6); transition: all 0.15s;
 }
 .chip:hover { color: var(--neon); border-color: var(--neon-dim); box-shadow: 0 0 8px rgba(61,255,160,0.15); }
+.crisis-choices { display: flex; gap: 0.6rem; margin: 0.5rem 0; flex-wrap: wrap; }
+.crisis-btn {
+  flex: 1; min-width: 200px; padding: 0.55rem 0.8rem; text-align: right;
+  background: rgba(10,20,14,0.85); border: 1px solid #1d4a34; color: var(--text);
+  font-family: var(--font-body); font-size: 0.85rem; cursor: pointer; border-radius: 3px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.crisis-btn:hover { border-color: var(--neon); box-shadow: 0 0 12px rgba(61,255,160,0.25); color: var(--neon); }
+.crisis-btn.c-b:hover { border-color: var(--danger, #ff4655); box-shadow: 0 0 12px rgba(255,70,85,0.25); color: #ff96a0; }
 
 .term-input-row {
   display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem;

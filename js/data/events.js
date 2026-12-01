@@ -1,107 +1,213 @@
 // أحداث الفوضى الشهرية — بنكهة المنطقة والسوق العالمي.
-// كل حدث: وزن، شرط اختياري، وتطبيق يعدّل الحالة ويعيد الخبر.
+// كل حدث: وزن، شرط اختياري، وإما apply مباشر أو خياران يختار اللاعب بينهما.
+// bookTag: لو جمع اللاعب كتابًا يحمل الوسم، تخف الضربة (يدفع ثمن التعلم مرة واحدة).
+
+function soften(deltas, mult) {
+  const out = {};
+  for (const [k, v] of Object.entries(deltas)) {
+    if (typeof v !== 'number') continue;
+    out[k] = v < 0 ? Math.round(v * mult) : v;
+  }
+  return out;
+}
 
 export const CHAOS_EVENTS = [
   {
-    id: 'currency-crash', weight: 3, minMonth: 3,
+    id: 'currency-crash', weight: 3, minMonth: 3, bookTag: 'runway',
     headline: 'البنك المركزي يخفض قيمة العملة مجددًا',
-    narratives: [
-      'استيقظت على خبر التعويم. كل خادم تدفع ثمنه بالدولار صار أغلى، وراتب فريقك بالعملة المحلية صار أخف. لا أحد سيعوضك الفارق.',
-      'العملة انهارت بين عشية وضحاها. تكاليفك الدولارية قفزت وإيرادك المحلي تبخر جزء منه. هكذا تتعلم أن السوق لا يوقّع عقود رحمة.',
+    narrative: 'استيقظت على خبر التعويم. كل خادم تدفع ثمنه بالدولار صار أغلى، وراتب فريقك بالعملة المحلية صار أخف. لا أحد سيعوضك الفارق. كيف تتحرك؟',
+    choices: [
+      {
+        label: 'سعّر بالدولار فورًا',
+        result: 'رفعت فواتيرك وربطتها بالدولار. بعض العملاء احتج، والأذكى منهم فهم: جودتك مستقرة لأن تكاليفك مغطاة. خسرت قليلًا من الملاءمة وربحت استقرار الإيراد.',
+        apply: (state) => ({ mrr: -Math.round(state.mrr * 0.04), pmf: -2, reputation: 2 }),
+      },
+      {
+        label: 'امتص الصدمة عن عملائك',
+        result: 'قررت ألا يرى عملاؤك الخبر في فواتيرهم. إيرادك المحلي تبخر جزء منه وتكاليفك الدولارية قفزت، وولاء السوق لك ارتفع. الرحمة قرار غالٍ، وأنت اخترته بعلمك.',
+        apply: (state, rng) => {
+          state.flags.serverCostMult = (state.flags.serverCostMult || 1) + 0.2;
+          return { mrr: -Math.round(state.mrr * 0.1), reputation: 4, morale: 3 };
+        },
+      },
     ],
-    apply(state, rng) {
-      state.flags.serverCostMult = (state.flags.serverCostMult || 1) + 0.25;
-      return { mrr: -Math.round(state.mrr * 0.08), reputation: 0 };
-    },
   },
   {
-    id: 'funding-winter', weight: 3, minMonth: 4,
+    id: 'funding-winter', weight: 3, minMonth: 4, bookTag: 'runway',
     headline: 'شتاء التمويل: صناديق المنطقة تجمّد استثماراتها',
-    narratives: [
-      'ثلاثة صناديق أعلنت إيقاف الصفقات الجديدة هذا الأسبوع. من كان ينتظر جولة سينتظر طويلًا. السيولة صارت الأكسجين الوحيد.',
-      'رسائل «سنعود إليكم قريبًا» من المستثمرين صارت القالب الرسمي للسوق. من لا يعيش من إيراده، لن يعيش.',
+    narrative: 'ثلاثة صناديق أعلنت إيقاف الصفقات الجديدة هذا الأسبوع. من كان ينتظر جولة سينتظر طويلًا. السيولة صارت الأكسجين الوحيد. ما خطتك؟',
+    choices: [
+      {
+        label: 'تقشف فوري ووضع البقاء',
+        result: 'أعلنتها داخل الشركة: وضع البقاء. توقف الصرف غير الضروري، والفريق فهم الرسالة — عبس قليلًا واحترم الصراحة كثيرًا. من يعترف بالشتاء مبكرًا يمتلك وقته.',
+        apply: (state) => { state.flags.costCut = 2; state.flags.fundingWinter = 3; return { morale: -4, mental: 2 }; },
+      },
+      {
+        label: 'تجاهل الضوضاء واستمر',
+        result: 'قررت أن أخبار السوق لا تغير خطتك. ربما تكون محقًا، وربما تكون عنيدًا. الفريق أُعجب بثباتك، لكن الشتاء لا يقرأ خططك.',
+        apply: (state) => { state.flags.fundingWinter = 3; return { mental: 3, reputation: -2 }; },
+      },
     ],
-    apply(state) {
-      state.flags.fundingWinter = 3;
-      return { reputation: -3 };
-    },
   },
   {
-    id: 'oss-competitor', weight: 2, minMonth: 5,
+    id: 'oss-competitor', weight: 2, minMonth: 5, bookTag: 'product',
     headline: 'مشروع مفتوح المصدر يقدّم ميزتك الأساسية مجانًا',
-    narratives: [
-      'طالب في العشرين نشر على جيت هب ما يفعل 70% من منتجك، مجانًا. النجوم تتراكم عليه بينما تقرأ أنت المستودع بذهول. المجانية أقسى منافس على الإطلاق.',
+    narrative: 'طالب في العشرين نشر على جيت هب ما يفعل 70% من منتجك، مجانًا. النجوم تتراكم عليه بينما تقرأ أنت المستودع بذهول. المجانية أقسى منافس. كيف ترد؟',
+    choices: [
+      {
+        label: 'تبنّه وادمج أفضل ما فيه',
+        result: 'فعلت ما لم يتوقعه أحد: ساهمت في المشروع ودمجت نواته في منتجك. وفرت شهور تطوير، والطالب صار يذكرك بخير في كل مقابلة. المكوّن المجاني لا ينافس من يحتضنه.',
+        apply: (state) => ({ pmf: -3, techDebt: -6, reputation: 4 }),
+      },
+      {
+        label: 'راهن على الخدمة والدعم',
+        result: 'ردك كان موقفًا: «الكود مجاني، لكن الطمأنينة ليست كذلك». ضاعفت الدعم والاستضافة المدارة. بعض العملاء التقنيين غادروا للمشروع المجاني، وعملاء الأعمال الجادين تمسكوا بك أكثر.',
+        apply: (state) => ({ pmf: -5, mrr: -Math.round(state.mrr * 0.05), reputation: 5 }),
+      },
     ],
-    apply(state) { return { pmf: -6, mrr: -Math.round(state.mrr * 0.12) }; },
   },
   {
-    id: 'server-outage', weight: 3, minMonth: 2,
+    id: 'server-outage', weight: 3, minMonth: 2, bookTag: 'crisis',
     headline: 'انقطاع عالمي كبير في خدمات الحوسبة السحابية',
-    narratives: [
-      'مزودك السحابي سقط مع نصف الإنترنت. عملاؤك لا يميزون بين خطئك وخطأه؛ عندهم أنت من انقطع. أربع ساعات من الرسائل الغاضبة وانتهى اليوم.',
+    narrative: 'مزودك السحابي سقط مع نصف الإنترنت. عملاؤك لا يميزون بين خطئك وخطأه؛ عندهم أنت من انقطع. أربع ساعات من الرسائل الغاضبة. ما ردك الرسمي؟',
+    choices: [
+      {
+        label: 'اعتذر وعوّض المتضررين',
+        result: 'بريد اعتذار صريح وتعويض تلقائي دون أن يطلب أحد. كلفك مالًا، وحوّل غاضبين إلى مروّجين: «الشركة الوحيدة التي اعتذرت قبل أن نشتكي». الأزمة لا تصنع السمعة؛ ردك عليها يصنعها.',
+        apply: (state) => ({ cash: -Math.round(200 + state.mrr * 0.05), reputation: 5, mrr: -Math.round(state.mrr * 0.03) }),
+      },
+      {
+        label: 'بيان تقني يشرح أن الخطأ ليس خطأك',
+        result: 'نشرت تحليلًا دقيقًا يثبت براءتك. كان صحيحًا مئة بالمئة، وقرأه العملاء كمراوغة مئة بالمئة. في العلاقة مع العميل، أن تكون على حق أرخص شيء تملكه.',
+        apply: (state) => ({ reputation: -4, pmf: -2, mrr: -Math.round(state.mrr * 0.07) }),
+      },
     ],
-    apply(state) {
-      const hit = Math.round(state.mrr * 0.1);
-      return { mrr: -hit, reputation: -4, pmf: -2 };
-    },
   },
   {
-    id: 'viral-luck', weight: 2, minMonth: 2,
+    id: 'viral-luck', weight: 2, minMonth: 2, bookTag: 'marketing',
     headline: 'مؤثر مشهور ذكر منتجك في مقطع عشوائي',
-    narratives: [
-      'مؤثر بمليوني متابع جرّب منتجك وأعجبه، دون أن تدفع قرشًا. الخوادم تلهث تحت الزوار الجدد. الحظ موجود، لكنه لا يرسل إنذارًا مسبقًا أبدًا.',
+    narrative: 'مؤثر بمليوني متابع جرّب منتجك وأعجبه، دون أن تدفع قرشًا. الخوادم تلهث تحت الزوار الجدد. الحظ طرق الباب مرة واحدة؛ ماذا تفعل بالموجة؟',
+    choices: [
+      {
+        label: 'استغلها بعروض تحويل فورية',
+        result: 'صفحة هبوط جديدة في ساعات وعرض للقادمين من المقطع. التحويل تجاوز توقعك، والخوادم احتجت بطريقتها: أعطال متقطعة تحت الضغط. ضغطت كل نقطة من الموجة ودفعت ثمنها دينًا تقنيًا.',
+        apply: (state) => ({ mrr: Math.round(500 + state.mrr * 0.3), pmf: 3, reputation: 6, techDebt: 6 }),
+      },
+      {
+        label: 'ثبّت الخوادم أولًا ثم رحّب بالزوار',
+        result: 'أوقفت الإعلان عن نفسك يومًا كاملًا لتثبيت البنية، ثم استقبلت الموجة بخدمة لا تسقط. كسبت أقل من النصف المحتمل، وكل من كسبتهم بقوا. النمو الذي يبقى أغلى من النمو الذي يمر.',
+        apply: (state) => ({ mrr: Math.round(250 + state.mrr * 0.15), pmf: 4, reputation: 5, techDebt: -3 }),
+      },
     ],
-    apply(state, rng) {
-      return { mrr: Math.round(400 + state.mrr * 0.25), pmf: 3, reputation: 6 };
-    },
   },
   {
-    id: 'new-taxes', weight: 2, minMonth: 6,
+    id: 'new-taxes', weight: 2, minMonth: 6, bookTag: 'runway',
     headline: 'قانون ضرائب رقمية جديد يدخل حيز التنفيذ',
-    narratives: [
-      'الحكومة اكتشفت الاقتصاد الرقمي أخيرًا، بالطريقة المعتادة: ضريبة جديدة وفواتير متأخرة بأثر رجعي. محاسبك صار أهم شخص في حياتك.',
+    narrative: 'الحكومة اكتشفت الاقتصاد الرقمي أخيرًا، بالطريقة المعتادة: ضريبة جديدة وفواتير متأخرة بأثر رجعي. محاسبك صار أهم شخص في حياتك. كيف تسوّي الموقف؟',
+    choices: [
+      {
+        label: 'ادفع كامل المستحق فورًا',
+        result: 'دفعت وأغلقت الملف. مؤلم ماليًا ومريح نفسيًا: لا شيء معلق فوق رأسك، وسجلك نظيف لأي تدقيق قادم.',
+        apply: (state) => ({ cash: -Math.round(300 + state.mrr * 0.15), mental: 2 }),
+      },
+      {
+        label: 'وظّف محاسبًا يجادل ويؤجل',
+        result: 'محاسب ذكي قلّص المستحق بالتفاوض وأجل الباقي. وفّرت الآن، لكن الملف بقي مفتوحًا وورقة رسمية قد تعود في أسوأ توقيت.',
+        apply: (state, rng) => {
+          const fine = rng.chance(0.4) ? -Math.round(200 + state.mrr * 0.1) : 0;
+          return { cash: -Math.round(150 + state.mrr * 0.07) + fine, mental: -2 };
+        },
+      },
     ],
-    apply(state) {
-      return { cash: -Math.round(300 + state.mrr * 0.15) };
-    },
   },
   {
-    id: 'poach-attempt', weight: 3, minMonth: 3, needsStaff: true,
+    id: 'poach-attempt', weight: 3, minMonth: 3, needsStaff: true, bookTag: 'team',
     headline: 'شركة كبرى تفتح حملة اصطياد للمواهب',
-    narratives: [
-      'عملاق تقني دخل السوق المحلي برواتب ثلاثة أضعاف. رسائل لينكدإن وصلت فريقك قبل أن تصلك أنت أخبار الحملة. الولاء يُختبر اليوم بالأرقام.',
-    ],
-    apply(state, rng) {
-      const targets = state.employees.filter(e => e.ego > 55 || e.trait === 'mercenary');
-      if (!targets.length) return {};
-      const t = rng.pick(targets);
-      if (rng.chance(0.5)) {
-        state.employees = state.employees.filter(e => e.id !== t.id);
-        state.flags.lastPoached = t.name;
-        return { reputation: -2 };
+    buildChoices(state, rng) {
+      // اختر الهدف وحسم نتيجة العرض المضاد مرة واحدة (تُخزن في الأعلام حتى لا تتغير بين العرض والحسم)
+      if (!state.flags.poachTarget) {
+        const targets = state.employees.filter(e => e.ego > 55 || e.trait === 'mercenary');
+        const t = targets.length ? rng.pick(targets) : rng.pick(state.employees);
+        state.flags.poachTarget = t.id;
+        state.flags.poachKeep = rng.chance(0.75) ? 1 : 0;
       }
-      t.loyalty -= 10;
-      return {};
+      const t = state.employees.find(e => e.id === state.flags.poachTarget);
+      if (!t) return null;
+      const keep = !!state.flags.poachKeep;
+      return {
+        narrative: `عملاق تقني دخل السوق برواتب ثلاثة أضعاف، ورسالة لينكدإن وصلت ${t.name} قبل أن تصلك أنت أخبار الحملة. عرضوا عليه $${Math.round(t.salary * 2.2)} شهريًا. الولاء يُختبر اليوم بالأرقام. ماذا تفعل؟`,
+        choices: [
+          {
+            label: `عرض مضاد: ارفع راتبه 30%`,
+            result: keep
+              ? `جلسة صريحة وعرض مضاد. بقي ${t.name}. لم يبقَ بسبب المال وحده؛ بقي لأنك قاتلت عنه يوم كان الرحيل أسهل. الفريق سمع القصة، والولاء عدوى أيضًا.`
+              : `العرض المضاد جاء متأخرًا؛ ${t.name} وقّع بالفعل. دفعت الدرس كاملًا: الاحتفاظ يُبنى قبل العروض لا عندها.`,
+            apply: (state2) => {
+              const emp = state2.employees.find(e => e.id === state2.flags.poachTarget);
+              state2.flags.poachTarget = null;
+              if (!emp) return {};
+              if (state2.flags.poachKeep) {
+                emp.salary = Math.round(emp.salary * 1.3 / 10) * 10;
+                emp.loyalty = Math.min(100, emp.loyalty + 18);
+                return { morale: 4 };
+              }
+              state2.employees = state2.employees.filter(e => e.id !== emp.id);
+              return { morale: -5, reputation: -2 };
+            },
+          },
+          {
+            label: 'دعه يذهب بكرامة',
+            result: `باركت له ولم تساوم. ${t.name} غادر وهو يمدحك في كل مجلس، وفريقك رأى قائدًا لا يحبس الناس. خسرت يدًا عاملة وكسبت سمعة صاحب عمل يُحترم.`,
+            apply: (state2) => {
+              const emp = state2.employees.find(e => e.id === state2.flags.poachTarget);
+              if (emp) state2.employees = state2.employees.filter(e => e.id !== emp.id);
+              state2.flags.poachTarget = null;
+              return { reputation: 4, morale: -3 };
+            },
+          },
+        ],
+      };
     },
   },
   {
-    id: 'internet-shutdown', weight: 1, minMonth: 4,
+    id: 'internet-shutdown', weight: 1, minMonth: 4, bookTag: 'crisis',
     headline: 'اضطراب واسع في خدمات الإنترنت بالمنطقة',
-    narratives: [
-      'كابل بحري انقطع أو قرار سيادي صدر، التفاصيل لا تهم. النتيجة واحدة: يومان من الإنتاجية في القمامة، والعملاء يسألون لماذا لا تعمل الخدمة.',
+    narrative: 'كابل بحري انقطع أو قرار سيادي صدر، التفاصيل لا تهم. النتيجة واحدة: يومان من الإنتاجية في القمامة، والعملاء يسألون لماذا لا تعمل الخدمة. كيف تعبر اليومين؟',
+    choices: [
+      {
+        label: 'بدائل مؤقتة مهما كلفت',
+        result: 'شرائح بيانات احتياطية ومقهى بمولد ديزل وخطط عمل بديلة. كلفك مالًا وإزعاجًا، وأنجزت 60% مما خططت له. الجاهزية ليست رفاهية عندما يصبح الانقطاع فصلًا دوريًا.',
+        apply: (state) => {
+          state.tasks.forEach(t => { if (t.assignee) t.progress = Math.max(0, t.progress - 1); });
+          return { cash: -200, mrr: -Math.round(state.mrr * 0.02) };
+        },
+      },
+      {
+        label: 'انتظر عودة الخدمة',
+        result: 'يومان بلا إنتاجية حقيقية. ارتاح الفريق إجبارًا، وتأخرت المهام، وتعلمت أن خطتك التشغيلية لا تملك نسخة احتياطية.',
+        apply: (state) => {
+          state.tasks.forEach(t => { if (t.assignee) t.progress = Math.max(0, t.progress - 4); });
+          return { mrr: -Math.round(state.mrr * 0.06), morale: 2 };
+        },
+      },
     ],
-    apply(state) {
-      state.tasks.forEach(t => { if (t.assignee) t.progress = Math.max(0, t.progress - 4); });
-      return { mrr: -Math.round(state.mrr * 0.06) };
-    },
   },
   {
-    id: 'data-leak-scare', weight: 2, minMonth: 6, needsDebt: 55,
+    id: 'data-leak-scare', weight: 2, minMonth: 6, needsDebt: 55, bookTag: 'product',
     headline: 'تسريب بيانات يهز شركة منافسة',
-    narratives: [
-      'منافسك الأقرب تسربت بيانات عملائه واسمه يتصدر الأخبار. السوق كله صار مذعورًا ويسأل عن أمانك أنت. دينك التقني المرتفع يجعل السؤال غير مريح إطلاقًا.',
+    narrative: 'منافسك الأقرب تسربت بيانات عملائه واسمه يتصدر الأخبار. السوق كله صار مذعورًا ويسأل عن أمانك أنت. دينك التقني المرتفع يجعل السؤال غير مريح إطلاقًا. كيف ترد؟',
+    choices: [
+      {
+        label: 'تدقيق أمني فوري على حسابك',
+        result: 'وظفت مختبر اختراق وأغلقت أسوأ الثغرات قبل أن يجدها أحد غيرك. مكلف ومجهد، لكنك نمت الليلة وأنت تعرف أن خبر الغد لن يكون عنك.',
+        apply: (state) => ({ cash: -400, techDebt: -10, reputation: 3 }),
+      },
+      {
+        label: 'استغل سقوطه تسويقيًا',
+        result: 'حملة «بياناتك آمنة معنا» في ذروة ذعر السوق. جذبت عملاء فارين من المنافس، وبعض الأصوات وصفتك بمتصيد الحرائق. صحيح وقاسٍ في آن واحد.',
+        apply: (state) => ({ mrr: Math.round(state.mrr * 0.08), reputation: -3, pmf: 2 }),
+      },
     ],
-    apply(state) { return { reputation: -5, pmf: -3 }; },
   },
   {
     id: 'karma', weight: 3, minMonth: 4, needsFlag: 'dirtySeed',
@@ -121,20 +227,27 @@ export const CHAOS_EVENTS = [
     narratives: [
       'مهندس عشرة سنوات في شركة عالمية كتب تدوينة: «سئمت صيانة البيروقراطية، أريد أن أبني شيئًا يهمه أحد». سمع باسمك في السوق. متاح للتوظيف هذا الشهر في سوق العمل — لن يظل متاحًا طويلًا.',
     ],
-    apply(state, rng) {
+    apply(state) {
       state.flags.starCandidate = 1;
       return {};
     },
   },
   {
-    id: 'key-client-threat', weight: 2, minMonth: 5, needsMrr: 1000, needsDebt: 60,
+    id: 'key-client-threat', weight: 2, minMonth: 5, needsMrr: 1000, needsDebt: 60, bookTag: 'product',
     headline: 'أكبر عملائك يهدد بالرحيل: «الخدمة تتدهور»',
-    narratives: [
-      'عميلك الأكبر استدعاك لاجتماع «تقييم العلاقة»، وهذه تسمية مهذبة للإنذار الأخير. الأعطال المتكررة كلفت فريقه ساعات، ومدير العمليات عندهم يعرض عليه بديلك كل أسبوع. الدين التقني لم يعد رقمًا في لوحتك؛ صار مكالمة غاضبة.',
+    narrative: 'عميلك الأكبر استدعاك لاجتماع «تقييم العلاقة»، وهذه تسمية مهذبة للإنذار الأخير. الأعطال المتكررة كلفت فريقه ساعات، ومدير العمليات عندهم يعرض عليه بديلك كل أسبوع. كيف تنقذ الحساب؟',
+    choices: [
+      {
+        label: 'فريق إنقاذ: أسبوع إصلاح مخصص له',
+        result: 'حشدت المطورين أسبوعًا كاملًا لأعطاله هو تحديدًا. العميل لاحظ الفرق قبل نهاية الأسبوع، وبقي، وقصة إنقاذه صارت أقوى مرجع بيع عندك. الحسابات الكبيرة لا تُحفظ بالعقود؛ تُحفظ بالاستجابة.',
+        apply: (state) => ({ techDebt: -10, mrr: -Math.round(state.mrr * 0.03), reputation: 4, health: -3 }),
+      },
+      {
+        label: 'اعرض خصمًا اعتذاريًا وتمنَّ الأفضل',
+        result: 'خصم 20% أشعر العميل بالتقدير مؤقتًا، لكن الأعطال بقيت كما هي. أجّلت الرحيل، لم تمنعه. الخصومات لا تصلح الخدمة؛ تخفض سعر خدمة سيئة فقط.',
+        apply: (state) => ({ mrr: -Math.round(state.mrr * 0.12), reputation: -2 }),
+      },
     ],
-    apply(state) {
-      return { mrr: -Math.round(state.mrr * 0.15), reputation: -3 };
-    },
   },
 ];
 
@@ -155,7 +268,51 @@ export function rollChaos(state, rng) {
   let roll = rng.next() * total;
   let picked = pool[0];
   for (const e of pool) { roll -= e.weight; if (roll <= 0) { picked = e; break; } }
+
+  // حدث بخيارات: يُبنى ويُعلّق بانتظار قرار اللاعب (لا يطبق شيئًا الآن)
+  if (picked.choices || picked.buildChoices) {
+    const built = picked.buildChoices ? picked.buildChoices(state, rng) : null;
+    const choices = built ? built.choices : picked.choices;
+    const narrative = built ? built.narrative : picked.narrative;
+    if (choices && choices.length) {
+      return {
+        id: picked.id, headline: picked.headline, narrative,
+        choices: choices.map(c => ({ label: c.label })),
+        pending: true,
+      };
+    }
+  }
+
+  // حدث مباشر (العواقب أو البشائر)
   const deltas = picked.apply(state, rng) || {};
-  const narrative = rng.pick(picked.narratives);
+  const narrative = rng.pick(picked.narratives || [picked.narrative]);
   return { id: picked.id, headline: picked.headline, narrative, deltas };
+}
+
+// تخفيف الأزمات بالكتب المجموعة: لو للاعب كتاب وسمه يطابق وسم الحدث، تخف الخسائر 40%.
+// يعيد { deltas, bookId }
+import { BOOKS } from './books.js';
+export function mitigateWithBooks(state, bookTag, deltas) {
+  if (!bookTag) return { deltas, bookId: null };
+  const owned = new Set(state.booksCollected || []);
+  const book = BOOKS.find(b => owned.has(b.id) && b.tags.includes(bookTag));
+  if (!book) return { deltas, bookId: null };
+  const soft = {};
+  for (const [k, v] of Object.entries(deltas)) {
+    if (typeof v !== 'number' || k.startsWith('_')) { soft[k] = v; continue; }
+    soft[k] = v < 0 ? Math.round(v * 0.6) : v;
+  }
+  return { deltas: soft, bookId: book.id };
+}
+
+// تطبيق خيار اللاعب في أزمة معلقة. يعيد { deltas, result }.
+export function resolveCrisisChoice(state, rng, crisisId, choiceIdx) {
+  const ev = CHAOS_EVENTS.find(e => e.id === crisisId);
+  if (!ev) return null;
+  const built = ev.buildChoices ? ev.buildChoices(state, rng) : null;
+  const choices = built ? built.choices : ev.choices;
+  const pick = choices && choices[choiceIdx];
+  if (!pick) return null;
+  const deltas = pick.apply(state, rng) || {};
+  return { deltas, result: pick.result };
 }

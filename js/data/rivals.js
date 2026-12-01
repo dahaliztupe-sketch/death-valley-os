@@ -18,10 +18,38 @@ const IDLE_MOVES = [
   r => `«${r.name}» أوقفت دعم العملاء الصغار وركّزت على الشركات.`,
 ];
 
+// أسماء الشركات الناشئة البديلة عند سقوط منافس
+const NEW_ENTRANTS = ['وثبة', 'سهم', 'رافد', 'منحى', 'زخم'];
+
 // دور المنافسين: أخبار + ضغط حقيقي أحيانًا. يردون على قوتك وضعفك.
+// المنافسون لاعبون حقيقيون: ينزفون، يفلسون، يثأرون إذا لعبت قذرًا، ويستفزهم نموك.
 export function rivalsTurn(state, rng) {
   const ticker = [];
-  for (const r of state.rivals) {
+  for (const r of [...state.rivals]) {
+    // إفلاس المنافس: سوقك يلتقط عملاءه
+    if (r.cash <= 0) {
+      state.rivals = state.rivals.filter(x => x.id !== r.id);
+      state.pmf = Math.min(100, state.pmf + 3);
+      state.mrr += Math.round(state.mrr * 0.05);
+      ticker.push(`«${r.name}» أعلنت إفلاسها. عملاؤها يبحثون عن بديل، وبعضهم قرأ اسمك.`);
+      // وافد جديد جائع يدخل السوق بعد شهر
+      const name = rng.pick(NEW_ENTRANTS.filter(n => !state.rivals.some(x => x.name === n)));
+      state.rivals.push({ id: `entrant-${state.month}`, name, aggression: 0.8, cash: 25000, pmf: 25, lastMove: 'دخلت السوق بجولة ملاكية', steals: 0, hungry: 2 });
+      continue;
+    }
+    // الثأر: منافس ضربته بحيلة قذرة يرد أعنف لشهرين
+    if (r.retaliate > 0) {
+      r.retaliate -= 1;
+      if (rng.chance(0.6)) {
+        const hit = Math.round(state.mrr * 0.08);
+        state.mrr = Math.max(0, state.mrr - hit);
+        state.reputation = Math.max(0, state.reputation - 3);
+        ticker.push(`«${r.name}» ترد على حملتك القذرة: عروض مجانية لعملائك وحديث سيئ عنك في المجالس المغلقة.`);
+        continue;
+      }
+    }
+    // الوافد الجائع يهاجم بلا حساب
+    if (r.hungry > 0) { r.hungry -= 1; r.aggression = 0.9; }
     r.pmf = Math.max(5, Math.min(95, r.pmf + rng.int(-3, 4)));
     r.cash += rng.int(-8000, 12000);
     if (rng.chance(r.aggression * 0.45)) {
@@ -46,6 +74,8 @@ export function rivalsTurn(state, rng) {
       ticker.push(rng.pick(IDLE_MOVES)(r));
       r.lastMove = 'توسع هادئ';
     }
+    // المنافس يشم تسارعك: لو نما إيرادك بقوة، يرفع عدائيته
+    if (state.mrr > 3000 && r.aggression < 0.85) r.aggression = Math.min(0.85, r.aggression + 0.05);
   }
   return ticker;
 }

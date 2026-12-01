@@ -78,6 +78,24 @@ export function printInstant(text, cls = 'term-sys') {
   outEl.scrollTop = outEl.scrollHeight;
 }
 
+// أزرار خيارات الأزمة داخل الطرفية: خياران يختفيان بعد الاختيار.
+export function showCrisisChoices(labels, onPick) {
+  clearCrisisChoices();
+  const row = el('div', 'crisis-choices');
+  labels.forEach((label, i) => {
+    const b = el('button', `crisis-btn ${i === 0 ? 'c-a' : 'c-b'}`, `${i + 1}. ${label}`);
+    b.addEventListener('click', () => { sfx.click(); clearCrisisChoices(); onPick(i); });
+    row.appendChild(b);
+  });
+  outEl.appendChild(row);
+  outEl.scrollTop = outEl.scrollHeight;
+}
+
+export function clearCrisisChoices() {
+  const old = outEl && outEl.querySelector('.crisis-choices');
+  if (old) old.remove();
+}
+
 export function shakeTerminal() {
   const term = qs('#terminal');
   if (!term) return;

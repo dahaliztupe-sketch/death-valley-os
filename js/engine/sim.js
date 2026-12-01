@@ -3,7 +3,7 @@
 import { computeBurn, computeValuation, avgLoyalty } from './state.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { genCandidate, traitById } from '../data/employees.js';
-import { rollChaos } from '../data/events.js';
+import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
 import { checkEndings } from '../data/endings.js';
 import { clamp } from '../lib/dom.js';
@@ -137,8 +137,13 @@ export function endMonth(state, rng) {
 
   // 6) الفوضى
   const crisis = rollChaos(state, rng);
-  if (crisis) {
-      applyDeltas(state, crisis.deltas);
+  if (crisis && !crisis.pending) {
+    const ev = CHAOS_EVENTS.find(e => e.id === crisis.id);
+    const mit = mitigateWithBooks(state, ev && ev.bookTag, crisis.deltas);
+    applyDeltas(state, mit.deltas);
+    if (mit.bookId) crisis.mitigatedBy = mit.bookId;
+    ticker.push(`عاجل: ${crisis.headline}`);
+  } else if (crisis) {
     ticker.push(`عاجل: ${crisis.headline}`);
   }
 
