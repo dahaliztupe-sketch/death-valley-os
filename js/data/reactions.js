@@ -83,6 +83,7 @@ export const CRISIS_CHOICE_TONES = {
   'arc-mentor-1': ['smart', 'honor', 'cheap'], 'arc-mentor-2': ['honor', 'bold', 'cheap'], 'arc-mentor-3': ['smart', 'cautious', 'honor'],
   'arc-press-1': ['honor', 'smart', 'cautious'], 'arc-press-2': ['bold', 'cautious'], 'arc-press-3': ['honor', 'smart', 'cheap'],
   'arc-why-1': ['cheap', 'bold', 'honor'], 'arc-home-1': ['honor', 'cautious', 'smart'], 'arc-home-2': ['honor', 'cheap'], 'arc-home-3': ['cautious', 'bold'], 'arc-agents-1': ['smart', 'cautious'], 'arc-simple-1': ['smart', 'bold'], 'arc-nos-1': ['smart', 'cautious'],
+  'arc-crash-1': ['bold', 'cautious'], 'arc-rebuild-1': ['smart', 'cautious'], 'arc-region-1': ['smart', 'cautious'],
   'arc-buyer-1': ['bold', 'cautious', 'cautious'], 'arc-salvage-1': ['smart', 'cautious', 'smart'], 'arc-license-1': ['honor', 'smart', 'cautious'], 'arc-cereal-1': ['bold', 'cheap', 'cautious'],
 };
 

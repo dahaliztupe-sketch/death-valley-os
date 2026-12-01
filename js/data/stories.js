@@ -23,6 +23,9 @@ export const ARCS = [
   { id: 'agents', kind: 'side', title: 'وكلاء التوزيع (مستوحى من مدام ووكر)' },
   { id: 'simple', kind: 'side', title: 'المنتج البسيط (مستوحى من يان كوم)' },
   { id: 'nos', kind: 'side', title: 'عشر رفضات (مستوحى من جاك ما)' },
+  { id: 'crash', kind: 'side', title: 'الشراء وقت الذعر (مستوحى من لي كاشينغ)' },
+  { id: 'rebuild', kind: 'side', title: 'الفقد بقرار خارجي (مستوحى من تشونغ جو يونغ)' },
+  { id: 'region', kind: 'side', title: 'فجوة خدمة محلية (مستوحى من فادي غندور)' },
   { id: 'buyer', kind: 'side', title: 'العرض أمام المشتري (مستوحى من سارا بليكلي)' },
   { id: 'salvage', kind: 'side', title: 'ما تبقى بعد الدمار (مستوحى من سويتشيرو هوندا)' },
   { id: 'license', kind: 'side', title: 'الترخيص المرفوض (مستوحى من ستريف ماسيوا)' },
@@ -50,7 +53,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-angel-2', arc: 'angel', stage: 2, weight: 6, minMonth: 5, bookTag: 'fundraise',
-    when: (s) => ready(s, 'angel', 1, 3),
+    when: (s) => ready(s, 'angel', 1, 2),
     headline: 'الملاك يعود، وفي جيبه خطة',
     buildChoices(s) {
       const p = path(s, 'angel');
@@ -73,7 +76,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-angel-3', arc: 'angel', stage: 3, weight: 6, minMonth: 8, bookTag: 'fundraise',
-    when: (s) => ready(s, 'angel', 2, 4),
+    when: (s) => ready(s, 'angel', 2, 3),
     headline: 'الفصل الأخير مع المستثمر: جولة، خروج، أم قطيعة؟',
     buildChoices(s) {
       const p = path(s, 'angel');
@@ -139,7 +142,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-clone-2', arc: 'clone', stage: 2, weight: 5, minMonth: 8, bookTag: 'product',
-    when: (s) => ready(s, 'clone', 1, 3),
+    when: (s) => ready(s, 'clone', 1, 2),
     headline: 'المقلّد يعود: عميلك الكبير في اجتماع معه',
     buildChoices(s) {
       const p = path(s, 'clone');
@@ -154,7 +157,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-clone-3', arc: 'clone', stage: 3, weight: 5, minMonth: 11, bookTag: 'product',
-    when: (s) => ready(s, 'clone', 2, 3),
+    when: (s) => ready(s, 'clone', 2, 2),
     headline: 'المقلّد ينهار أو يعرض البيع: ماذا تفعل بالأنقاض؟',
     narrative: 'شركة منافسك لم تجمع جولتها، وعرض مؤسسها بيع قاعدة عملائه وكودها بسعر رمزي. فرصة لتشتري الحل الأرخص للنمو، أو لتتركه يموت وتحصد عملاءه مجانًا بعد أسابيع. وفي الحالتين، ستتذكر ما فعله بك.',
     choices: [
@@ -217,7 +220,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-genius-2', arc: 'genius', stage: 2, weight: 4, minMonth: 8, needsStaff: true, bookTag: 'team',
-    when: (s) => ready(s, 'genius', 1, 3) && s.employees.length >= 1,
+    when: (s) => ready(s, 'genius', 1, 2) && s.employees.length >= 1,
     headline: 'عبقريّك يعطّل زميلة جديدة',
     narrative: 'مهندسة جديدة قدمت مراجعة للكود الذي كتبه فرد عليها بجملة قاسية أمام الفريق كله. هي تفكر في الاستقالة، وهو يرى أنه قال الحقيقة فقط. الفريق ينظر إليك ليرى من تحمي.',
     choices: [
@@ -228,7 +231,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-genius-3', arc: 'genius', stage: 3, weight: 4, minMonth: 11, needsStaff: true, bookTag: 'team',
-    when: (s) => ready(s, 'genius', 2, 4) && s.employees.length >= 1,
+    when: (s) => ready(s, 'genius', 2, 3) && s.employees.length >= 1,
     headline: 'عرض مغرٍ لعبقريّك، وإنجاز عظيم قبله',
     narrative: 'أنجز في عطلة نهاية الأسبوع تحسينًا قلّص زمن الاستجابة إلى النصف، وفي الاثنين وصله عرض من عملاق تقني. يقول إنه لم يقرر بعد، وإنه ينتظر أن يرى كيف تتصرف بعد إنجازه.',
     choices: [
@@ -241,7 +244,7 @@ export const STORY_EVENTS = [
   // ---------------- ضغط العائلة (جانبية) ----------------
   {
     id: 'arc-family-1', arc: 'family', stage: 1, weight: 3, minMonth: 5, bookTag: 'crisis',
-    when: (s) => stage(s, 'family') === 0 && s.cash < 20000,
+    when: (s) => stage(s, 'family') === 0 && s.cash < 40000,
     headline: 'والدك يسأل بهدوء: «إلى متى؟»',
     narrative: 'جلسة عشاء عادية تحولت إلى حديث عن وظيفة ثابتة عرضها قريب لك. لا أحد يصرخ. والدك يتكلم بهدوء من يخاف عليك، وهذا أصعب من الصراخ. أمك تنظر في صحنها. الأسئلة التي لا جواب سهل لها هي أثقل ما يحمله المؤسس.',
     choices: [
@@ -252,7 +255,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-family-2', arc: 'family', stage: 2, weight: 3, minMonth: 8, bookTag: 'crisis',
-    when: (s) => ready(s, 'family', 1, 3),
+    when: (s) => ready(s, 'family', 1, 2),
     headline: 'مناسبة عائلية مهمة تقع في أسبوع حرج',
     narrative: 'حفل خطوبة ابن عمك في الأسبوع نفسه الذي تتوقع فيه ردًا مهمًا من مستثمر محتمل. الأسرة كلها ستحضر، وغيابك سيُقرأ كإهانة، وحضورك قد يكلفك صفقة. لا أحد يستطيع اتخاذ القرار عنك.',
     choices: [
@@ -263,7 +266,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-family-3', arc: 'family', stage: 3, weight: 3, minMonth: 11, bookTag: 'crisis',
-    when: (s) => ready(s, 'family', 2, 4),
+    when: (s) => ready(s, 'family', 2, 3),
     headline: 'العائلة تقرر دعمك أو تحذرك',
     buildChoices(s) {
       const warm = ['open', 'attend'].includes(path(s, 'family')) || ['attend'].includes(path(s, 'family'));
@@ -292,7 +295,7 @@ export const STORY_EVENTS = [
   },
   {
     id: 'arc-mentor-2', arc: 'mentor', stage: 2, weight: 3, minMonth: 7, bookTag: 'hiring',
-    when: (s) => ready(s, 'mentor', 1, 3) && path(s, 'mentor') !== 'declined',
+    when: (s) => ready(s, 'mentor', 1, 2) && path(s, 'mentor') !== 'declined',
     headline: 'المرشد يقول لك ما لا تريد سماعه',
     narrative: 'أثناء الجلسة صمت المرشد ثم قال: «قراراتك الأخيرة تدور حول إثبات شيء ما، لا حول العميل». لم يجامل. ما قاله قريب من الحقيقة بدرجة مزعجة، وأمامك الآن أن تدافع أو تصغي.',
     choices: [
@@ -304,7 +307,7 @@ export const STORY_EVENTS = [
   {
     id: 'arc-mentor-3', arc: 'mentor', stage: 3, weight: 3, minMonth: 10, bookTag: 'fundraise',
     headline: 'المرشد يفتح لك بابًا أخيرًا',
-    when: (s) => ready(s, 'mentor', 2, 3),
+    when: (s) => ready(s, 'mentor', 2, 2),
     buildChoices(s) {
       const good = path(s, 'mentor') === 'listen';
       return { narrative: good ? 'بعد أشهر من الإصغاء عرض عليك المرشد أن يقدمك لصديق قديم يدير صندوقًا صغيرًا. قال: «لا أضمن شيئًا، لكنهم يستمعون لمن أعرفه».' : 'المرشد دعاك لغداء أخير قبل سفره. قال إنه تعلم من هذه التجربة بقدر ما علّمك. ثم ترك الباب مفتوحًا: «اتصل بي متى احتجت».',
@@ -474,7 +477,38 @@ export const STORY_EVENTS = [
       { label: 'توقف عن البحث عن مستثمرين وركز على العملاء', result: 'أغلقت صفحة التمويل. الإيراد أهم الآن من أي مجلس إدارة.', apply: (s) => { finish(s, 'nos'); return { mrr: Math.round(s.mrr * 0.04) + 100, mental: 1 }; } },
     ],
   },
+{
+    id: 'arc-crash-1', arc: 'crash', stage: 1, weight: 3, minMonth: 9, bookTag: 'runway',
+    when: (s) => stage(s, 'crash') === 0 && s.cash >= 12000,
+    headline: 'السوق مذعور ومنافس صغير يبيع أصوله',
+    narrative: 'منافس ضعيف يعرض قاعدة عملائه بسعر منخفض لأنه لا يتحمل الحرق. (مستوحى من واقعة موثقة: لي كاشينغ اشترى أراضي بأسعار منخفضة بعد اضطرابات 1967 حين غادرها الناس. توقيته وتفسير حدسه لا ننقله عنه.)',
+    choices: [
+      { label: 'اشترِ القاعدة بجزء من سيولتك', result: 'اشتريت العملاء وقت الذعر. السيولة نقصت لكن الإيراد ارتفع.', apply: (s) => { finish(s, 'crash'); return { cash: -7000, mrr: Math.round(s.mrr * 0.18) + 200, mental: -2 }; } },
+      { label: 'احتفظ بالسيولة وراقب', result: 'بقيت سيولتك كما هي. الفرصة ذهبت لغيرك.', apply: (s) => { finish(s, 'crash'); return { mental: 1 }; } },
+    ],
+  },
+  {
+    id: 'arc-rebuild-1', arc: 'rebuild', stage: 1, weight: 3, minMonth: 8, needsMrr: 1000, bookTag: 'crisis',
+    when: (s) => stage(s, 'rebuild') === 0,
+    headline: 'منصة خارجية تغلق وصولك فجأة',
+    narrative: 'المنصة التي يعتمد عليها نصف عملائك غيّرت شروطها وأغلقت حسابك. (مستوحى من واقعة موثقة: تشونغ جو يونغ فقد متجره عام 1939 بقرار من سلطات الاحتلال، ثم أسس شركاته بعد 1946.)',
+    choices: [
+      { label: 'ابنِ قناة بديلة مباشرة مع العملاء', result: 'أعدت الربط يدويًا مع أكبر عشرين عميلًا. ثمنه شهر شاق.', apply: (s) => { finish(s, 'rebuild'); return { mrr: -Math.round(s.mrr * 0.12), cash: -800, mental: -3, reputation: 2 }; } },
+      { label: 'قدّم شكوى وانتظر الرد', result: 'مرت أسابيع بلا رد. خسرت عملاء في الانتظار.', apply: (s) => { finish(s, 'rebuild'); return { mrr: -Math.round(s.mrr * 0.25), mental: -2 }; } },
+    ],
+  },
+  {
+    id: 'arc-region-1', arc: 'region', stage: 1, weight: 3, minMonth: 7, needsMrr: 1200, bookTag: 'marketing',
+    when: (s) => stage(s, 'region') === 0,
+    headline: 'عملاء محليون يشتكون من الخدمة الأجنبية',
+    narrative: 'عملاء في المنطقة يقولون إن المنتجات العالمية لا تفهم سوقهم ولا لغتهم. (مستوحى من واقعة موثقة: أرامكس تأسست عام 1982 في سوق لوجستي كان مخدومًا بشكل متفاوت بحسب الموسوعة.)',
+    choices: [
+      { label: 'خصص نسخة للسوق المحلي بلغته وشروطه', result: 'أطلقت نسخة محلية. جاء عملاء لم تكن تصل إليهم.', apply: (s) => { finish(s, 'region'); return { mrr: Math.round(s.mrr * 0.1) + 150, cash: -1200, pmf: 3, mental: -1 }; } },
+      { label: 'ابقَ على منتج واحد للجميع', result: 'بقي المنتج كما هو، وبقيت الشكاوى.', apply: (s) => { finish(s, 'region'); return { reputation: -1 }; } },
+    ],
+  },
 ];
+
 
 
 

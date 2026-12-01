@@ -497,7 +497,7 @@ function eligible(state, e) {
 }
 
 function weightedPick(pool, state, rng) {
-  const w = (e) => e.weight * (directorFn && !e.arc ? Math.max(0.1, directorFn(state, e)) : 1);
+  const w = (e) => e.weight * (e.stage > 1 ? 3 : 1) * (directorFn && !e.arc ? Math.max(0.1, directorFn(state, e)) : 1);
   const total = pool.reduce((s, e) => s + w(e), 0);
   let roll = rng.next() * total;
   let picked = pool[0];
