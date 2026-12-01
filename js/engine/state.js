@@ -10,7 +10,7 @@ import { mirrorSave, clearMirror } from './storage.js';
 const SAVE_KEY = 'dvos_save_v1';
 const SNAPS_KEY = 'dvos_snaps_v1';
 
-export function newGame({ founderName, companyName, backgroundId, seedCode }) {
+export function newGame({ founderName, companyName, backgroundId, seedCode, why }) {
   let seed;
   if (seedCode) {
     seed = codeToSeed(seedCode);
@@ -58,6 +58,12 @@ export function newGame({ founderName, companyName, backgroundId, seedCode }) {
   };
   state.rngState = rng.state();
   ensureProg(state);
+  if (why) {
+    state.flags.why = why; state.flags['arc:why'] = 99;
+    if (why === 'money') state.mental = Math.max(0, state.mental - 1);
+    if (why === 'proof') state.mental = Math.min(100, state.mental + 2);
+    if (why === 'problem') { state.pmf = Math.min(100, state.pmf + 3); state.mental = Math.min(100, state.mental + 1); }
+  }
   return state;
 }
 

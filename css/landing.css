@@ -174,3 +174,6 @@
 }
 .credits h3 { font-family: var(--font-head); color: var(--neon-dim); margin-bottom: 0.5rem; }
 .credits p { color: var(--text-dim); font-size: 0.88rem; line-height: 1.9; max-width: 760px; }
+.why-picker { border: 1px solid #1d3043; border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+.why-picker legend { color: #9fe8c7; font-size: 14px; padding: 0 6px; }
+.why-picker label { display: flex; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }

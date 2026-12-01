@@ -46,6 +46,7 @@ function start() {
     companyName: company,
     backgroundId: selectedBg,
     seedCode: seed || null,
+    why: (document.querySelector('input[name=why]:checked') || {}).value || 'problem',
   }));
   window.location.href = 'game.html';
 }

@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer';
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
+const p = await b.newPage();
+await p.setViewport({ width: 540, height: 960, deviceScaleFactor: 1, isMobile: true });
+p.on('pageerror', e => console.log('[pageerror]', String(e).slice(0, 200)));
+await p.goto('http://127.0.0.1:8901/index.html', { waitUntil: 'domcontentloaded' });
+await p.evaluate(() => localStorage.clear());
+await new Promise(r => setTimeout(r, 2500));
+await p.click('#btn-new'); await new Promise(r => setTimeout(r, 600));
+await p.evaluate(() => document.querySelector('#why-picker').scrollIntoView());
+await new Promise(r => setTimeout(r, 400));
+await p.screenshot({ path: '/downloads/v25-why.png' });
+await b.close();
