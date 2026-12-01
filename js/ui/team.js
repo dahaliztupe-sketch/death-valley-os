@@ -1,7 +1,7 @@
 // لوحتا الفريق وسوق العمل + المحادثة الفردية.
 
 import { el, qs, fmtMoney } from '../lib/dom.js';
-import { faceSVG, chatLines, roleName, traitById, ROLES } from '../data/employees.js';
+import { portraitHTML, chatLines, roleName, traitById, ROLES } from '../data/employees.js';
 import { sfx } from '../lib/sfx.js';
 
 function statBar(label, value) {
@@ -22,7 +22,7 @@ export function renderTeam(state, handlers) {
     const t = traitById(emp.trait);
     const card = el('div', 'panel emp-card');
     card.innerHTML = `
-      <div class="face">${faceSVG(emp.face, emp.stress)}</div>
+      <div class="face">${portraitHTML(emp.face, emp.stress)}</div>
       <h3>${emp.name}</h3>
       <div class="emp-role">${roleName(emp.role)} — منذ ${emp.months} شهر</div>
       <span class="trait-badge" title="${t ? t.desc : ''}">${t ? t.name : ''}</span>
@@ -53,7 +53,7 @@ export function renderMarket(state, handlers) {
     const affordable = state.cash >= cand.salary;
     const card = el('div', 'panel emp-card');
     card.innerHTML = `
-      <div class="face">${faceSVG(cand.face, cand.stress)}</div>
+      <div class="face">${portraitHTML(cand.face, cand.stress)}</div>
       <h3>${cand.name}</h3>
       <div class="emp-role">${roleName(cand.role)}</div>
       <span class="trait-badge" title="${t ? t.desc : ''}">${t ? t.name : ''}</span>
@@ -81,7 +81,7 @@ export function openChat(state, emp, onClose) {
   overlay.innerHTML = '';
   const card = el('div', 'panel chat-card');
   card.innerHTML = `
-    <div class="face">${faceSVG(emp.face, emp.stress)}</div>
+    <div class="face">${portraitHTML(emp.face, emp.stress)}</div>
     <h3>${emp.name}</h3>
     <div class="emp-role">${roleName(emp.role)}</div>`;
   const box = el('div', 'chat-lines');

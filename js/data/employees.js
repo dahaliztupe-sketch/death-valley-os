@@ -83,6 +83,7 @@ export function genCandidate(rng, month, candidateCostMult = 1) {
     ego: rng.int(15, 90),
     months: 0,
     face: {
+      female,
       skin: rng.pick(['#e8b98a', '#d9a066', '#b57a4a', '#8d5a34', '#f0c8a0']),
       hair: rng.pick(['#1a1a1a', '#3b2a1a', '#0d0d0f', '#4a4a52', '#2e1f14']),
       hairStyle: rng.int(0, 3),
@@ -91,6 +92,24 @@ export function genCandidate(rng, month, candidateCostMult = 1) {
       seed: rng.int(0, 9999),
     },
   };
+}
+
+// بورتريهات فحمية حقيقية (مرحلة د): مقصوصة من لوحة الشخصيات المعتمدة في الاتجاه الفني.
+// الاختيار ثابت لكل موظف (seed)، ويحترم الحجاب والنوع. التوتر يغمق ويشحب البورتريه
+// ويضيف حجاب ضغط فوقه بدل تشويه الملامح كما كان في وجوه SVG.
+const PORTRAITS = {
+  male: [['yazan', '35% 28%'], ['omar', '45% 22%'], ['tariq', '40% 22%'], ['hassan', '35% 28%'], ['kareem', '45% 26%']],
+  female: [['fatima', '30% 26%'], ['salma', '45% 28%']],
+  hijab: [['leen', '45% 22%'], ['nour', '45% 22%']],
+};
+
+export function portraitHTML(face, stress = 20) {
+  const pool = face.hijab ? PORTRAITS.hijab : face.female ? PORTRAITS.female : PORTRAITS.male;
+  const [slug, pos] = pool[Math.abs(face.seed || 0) % pool.length];
+  const s = Math.max(0, Math.min(100, stress));
+  const filt = `brightness(${(1 - s * 0.0032).toFixed(3)}) saturate(${(1 - s * 0.004).toFixed(3)}) contrast(${(1 + s * 0.0015).toFixed(3)})`;
+  const veil = s > 55 ? `<div class="stress-veil" style="opacity:${(((s - 55) / 45) * 0.85).toFixed(2)}"></div>` : '';
+  return `<img src="assets/portraits/${slug}.jpg" alt="بورتريه الموظف" loading="lazy" style="object-position:${pos};filter:${filt}">${veil}`;
 }
 
 // وجه SVG توليدي: يتجه نحو الحزن والتوتر كلما ارتفع التوتر، وهالات سوداء تحت العين.
