@@ -1,0 +1,72 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نموذج اتجاه فني</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,"Noto Sans Arabic",sans-serif;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.ui{position:fixed;inset:0;pointer-events:none}
+.top{display:flex;gap:6px;padding:10px;justify-content:center}
+.card{flex:1;max-width:110px;padding:6px 8px;border-radius:14px;text-align:center;backdrop-filter:blur(4px)}
+.card small{display:block;font-size:10px;opacity:.85}.card b{font-size:16px}
+.goal{margin:4px 12px;padding:8px 12px;border-radius:16px;font-size:12px}
+.bottom{position:fixed;bottom:0;left:0;right:0;padding:10px}
+.chars{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.ch{width:64px;text-align:center;font-size:10px}.ch i{display:block;width:60px;height:60px;border-radius:50%;margin:0 auto 3px;background-size:cover;border:3px solid #fff}
+.btns{display:flex;gap:8px}.btn{flex:1;padding:12px;border-radius:18px;text-align:center;font-weight:800;font-size:14px}
+body.a .card{background:linear-gradient(160deg,#ffffffe6,#cfe9ffcc);color:#18345a;border:2px solid #fff;box-shadow:0 4px 0 #7fb6ec,0 0 14px #8fd0ff}
+body.a .goal{background:linear-gradient(90deg,#ffe58a,#ffc2d6);color:#5a2740;border:2px solid #fff;box-shadow:0 3px 0 #e59ab5}
+body.a .btn{background:linear-gradient(180deg,#7fe3ff,#3aa0ff);color:#fff;border:3px solid #fff;box-shadow:0 5px 0 #1f6fc7,0 0 18px #7fe3ff;text-shadow:0 2px 0 #1f6fc7}
+body.a .btn.alt{background:linear-gradient(180deg,#ffb4d1,#ff6aa0);box-shadow:0 5px 0 #c23c72,0 0 18px #ff9cc4;text-shadow:0 2px 0 #c23c72}
+body.a .ch i{box-shadow:0 0 12px #8fd0ff}
+body.b .card{background:#0a0620cc;color:#d8f6ff;border:1.5px solid #3df0ff;box-shadow:0 0 16px #3df0ff88,inset 0 0 12px #8a3dff55;clip-path:polygon(8% 0,100% 0,100% 80%,92% 100%,0 100%,0 20%)}
+body.b .goal{background:#120838cc;color:#ffe9a8;border:1.5px solid #ff4fd8;box-shadow:0 0 16px #ff4fd866}
+body.b .btn{background:#0a0620d9;color:#3df0ff;border:2px solid #3df0ff;box-shadow:0 0 20px #3df0ffaa,inset 0 0 14px #3df0ff44;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);text-shadow:0 0 8px #3df0ff}
+body.b .btn.alt{color:#ff4fd8;border-color:#ff4fd8;box-shadow:0 0 20px #ff4fd8aa,inset 0 0 14px #ff4fd844;text-shadow:0 0 8px #ff4fd8}
+body.b .ch i{border-color:#3df0ff;box-shadow:0 0 14px #3df0ff}
+.tag{position:fixed;top:2px;left:6px;font-size:10px;opacity:.7}
+</style></head><body>
+<div class="ui"><div class="tag" id="tag"></div>
+<div class="top"><div class="card"><small>السيولة</small><b>$14.0K</b></div><div class="card"><small>الإيراد</small><b>$1.2K</b></div><div class="card"><small>الملاءمة</small><b>27%</b></div><div class="card"><small>الشهور</small><b>4</b></div></div>
+<div class="goal">هدف الشهر: بلوغ إيراد شهري $1,000 (أول إنجاز كبير)</div>
+<div class="bottom"><div class="chars"><div class="ch"><i style="background-image:url(../assets/portraits/amin.jpg)"></i>أمين</div><div class="ch"><i style="background-image:url(../assets/portraits/asma.jpg)"></i>أسماء</div><div class="ch"><i style="background-image:url(../assets/portraits/dina.jpg)"></i>دينا</div></div>
+<div class="btns"><div class="btn">وظّف</div><div class="btn alt">اطلق المنتج</div><div class="btn">اقترض</div></div></div></div>
+<script type="importmap">{"imports":{"three":"../js/vendor/three/build/three.module.js","three/addons/":"../js/vendor/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+const S = (new URLSearchParams(location.search).get('s') || 'a');
+document.body.className = S; document.getElementById('tag').textContent = 'style ' + S.toUpperCase();
+const P = S === 'a' ? { sky: 0xbfe6ff, fog: 0xdff3ff, amb: 1.6, key: 0xfff3d6, floor: 0xf3d7b6, wall: 0xffe9f1, outline: 0x2b2140, bloom: 0.25, plant: 0x4fd08a, accent: 0xff8fb8, steps: 4 }
+  : { sky: 0x0d0630, fog: 0x1a0b4d, amb: 0.9, key: 0x8a9cff, floor: 0x1b1250, wall: 0x261468, outline: 0x05010f, bloom: 0.8, plant: 0x3dffb0, accent: 0x3df0ff, steps: 3 };
+const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(innerWidth, innerHeight); document.body.prepend(R.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(P.sky); scene.fog = new THREE.Fog(P.fog, 9, 22);
+const cam = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 70 : 50, innerWidth / innerHeight, 0.1, 60); cam.position.set(0.5, 3.4, 9.2); cam.lookAt(0, 1.0, -2);
+// gradient ramp for toon
+const ramp = new THREE.DataTexture(new Uint8Array(Array.from({ length: P.steps }, (_, i) => Math.round(255 * (0.35 + 0.65 * i / (P.steps - 1)))).flatMap(v => [v])), P.steps, 1, THREE.RedFormat); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+const toon = (c, map) => new THREE.MeshToonMaterial({ color: c, map: map || null, gradientMap: ramp });
+const outlineMat = () => { const m = new THREE.MeshBasicMaterial({ color: P.outline, side: THREE.BackSide }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * 0.035;'); }; return m; };
+function withOutline(root) { const add = []; root.traverse(o => { if (o.isMesh && !o.userData.noOutline) { const old = o.material; o.material = toon(P.accent === 0xff8fb8 ? (old.color ? old.color : 0xffffff) : (old.color ? old.color.clone().lerp(new THREE.Color(0x6a5cff), 0.25) : 0xffffff), old.map); if (o.material.map) o.material.map.colorSpace = THREE.SRGBColorSpace; const ol = new THREE.Mesh(o.geometry, outlineMat()); ol.userData.noOutline = 1; add.push([o, ol]); } }); add.forEach(([o, ol]) => o.add(ol)); }
+const hemi = new THREE.HemisphereLight(P.sky, P.floor, P.amb); scene.add(hemi);
+const sun = new THREE.DirectionalLight(P.key, 2.2); sun.position.set(-4, 7, 4); scene.add(sun);
+const mk = (g, c, x, y, z) => { const m = new THREE.Mesh(g, toon(c)); m.position.set(x, y, z); scene.add(m); const ol = new THREE.Mesh(g, outlineMat()); m.add(ol); return m; };
+mk(new THREE.BoxGeometry(14, 0.2, 10), P.floor, 0, -0.1, -0.5);
+mk(new THREE.BoxGeometry(14, 4.4, 0.2), P.wall, 0, 2.1, -4.7);
+mk(new THREE.BoxGeometry(0.2, 4.4, 10), P.wall, -7, 2.1, -0.5);
+// big window with sky
+const win = new THREE.Mesh(new THREE.PlaneGeometry(6, 2.4), new THREE.MeshBasicMaterial({ color: S === 'a' ? 0x9fdcff : 0x3a1a8a })); win.position.set(0, 2.3, -4.58); scene.add(win);
+if (S === 'b') for (let i = 0; i < 40; i++) { const h = 0.3 + Math.random() * 1.6; const b = new THREE.Mesh(new THREE.BoxGeometry(0.25, h, 0.02), new THREE.MeshBasicMaterial({ color: [0x1a8a99, 0x992f82, 0x998a2e][i % 3] })); b.position.set(-2.8 + i * 0.145, 1.1 + h / 2, -4.55); scene.add(b); }
+else for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.CircleGeometry(0.35 + Math.random() * 0.2, 16), new THREE.MeshBasicMaterial({ color: 0xeaf4ff })); c.position.set(-2.4 + i * 1, 2.9 + (i % 2) * 0.35, -4.55); scene.add(c); }
+const GL = new GLTFLoader(), M = '../assets/models/';
+async function put(slug, file, fit, x, y, z, ry = 0, tint = null) { try { const g = await GL.loadAsync(M + slug + '/' + file); const m = g.scene; const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()); m.scale.setScalar(fit.w ? fit.w / sz.x : fit.h / sz.y); m.rotation.y = ry; const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3()); m.position.set(x - c.x, y - b2.min.y, z - c.z); withOutline(m); if (tint !== null) m.traverse(o => { if (o.isMesh && !o.userData.noOutline) { o.material.color.set(tint); o.material.map = null; o.material.needsUpdate = true; } }); scene.add(m); } catch (e) { console.warn(slug, e); } }
+const spots = [[-3.2, -2.2], [0, -2.2], [3.2, -2.2], [-1.6, -0.1], [1.6, -0.1]];
+for (const [x, z] of spots) { put('metal_office_desk', 'metal_office_desk_1k.gltf', { w: 1.9 }, x, 0, z, 0, S === 'a' ? 0x9fd4ff : 0x3a2a9a); put('modern_arm_chair_01', 'modern_arm_chair_01_1k.gltf', { h: 1 }, x, 0, z + 1, 0, S === 'a' ? 0xff8fb8 : 0xff4fd8); put('classic_laptop', 'classic_laptop_1k.gltf', { w: 0.4 }, x + 0.4, 0.8, z, 0.2); }
+put('potted_plant_02', 'potted_plant_02_1k.gltf', { h: 1.5 }, -5.5, 0, -3.6, 0, P.plant); put('potted_plant_02', 'potted_plant_02_1k.gltf', { h: 1.2 }, 5.6, 0, -3.4, 0, P.plant); put('sofa_02', 'sofa_02_1k.gltf', { w: 2 }, 4.8, 0, 0.6, -0.6, S === 'a' ? 0xffd36a : 0x6a3dff);
+// glowing holo orbs
+const orbs = []; for (let i = 0; i < 12; i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: S === 'a' ? 0xfff2a8 : [0x3df0ff, 0xff4fd8][i % 2] })); o.position.set((Math.random() - 0.5) * 8, 1 + Math.random() * 2.5, -3 + Math.random() * 4); o.userData.s = Math.random() * 6; scene.add(o); orbs.push(o); }
+const comp = new EffectComposer(R); comp.addPass(new RenderPass(scene, cam)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), P.bloom, 0.5, S === 'a' ? 0.98 : 0.2)); comp.addPass(new OutputPass());
+function loop(t) { t /= 1000; cam.position.x = 0.5 + Math.sin(t * 0.2) * 0.5; cam.lookAt(0, 1.0, -2); orbs.forEach(o => { o.position.y += Math.sin(t + o.userData.s) * 0.002; }); comp.render(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop); setTimeout(() => document.title = 'ready', 6000); window.__ready = false; setTimeout(() => window.__ready = true, 7000);
+</script></body></html>
