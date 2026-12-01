@@ -11,6 +11,8 @@ export function initAudio() {
   } catch { ctx = null; }
 }
 
+export function getCtx() { return ctx; }
+
 export function toggleAudio() {
   enabled = !enabled;
   if (!enabled) stopAmbient(); else startAmbient();

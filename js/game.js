@@ -2,7 +2,8 @@
 
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
 import { restoreIfMissing } from './engine/storage.js';
-import { initAudio, sfx, startAmbient, setAmbientPhase } from './lib/sfx.js';
+import { initAudio, sfx, startAmbient, setAmbientPhase, getCtx } from './lib/sfx.js';
+import { startMusic, toggleMusic, musicOn, setTension } from './lib/music.js';
 import {
   newGame, loadGame, saveGame, pushSnapshot, getSnapshot, clearSave,
   rngFor, syncRng, computeValuation, computeBurn, computeRunway, avgLoyalty,
@@ -330,6 +331,7 @@ async function handleDecision(text) {
   else if (state.month % 3 === 0) pushTicker([REAL_TICKER[(state.month / 3) % REAL_TICKER.length | 0]]);
 
   if (res.crisis) {
+    setTension(1); setTimeout(() => setTension(0), 14000);
     crisisFlash();
     shakeTerminal();
     await print(`خبر عاجل: ${res.crisis.headline}`, 'term-news');
@@ -380,7 +382,15 @@ async function handleDecision(text) {
 
 function persistAndRender() { saveGame(state); renderAll(); }
 
-document.addEventListener('pointerdown', () => { initAudio(); startAmbient(); }, { once: true });
+document.addEventListener('pointerdown', () => {
+  initAudio(); startAmbient(); startMusic(getCtx());
+  const b = document.getElementById('music-btn');
+  if (b) { const sync = () => { b.textContent = musicOn() ? '♪ موسيقى: تشغيل' : '♪ موسيقى: كتم'; b.setAttribute('aria-pressed', String(!musicOn())); }; sync(); b.addEventListener('click', () => { toggleMusic(getCtx()); sync(); }); }
+}, { once: true });
+function updateTension() {
+  if (state && state.pendingCrisis) setTension(1);
+}
+setInterval(() => { try { updateTension(); } catch {} }, 800);
 
 document.addEventListener('DOMContentLoaded', async () => {
   await restoreIfMissing();

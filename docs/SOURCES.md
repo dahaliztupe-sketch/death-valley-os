@@ -34,3 +34,6 @@
 - Classic Laptop: https://polyhaven.com/a/classic_laptop
 - Metal Office Desk (موجود سابقًا في المرآب): https://polyhaven.com/a/metal_office_desk
 الأرضية: خامة PBR من ambientCG (CC0) موجودة سابقًا في assets/tex.
+
+## الموسيقى
+مولّدة إجرائيًا بالكامل داخل js/lib/music.js عبر Web Audio (أمواج جيبية ومثلثية ومنشارية). لا ملفات صوت ولا عينات خارجية، فلا ترخيص خارجي. زر «موسيقى» في الشريط العلوي يكتم ويحفظ الاختيار في localStorage.
