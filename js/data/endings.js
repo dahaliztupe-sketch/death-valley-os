@@ -75,7 +75,7 @@ export function buildPostmortem(state, ending, valuation) {
     victory: !!ending.victory,
     narrative: ending.narrative,
     months: state.month,
-    highestValuation: valuation,
+    highestValuation: state.highestValuation,
     cashLeft: Math.max(0, Math.round(state.cash)),
     hired, fired,
     brokenDreams: hired,

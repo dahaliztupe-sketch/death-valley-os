@@ -22,6 +22,7 @@ import { renderScene } from './ui/scene.js';
 import { renderCodex } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderTasks } from './ui/tasksui.js';
+import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt } from './engine/cloudsync.js';
 import { renderSkills } from './ui/skillshop.js';
 import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
@@ -135,6 +136,27 @@ function renderCompany() {
   renderCodex(host, state);
 }
 
+function renderCloudPanel() {
+  const host = qs('#tab-company');
+  if (!host || !cloudAvailable()) return;
+  let box = qs('#cloud-panel');
+  if (!box) { box = el('div', 'panel'); box.id = 'cloud-panel'; host.appendChild(box); }
+  const last = lastSyncAt();
+  box.innerHTML = `<h3>الحفظ السحابي</h3>
+    <p class="sk-sub">حفظ مجهول بلا بريد ولا هاتف، مرة كل شهر لعبة. ${last ? 'آخر مزامنة: ' + new Date(last).toLocaleTimeString('ar-EG') : 'لم يحدث بعد.'}</p>`;
+  const t = el('button', 'btn-3d', syncOn() ? 'المزامنة: مفعلة (اضغط للإيقاف)' : 'المزامنة: متوقفة (اضغط للتفعيل)');
+  t.addEventListener('click', () => { setSync(!syncOn()); renderCloudPanel(); });
+  const r = el('button', 'btn-3d', 'استرجع آخر حفظ سحابي');
+  r.addEventListener('click', async () => {
+    r.textContent = 'جارٍ الجلب...';
+    const s = await fetchCloudSave();
+    if (!s) { r.textContent = 'لا يوجد حفظ سحابي'; return; }
+    if (!window.confirm(`استبدال حفظك الحالي بالسحابي (الشهر ${s.month})؟`)) { r.textContent = 'استرجع آخر حفظ سحابي'; return; }
+    saveGame(s); location.reload();
+  });
+  box.append(t, r);
+}
+
 function renderAll() {
   setAmbientPhase(state.month);
   updateHUD(state);
@@ -147,6 +169,7 @@ function renderAll() {
   renderTeam(state, handlers);
   renderMarket(state, handlers);
   renderTasks(state, handlers);
+  renderCloudPanel();
   renderSkills(state, (msg) => { saveGame(state); printInstant(msg, 'term-sys'); renderAll(); });
 }
 
@@ -322,6 +345,7 @@ async function handleDecision(text) {
 
   saveGame(state);
   renderAll();
+  autoSave(state).then(() => renderCloudPanel());
 
   if (res.ending) {
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));

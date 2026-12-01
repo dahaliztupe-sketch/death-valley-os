@@ -466,3 +466,18 @@
 .sk-buy { align-self: flex-start; margin-top: 4px; padding: 6px 14px; font-size: 0.9em; }
 .sk-buy:disabled { opacity: 0.45; cursor: not-allowed; }
 .sk-tier { align-self: flex-start; }
+
+/* شجرة المهارات */
+.sk-trow { display: flex; flex-direction: column; gap: 6px; }
+.sk-tlabel { color: #8fa89c; font-size: 0.8em; }
+.sk-nodes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-node { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 78px; padding: 8px 4px; background: #0b1512; color: #cfe8dc; border: 2px solid var(--tc); border-radius: 14px; cursor: pointer; font: inherit; }
+.sk-node .sk-ico { font-size: 1.6em; line-height: 1.1; }
+.sk-node .sk-nm { font-size: 0.72em; text-align: center; line-height: 1.2; }
+.sk-node.locked { opacity: 0.45; border-style: dashed; }
+.sk-node.avail { box-shadow: 0 0 8px color-mix(in srgb, var(--tc) 55%, transparent); }
+.sk-node.owned { background: color-mix(in srgb, var(--tc) 24%, #0b1512); box-shadow: 0 0 14px var(--tc); }
+.sk-node.sel { outline: 2px solid #fff; outline-offset: 2px; }
+.sk-link { width: 2px; height: 14px; margin: 0 auto; background: #2a4a3c; }
+.sk-detail { margin-top: 12px; padding: 10px; border: 1px solid #1f3a30; border-radius: 10px; background: #08110e; display: flex; flex-direction: column; gap: 4px; }
+.sk-svg { vertical-align: middle; }

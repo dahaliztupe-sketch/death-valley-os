@@ -80,6 +80,8 @@ export const CRISIS_CHOICE_TONES = {
   'arc-friend-1': ['smart', 'honor', 'cautious'], 'arc-friend-2': ['bold', 'smart', 'harsh'], 'arc-friend-3': ['honor', 'smart', 'cautious'],
   'arc-genius-1': ['honor', 'cheap', 'harsh'], 'arc-genius-2': ['honor', 'cautious', 'harsh'], 'arc-genius-3': ['honor', 'smart', 'cheap'],
   'arc-family-1': ['honor', 'cautious', 'cheap'], 'arc-family-2': ['honor', 'cautious', 'cheap'], 'arc-family-3': ['honor', 'cautious'],
+  'arc-mentor-1': ['smart', 'honor', 'cheap'], 'arc-mentor-2': ['honor', 'bold', 'cheap'], 'arc-mentor-3': ['smart', 'cautious', 'honor'],
+  'arc-press-1': ['honor', 'smart', 'cautious'], 'arc-press-2': ['bold', 'cautious'], 'arc-press-3': ['honor', 'smart', 'cheap'],
 };
 
 // ذاكرة النبرات: لو نفس النبرة اتكررت 3 مرات، الفريق يبدأ يبني صورة عنك

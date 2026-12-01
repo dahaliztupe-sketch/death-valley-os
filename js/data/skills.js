@@ -17,39 +17,39 @@ export const MAX_SKILLS = 5;
 // soften نسبة تخفيف الخسائر في الأزمات.
 export const SKILLS = [
   // شائعة
-  { id: 'bookkeeping', tier: 'common', name: 'مسك الدفاتر', real: 'تتبع الإيرادات والمصروفات شهريًا (المحاسبة الأساسية)', fx: { burnCut: 0.03 } },
-  { id: 'cold-outreach', tier: 'common', name: 'مبيعات مباشرة', real: 'التواصل البارد مع العملاء المحتملين ومتابعتهم', fx: { intent: { sales_push: 0.12 } } },
-  { id: 'customer-interviews', tier: 'common', name: 'مقابلات العملاء', real: 'الاكتشاف عبر مقابلات منظمة مع المستخدمين قبل البناء', fx: { pmfDrift: 0.4 } },
-  { id: 'time-management', tier: 'common', name: 'إدارة الوقت', real: 'تحديد الأولويات وحماية ساعات التركيز', fx: { mentalRegen: 0.8 } },
-  { id: 'basic-coding', tier: 'common', name: 'برمجة أساسية', real: 'كتابة وتعديل الشيفرة بنفسك', fx: { intent: { launch_feature: 0.10, refactor: 0.10 } } },
-  { id: 'public-speaking', tier: 'common', name: 'الإلقاء', real: 'العرض أمام المستثمرين والعملاء بوضوح', fx: { intent: { fundraise: 0.08, partnership: 0.08 } } },
+  { id: 'bookkeeping', icon: '🧾', tier: 'common', name: 'مسك الدفاتر', real: 'تتبع الإيرادات والمصروفات شهريًا (المحاسبة الأساسية)', fx: { burnCut: 0.03 } },
+  { id: 'cold-outreach', icon: '📞', tier: 'common', name: 'مبيعات مباشرة', real: 'التواصل البارد مع العملاء المحتملين ومتابعتهم', fx: { intent: { sales_push: 0.12 } } },
+  { id: 'customer-interviews', icon: '🎙️', tier: 'common', name: 'مقابلات العملاء', real: 'الاكتشاف عبر مقابلات منظمة مع المستخدمين قبل البناء', fx: { pmfDrift: 0.4 } },
+  { id: 'time-management', icon: '⏳', tier: 'common', name: 'إدارة الوقت', real: 'تحديد الأولويات وحماية ساعات التركيز', fx: { mentalRegen: 0.8 } },
+  { id: 'basic-coding', icon: '💻', tier: 'common', name: 'برمجة أساسية', real: 'كتابة وتعديل الشيفرة بنفسك', fx: { intent: { launch_feature: 0.10, refactor: 0.10 } } },
+  { id: 'public-speaking', icon: '🎤', tier: 'common', name: 'الإلقاء', real: 'العرض أمام المستثمرين والعملاء بوضوح', fx: { intent: { fundraise: 0.08, partnership: 0.08 } } },
   // نادرة
-  { id: 'negotiation', tier: 'rare', name: 'التفاوض المبدئي', real: 'التفاوض على المصالح لا المواقف (منهج هارفارد)', fx: { intent: { partnership: 0.12, fundraise: 0.10 }, burnCut: 0.02 } },
-  { id: 'product-mgmt', tier: 'rare', name: 'إدارة المنتج', real: 'ترتيب الأولويات بالأثر والجهد وقياس النتائج', fx: { intent: { launch_feature: 0.12, pivot: 0.10 }, pmfDrift: 0.3 } },
-  { id: 'growth-marketing', tier: 'rare', name: 'التسويق بالنمو', real: 'قنوات الاكتساب والتجارب السريعة وقياس تكلفة الاكتساب', fx: { intent: { marketing: 0.15 } } },
-  { id: 'contract-law', tier: 'rare', name: 'أساسيات العقود', real: 'قراءة العقود وبنود المسؤولية قبل التوقيع', fx: { soften: 0.08 } },
-  { id: 'people-lead', tier: 'rare', name: 'قيادة الفرق', real: 'تغذية راجعة منتظمة وتوضيح التوقعات', fx: { loyaltyDrift: 0.8, intent: { focus_retention: 0.12 } } },
-  { id: 'data-analysis', tier: 'rare', name: 'تحليل البيانات', real: 'قراءة المقاييس واتخاذ القرار منها', fx: { pmfDrift: 0.3, burnCut: 0.02 } },
+  { id: 'negotiation', icon: '🤝', tier: 'rare', name: 'التفاوض المبدئي', real: 'التفاوض على المصالح لا المواقف (منهج هارفارد)', fx: { intent: { partnership: 0.12, fundraise: 0.10 }, burnCut: 0.02 } },
+  { id: 'product-mgmt', icon: '🧭', tier: 'rare', name: 'إدارة المنتج', real: 'ترتيب الأولويات بالأثر والجهد وقياس النتائج', fx: { intent: { launch_feature: 0.12, pivot: 0.10 }, pmfDrift: 0.3 } },
+  { id: 'growth-marketing', icon: '📈', tier: 'rare', name: 'التسويق بالنمو', real: 'قنوات الاكتساب والتجارب السريعة وقياس تكلفة الاكتساب', fx: { intent: { marketing: 0.15 } } },
+  { id: 'contract-law', icon: '⚖️', tier: 'rare', name: 'أساسيات العقود', real: 'قراءة العقود وبنود المسؤولية قبل التوقيع', fx: { soften: 0.08 } },
+  { id: 'people-lead', icon: '👥', tier: 'rare', name: 'قيادة الفرق', real: 'تغذية راجعة منتظمة وتوضيح التوقعات', fx: { loyaltyDrift: 0.8, intent: { focus_retention: 0.12 } } },
+  { id: 'data-analysis', icon: '📊', tier: 'rare', name: 'تحليل البيانات', real: 'قراءة المقاييس واتخاذ القرار منها', fx: { pmfDrift: 0.3, burnCut: 0.02 } },
   // فريدة
-  { id: 'investor-relations', tier: 'unique', name: 'علاقات المستثمرين', real: 'التحديثات الدورية وبناء الثقة قبل الحاجة للتمويل', fx: { intent: { fundraise: 0.14 }, soften: 0.05 } },
-  { id: 'systems-arch', tier: 'unique', name: 'هندسة الأنظمة', real: 'تصميم أنظمة قابلة للتوسع وتقليل الدين التقني', fx: { debtDrift: -1.2, intent: { refactor: 0.15 } } },
-  { id: 'crisis-mgmt', tier: 'unique', name: 'إدارة الأزمات', real: 'خطط الطوارئ والتواصل الصادق أثناء الأزمة', fx: { soften: 0.14, mentalRegen: 0.5 } },
-  { id: 'pricing-strategy', tier: 'unique', name: 'استراتيجية التسعير', real: 'التسعير على القيمة لا على التكلفة', fx: { intent: { raise_prices: 0.18, sales_push: 0.08 } } },
+  { id: 'investor-relations', icon: '🏦', tier: 'unique', name: 'علاقات المستثمرين', real: 'التحديثات الدورية وبناء الثقة قبل الحاجة للتمويل', fx: { intent: { fundraise: 0.14 }, soften: 0.05 } },
+  { id: 'systems-arch', icon: '🏗️', tier: 'unique', name: 'هندسة الأنظمة', real: 'تصميم أنظمة قابلة للتوسع وتقليل الدين التقني', fx: { debtDrift: -1.2, intent: { refactor: 0.15 } } },
+  { id: 'crisis-mgmt', icon: '🚨', tier: 'unique', name: 'إدارة الأزمات', real: 'خطط الطوارئ والتواصل الصادق أثناء الأزمة', fx: { soften: 0.14, mentalRegen: 0.5 } },
+  { id: 'pricing-strategy', icon: '🏷️', tier: 'unique', name: 'استراتيجية التسعير', real: 'التسعير على القيمة لا على التكلفة', fx: { intent: { raise_prices: 0.18, sales_push: 0.08 } } },
   // أسطورية
-  { id: 'lean-ops', tier: 'legendary', name: 'العمليات الرشيقة', real: 'إزالة الهدر على نهج نظام تويوتا للإنتاج', fx: { burnCut: 0.06, debtDrift: -0.8, soften: 0.06 } },
-  { id: 'enterprise-sales', tier: 'legendary', name: 'مبيعات المؤسسات', real: 'دورات بيع طويلة مع أصحاب قرار متعددين', fx: { intent: { sales_push: 0.2, partnership: 0.15, expand: 0.1 } } },
-  { id: 'founder-resilience', tier: 'legendary', name: 'صلابة المؤسس', real: 'نوم وتمرين وحدود صحية تحفظ الأداء على المدى الطويل', fx: { mentalRegen: 1.4, healthRegen: 1.0, soften: 0.06 } },
+  { id: 'lean-ops', icon: '⚙️', tier: 'legendary', name: 'العمليات الرشيقة', real: 'إزالة الهدر على نهج نظام تويوتا للإنتاج', fx: { burnCut: 0.06, debtDrift: -0.8, soften: 0.06 } },
+  { id: 'enterprise-sales', icon: '🏢', tier: 'legendary', name: 'مبيعات المؤسسات', real: 'دورات بيع طويلة مع أصحاب قرار متعددين', fx: { intent: { sales_push: 0.2, partnership: 0.15, expand: 0.1 } } },
+  { id: 'founder-resilience', icon: '🛡️', tier: 'legendary', name: 'صلابة المؤسس', real: 'نوم وتمرين وحدود صحية تحفظ الأداء على المدى الطويل', fx: { mentalRegen: 1.4, healthRegen: 1.0, soften: 0.06 } },
 ];
 
 export const TOOLS = [
-  { id: 'crm', name: 'نظام إدارة العملاء (CRM)', price: 400, real: 'يحفظ سجل المتابعات', fx: { intent: { sales_push: 0.06 } } },
-  { id: 'analytics', name: 'أداة تحليلات المنتج', price: 500, real: 'يرى أين يترك المستخدمون', fx: { pmfDrift: 0.25 } },
-  { id: 'monitoring', name: 'مراقبة الأعطال', price: 450, real: 'ينبهك قبل أن يشتكي العملاء', fx: { soften: 0.04 } },
-  { id: 'accounting-sw', name: 'برنامج محاسبة', price: 350, real: 'فواتير ومصروفات تلقائية', fx: { burnCut: 0.015 } },
-  { id: 'ci-cd', name: 'نشر آلي واختبارات', price: 600, real: 'يقلل أعطال الإطلاق', fx: { debtDrift: -0.5 } },
-  { id: 'focus-kit', name: 'سماعات عزل ومكتب مرتب', price: 300, real: 'تركيز أفضل ونوم أهدأ', fx: { mentalRegen: 0.4 } },
-  { id: 'legal-templates', name: 'قوالب عقود جاهزة', price: 500, real: 'تخفض أخطاء الصياغة', fx: { soften: 0.03 } },
-  { id: 'email-tool', name: 'أداة بريد تسويقي', price: 400, real: 'حملات مجدولة ومقسمة', fx: { intent: { marketing: 0.06 } } },
+  { id: 'crm', icon: '🗂️', name: 'نظام إدارة العملاء (CRM)', price: 400, real: 'يحفظ سجل المتابعات', fx: { intent: { sales_push: 0.06 } } },
+  { id: 'analytics', icon: '🔍', name: 'أداة تحليلات المنتج', price: 500, real: 'يرى أين يترك المستخدمون', fx: { pmfDrift: 0.25 } },
+  { id: 'monitoring', icon: '🛰️', name: 'مراقبة الأعطال', price: 450, real: 'ينبهك قبل أن يشتكي العملاء', fx: { soften: 0.04 } },
+  { id: 'accounting-sw', icon: '🧮', name: 'برنامج محاسبة', price: 350, real: 'فواتير ومصروفات تلقائية', fx: { burnCut: 0.015 } },
+  { id: 'ci-cd', icon: '🔁', name: 'نشر آلي واختبارات', price: 600, real: 'يقلل أعطال الإطلاق', fx: { debtDrift: -0.5 } },
+  { id: 'focus-kit', icon: '🎧', name: 'سماعات عزل ومكتب مرتب', price: 300, real: 'تركيز أفضل ونوم أهدأ', fx: { mentalRegen: 0.4 } },
+  { id: 'legal-templates', icon: '📄', name: 'قوالب عقود جاهزة', price: 500, real: 'تخفض أخطاء الصياغة', fx: { soften: 0.03 } },
+  { id: 'email-tool', icon: '✉️', name: 'أداة بريد تسويقي', price: 400, real: 'حملات مجدولة ومقسمة', fx: { intent: { marketing: 0.06 } } },
 ];
 
 export const skillById = (id) => SKILLS.find(s => s.id === id);
