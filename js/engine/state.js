@@ -3,6 +3,8 @@
 import { createRng, randomSeed, seedToCode, codeToSeed, hashSeed } from '../lib/rng.js';
 import { backgroundById } from '../data/backgrounds.js';
 import { initRivals } from '../data/rivals.js';
+import { migrateState, CURRENT_SCHEMA } from './migrations.js';
+import { mirrorSave, clearMirror } from './storage.js';
 
 const SAVE_KEY = 'dvos_save_v1';
 const SNAPS_KEY = 'dvos_snaps_v1';
@@ -51,6 +53,7 @@ export function newGame({ founderName, companyName, backgroundId, seedCode }) {
     flags: {},
     stats: { hired: 0, fired: 0, tones: {} },
     gameOver: false,
+    schemaVersion: CURRENT_SCHEMA,
   };
   state.rngState = rng.state();
   return state;
@@ -102,14 +105,14 @@ export function avgLoyalty(state) {
 
 export function saveGame(state) {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* مساحة ممتلئة */ }
+  try { localStorage.removeItem('dvos_cleared'); } catch {}
+  mirrorSave(state);
 }
 
 export function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    const s = raw ? JSON.parse(raw) : null;
-    if (s && s.stats && !s.stats.tones) s.stats.tones = {};
-    return s;
+    return raw ? migrateState(JSON.parse(raw)) : null;
   } catch { return null; }
 }
 
@@ -118,6 +121,8 @@ export function hasSave() { return !!loadGame(); }
 export function clearSave() {
   localStorage.removeItem(SAVE_KEY);
   localStorage.removeItem(SNAPS_KEY);
+  try { localStorage.setItem('dvos_cleared', '1'); } catch {}
+  clearMirror();
 }
 
 export function pushSnapshot(state) {

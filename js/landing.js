@@ -4,6 +4,7 @@ import { qs, el } from './lib/dom.js';
 import { initAudio, sfx } from './lib/sfx.js';
 import { BACKGROUNDS } from './data/backgrounds.js';
 import { hasSave } from './engine/state.js';
+import { restoreIfMissing } from './engine/storage.js';
 
 let selectedBg = 'dropout';
 
@@ -49,7 +50,8 @@ function start() {
   window.location.href = 'game.html';
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  await restoreIfMissing();
   if (hasSave()) qs('#btn-continue').classList.remove('hidden');
   renderBgPicker();
   qs('#btn-new').addEventListener('click', () => { sfx.click(); openModal(); });

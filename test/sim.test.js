@@ -279,5 +279,23 @@ setAmbientPhase(3); check('ambient early', ambientPhaseName() === 'early');
 setAmbientPhase(12); check('ambient mid', ambientPhaseName() === 'mid');
 setAmbientPhase(20); check('ambient late', ambientPhaseName() === 'late');
 
+// ---- جولة 5: قاعدة المحتوى، البحث، ترقية الحفظ ----
+import { buildContent } from '../tools/build-content.mjs';
+import { validate } from '../tools/validate-content.mjs';
+import { buildIndex, searchIndex, tokenize } from '../js/lib/search.js';
+import { migrateState, CURRENT_SCHEMA } from '../js/engine/migrations.js';
+const cont = buildContent();
+check('content validates with zero errors', validate(cont).length === 0);
+check('content index covers events+books+endings', cont.index.ids.length === cont.events.length + cont.books.length + cont.endings.length);
+check('search finds breach event (Arabic normalization + ال prefix)', searchIndex(cont.index, 'ثغره').includes('event:own-data-breach'));
+check('search AND semantics', searchIndex(cont.index, 'ضرائب المصلحه').includes('event:new-taxes') && searchIndex(cont.index, 'ضرائب زرافه').length === 0);
+check('tokenizer strips diacritics', tokenize('الشَّرِكَة')[0] === 'شركه');
+const oldSave = { month: 5, stats: { hired: 1, fired: 0 } };
+const mig = migrateState(oldSave);
+check('migration v1->current adds tones/flags/schemaVersion', mig.schemaVersion === CURRENT_SCHEMA && !!mig.stats.tones && !!mig.flags);
+check('migration is idempotent', JSON.stringify(migrateState(JSON.parse(JSON.stringify(mig)))) === JSON.stringify(mig));
+check('newer-schema saves are left untouched', migrateState({ schemaVersion: 99, a: 1 }).a === 1);
+check('newGame stamps schemaVersion', newGame({ founderName: 'ا', companyName: 'ب', backgroundId: 'dropout', seedCode: 'AAAAA1' }).schemaVersion === CURRENT_SCHEMA);
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

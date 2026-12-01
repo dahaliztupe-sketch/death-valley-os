@@ -404,6 +404,10 @@
   .layout { grid-template-columns: 1fr; }
   .side { flex-direction: row; flex-wrap: wrap; }
   .side .panel { flex: 1 1 160px; }
+  /* الهاتف: الطرفية والتبويبات أولًا، والعدادات والجانبان تحتها */
+  .center { order: -1; min-height: 82vh; }
+  .side-right { order: 1; }
+  .side-left { order: 2; }
 }
 
 /* ===== لمس: أهداف نقر أكبر على الهواتف ===== */
@@ -440,3 +444,10 @@
 .leader-open ul, .leader-near ul { margin: 4px 0 8px; padding-inline-start: 18px; }
 .leader-open { color: #7fe3a0; }
 .leader-near { opacity: .7; }
+
+/* أرشيف الوادي */
+.codex-search { width: 100%; box-sizing: border-box; padding: 10px 12px; background: #0a0f12; color: inherit; border: 1px solid rgba(70,255,190,.35); border-radius: 6px; font: inherit; }
+.codex-meta { margin: 8px 0; opacity: .7; font-size: .9em; }
+.codex-item { padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.codex-item b { display: block; }
+.codex-item small { opacity: .7; line-height: 1.6; }

@@ -5,7 +5,10 @@
   "type": "module",
   "description": "Death Valley OS - محاكاة قاسية لريادة الأعمال",
   "scripts": {
-    "test": "node test/sim.test.js"
+    "test": "node tools/validate-content.mjs && node test/sim.test.js",
+    "build:content": "node tools/build-content.mjs",
+    "build:icons": "node tools/build-icons.mjs",
+    "search": "node tools/search.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",

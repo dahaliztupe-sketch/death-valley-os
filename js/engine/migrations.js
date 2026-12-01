@@ -1,0 +1,27 @@
+// ترقية ملفات الحفظ القديمة إلى المخطط الحالي. كل خطوة ترفع نسخة واحدة وتكون آمنة للتكرار.
+export const CURRENT_SCHEMA = 2;
+
+const STEPS = {
+  // 1 -> 2: نبرات القيادة، أعلام الأحداث، بيانات الأحداث المتكررة
+  1: (s) => {
+    s.stats = s.stats || { hired: 0, fired: 0 };
+    if (!s.stats.tones) s.stats.tones = {};
+    s.flags = s.flags || {};
+    s.booksCollected = s.booksCollected || [];
+    s.decisionsLog = s.decisionsLog || [];
+    return s;
+  },
+};
+
+export function migrateState(s) {
+  if (!s || typeof s !== 'object') return null;
+  let v = Number.isInteger(s.schemaVersion) ? s.schemaVersion : 1;
+  if (v > CURRENT_SCHEMA) return s; // حفظ من نسخة أحدث: لا نلمسه
+  while (v < CURRENT_SCHEMA) {
+    if (!STEPS[v]) return null;
+    s = STEPS[v](s);
+    v += 1;
+    s.schemaVersion = v;
+  }
+  return s;
+}

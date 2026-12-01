@@ -8,7 +8,13 @@
       "docs/**",
       "test/**",
       "README.md",
-      "package.json"
+      "package.json",
+      "tools/**",
+      "assets/brand/feature-graphic-*",
+      "assets/brand/splash-*",
+      "assets/store/**",
+      "CHANGELOG.md",
+      ".brand-tmp-*"
     ]
   }
 }

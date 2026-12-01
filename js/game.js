@@ -1,6 +1,7 @@
 // متحكم شاشة اللعب الرئيسية.
 
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
+import { restoreIfMissing } from './engine/storage.js';
 import { initAudio, sfx, startAmbient, setAmbientPhase } from './lib/sfx.js';
 import {
   newGame, loadGame, saveGame, pushSnapshot, getSnapshot, clearSave,
@@ -18,6 +19,7 @@ import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/eve
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES } from './data/reactions.js';
 import { bookById } from './data/books.js';
 import { renderScene } from './ui/scene.js';
+import { renderCodex } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderTasks } from './ui/tasksui.js';
 import { showPostmortem } from './ui/postmortem.js';
@@ -126,6 +128,7 @@ function renderCompany() {
       <p class="task-desc">آخر تحرك: ${r.lastMove}. نسخ منك: ${r.steals}.</p>`;
     host.appendChild(c);
   }
+  renderCodex(host, state);
 }
 
 function renderAll() {
@@ -346,6 +349,7 @@ function persistAndRender() { saveGame(state); renderAll(); }
 document.addEventListener('pointerdown', () => { initAudio(); startAmbient(); }, { once: true });
 
 document.addEventListener('DOMContentLoaded', async () => {
+  await restoreIfMissing();
   state = loadOrRedirect();
   if (!state) return;
 

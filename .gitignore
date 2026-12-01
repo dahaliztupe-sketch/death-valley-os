@@ -4,3 +4,6 @@ www/
 *.apk
 *.aab
 *.keystore
+.brand-tmp-*
+.DS_Store
+*.log
