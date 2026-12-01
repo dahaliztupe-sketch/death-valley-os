@@ -18,6 +18,10 @@ export const ARCS = [
   { id: 'family', kind: 'side', title: 'ضغط العائلة' },
   { id: 'mentor', kind: 'side', title: 'المرشد القديم' },
   { id: 'press', kind: 'side', title: 'الصحفي الفضولي' },
+  { id: 'buyer', kind: 'side', title: 'العرض أمام المشتري (مستوحى من سارا بليكلي)' },
+  { id: 'salvage', kind: 'side', title: 'ما تبقى بعد الدمار (مستوحى من سويتشيرو هوندا)' },
+  { id: 'license', kind: 'side', title: 'الترخيص المرفوض (مستوحى من ستريف ماسيوا)' },
+  { id: 'cereal', kind: 'side', title: 'الحرق على الحافة (مستوحى من مؤسسي إيربنب)' },
 ];
 
 export const STORY_EVENTS = [
@@ -344,7 +348,54 @@ export const STORY_EVENTS = [
       { label: 'اعتذر عن الرد حاليًا', result: 'كتب أنك «لم ترد قبل النشر». المقال أقصر وأبرد. الصمت قرار أيضًا وله عنوان.', apply: (s) => { finish(s, 'press'); return { reputation: -2 }; } },
     ],
   },
+
+  // ---------------- أحداث مستوحاة من رواد حقيقيين (انظر docs/SOURCES.md وjs/data/founders.js) ----------------
+  {
+    id: 'arc-buyer-1', arc: 'buyer', stage: 1, weight: 3, minMonth: 4, bookTag: 'marketing',
+    when: (s) => stage(s, 'buyer') === 0 && s.mrr < 6000,
+    headline: 'مشترٍ كبير يمنحك عشر دقائق فقط',
+    narrative: 'مسؤولة مشتريات في شركة كبيرة وافقت على لقاء قصير. الشرائح جاهزة، لكن المنتج نفسه أقوى منها. (مستوحى من واقعة موثقة: مؤسسة «سبانكس» أثبتت منتجها أمام مشترية في المكان نفسه.)',
+    choices: [
+      { label: 'اترك الشرائح وأرها المنتج يعمل أمامها', result: 'فتحت الجهاز وأريتها النتيجة مباشرة. لاحظت أنها تبتسم. طلبت تجربة صغيرة مدفوعة.', apply: (s) => { finish(s, 'buyer'); return { mrr: 350 + Math.round(s.mrr * 0.05), reputation: 1, mental: -1 }; } },
+      { label: 'قدم الشرائح كما أعددتها', result: 'عرض مرتب ومقبول، لا أكثر. قالت إنها ستعود إليك.', apply: (s) => { finish(s, 'buyer'); return { mrr: 80 }; } },
+      { label: 'أجّل اللقاء حتى يكتمل المنتج', result: 'أجّلت بأدب. الفرصة لا تنتظر كثيرًا.', apply: (s) => { finish(s, 'buyer'); return { reputation: -1 }; } },
+    ],
+  },
+  {
+    id: 'arc-salvage-1', arc: 'salvage', stage: 1, weight: 3, minMonth: 8, bookTag: 'crisis',
+    when: (s) => stage(s, 'salvage') === 0 && (s.techDebt >= 50 || s.pmf < 35),
+    headline: 'المنتج الحالي انهار تقريبًا',
+    narrative: 'الخط الرئيسي من منتجك صار عبئًا. منافس يعرض شراء مكوّنًا منه بسعر متواضع. (مستوحى من واقعة موثقة: بعد دمار مصنعيه باع هوندا ما تبقى لتويوتا وبدأ معهد أبحاث جديدًا.)',
+    choices: [
+      { label: 'بع المكوّن وابدأ من جديد بفريق أصغر', result: 'أخذت المبلغ وأعدت بناء اللب من الصفر. الدين التقني تراجع كثيرًا.', apply: (s) => { finish(s, 'salvage'); return { cash: 3500, techDebt: -25, mrr: -Math.round(s.mrr * 0.1), mental: -2 }; } },
+      { label: 'أبقِ كل شيء وأصلح ببطء', result: 'أصلحت ما استطعت. التقدم بطيء لكنك لم تخسر شيئًا.', apply: (s) => { finish(s, 'salvage'); return { techDebt: -8, mental: -2 }; } },
+      { label: 'استدعِ شريكًا ماليًا لإدارة الحسابات وتفرغ للمنتج', result: 'وجدت صديقًا لديه خبرة مالية يعمل معك بأجر رمزي. الأرقام أوضح والمنتج أسرع.', apply: (s) => { finish(s, 'salvage'); return { cash: -600, techDebt: -12, mental: 1 }; } },
+    ],
+  },
+  {
+    id: 'arc-license-1', arc: 'license', stage: 1, weight: 3, minMonth: 7, needsMrr: 800, bookTag: 'crisis',
+    when: (s) => stage(s, 'license') === 0,
+    headline: 'جهة تنظيمية ترفض ترخيصك',
+    narrative: 'رفضت جهة رسمية طلبك دون سبب واضح. المنافسون الكبار مرخصون. (مستوحى من واقعة موثقة: ستريف ماسيوا حارب رفض ترخيص إيكونت في المحاكم نحو خمس سنوات.)',
+    choices: [
+      { label: 'استأنف قانونيًا وتحمل المدة والتكلفة', result: 'استعنت بمحامٍ واستأنفت. الإجراءات مرهقة، لكن سمعتك عند من يتابع القضية ارتفعت.', apply: (s) => { finish(s, 'license'); return { cash: -1800, mental: -3, reputation: 3 }; } },
+      { label: 'غيّر النموذج لتتفادى الترخيص', result: 'أعدت تصميم الخدمة لتقع خارج النطاق. خسرت جزءًا من الإيراد لكنك تحركت.', apply: (s) => { finish(s, 'license'); return { mrr: -Math.round(s.mrr * 0.12), pmf: -3 }; } },
+      { label: 'تخلَّ عن السوق المنظم', result: 'قررت أن المعركة ليست معركتك الآن. الهدوء ثمنه فرصة.', apply: (s) => { finish(s, 'license'); return { mental: 1, reputation: -1, mrr: -Math.round(s.mrr * 0.05) }; } },
+    ],
+  },
+  {
+    id: 'arc-cereal-1', arc: 'cereal', stage: 1, weight: 4, minMonth: 4, bookTag: 'runway',
+    when: (s) => stage(s, 'cereal') === 0 && s.cash < 9000,
+    headline: 'الحرق أسرع من المال',
+    narrative: 'الأشهر القادمة تبدو قصيرة. لديك شيء فريد تستطيع بيعه خارج منتجك. (مستوحى من واقعة موثقة: مؤسسو إيربنب جمعوا نحو 30 ألف دولار ببيع حبوب إفطار حملت اسمي مرشحين انتخابيين.)',
+    choices: [
+      { label: 'ابتكر منتجًا جانبيًا صغيرًا واجعله حملة', result: 'أطلقت حملة صغيرة طريفة. تحدث عنك أناس، وجاء مال معقول.', apply: (s) => { finish(s, 'cereal'); return { cash: 2600, reputation: 1, mental: -2 }; } },
+      { label: 'اخفض النفقات فقط', result: 'قصصت كل ما يمكن قصه. الراحة صغيرة، والحرق خف.', apply: (s) => { finish(s, 'cereal'); s.flags.costCut = 1; return { mental: -1 }; } },
+      { label: 'انتظر الله: لا تفعل شيئًا', result: 'مر الشهر. المشكلة كما هي.', apply: (s) => { finish(s, 'cereal'); return { mental: -1 }; } },
+    ],
+  },
 ];
+
 
 export function arcStatus(state) {
   return ARCS.map(a => ({ ...a, stage: state.flags[`arc:${a.id}`] || 0 }));

@@ -481,3 +481,5 @@
 .sk-link { width: 2px; height: 14px; margin: 0 auto; background: #2a4a3c; }
 .sk-detail { margin-top: 12px; padding: 10px; border: 1px solid #1f3a30; border-radius: 10px; background: #08110e; display: flex; flex-direction: column; gap: 4px; }
 .sk-svg { vertical-align: middle; }
+.founder p { margin: 6px 0; line-height: 1.7; }
+.founder a { color: #5fd38d; }

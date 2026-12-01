@@ -1,5 +1,6 @@
 // تبويب المهارات والمتجر: مهاراتك وندرتها، شجرة الشراء بحسب المستوى، وأدوات.
 import { qs, el, fmtMoney } from '../lib/dom.js';
+import { HQS, hqIndex, canBuyHq, buyHq } from '../data/hq.js';
 import { SKILLS, TOOLS, TIERS, MAX_SKILLS, skillById, ensureProg, levelOf, xpForLevel, canBuy, buy, activeFx } from '../data/skills.js';
 
 const FX_LABELS = { burnCut: 'تخفيض الحرق', mentalRegen: 'نفسية/شهر', healthRegen: 'صحة/شهر', pmfDrift: 'ملاءمة/شهر', debtDrift: 'دين تقني/شهر', loyaltyDrift: 'ولاء/شهر', soften: 'تخفيف خسائر الأزمات' };
@@ -33,6 +34,24 @@ export function renderSkills(state, onChange) {
     <div class="sk-sub">السيولة ${fmtMoney(state.cash)} • مهارات ${p.skills.length}/${MAX_SKILLS}</div>
     <div class="sk-bar"><i style="width:${Math.min(100, (p.xp - xpForLevel(lv)) / (next - xpForLevel(lv)) * 100)}%"></i></div>`;
   host.appendChild(head);
+
+
+  const hqp = el('div', 'panel');
+  hqp.appendChild(el('h3', '', 'مقر القيادة'));
+  const cur = hqIndex(state);
+  HQS.forEach((h, i) => {
+    const c = canBuyHq(state, h.id);
+    const row = el('div', 'sk-row');
+    row.innerHTML = `<b>${iconSvg(h.name, i <= cur ? '#5fd38d' : '#9aa7a0', 22)} ${h.name}</b>${i === cur ? ' <span class="sk-sub">(مقرك الآن)</span>' : ''}<div class="sk-sub">${h.desc}</div>`;
+    if (i > cur) {
+      const b = el('button', 'btn-3d sk-buy', c.ok ? `اشترِ ${fmtMoney(c.price)}` : `${c.why} (${fmtMoney(h.price)})`);
+      b.disabled = !c.ok;
+      b.addEventListener('click', () => { const r = buyHq(state, h.id); if (r.ok) onChange(`انتقلت إلى «${h.name}» مقابل ${fmtMoney(r.price)}.`); });
+      row.appendChild(b);
+    }
+    hqp.appendChild(row);
+  });
+  host.appendChild(hqp);
 
   const mine = el('div', 'panel');
   mine.appendChild(el('h3', '', 'مهاراتك'));

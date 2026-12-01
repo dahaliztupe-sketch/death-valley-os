@@ -1,5 +1,6 @@
 // حسم الشهر: اقتصاد، فريق، مهام، منافسون، فوضى، ونهايات.
 
+import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
 import { computeBurn, computeValuation, avgLoyalty } from './state.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { genCandidate, traitById } from '../data/employees.js';
@@ -92,6 +93,7 @@ export function endMonth(state, rng) {
   log.push(`الحرق: $${burn.toLocaleString('en-US')} | الإيراد: $${state.mrr.toLocaleString('en-US')} | السيولة الآن: $${Math.round(state.cash).toLocaleString('en-US')}.`);
 
   monthlyPassives(state, burn);
+  { const hf = hqMonthlyFx(state); if (Object.keys(hf).length) applyDeltas(state, hf); }
   addXp(state, 25);
 
   // 3) انجراف المؤشرات الطبيعي
@@ -177,7 +179,7 @@ export function endMonth(state, rng) {
   const valuation = computeValuation(state);
   state.highestValuation = Math.max(state.highestValuation, valuation);
   const prevStage = state.stage;
-  state.stage = valuation >= 2_000_000 ? 'tower' : valuation >= 100_000 ? 'cowork' : 'garage';
+  state.stage = applyHqStage(state, valuation >= 2_000_000 ? 'tower' : valuation >= 100_000 ? 'cowork' : 'garage');
   if (state.stage !== prevStage) {
     const names = { garage: 'المرآب', cowork: 'مساحة العمل المشتركة', tower: 'برج المقر الرئيسي' };
     log.push(`انتقلت الشركة إلى: ${names[state.stage]}.`);

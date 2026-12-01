@@ -1,5 +1,7 @@
 // أرشيف الوادي: بحث في الأزمات التي واجهتها والكتب التي جمعتها. غير المكتشف يظهر مقفلًا بلا حرق للمفاجآت.
 import { el } from '../lib/dom.js';
+import { FOUNDERS } from '../data/founders.js';
+import { ensureProg, levelOf, addXp } from '../data/skills.js';
 import { searchIndex } from '../lib/search.js';
 
 let content = null;
@@ -8,6 +10,26 @@ function load() {
   if (content) return Promise.resolve(content);
   if (!loading) loading = fetch('content/content.json').then(r => r.json()).then(c => (content = c)).catch(() => null);
   return loading;
+}
+
+
+export function renderFounders(host, state, onChange) {
+  const p = ensureProg(state); p.studied = p.studied || [];
+  const lv = levelOf(p.xp);
+  host.appendChild(el('h2', 'section-title', 'عشرة من الرواد'));
+  const note = el('div', 'panel');
+  note.innerHTML = '<div class="sk-sub">قصص مستوحاة من وقائع علنية موثقة، وليست ادعاءات عن حياتهم الخاصة. الروابط في docs/SOURCES.md. ما قالوه عن أنفسهم موسوم «يقول». كل بطاقة تُفتح بمستوى معين، ودراسة القصة تمنحك 25 خبرة مرة واحدة.</div>';
+  host.appendChild(note);
+  for (const f of FOUNDERS) {
+    const c = el('div', 'panel founder');
+    if (lv < f.unlock) { c.innerHTML = `<b>🔒 مقفل</b> <span class="sk-sub">يُفتح عند المستوى ${f.unlock}</span>`; host.appendChild(c); continue; }
+    c.innerHTML = `<div><b>${f.name}</b> <span class="sk-sub">${f.where}</span></div><div class="sk-sub">${f.why}</div><p class="task-desc">${f.facts}</p><p class="task-desc"><b>غير مؤكد:</b> ${f.uncertain}</p><p class="task-desc"><b>الدرس في اللعبة:</b> ${f.lesson}</p><a class="sk-sub" href="${f.src}" target="_blank" rel="noopener">المصدر</a>`;
+    const done = p.studied.includes(f.id);
+    const b = el('button', 'btn-3d sk-buy', done ? 'درست القصة' : 'ادرس القصة (+25 خبرة)');
+    b.disabled = done;
+    b.addEventListener('click', () => { p.studied.push(f.id); addXp(state, 25); if (onChange) onChange(`درست قصة ${f.name}: +25 خبرة.`); });
+    c.appendChild(b); host.appendChild(c);
+  }
 }
 
 export function renderCodex(host, state) {

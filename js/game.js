@@ -19,7 +19,7 @@ import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/eve
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES } from './data/reactions.js';
 import { bookById } from './data/books.js';
 import { renderScene } from './ui/scene.js';
-import { renderCodex } from './ui/codex.js';
+import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderTasks } from './ui/tasksui.js';
 import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt } from './engine/cloudsync.js';
@@ -134,6 +134,7 @@ function renderCompany() {
     host.appendChild(c);
   }
   renderCodex(host, state);
+  renderFounders(host, state, (msg) => { saveGame(state); printInstant(msg, 'term-sys'); renderAll(); });
 }
 
 function renderCloudPanel() {
