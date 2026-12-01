@@ -10,6 +10,7 @@ export function showPostmortem(state, report, handlers) {
   host.innerHTML = '';
 
   const card = el('div', 'pm-card');
+  card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'تقرير تشريح الشركة');
   card.innerHTML = `
     <div class="pm-tag">POST-MORTEM // LEGACY REPORT</div>
     <h1 class="pm-title">${report.endingTitle}</h1>

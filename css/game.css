@@ -491,3 +491,7 @@
 }
 
 .pm-clip { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: .8rem; opacity: .9; }
+
+/* وصول: حلقة تركيز واضحة لكل عنصر تفاعلي، وتصغير الحركة */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
