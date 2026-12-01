@@ -412,7 +412,7 @@ export const STORY_EVENTS = [
     ],
   },
   {
-    id: 'arc-home-1', arc: 'home', stage: 1, weight: 4, minMonth: 4,
+    id: 'arc-home-1', arc: 'home', stage: 1, weight: 8, minMonth: 4,
     when: (s) => stage(s, 'home') === 0,
     headline: 'البيت يسأل: إلى أين يتجه المال؟',
     narrative: 'تعود متأخرًا للمرة الثالثة هذا الأسبوع. في البيت من يقدّر جهدك، وفيه من يسأل بهدوء عن الاستقرار. السؤال ليس اتهامًا بل قلق.',
@@ -423,7 +423,7 @@ export const STORY_EVENTS = [
     ],
   },
   {
-    id: 'arc-home-2', arc: 'home', stage: 2, weight: 4, minMonth: 7, headline: 'المال والبيت يتقاطعان',
+    id: 'arc-home-2', arc: 'home', stage: 2, weight: 8, minMonth: 7, headline: 'المال والبيت يتقاطعان',
     when: (s) => ready(s, 'home', 1, 2),
     buildChoices(s) {
       const p = path(s, 'home');
@@ -435,7 +435,7 @@ export const STORY_EVENTS = [
     },
   },
   {
-    id: 'arc-home-3', arc: 'home', stage: 3, weight: 4, minMonth: 10,
+    id: 'arc-home-3', arc: 'home', stage: 3, weight: 8, minMonth: 10,
     when: (s) => ready(s, 'home', 2, 3),
     headline: 'الصحة تطلب فاتورتها',
     narrative: 'شهور من السهر والوجبات العشوائية. جسدك يرسل إنذارًا لا يشبه الأعطال التي تعرفها. هذه مشكلة لا تُؤجل.',

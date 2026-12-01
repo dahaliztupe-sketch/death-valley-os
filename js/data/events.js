@@ -510,7 +510,7 @@ export function rollChaos(state, rng) {
   // حلقات القصص أولًا: لو حلقة جاهزة فاحتمال ظهورها 40% كل شهر
   const storyPool = STORY_EVENTS.filter(e => eligible(state, e));
   let picked = null;
-  if (storyPool.length && rng.chance(0.4)) picked = weightedPick(storyPool, state, rng);
+  if (storyPool.length && rng.chance(0.5)) picked = weightedPick(storyPool, state, rng);
   if (!picked) {
     const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);
     if (!rng.chance(baseChance)) return null;

@@ -3,8 +3,8 @@ import { ensureProg, levelOf } from './skills.js';
 export const HQS = [
   { id: 'garage', name: 'المرآب', stage: 'garage', price: 0, minLevel: 1, fx: {}, desc: 'بدايتك. رخيص، لكن بلا أي راحة.' },
   { id: 'cowork', name: 'مساحة عمل مشتركة', stage: 'cowork', price: 5000, minLevel: 3, fx: { mental: 1, morale: 0.5 }, desc: 'إيجار أعلى ومعيشة أغلى، مقابل هدوء أكبر وفريق أسعد.' },
-  { id: 'office', name: 'مكتب خاص', stage: 'office', price: 18000, minLevel: 5, fx: { mental: 1, morale: 1 }, desc: 'طابق بمكاتب للفريق وغرفة اجتماعات. إيجار أعلى بوضوح.' },
-  { id: 'tower', name: 'برج المقر الرئيسي', stage: 'tower', price: 60000, minLevel: 7, fx: { mental: 1, morale: 1, reputation: 1 }, desc: 'سمعة وولاء، لكن إيجاره يلتهم الشركات الصغيرة. لا تشتريه قبل أوانه.' },
+  { id: 'office', name: 'مكتب خاص', stage: 'office', price: 18000, minLevel: 4, fx: { mental: 1, morale: 1 }, desc: 'طابق بمكاتب للفريق وغرفة اجتماعات. إيجار أعلى بوضوح.' },
+  { id: 'tower', name: 'برج المقر الرئيسي', stage: 'tower', price: 60000, minLevel: 6, fx: { mental: 1, morale: 1, reputation: 1 }, desc: 'سمعة وولاء، لكن إيجاره يلتهم الشركات الصغيرة. لا تشتريه قبل أوانه.' },
 ];
 export const hqIndex = (state) => Math.max(0, HQS.findIndex(h => h.id === (ensureProg(state).hq || 'garage')));
 export function canBuyHq(state, id) {
