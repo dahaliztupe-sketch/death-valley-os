@@ -1,0 +1,98 @@
+// مشهد المكتب الخاص ثلاثي الأبعاد: إجرائي بالكامل (بلا ملفات نماذج)، يسقط للـSVG عند أي فشل.
+let THREE = null, renderer = null, scene = null, camera = null, raf = 0, t0 = 0, screens = [], disposed = false, onRes = null;
+
+function canvasTex(w, h, paint) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function cityTex() {
+  return canvasTex(1024, 512, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#04070d'); gr.addColorStop(1, '#10202e'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 38; i++) {
+      const bw = 40 + rnd() * 70, bh = 120 + rnd() * 260, bx = i * 28 - 20;
+      g.fillStyle = '#081019'; g.fillRect(bx, h - bh, bw, bh);
+      for (let y = h - bh + 8; y < h - 8; y += 12) for (let x = bx + 6; x < bx + bw - 6; x += 10) {
+        if (rnd() > 0.55) { g.fillStyle = rnd() > 0.8 ? '#46ffbe' : rnd() > 0.5 ? '#ffd9a0' : '#4fc3ff'; g.globalAlpha = 0.5 + rnd() * 0.4; g.fillRect(x, y, 4, 6); g.globalAlpha = 1; }
+      }
+    }
+  });
+}
+function dashTex(seed) {
+  return canvasTex(256, 160, (g, w, h) => {
+    g.fillStyle = '#06110e'; g.fillRect(0, 0, w, h); g.strokeStyle = '#46ffbe'; g.lineWidth = 2; g.beginPath();
+    let y = h * 0.7; g.moveTo(8, y);
+    for (let x = 8; x < w - 8; x += 14) { y = Math.max(20, Math.min(h - 20, y + Math.sin(x * 0.13 + seed) * 10 - 4)); g.lineTo(x, y); }
+    g.stroke(); g.fillStyle = '#46ffbe'; g.globalAlpha = 0.35;
+    for (let i = 0; i < 6; i++) g.fillRect(14 + i * 38, h - 16 - ((i * 37 + seed * 9) % 40), 22, 12 + ((i * 37 + seed * 9) % 40)); g.globalAlpha = 1;
+  });
+}
+const mat = (c, r = 0.8, m = 0.1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+
+function build() {
+  const root = new THREE.Group();
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat(0x1a2733, 0.5, 0.2)); floor.rotation.x = -Math.PI / 2; root.add(floor);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.2), new THREE.MeshBasicMaterial({ map: cityTex() })); back.position.set(0, 2.1, -4.6); root.add(back);
+  const frame = mat(0x1b2733, 0.5, 0.6);
+  for (let i = -3; i <= 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 4.2, 0.08), frame); m.position.set(i * 2, 2.1, -4.55); root.add(m); }
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat(0x0a0f14, 0.9)); ceil.rotation.x = Math.PI / 2; ceil.position.y = 4.2; root.add(ceil);
+  for (let i = -2; i <= 2; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 6), new THREE.MeshBasicMaterial({ color: 0xcfe9ff })); s.position.set(i * 2.2, 4.15, -1); root.add(s); const l = new THREE.PointLight(0x9fd0ff, 2.2, 9); l.position.set(i * 2.2, 3.8, -1); root.add(l); }
+  // مكاتب وشاشات
+  const deskM = mat(0x3a4c5e, 0.5, 0.2), legM = mat(0x0b0f14, 0.5, 0.7), chairM = mat(0x24313d, 0.8, 0.1);
+  let k = 0;
+  for (const row of [-1.6, 0.6]) for (const x of [-4, -1.5, 1.5, 4]) {
+    const d = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.07, 0.9), deskM); d.position.set(x, 0.76, row - 1); root.add(d);
+    for (const lx of [-0.85, 0.85]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.76, 0.8), legM); lg.position.set(x + lx, 0.38, row - 1); root.add(lg); }
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.45), new THREE.MeshBasicMaterial({ map: dashTex(k++) })); scr.position.set(x, 1.12, row - 1.3); root.add(scr); screens.push(scr);
+    const bz = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.49, 0.03), legM); bz.position.set(x, 1.12, row - 1.32); root.add(bz);
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.5), chairM); ch.position.set(x, 0.5, row - 0.2); root.add(ch);
+    const bk = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.07), chairM); bk.position.set(x, 0.85, row + 0.04); root.add(bk);
+    const lamp = new THREE.PointLight(0x46ffbe, 0.9, 3); lamp.position.set(x, 1.1, row - 1.0); root.add(lamp);
+  }
+  // نباتات
+  for (const x of [-6, 6]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.4, 12), mat(0x1a1410)); p.position.set(x, 0.2, -3.5); root.add(p); const l = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), mat(0x0e3a22, 0.9)); l.position.set(x, 0.85, -3.5); root.add(l); }
+  // حاجز زجاجي لغرفة اجتماعات
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.4, 3), new THREE.MeshStandardMaterial({ color: 0x6fb3ff, transparent: true, opacity: 0.14, roughness: 0.05, metalness: 0.6 })); glass.position.set(6, 1.2, -1.5); root.add(glass);
+  return root;
+}
+
+export async function initOffice(host, opts = {}) {
+  if (renderer) return true;
+  try { THREE = await import('three'); } catch { return false; }
+  try {
+    disposed = false; screens = [];
+    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
+    renderer.setPixelRatio(1);
+    renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
+    renderer.setClearColor(0x04070d);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+    host.appendChild(renderer.domElement);
+    scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x060b12, 0.02);
+    scene.add(new THREE.AmbientLight(0x9ab4d6, 2.2)); scene.add(build());
+    camera = new THREE.PerspectiveCamera(50, (host.clientWidth || window.innerWidth) / (host.clientHeight || window.innerHeight), 0.1, 40);
+    const portrait = (host.clientWidth || window.innerWidth) < (host.clientHeight || window.innerHeight); camera.fov = portrait ? 78 : 50; camera.updateProjectionMatrix(); camera.position.set(0, portrait ? 2.6 : 1.9, portrait ? 6.5 : 4.2); camera.lookAt(0, 1.1, -2);
+    onRes = () => { if (!renderer) return; camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); };
+    window.addEventListener('resize', onRes);
+    t0 = performance.now();
+    let frames = 0, tStart = performance.now(), low = 0;
+    const loop = (t) => {
+      if (disposed) return;
+      const s = (t - t0) / 1000;
+      camera.position.x = Math.sin(s * 0.15) * 0.5; camera.lookAt(0, 1.1, -2);
+      renderer.render(scene, camera);
+      frames++;
+      if (!opts.noWatchdog && t - tStart > 3000) { if (frames / ((t - tStart) / 1000) < 12) low++; else low = 0; frames = 0; tStart = t; if (low >= 2 && opts.onLowFps) opts.onLowFps(); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    window.__dbgOffice = scene;
+    return true;
+  } catch { disposeOffice(); return false; }
+}
+
+export function disposeOffice() {
+  disposed = true; cancelAnimationFrame(raf);
+  if (onRes) { window.removeEventListener('resize', onRes); onRes = null; }
+  if (renderer) { try { renderer.dispose(); renderer.domElement.remove(); } catch { /* تجاهل */ } renderer = null; }
+  scene = null; camera = null; screens = [];
+}

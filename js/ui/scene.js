@@ -3,6 +3,7 @@
 // المرحلتان التاليتان: SVG إجرائي مؤقت حتى تُبنى نسخهما ثلاثية الأبعاد.
 
 import { qs, fmtMoney } from '../lib/dom.js';
+import { initOffice, disposeOffice } from './../scene3d-office.js';
 import { initScene3D, updateScene3D, disposeScene3D } from '../scene3d.js';
 
 const SCENES = {
@@ -153,6 +154,18 @@ export function renderScene(state) {
     return;
   }
 
+  if (state.stage === 'office') {
+    if (host.dataset.stage !== 'office' && host.dataset.stage !== 'office-pending') {
+      disposeScene3D();
+      host.dataset.stage = 'office-pending'; host.innerHTML = ''; host.style.transform = '';
+      const svgFallback = () => { disposeOffice(); sceneMode = 'fallback'; host.dataset.stage = 'office'; host.innerHTML = SCENES.office; };
+      if (isLowEnd()) { svgFallback(); return; }
+      initOffice(host, { onLowFps: svgFallback, noWatchdog: force3dOn() }).then(ok => { if (ok) { sceneMode = 'office3d'; host.dataset.stage = 'office'; } else svgFallback(); });
+    }
+    return;
+  }
+  if (host.dataset.stage === 'office') disposeOffice();
+
   // المراحل اللاحقة: SVG مؤقت
   if (host.dataset.stage !== state.stage) {
     disposeScene3D();
@@ -162,7 +175,7 @@ export function renderScene(state) {
     if (!parallaxBound) {
       parallaxBound = true;
       window.addEventListener('mousemove', e => {
-        if (sceneMode === '3d') return;
+        if (sceneMode === '3d' || sceneMode === 'office3d') return;
         const dx = (e.clientX / window.innerWidth - 0.5) * 14;
         const dy = (e.clientY / window.innerHeight - 0.5) * 8;
         host.style.transform = `translate(${dx}px, ${dy}px)`;
