@@ -11,7 +11,11 @@ export function initAudio() {
   } catch { ctx = null; }
 }
 
-export function toggleAudio() { enabled = !enabled; return enabled; }
+export function toggleAudio() {
+  enabled = !enabled;
+  if (!enabled) stopAmbient(); else startAmbient();
+  return enabled;
+}
 
 function env(node, t0, a, peak, d, end = 0.0001) {
   node.gain.setValueAtTime(0.0001, t0);
@@ -48,6 +52,41 @@ function noise(t0, dur, peak = 0.12, filterFreq = 2000) {
 }
 
 function ready() { return ctx && enabled && ctx.state !== 'suspended'; }
+
+// أجواء صوتية: رياح وادي مولّدة إجرائيًا (ضوضاء مصفاة + تموّج بطيء) — بلا ملفات ولا تراخيص.
+let ambient = null;
+export function startAmbient() {
+  if (!ctx || ambient) return;
+  const len = ctx.sampleRate * 4;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { // ضوضاء بنية: أهدأ وأخفت من الضوضاء البيضاء
+    const white = Math.random() * 2 - 1;
+    last = (last + 0.02 * white) / 1.02;
+    data[i] = last * 3.5;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf; src.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass'; filter.frequency.value = 320; filter.Q.value = 0.4;
+  const g = ctx.createGain();
+  g.gain.value = 0.035;
+  // تموّج بطيء يحاكي هبّات الريح
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 0.07;
+  const lfoGain = ctx.createGain();
+  lfoGain.gain.value = 0.02;
+  lfo.connect(lfoGain).connect(g.gain);
+  src.connect(filter).connect(g).connect(ctx.destination);
+  src.start(); lfo.start();
+  ambient = { src, lfo, gain: g };
+}
+export function stopAmbient() {
+  if (!ambient) return;
+  try { ambient.src.stop(); ambient.lfo.stop(); } catch {}
+  ambient = null;
+}
 
 export const sfx = {
   click() { if (!ready()) return; const t = ctx.currentTime; osc('square', 2400, t, 0.03, 0.08); osc('square', 900, t + 0.02, 0.04, 0.06); },

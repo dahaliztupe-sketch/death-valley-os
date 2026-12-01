@@ -1,7 +1,7 @@
 // متحكم شاشة اللعب الرئيسية.
 
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
-import { initAudio, sfx } from './lib/sfx.js';
+import { initAudio, sfx, startAmbient } from './lib/sfx.js';
 import {
   newGame, loadGame, saveGame, pushSnapshot, getSnapshot, clearSave,
   rngFor, syncRng, computeValuation, computeBurn, computeRunway, avgLoyalty,
@@ -229,12 +229,12 @@ async function pickCrisisChoice(idx) {
 
 async function handleDecision(text) {
   if (state.gameOver) return;
-  // أزمة معلقة: الرقم 1 أو 2 يحسمها قبل أي قرار شهري جديد
+  // أزمة معلقة: رقم الخيار يحسمها قبل أي قرار شهري جديد
   if (state.pendingCrisis) {
     const t = text.trim();
-    if (t === '1' || t === '١') { pickCrisisChoice(0); return; }
-    if (t === '2' || t === '٢') { pickCrisisChoice(1); return; }
-    printInstant('الأزمة تنتظر ردك أولًا: اكتب 1 أو 2 أو اضغط أحد الزرين.', 'term-delta');
+    const keys = { '1': 0, '١': 0, '2': 1, '٢': 1, '3': 2, '٣': 2 };
+    if (t in keys && state.pendingCrisis.choices[keys[t]]) { pickCrisisChoice(keys[t]); return; }
+    printInstant(`الأزمة تنتظر ردك أولًا: اكتب رقم الخيار (1-${state.pendingCrisis.choices.length}) أو اضغط أحد الأزرار.`, 'term-delta');
     return;
   }
   printInstant(`> ${text}`, 'term-user');
@@ -342,7 +342,7 @@ async function handleDecision(text) {
 
 function persistAndRender() { saveGame(state); renderAll(); }
 
-document.addEventListener('pointerdown', initAudio, { once: true });
+document.addEventListener('pointerdown', () => { initAudio(); startAmbient(); }, { once: true });
 
 document.addEventListener('DOMContentLoaded', async () => {
   state = loadOrRedirect();

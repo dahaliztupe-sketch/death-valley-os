@@ -60,16 +60,18 @@ export const INTENT_TONES = {
 // نبرة خيارات الأزمات: crisisId -> [tone1, tone2]
 export const CRISIS_CHOICE_TONES = {
   'currency-crash': ['bold', 'honor'],
-  'funding-winter': ['cautious', 'bold'],
+  'funding-winter': ['cautious', 'bold', 'smart'],
   'oss-competitor': ['smart', 'bold'],
-  'server-outage': ['honor', 'cheap'],
+  'server-outage': ['honor', 'cheap', 'cautious'],
   'viral-luck': ['bold', 'cautious'],
   'new-taxes': ['honor', 'cheap'],
-  'poach-attempt': ['honor', 'smart'],
+  'poach-attempt': ['honor', 'smart', 'honor'],
   'internet-shutdown': ['cautious', 'cheap'],
   'data-leak-scare': ['honor', 'smart'],
   'karma': ['honor', 'harsh'],
   'buyout-offer': ['smart', 'bold'],
+  'final-storm': ['cautious', 'bold', 'smart'],
+  'legacy-question': ['smart', 'honor'],
 };
 
 // ذاكرة النبرات: لو نفس النبرة اتكررت 3 مرات، الفريق يبدأ يبني صورة عنك

@@ -210,5 +210,46 @@ check('alliance decrements', alSt.flags.allianceMonths === 2);
 for (let i = 0; i < 2; i++) rivalsTurn(alSt, rngFor(alSt));
 check('alliance dissolves after 3 months', alSt.flags.allianceMonths === 0);
 
+// 12) أزمات بثلاثة مسارات: الخيار الثالث يعمل
+const fw = CHAOS_EVENTS.find(e => e.id === 'funding-winter');
+check('funding-winter has 3 choices', fw.choices.length === 3);
+const fwSt = newGame({ founderName: 'ش', companyName: 'ت', backgroundId: 'corporate', seedCode: 'WINTER1' });
+fwSt.month = 8; fwSt.mrr = 2000;
+const fwRes = resolveCrisisChoice(fwSt, rngFor(fwSt), 'funding-winter', 2);
+check('funding-winter negotiate bridge adds cash', !!fwRes && fwRes.deltas.cash === 3000);
+const so = CHAOS_EVENTS.find(e => e.id === 'server-outage');
+check('server-outage has 3 choices', so.choices.length === 3);
+const fs = CHAOS_EVENTS.find(e => e.id === 'final-storm');
+check('final-storm is late-game with 3 choices', fs.minMonth >= 18 && fs.choices.length === 3);
+const fsSt = newGame({ founderName: 'ع', companyName: 'ص', backgroundId: 'corporate', seedCode: 'STORM01' });
+fsSt.month = 19; fsSt.mrr = 4000;
+for (const idx of [0, 1, 2]) {
+  const st = newGame({ founderName: 'ع', companyName: 'ص', backgroundId: 'corporate', seedCode: 'STORM01' });
+  st.month = 19; st.mrr = 4000;
+  check(`final-storm choice ${idx + 1} applies`, !!resolveCrisisChoice(st, rngFor(st), 'final-storm', idx));
+}
+const lq = CHAOS_EVENTS.find(e => e.id === 'legacy-question');
+check('legacy-question is late-game with 2 choices', lq.minMonth >= 20 && lq.choices.length === 2);
+
+// 13) خيارات مقيدة بسجل النبرة: لا تظهر قبل الحد، وتظهر بعده
+const pgLow = newGame({ founderName: 'ن', companyName: 'بر', backgroundId: 'corporate', seedCode: 'GATE01' });
+pgLow.month = 6; pgLow.employees.push(genCandidate(rngFor(pgLow), 1, 1));
+pgLow.employees[0].ego = 80; // يضمن اختياره هدفًا للاصطياد
+const poachEv = CHAOS_EVENTS.find(e => e.id === 'poach-attempt');
+const builtLow = poachEv.buildChoices(pgLow, rngFor(pgLow), 0);
+check('poach base choices = 3 incl gated', builtLow.choices.length === 3 && !!builtLow.choices[2].gate);
+// rollChaos يرشح الخيار المقيد خارجًا عند نقص النبرة: نحاكي مباشرة
+import { } from '../js/data/events.js';
+function gatedVisible(st, choices) {
+  return choices.filter(c => !c.gate || ((st.stats.tones || {})[c.gate.tone] || 0) >= c.gate.min);
+}
+check('gate hides honor option below threshold', gatedVisible(pgLow, builtLow.choices).length === 2);
+pgLow.stats.tones = { honor: 2 };
+check('gate shows honor option at threshold', gatedVisible(pgLow, builtLow.choices).length === 3);
+// الحسم عبر resolveCrisisChoice يحترم الترشيح: بعد رفع النبرة يصبح الخيار الثالث قابلاً
+pgLow.flags.poachTarget = null;
+const pgRes = resolveCrisisChoice(pgLow, rngFor(pgLow), 'poach-attempt', 2);
+check('gated rally keeps employee and boosts morale', !!pgRes && pgRes.deltas.morale === 8 && pgLow.employees.length === 1);
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

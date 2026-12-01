@@ -47,6 +47,11 @@ export const CHAOS_EVENTS = [
         result: 'قررت أن أخبار السوق لا تغير خطتك. ربما تكون محقًا، وربما تكون عنيدًا. الفريق أُعجب بثباتك، لكن الشتاء لا يقرأ خططك.',
         apply: (state) => { state.flags.fundingWinter = 3; return { mental: 3, reputation: -2 }; },
       },
+      {
+        label: 'فاوض مستثمرًا صديقًا على جسر تمويلي',
+        result: 'اتصلت بمن يعرفك من المستثمرين قبل أن تحتاجهم رسميًا. جسر صغير بشروط مقبولة وُقّع في أسبوع، لأنك طلبته من موقع خطة لا من موقع ذعر. الجسور تُبنى قبل الفيضان.',
+        apply: (state) => { state.flags.fundingWinter = 3; return { cash: 3000, reputation: 2, mental: -2 }; },
+      },
     ],
   },
   {
@@ -80,6 +85,11 @@ export const CHAOS_EVENTS = [
         label: 'بيان تقني يشرح أن الخطأ ليس خطأك',
         result: 'نشرت تحليلًا دقيقًا يثبت براءتك. كان صحيحًا مئة بالمئة، وقرأه العملاء كمراوغة مئة بالمئة. في العلاقة مع العميل، أن تكون على حق أرخص شيء تملكه.',
         apply: (state) => ({ reputation: -4, pmf: -2, mrr: -Math.round(state.mrr * 0.07) }),
+      },
+      {
+        label: 'أجّل الرد: صمت مهني حتى تتضح الأضرار',
+        result: 'صمتّ يومًا كاملًا وركّزت على الإصلاح لا البيانات. بعض العملاء احترم الهدوء، وبعضهم قرأه تجاهلًا. الرد المتأخر المدروس أفضل من السريع المتسرّع، لكنه ليس مجانيًا.',
+        apply: (state) => ({ reputation: -2, pmf: -1, mrr: -Math.round(state.mrr * 0.05), mental: 2 }),
       },
     ],
     variants: [
@@ -202,6 +212,17 @@ export const CHAOS_EVENTS = [
               return { reputation: 4, morale: -3 };
             },
           },
+          {
+            label: 'نادِ الفريق لوقفة: «من يريد البناء يبقى»',
+            gate: { tone: 'honor', min: 2 },
+            result: `جمعت الفريق وقلتها بلا خطاب معد: «العروض ستأتي دائمًا، من يريد أن يبني شيئًا يفتخر به يبقى». بقي ${t.name}، ليس بسبب مال، بل لأن سجلّك معهم سبق كلمتك.`,
+            apply: (state2) => {
+              const emp = state2.employees.find(e => e.id === state2.flags.poachTarget);
+              state2.flags.poachTarget = null;
+              if (emp) emp.loyalty = Math.min(100, emp.loyalty + 25);
+              return { morale: 8 };
+            },
+          },
         ],
       };
     },
@@ -316,6 +337,46 @@ export const CHAOS_EVENTS = [
     },
   },
   {
+    id: 'final-storm', weight: 3, minMonth: 18, bookTag: 'crisis',
+    headline: 'العاصفة الأخيرة: السوق كله يهتز قبل خط النهاية',
+    narrative: 'على بعد أشهر من سنتك الثانية، اجتمع عليك كل شيء: موجة تسريحات في القطاع، عميلان كبيران يراجعان عقديهما، ومنافس يتقاتل على البقاء مثلك تمامًا. الوادي يقاتل أعنف ما يقاتل عندما يشعر أنك أوشكت على النجاة. كيف تعبر العاصفة الأخيرة؟',
+    choices: [
+      {
+        label: 'ثبّت السفينة: لا قرارات كبيرة حتى تمر',
+        result: 'أعلنتها بوضوح: أسابيع قادمة بلا مغامرات، فقط تنفيذ وتماسك. العاصفة ضربت وانكسرت على سفينة مستقرة. الحذر في النهاية ليس جبنًا؛ هو احترام لقرب الهدف.',
+        apply: (state) => ({ mrr: -Math.round(state.mrr * 0.04), morale: 4, mental: 3 }),
+      },
+      {
+        label: 'هاجم وسط الفوضى: وظّف من سُرّحوا واخطف العملاء القلقين',
+        result: 'بينما الجميع ينكمش، توسعت: التقطت مواهب السوق الجريحة وعملاء المنافسين المرتبكين. حركتك في قلب العاصفة صارت حديث القطاع. الخطر الحقيقي هو ألا تتحرك عندما يتجمد الآخرون.',
+        apply: (state) => ({ cash: -2000, mrr: Math.round(400 + state.mrr * 0.1), reputation: 6, mental: -6, morale: 5 }),
+      },
+      {
+        label: 'فاوض منافسك المنهك على هدنة متبادلة',
+        result: 'اتصلت بخصمك وقلتها ببساطة: «لن يبقى منا أحد إن استمررنا». هدنة أسعار غير مكتوبة لستة أشهر. السوق هدأ، وأنتما الاثنان عبرتما. أحيانًا أشجع قرار هو أن تمد يدك لمن يقاتلك.',
+        apply: (state) => { state.flags.allianceMonths = 0; return { mrr: Math.round(state.mrr * 0.05), reputation: 3, mental: 2 };
+        },
+      },
+    ],
+  },
+  {
+    id: 'legacy-question', weight: 2, minMonth: 20, bookTag: 'marketing',
+    headline: 'صحفي تقني كبير يسألك: «ما قصة شركتك الحقيقية؟»',
+    narrative: 'أشهر مراسل تقني في المنطقة يعد ملفًا عن الشركات التي نجت من الوادي، وطلب مقابلتك. سؤاله الأخير معروف مسبقًا: «ما الذي تريد أن يتذكره السوق عنك؟». إجابتك ستُطبع. ماذا تقول؟',
+    choices: [
+      {
+        label: '«منتج يحل مشكلة حقيقية، والباقي ضجيج»',
+        result: 'نُشرت المقابلة بعنوان: «المؤسس الذي لا يبيع أحلامًا». عملاء الأعمال الجادون وجدوا فيك صوتهم. السوق ملّ الخطب الرنانة، وصدقك المباشر صار ميزة تسويقية.',
+        apply: (state) => ({ reputation: 5, mrr: Math.round(state.mrr * 0.05), pmf: 2 }),
+      },
+      {
+        label: '«قصة ناس بنت شيئًا أكبر منها»',
+        result: 'تحدثت عن فريقك لا عن نفسك، وسميتهم واحدًا واحدًا. المقال انتشر كقصة قيادة نادرة، وصندوقان تواصلا معك بعد النشر، وفريقك طبع المقال وعلّقه على الحائط.',
+        apply: (state) => ({ reputation: 6, morale: 10, mental: 3 }),
+      },
+    ],
+  },
+  {
     id: 'star-engineer', weight: 2, minMonth: 5, needsReputation: 40,
     headline: 'مهندس بارز يترك عملاقًا تقنيًا ويبحث عن تحدٍ حقيقي',
     narratives: [
@@ -344,6 +405,12 @@ export const CHAOS_EVENTS = [
     ],
   },
 ];
+
+// خيار مقيد بنبرة اللاعب المسجلة: لا يظهر إلا إذا بلغت النبرة الحد المطلوب
+function filterGated(state, choices) {
+  if (!choices) return choices;
+  return choices.filter(c => !c.gate || ((state.stats.tones || {})[c.gate.tone] || 0) >= c.gate.min);
+}
 
 export function rollChaos(state, rng) {
   if (state.month < 2) return null;
@@ -376,6 +443,7 @@ export function rollChaos(state, rng) {
       const v = picked.variants[Math.min(seen - 1, picked.variants.length - 1)];
       if (!built) { choices = v.choices || choices; narrative = v.narrative || narrative; }
     }
+    choices = filterGated(state, choices);
     if (choices && choices.length) {
       return {
         id: picked.id, headline: picked.headline, narrative,
@@ -419,6 +487,7 @@ export function resolveCrisisChoice(state, rng, crisisId, choiceIdx) {
   if (!built && seen > 0 && ev.variants && ev.variants[Math.min(seen - 1, ev.variants.length - 1)]) {
     choices = ev.variants[Math.min(seen - 1, ev.variants.length - 1)].choices || choices;
   }
+  choices = filterGated(state, choices);
   const pick = choices && choices[choiceIdx];
   if (!pick) return null;
   const deltas = pick.apply(state, rng) || {};
