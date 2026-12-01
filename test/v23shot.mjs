@@ -20,7 +20,7 @@ await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('dvos_save_v1
 await p.waitForFunction(() => !document.querySelector('#boot-screen'), { timeout: 100000 });
 await wait(2500);
 await p.evaluate(() => document.querySelector('.tab-btn[data-tab="commands"]')?.click());
-await wait(2500);
+await wait(12000);
 await p.evaluate(() => { document.querySelectorAll('.tab-page, .tabs, .tab-bar, #ticker, .panel').forEach(e => e.style.visibility = 'hidden'); });
 await wait(500);
 console.log(await p.evaluate(() => JSON.stringify({stage: document.querySelector('#scene-art')?.dataset.stage, canvas: !!document.querySelector('#scene-art canvas'), svg: !!document.querySelector('#scene-art svg'), url: location.href})));

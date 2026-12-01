@@ -26,3 +26,11 @@
 - فادي غندور: https://en.wikipedia.org/wiki/Fadi_Ghandour (أرامكس 1982، ناسداك 1997) و https://en.wikipedia.org/wiki/Maktoob (ياهو 2009). لم يبدأ من الصفر (أسرة معروفة).
 - إيربنب: https://en.wikipedia.org/wiki/Airbnb (سرير هوائي 2007، حبوب الإفطار 30 ألف دولار، جائحة 2020).
 - مستبعدان بعد البحث: هوارد شولتز (https://en.wikipedia.org/wiki/Howard_Schultz) لأن النص لا يوثق بداية من الصفر بالتفصيل الكافي للعبة، وإنغفار كامبراد (https://en.wikipedia.org/wiki/Ingvar_Kamprad) لوجود ارتباطات شبابية موثقة بجماعة نازية سويدية، فلم نجعله قدوة.
+
+## أصول المشهد ثلاثي الأبعاد للمكتب (CC0)
+نماذج Poly Haven بترخيص CC0 (مجال عام)، جُلبت بدقة 1k من واجهة api.polyhaven.com يوم 1 ديسمبر 2026، وتُحمَّل وقت التشغيل عند بلوغ مرحلة المكتب فقط (لا تدخل التخزين المسبق):
+- Modern Arm Chair 01: https://polyhaven.com/a/modern_arm_chair_01
+- Potted Plant 02: https://polyhaven.com/a/potted_plant_02
+- Classic Laptop: https://polyhaven.com/a/classic_laptop
+- Metal Office Desk (موجود سابقًا في المرآب): https://polyhaven.com/a/metal_office_desk
+الأرضية: خامة PBR من ambientCG (CC0) موجودة سابقًا في assets/tex.
