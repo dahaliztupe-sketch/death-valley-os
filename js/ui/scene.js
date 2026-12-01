@@ -1,7 +1,9 @@
 // مشهد البيئة المتطور: مرآب → مساحة عمل مشتركة → برج المقر الرئيسي.
-// SVG إجرائي خفيف بلا أصول خارجية، مع parallax بسيط.
+// المرآب: مشهد Three.js إجرائي (مع سقوط تلقائي لصورة ثابتة على الأجهزة الضعيفة).
+// المرحلتان التاليتان: SVG إجرائي مؤقت حتى تُبنى نسخهما ثلاثية الأبعاد.
 
-import { qs } from '../lib/dom.js';
+import { qs, fmtMoney } from '../lib/dom.js';
+import { initScene3D, updateScene3D, disposeScene3D } from '../scene3d.js';
 
 const SCENES = {
   garage: `
@@ -78,25 +80,77 @@ const SCENES = {
 };
 
 let parallaxBound = false;
+let sceneMode = null; // '3d' | 'fallback'
 
-// المرآب: صورة فوتوغرافية للمشهد (v2). cowork/tower يبقيان SVG حتى مشهد Three.js.
-const PHOTO_STAGES = new Set(['garage']);
+// إجبار المشهد ثلاثي الأبعاد (للاختبار): ?force3d=1 يلتصق بالجلسة حتى بعد الانتقال بين الصفحات
+function force3dOn() {
+  const q = new URLSearchParams(location.search);
+  if (q.has('force3d')) { try { sessionStorage.setItem('dv3d', '1'); } catch {} return true; }
+  try { return sessionStorage.getItem('dv3d') === '1'; } catch { return false; }
+}
+
+// الأجهزة الضعيفة أو من طلب تقليل الحركة: صورة ثابتة من نفس المشهد
+function isLowEnd() {
+  const q = new URLSearchParams(location.search);
+  if (force3dOn()) return false;
+  if (q.has('photo')) return true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const small = Math.min(window.innerWidth, window.innerHeight) < 760;
+  const lowMem = navigator.deviceMemory && navigator.deviceMemory <= 4;
+  const lowCpu = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+  return (coarse && small) || lowMem || (coarse && lowCpu);
+}
+
+function setFallback(host, state) {
+  sceneMode = 'fallback';
+  host.dataset.stage = state.stage;
+  disposeScene3D();
+  host.innerHTML = '<div class="scene-photo"></div>';
+}
+
+async function setupGarage(host, state) {
+  if (!isLowEnd()) {
+    const ok = await initScene3D(host, { onLowFps: () => setFallback(host, state), noWatchdog: force3dOn() });
+    if (ok) {
+      sceneMode = '3d';
+      host.dataset.stage = state.stage;
+      host.style.transform = '';
+      updateScene3D(state, fmtMoney);
+      return;
+    }
+  }
+  setFallback(host, state);
+}
 
 export function renderScene(state) {
   const host = qs('#scene-art');
   if (!host) return;
-  if (host.dataset.stage !== state.stage) {
-    host.dataset.stage = state.stage;
-    host.innerHTML = PHOTO_STAGES.has(state.stage)
-      ? '<div class="scene-photo"></div>'
-      : (SCENES[state.stage] || SCENES.cowork);
+
+  if (state.stage === 'garage') {
+    if (host.dataset.stage !== 'garage') {
+      host.dataset.stage = 'garage-pending';
+      setupGarage(host, state);
+    } else if (sceneMode === '3d') {
+      updateScene3D(state, fmtMoney);
+    }
+    return;
   }
-  if (!parallaxBound) {
-    parallaxBound = true;
-    window.addEventListener('mousemove', e => {
-      const dx = (e.clientX / window.innerWidth - 0.5) * 14;
-      const dy = (e.clientY / window.innerHeight - 0.5) * 8;
-      host.style.transform = `translate(${dx}px, ${dy}px)`;
-    });
+
+  // المراحل اللاحقة: SVG مؤقت
+  if (host.dataset.stage !== state.stage) {
+    disposeScene3D();
+    sceneMode = 'fallback';
+    host.dataset.stage = state.stage;
+    host.innerHTML = SCENES[state.stage] || SCENES.cowork;
+    if (!parallaxBound) {
+      parallaxBound = true;
+      window.addEventListener('mousemove', e => {
+        if (sceneMode === '3d') return;
+        const dx = (e.clientX / window.innerWidth - 0.5) * 14;
+        const dy = (e.clientY / window.innerHeight - 0.5) * 8;
+        host.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+    }
   }
 }

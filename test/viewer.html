@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}#host{position:fixed;inset:0}</style></head>
+<body>
+<div id="host"></div>
+<script type="module">
+import { initScene3D, updateScene3D } from '/js/scene3d.js';
+const host = document.getElementById('host');
+const ok = await initScene3D(host, { noWatchdog: true });
+window.__ok = ok;
+updateScene3D({
+  stage: 'garage', cash: 12000, burn: 1850, revenue: 0, mrr: 0,
+  runway: 6, month: 1, mental: 85, pmf: 25,
+  founder: { name: 'يوسف', company: 'نقطة' }
+}, n => '$' + (n/1000).toFixed(1) + 'K');
+window.__ready = true;
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><body style="margin:0">
+<div id="host" style="position:fixed;inset:0"></div>
+<script type="module">
+import { initScene3D } from '/js/scene3d.js';
+const host = document.getElementById('host');
+const origErr = console.warn;
+// patch: re-run the init body manually to expose error
+import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js').then(async THREE => {
+  try {
+    const r = await initScene3D(host, {});
+    window.__r = { ok: r };
+  } catch (e) {
+    window.__r = { ok: false, err: String(e && e.stack || e).slice(0, 500) };
+  }
+}).catch(e => window.__r = { cdn: false, err: String(e).slice(0,300) });
+</script>
+</body></html>
