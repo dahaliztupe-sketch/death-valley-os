@@ -64,3 +64,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 { const h = document.querySelector('.hero'); const c = makeClip('war', 'hero-clip'); if (h && c) h.insertBefore(c, h.firstChild); }
+
+{ const b = document.querySelector('#btn-daily'); if (b) b.addEventListener('click', () => {
+  const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+  const i = document.querySelector('#seed-code'); i.value = `D${String(d.getFullYear()).slice(2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+}); }
