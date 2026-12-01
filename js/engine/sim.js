@@ -151,6 +151,9 @@ export function endMonth(state, rng) {
   scheduleEcho(state);
   for (const ec of dueEchoes(state)) { applyDeltas(state, ec.deltas); log.push(ec.line); }
 
+  // قسط القرض البنكي (حدث bank-loan-offer): يُخصم كل شهر، ويُذكَّر به كل ثلاثة أشهر
+  if (state.flags.loanBurden) { state.cash -= 450 * state.flags.loanBurden; if (state.month % 3 === 0) log.push('قسط القرض البنكي يُخصم كالعادة. الدين لا ينسى.'); }
+
   // 4b) العواقب المؤجلة (ميزة 2)
   scheduleEcho(state);
   for (const ec of dueEchoes(state)) { applyDeltas(state, ec.deltas); log.push(ec.line); }
