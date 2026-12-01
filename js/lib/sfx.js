@@ -53,8 +53,37 @@ function noise(t0, dur, peak = 0.12, filterFreq = 2000) {
 
 function ready() { return ctx && enabled && ctx.state !== 'suspended'; }
 
-// أجواء صوتية: رياح وادي مولّدة إجرائيًا (ضوضاء مصفاة + تموّج بطيء) — بلا ملفات ولا تراخيص.
+// أجواء صوتية إجرائية متدرجة حسب مرحلة اللعبة: رياح وادي، ثم همهمة عميقة، ثم توتر ونبض.
+// بلا ملفات ولا تراخيص: كل شيء يُولَّد بـ Web Audio.
+const PHASES = [
+  { name: 'early', from: 1,  cutoff: 320, wind: 0.035, gust: 0.07, drone: 0,     beat: 0,   pulse: 0 },
+  { name: 'mid',   from: 9,  cutoff: 420, wind: 0.04,  gust: 0.11, drone: 0.014, beat: 0.4, pulse: 0 },
+  { name: 'late',  from: 18, cutoff: 560, wind: 0.05,  gust: 0.17, drone: 0.022, beat: 3.1, pulse: 0.012 },
+];
 let ambient = null;
+let currentMonth = 1;
+function phaseFor(month) {
+  let p = PHASES[0];
+  for (const ph of PHASES) if (month >= ph.from) p = ph;
+  return p;
+}
+export function ambientPhaseName() { return phaseFor(currentMonth).name; }
+function applyPhase(immediate) {
+  if (!ambient) return;
+  const p = phaseFor(currentMonth);
+  const t = ctx.currentTime, k = immediate ? 0.01 : 2.5;
+  ambient.filter.frequency.setTargetAtTime(p.cutoff, t, k);
+  ambient.gain.gain.setTargetAtTime(p.wind, t, k);
+  ambient.lfo.frequency.setTargetAtTime(p.gust, t, k);
+  ambient.lfoGain.gain.setTargetAtTime(p.wind * 0.55, t, k);
+  ambient.droneGain.gain.setTargetAtTime(p.drone, t, k);
+  ambient.droneB.frequency.setTargetAtTime(55 + p.beat, t, k);
+  ambient.pulseGain.gain.setTargetAtTime(p.pulse, t, k);
+}
+export function setAmbientPhase(month) {
+  currentMonth = month || 1;
+  applyPhase(false);
+}
 export function startAmbient() {
   if (!ctx || ambient) return;
   const len = ctx.sampleRate * 4;
@@ -72,19 +101,31 @@ export function startAmbient() {
   filter.type = 'lowpass'; filter.frequency.value = 320; filter.Q.value = 0.4;
   const g = ctx.createGain();
   g.gain.value = 0.035;
-  // تموّج بطيء يحاكي هبّات الريح
-  const lfo = ctx.createOscillator();
+  const lfo = ctx.createOscillator(); // هبّات الريح
   lfo.frequency.value = 0.07;
   const lfoGain = ctx.createGain();
   lfoGain.gain.value = 0.02;
   lfo.connect(lfoGain).connect(g.gain);
   src.connect(filter).connect(g).connect(ctx.destination);
-  src.start(); lfo.start();
-  ambient = { src, lfo, gain: g };
+  // همهمة عميقة: نغمتان متقاربتان تصنعان خفقانًا بطيئًا (يشتد مع تقدم اللعبة)
+  const droneGain = ctx.createGain(); droneGain.gain.value = 0;
+  const droneA = ctx.createOscillator(); droneA.type = 'sine'; droneA.frequency.value = 55;
+  const droneB = ctx.createOscillator(); droneB.type = 'sine'; droneB.frequency.value = 55;
+  droneA.connect(droneGain); droneB.connect(droneGain); droneGain.connect(ctx.destination);
+  // نبض خافت للمرحلة الأخيرة: كأن الوادي يتنفس
+  const pulseGain = ctx.createGain(); pulseGain.gain.value = 0;
+  const pulseOsc = ctx.createOscillator(); pulseOsc.type = 'sine'; pulseOsc.frequency.value = 41;
+  const pulseLfo = ctx.createOscillator(); pulseLfo.frequency.value = 1.1;
+  const pulseLfoGain = ctx.createGain(); pulseLfoGain.gain.value = 0.5;
+  pulseLfo.connect(pulseLfoGain).connect(pulseGain.gain);
+  pulseOsc.connect(pulseGain).connect(ctx.destination);
+  for (const n of [src, lfo, droneA, droneB, pulseOsc, pulseLfo]) n.start();
+  ambient = { src, lfo, lfoGain, gain: g, filter, droneGain, droneB, pulseGain, nodes: [src, lfo, droneA, droneB, pulseOsc, pulseLfo] };
+  applyPhase(true);
 }
 export function stopAmbient() {
   if (!ambient) return;
-  try { ambient.src.stop(); ambient.lfo.stop(); } catch {}
+  for (const n of ambient.nodes) { try { n.stop(); } catch {} }
   ambient = null;
 }
 

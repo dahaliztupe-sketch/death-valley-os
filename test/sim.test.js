@@ -220,7 +220,7 @@ check('funding-winter negotiate bridge adds cash', !!fwRes && fwRes.deltas.cash 
 const so = CHAOS_EVENTS.find(e => e.id === 'server-outage');
 check('server-outage has 3 choices', so.choices.length === 3);
 const fs = CHAOS_EVENTS.find(e => e.id === 'final-storm');
-check('final-storm is late-game with 3 choices', fs.minMonth >= 18 && fs.choices.length === 3);
+check('final-storm is late-game with 3+ choices', fs.minMonth >= 18 && fs.choices.length >= 3);
 const fsSt = newGame({ founderName: 'ع', companyName: 'ص', backgroundId: 'corporate', seedCode: 'STORM01' });
 fsSt.month = 19; fsSt.mrr = 4000;
 for (const idx of [0, 1, 2]) {
@@ -250,6 +250,34 @@ check('gate shows honor option at threshold', gatedVisible(pgLow, builtLow.choic
 pgLow.flags.poachTarget = null;
 const pgRes = resolveCrisisChoice(pgLow, rngFor(pgLow), 'poach-attempt', 2);
 check('gated rally keeps employee and boosts morale', !!pgRes && pgRes.deltas.morale === 8 && pgLow.employees.length === 1);
+
+// ---- جولة 4: خيارات مقيدة إضافية، سمعة القيادة، أجواء المراحل ----
+import { leadershipProfile, CRISIS_CHOICE_TONES as CCT } from '../js/data/reactions.js';
+import { setAmbientPhase, ambientPhaseName } from '../js/lib/sfx.js';
+for (const id of ['new-taxes', 'own-data-breach', 'key-client-threat', 'currency-crash', 'final-storm', 'data-leak-scare']) {
+  const ev = CHAOS_EVENTS.find(e => e.id === id);
+  const gated = ev.choices.filter(c => c.gate);
+  check(`${id}: choices>=3 and tone map covers all`, ev.choices.length >= 3 && (CCT[id] || []).length === ev.choices.length);
+  check(`${id}: gated option is last (index-safe)`, gated.length <= 1 && (!gated.length || ev.choices[ev.choices.length - 1].gate));
+}
+for (const id of ['new-taxes', 'own-data-breach', 'key-client-threat', 'currency-crash', 'final-storm']) {
+  const ev = CHAOS_EVENTS.find(e => e.id === id);
+  const g = ev.choices[ev.choices.length - 1].gate;
+  const lo = newGame({ name: 'ت', company: 'ش', backgroundId: Object.keys({}).length ? undefined : undefined });
+  lo.month = 10; lo.stats.tones = {};
+  check(`${id}: gated hidden at 0`, gatedVisible(lo, ev.choices).length === ev.choices.length - 1);
+  lo.stats.tones = { [g.tone]: g.min };
+  check(`${id}: gated shown at min`, gatedVisible(lo, ev.choices).length === ev.choices.length);
+  const r = resolveCrisisChoice(lo, rngFor(lo), id, ev.choices.length - 1);
+  check(`${id}: gated option resolves`, !!r && !!r.result);
+}
+const lpS = { stats: { tones: { honor: 3, cheap: 1 } } };
+const lp = leadershipProfile(lpS);
+check('leadership profile top=honor and lists open options', lp.top === 'honor' && lp.open.length >= 2 && lp.near.length === 0);
+check('leadership profile null when few decisions', leadershipProfile({ stats: { tones: { honor: 1 } } }) === null);
+setAmbientPhase(3); check('ambient early', ambientPhaseName() === 'early');
+setAmbientPhase(12); check('ambient mid', ambientPhaseName() === 'mid');
+setAmbientPhase(20); check('ambient late', ambientPhaseName() === 'late');
 
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

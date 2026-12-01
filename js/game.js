@@ -1,7 +1,7 @@
 // متحكم شاشة اللعب الرئيسية.
 
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
-import { initAudio, sfx, startAmbient } from './lib/sfx.js';
+import { initAudio, sfx, startAmbient, setAmbientPhase } from './lib/sfx.js';
 import {
   newGame, loadGame, saveGame, pushSnapshot, getSnapshot, clearSave,
   rngFor, syncRng, computeValuation, computeBurn, computeRunway, avgLoyalty,
@@ -129,6 +129,7 @@ function renderCompany() {
 }
 
 function renderAll() {
+  setAmbientPhase(state.month);
   updateHUD(state);
   renderGauges(state);
   renderRadar(state);
@@ -180,7 +181,7 @@ const handlers = {
 function presentCrisisChoices() {
   const pc = state.pendingCrisis;
   if (!pc) return;
-  printInstant('الأزمة تنتظر ردك. اختر 1 أو 2 (بالزر أو بكتابة الرقم):', 'term-delta');
+  printInstant(`الأزمة تنتظر ردك. اختر ${pc.choices.map((_, i) => i + 1).join(' أو ')} (بالزر أو بكتابة الرقم):`, 'term-delta');
   showCrisisChoices(pc.choices.map(c => c.label), pickCrisisChoice);
 }
 
@@ -232,7 +233,7 @@ async function handleDecision(text) {
   // أزمة معلقة: رقم الخيار يحسمها قبل أي قرار شهري جديد
   if (state.pendingCrisis) {
     const t = text.trim();
-    const keys = { '1': 0, '١': 0, '2': 1, '٢': 1, '3': 2, '٣': 2 };
+    const keys = { '1': 0, '١': 0, '2': 1, '٢': 1, '3': 2, '٣': 2, '4': 3, '٤': 3 };
     if (t in keys && state.pendingCrisis.choices[keys[t]]) { pickCrisisChoice(keys[t]); return; }
     printInstant(`الأزمة تنتظر ردك أولًا: اكتب رقم الخيار (1-${state.pendingCrisis.choices.length}) أو اضغط أحد الأزرار.`, 'term-delta');
     return;

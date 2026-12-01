@@ -59,18 +59,20 @@ export const INTENT_TONES = {
 
 // نبرة خيارات الأزمات: crisisId -> [tone1, tone2]
 export const CRISIS_CHOICE_TONES = {
-  'currency-crash': ['bold', 'honor'],
+  'currency-crash': ['bold', 'honor', 'cheap'],
   'funding-winter': ['cautious', 'bold', 'smart'],
   'oss-competitor': ['smart', 'bold'],
   'server-outage': ['honor', 'cheap', 'cautious'],
   'viral-luck': ['bold', 'cautious'],
-  'new-taxes': ['honor', 'cheap'],
+  'new-taxes': ['honor', 'cheap', 'bold', 'honor'],
   'poach-attempt': ['honor', 'smart', 'honor'],
   'internet-shutdown': ['cautious', 'cheap'],
-  'data-leak-scare': ['honor', 'smart'],
+  'data-leak-scare': ['honor', 'smart', 'cautious'],
+  'own-data-breach': ['cheap', 'cautious', 'honor', 'honor'],
+  'key-client-threat': ['honor', 'cheap', 'smart', 'smart'],
   'karma': ['honor', 'harsh'],
   'buyout-offer': ['smart', 'bold'],
-  'final-storm': ['cautious', 'bold', 'smart'],
+  'final-storm': ['cautious', 'bold', 'smart', 'honor'],
   'legacy-question': ['smart', 'honor'],
 };
 
@@ -83,3 +85,35 @@ export const PATTERN_LINES = {
   harsh: 'الفريق تعلم أن يخافك قليلًا. الاحترام موجود، لكن الأحاديث الجانبية قلّت في حضرتك.',
   smart: 'الفريق صار يثق بحدسك التكتيكي: «خليه يفكر، هو بيلعبها صح غالبًا».',
 };
+
+// سمعة القيادة: تُقرأ من سجل النبرات وتظهر في تبويب الفريق، وتحدد الخيارات المفتوحة لاحقًا
+export const TONE_LABELS = {
+  honor: 'الشرف', cheap: 'التقشف', bold: 'الجرأة', cautious: 'الحذر', harsh: 'الصرامة', smart: 'الدهاء',
+};
+const LEADER_TITLES = {
+  honor: ['قائد يُؤتمن', 'الفريق يثق بك حين يشتد الضغط، وهذا يفتح خيارات لا تظهر لغيرك (مصارحة، تضحيات مشتركة).'],
+  cheap: ['حارس الميزانية', 'تعرف أين ذهب كل قرش. القص النظيف يصبح سلاحك في الأزمات المالية، لكن الطموحين يشمّون الاقتصاد.'],
+  bold: ['مقامر محسوب', 'قراراتك تُحرّك الغرفة. الحماس يسبقك، والفريق يعرف أن السقوط وارد.'],
+  cautious: ['قائد الاستقرار', 'تبني ببطء وتنجو طويلًا. الفرص الصاخبة تمر بك، والعواصف تمر عليك.'],
+  harsh: ['قائد بلا مجاملة', 'يُنفَّذ ما تقول في الموعد، لكن الخوف يُنتج صمتًا، والصمت يخفي المشاكل.'],
+  smart: ['لاعب شطرنج', 'تقرأ الطاولة قبل الجلوس إليها. المفاوضات وقراءة الخصوم تفتح لك أبوابًا لا يراها غيرك.'],
+};
+// الخيارات المقيدة المتاحة: tone -> وصف مختصر لما ينتظرك عند بلوغ الحد
+export const GATE_HINTS = [
+  { tone: 'honor', min: 2, text: 'اتصال شخصي بكبار العملاء عند الاختراق' },
+  { tone: 'honor', min: 2, text: 'وقفة الفريق حين يُغريه عملاق تقني' },
+  { tone: 'honor', min: 3, text: 'فتح الدفاتر للمصلحة طوعًا؛ وتأجيل الرواتب المشترك في العاصفة الأخيرة' },
+  { tone: 'cheap', min: 3, text: 'قص التكاليف النظيف عند انهيار العملة' },
+  { tone: 'smart', min: 2, text: 'فرض الشروط على العميل الكبير' },
+];
+export function leadershipProfile(state) {
+  const t = (state.stats && state.stats.tones) || {};
+  const entries = Object.keys(TONE_LABELS).map(k => [k, t[k] || 0]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const total = entries.reduce((s, [, n]) => s + n, 0);
+  if (total < 2) return null;
+  const [top] = entries[0];
+  const [title, desc] = LEADER_TITLES[top];
+  const open = GATE_HINTS.filter(g => (t[g.tone] || 0) >= g.min);
+  const near = GATE_HINTS.filter(g => (t[g.tone] || 0) < g.min && (t[g.tone] || 0) >= g.min - 1);
+  return { top, title, desc, total, entries: entries.map(([k, n]) => ({ k, label: TONE_LABELS[k], n })), open, near };
+}

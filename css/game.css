@@ -432,3 +432,11 @@
 .onboard-card ul { margin: 0 0 1.1rem; padding-inline-start: 1.1rem; color: var(--text); font-size: 0.88rem; line-height: 1.9; }
 .onboard-card li::marker { color: var(--amber); }
 .onboard-card button { width: 100%; min-height: 48px; font-size: 1rem; }
+
+/* سمعة القيادة */
+.leader-card { margin-bottom: 14px; }
+.leader-card h3 { margin: 0 0 6px; }
+.leader-desc { margin: 0 0 10px; opacity: .85; line-height: 1.7; }
+.leader-open ul, .leader-near ul { margin: 4px 0 8px; padding-inline-start: 18px; }
+.leader-open { color: #7fe3a0; }
+.leader-near { opacity: .7; }
