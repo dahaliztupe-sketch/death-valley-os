@@ -1,0 +1,26 @@
+import puppeteer from 'puppeteer';
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage();
+await p.setViewport({ width: 540, height: 960, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+p.on('pageerror', e => console.log('[pageerror]', String(e).slice(0, 300)));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await p.goto('http://127.0.0.1:8901/index.html', { waitUntil: 'domcontentloaded' });
+await p.evaluate(() => { localStorage.clear(); localStorage.setItem('dvos_cloud_sync', '0'); });
+await wait(2500);
+await p.click('#btn-new'); await wait(400);
+await p.type('#founder-name', 'يوسف'); await p.type('#company-name', 'نقطة');
+await p.click('#btn-start');
+await p.waitForFunction(() => !document.querySelector('#boot-screen'), { timeout: 100000 });
+if (await p.$('#onboarding:not(.hidden)')) { await wait(800); await p.click('#onboard-close'); await wait(800); }
+await wait(1500);
+await p.click('.term-input'); await p.type('.term-input', 'اعمل بلا نوم طوال الشهر'); await p.click('.term-send');
+await wait(9000);
+await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('dvos_save_v1')); s.cash = 14000; s.prog.xp = 400; s.stage = 'office'; s.prog.hq = 'office'; s.prog.skills.push('negotiation'); localStorage.setItem('dvos_save_v1', JSON.stringify(s)); location.reload(); });
+await p.waitForFunction(() => !document.querySelector('#boot-screen'), { timeout: 100000 });
+await wait(2500);
+await p.evaluate(() => document.querySelector('.tab-btn[data-tab="commands"]')?.click());
+await wait(2500);
+await p.evaluate(() => { document.querySelectorAll('.tab-page, .tabs, .tab-bar, #ticker, .panel').forEach(e => e.style.visibility = 'hidden'); });
+await wait(500);
+await p.screenshot({ path: '/downloads/v23-office.png' });
+await b.close();

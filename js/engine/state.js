@@ -75,9 +75,9 @@ export function computeBurn(state) {
   let server = 150 + users * 2;
   if (state.techDebt > 70) server *= 2;
   server = Math.round(server * (state.flags.serverCostMult || 1));
-  const office = state.stage === 'garage' ? 100 : state.stage === 'cowork' ? 900 : 5000;
+  const office = state.stage === 'garage' ? 100 : state.stage === 'cowork' ? 900 : state.stage === 'office' ? 2200 : 5000;
   // معيشة المؤسس: الفرق بين راتب وحقيقية التضحية
-  const founderLiving = state.stage === 'garage' ? 1600 : state.stage === 'cowork' ? 2500 : 4000;
+  const founderLiving = state.stage === 'garage' ? 1600 : state.stage === 'cowork' ? 2500 : state.stage === 'office' ? 3200 : 4000;
   let burn = salaries + server + office + founderLiving;
   if (state.flags.costCut) burn = Math.round(burn * 0.85);
   if (state.flags.psychBuff) burn = Math.round(burn * 0.97);

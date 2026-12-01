@@ -76,7 +76,7 @@ function renderFounderPanel() {
   host.innerHTML = `
     <div class="fp-name">${f.name}</div>
     <div class="fp-company">${f.company} // ${f.backgroundName}</div>
-    <div class="fp-row"><span>المرحلة</span><b>${{ garage: 'المرآب', cowork: 'مساحة مشتركة', tower: 'البرج' }[state.stage]}</b></div>
+    <div class="fp-row"><span>المرحلة</span><b>${{ garage: 'المرآب', cowork: 'مساحة مشتركة', office: 'مكتب خاص', tower: 'البرج' }[state.stage]}</b></div>
     <div class="fp-row"><span>الحرق الشهري</span><b>${fmtMoney(burn)}</b></div>
     <div class="fp-row"><span>السمعة</span><b>${Math.round(state.reputation)}/100</b></div>
     <div class="fp-row"><span>ولاء الفريق</span><b>${Math.round(avgLoyalty(state))}%</b></div>

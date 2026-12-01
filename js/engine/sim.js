@@ -1,5 +1,6 @@
 // حسم الشهر: اقتصاد، فريق، مهام، منافسون، فوضى، ونهايات.
 
+import { founderTicker } from '../data/founders.js';
 import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
 import { computeBurn, computeValuation, avgLoyalty } from './state.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
@@ -8,7 +9,7 @@ import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
 import { checkEndings } from '../data/endings.js';
 import { clamp } from '../lib/dom.js';
-import { modifyDeltas, monthlyPassives, addXp } from '../data/skills.js';
+import { modifyDeltas, monthlyPassives, addXp, levelOf } from '../data/skills.js';
 
 function applyDeltas(state, deltas) {
   if (deltas.cash) state.cash += deltas.cash;
@@ -144,6 +145,7 @@ export function endMonth(state, rng) {
 
   // 5) المنافسون
   ticker.push(...rivalsTurn(state, rng));
+  { const ft = founderTicker(state.month, levelOf(state.prog ? state.prog.xp : 0)); if (ft) ticker.push(ft); }
 
   // 6) الفوضى
   const crisis = rollChaos(state, rng);
@@ -179,9 +181,9 @@ export function endMonth(state, rng) {
   const valuation = computeValuation(state);
   state.highestValuation = Math.max(state.highestValuation, valuation);
   const prevStage = state.stage;
-  state.stage = applyHqStage(state, valuation >= 2_000_000 ? 'tower' : valuation >= 100_000 ? 'cowork' : 'garage');
+  state.stage = applyHqStage(state, valuation >= 2_000_000 ? 'tower' : valuation >= 500_000 ? 'office' : valuation >= 100_000 ? 'cowork' : 'garage');
   if (state.stage !== prevStage) {
-    const names = { garage: 'المرآب', cowork: 'مساحة العمل المشتركة', tower: 'برج المقر الرئيسي' };
+    const names = { garage: 'المرآب', cowork: 'مساحة العمل المشتركة', office: 'المكتب الخاص', tower: 'برج المقر الرئيسي' };
     log.push(`انتقلت الشركة إلى: ${names[state.stage]}.`);
   }
 

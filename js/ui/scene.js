@@ -1,4 +1,4 @@
-// مشهد البيئة المتطور: مرآب → مساحة عمل مشتركة → برج المقر الرئيسي.
+// مشهد البيئة المتطور: مرآب → مساحة عمل مشتركة → مكتب → برج المقر الرئيسي.
 // المرآب: مشهد Three.js إجرائي (مع سقوط تلقائي لصورة ثابتة على الأجهزة الضعيفة).
 // المرحلتان التاليتان: SVG إجرائي مؤقت حتى تُبنى نسخهما ثلاثية الأبعاد.
 
@@ -53,6 +53,24 @@ const SCENES = {
     </g>
     <text x="520" y="120" font-family="Share Tech Mono" font-size="34" fill="#46ffbe" fill-opacity="0.7">CO-WORK FLOOR 3</text>
     <rect x="140" y="190" width="8" height="420" fill="#46ffbe" opacity="0.18"/>
+  </svg>`,
+  office: `
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky-o" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#04070c"/><stop offset="1" stop-color="#0c1521"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky-o)"/>
+    <rect y="640" width="1600" height="260" fill="#070a10"/>
+    <rect x="180" y="150" width="1000" height="470" fill="#0a111a" stroke="#1d3043" stroke-width="3"/>
+    <g stroke="#1d3043" stroke-width="2"><line x1="513" y1="150" x2="513" y2="620"/><line x1="846" y1="150" x2="846" y2="620"/><line x1="180" y1="385" x2="1180" y2="385"/></g>
+    <g fill="#46ffbe" opacity="0.5"><rect x="230" y="200" width="60" height="40"/><rect x="580" y="430" width="70" height="44"/><rect x="900" y="210" width="60" height="40"/></g>
+    <g fill="#4fc3ff" opacity="0.4"><rect x="360" y="440" width="60" height="40"/><rect x="700" y="210" width="70" height="44"/><rect x="1020" y="440" width="60" height="40"/></g>
+    <g fill="#ffb347" opacity="0.35"><rect x="400" y="200" width="50" height="36"/><rect x="760" y="440" width="50" height="36"/></g>
+    <g fill="#101b27" stroke="#1d3043"><rect x="230" y="540" width="150" height="14"/><rect x="580" y="540" width="150" height="14"/><rect x="930" y="540" width="150" height="14"/></g>
+    <text x="260" y="110" font-family="Share Tech Mono" font-size="34" fill="#46ffbe" fill-opacity="0.7">HQ_OFFICE_FLOOR_2</text>
+    <rect x="170" y="140" width="8" height="490" fill="#46ffbe" opacity="0.18"/>
   </svg>`,
   tower: `
   <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
