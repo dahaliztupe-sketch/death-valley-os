@@ -5,8 +5,8 @@
 /* مشهد المرآب كخلفية سينمائية */
 .landing::before {
   content: ""; position: fixed; inset: 0; z-index: -2;
-  background: url('../assets/keyart.jpg') center 30% / cover no-repeat;
-  filter: brightness(0.62) saturate(1.05);
+  background: url('../assets/art/flux/hero-salt-flat.jpg') center 55% / cover no-repeat;
+  filter: brightness(0.7) saturate(1.1);
   animation: hero-drift 46s ease-in-out infinite alternate;
 }
 .landing::after {

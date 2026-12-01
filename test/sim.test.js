@@ -366,5 +366,19 @@ check('newGame stamps schemaVersion', newGame({ founderName: 'ا', companyName: 
   check('crisis softens loss', d.cash > -1000);
 }
 
+// العواقب المؤجلة: قرار يعود بصدى يسمّيه بعد المهلة
+{
+  const { scheduleEcho, dueEchoes } = await import('../js/data/echoes.js');
+  const g = newGame({ founderName: 'ص', companyName: 'ص', backgroundId: 'dropout', seedCode: 'ECHO01' });
+  g.decisionsLog.push({ month: g.month, text: 'اعمل بلا نوم', intent: 'overwork', deltas: {} });
+  scheduleEcho(g); scheduleEcho(g);
+  check('echo scheduled once', g.echoes.length === 1);
+  check('echo not due early', dueEchoes(g).length === 0);
+  g.month += 2;
+  const due = dueEchoes(g);
+  check('echo fires after delay and names decision', due.length === 1 && due[0].line.includes('اعمل بلا نوم') && due[0].deltas.health < 0);
+  check('echo queue cleared', g.echoes.length === 0);
+}
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

@@ -10,6 +10,7 @@ import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
 import { checkEndings } from '../data/endings.js';
 import { clamp } from '../lib/dom.js';
+import { scheduleEcho, dueEchoes } from '../data/echoes.js';
 import { modifyDeltas, monthlyPassives, addXp, levelOf } from '../data/skills.js';
 
 function applyDeltas(state, deltas) {
@@ -145,6 +146,14 @@ export function endMonth(state, rng) {
     emp.stress = clamp(emp.stress - 4, 0, 100);
     emp.loyalty = clamp(emp.loyalty + (emp.loyalty < 50 ? 1 : -0.5) + loyaltyDriftUp, 0, 100);
   }
+
+  // 4b) العواقب المؤجلة: جدول قرار هذا الشهر ثم أعد المستحق
+  scheduleEcho(state);
+  for (const ec of dueEchoes(state)) { applyDeltas(state, ec.deltas); log.push(ec.line); }
+
+  // 4b) العواقب المؤجلة (ميزة 2)
+  scheduleEcho(state);
+  for (const ec of dueEchoes(state)) { applyDeltas(state, ec.deltas); log.push(ec.line); }
 
   // 5) المنافسون
   ticker.push(...rivalsTurn(state, rng));

@@ -117,7 +117,7 @@ function portrait(kind) {
     const e = [...s.employees].sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];
     html = portraitHTML(e.face || { seed: 1 }, e.stress || 20);
     box.dataset.who = e.name;
-  } else html = '<img src="assets/portraits/founder.jpg" alt="المؤسس" style="object-position:50% 35%">';
+  } else html = '<img src="assets/portraits/founder-flux.jpg" alt="المؤسس" style="object-position:50% 42%">';
   box.innerHTML = html; return box;
 }
 

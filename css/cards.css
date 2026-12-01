@@ -49,3 +49,8 @@ body.card-mode .scene { opacity: .35; filter: blur(2px); }
 .tag.good{box-shadow:inset 0 0 0 1px rgba(80,220,150,.6)}.tag.bad{box-shadow:inset 0 0 0 1px rgba(255,90,90,.65)}.tag.mix{box-shadow:inset 0 0 0 1px rgba(200,200,200,.4);opacity:.85}
 .card-why{margin-top:10px;font-size:14px;opacity:.85;border-inline-start:3px solid var(--accent,#7df);padding-inline-start:10px}
 body.card-mode #postmortem{background:#05090b}
+
+/* FLUX backdrop (2026-12-01): valley night behind the cards */
+body.card-mode::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(4,8,10,.55),rgba(4,8,10,.85)),url('../assets/art/flux/valley-night-camp.jpg') center/cover no-repeat;pointer-events:none}
+body.card-mode .scene{display:none}
+body.card-mode #postmortem{background:linear-gradient(180deg,rgba(5,9,11,.82),rgba(5,9,11,.96)),url('../assets/art/flux/war-room.jpg') center/cover no-repeat fixed}
