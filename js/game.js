@@ -47,11 +47,13 @@ async function boot() {
     'calibrating runway calculator ...... OK',
     'تذكير أخير: تسع من كل عشر شركات تموت هنا. بالتوفيق.',
   ];
+  let skipBoot = false;
+  bootScreen.addEventListener('pointerdown', () => { skipBoot = true; }, { once: true });
   for (const l of lines) {
     log.textContent += l + '\n';
-    await new Promise(r => setTimeout(r, 260));
+    if (!skipBoot) await new Promise(r => setTimeout(r, 110));
   }
-  await new Promise(r => setTimeout(r, 350));
+  if (!skipBoot) await new Promise(r => setTimeout(r, 150));
   bootScreen.classList.add('done');
   setTimeout(() => bootScreen.remove(), 800);
 }

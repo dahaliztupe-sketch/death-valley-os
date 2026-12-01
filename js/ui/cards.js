@@ -199,6 +199,7 @@ function decisionCard() {
   const rwt = rw === Infinity ? 'بلا حرق' : `${Math.max(0, Math.floor(rw))} شهر من السيولة`;
   body.append(el('p', 'card-headline', 'ما قرارك لهذا الشهر؟'));
   body.append(el('p', 'card-sub', `${fmtMoney(s.cash)} في الخزينة. ${rwt}.`));
+  ftueTip(body, s);
   const list = el('div', 'opt-list');
   scoreOpts(s).slice(0, 3).forEach((k, i) => list.append(optBtn(k, i)));
   body.append(list);
@@ -207,12 +208,24 @@ function decisionCard() {
   body.append(more);
 }
 
+// FTUE (ميزة 5): تلميح واحد عند أول قرار، يُفعَّل بالفعل لا بالنص، مع زر تخطٍّ. يُحفظ تخطيه على الجهاز.
+function ftueTip(body, s) {
+  let done = false;
+  try { done = localStorage.getItem('dvos_ftue_done') === '1'; } catch {}
+  if (done || s.month !== 1 || (s.decisionsLog && s.decisionsLog.length)) return;
+  const tip = el('div', 'ftue-tip');
+  tip.append(el('span', 'ftue-txt', 'الأسهم تحت كل خيار تقول ما سيتأثر: ↑ يتحسن، ↓ يسوء، ؟ مجهول. المس خيارًا. لا إجابة خاطئة، عواقب فقط.'));
+  const skip = el('button', 'ftue-skip', 'تخطّ'); skip.type = 'button';
+  skip.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} tip.remove(); });
+  tip.append(skip); body.append(tip);
+}
+
 function optBtn(k, i) {
   const [label, idx] = OPTS[k];
   const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
   const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', label), tagRow(k));
   b.append(el('span', 'opt-ico', String(i + 1)), col);
-  b.addEventListener('click', () => { sfx.deal(); vib(20); const why = whyFor(k, S()); act(() => api.submit(SUGGESTIONS[idx]), why); });
+  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); const why = whyFor(k, S()); act(() => api.submit(SUGGESTIONS[idx]), why); });
   return b;
 }
 
