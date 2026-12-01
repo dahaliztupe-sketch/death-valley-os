@@ -1,0 +1,141 @@
+:root {
+  --bg: #07090c;
+  --bg-2: #0c1016;
+  --panel: rgba(16, 22, 30, 0.82);
+  --panel-border: rgba(70, 255, 190, 0.14);
+  --neon: #46ffbe;
+  --neon-dim: rgba(70, 255, 190, 0.55);
+  --amber: #ffb347;
+  --red: #ff4655;
+  --blue: #4fc3ff;
+  --text: #d7e3dd;
+  --text-dim: #7d8f8a;
+  --mono: 'Share Tech Mono', monospace;
+  --font: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+  --font-head: 'Cairo', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { min-height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow-x: hidden;
+}
+
+.hidden { display: none !important; }
+
+/* ===== طبقات CRT ===== */
+.vignette {
+  position: fixed; inset: 0; pointer-events: none; z-index: 60;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+}
+
+.grain {
+  position: fixed; inset: -50%; pointer-events: none; z-index: 61; opacity: 0.05;
+  background-image: repeating-conic-gradient(#fff 0% 0.0001%, transparent 0.0002% 0.0004%);
+  background-size: 180px 180px;
+  animation: grain-move 0.9s steps(4) infinite;
+}
+@keyframes grain-move {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -2%); }
+  100% { transform: translate(3%, 3%); }
+}
+
+.crt::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 62;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.14) 2px 4px);
+  mix-blend-mode: multiply;
+}
+
+/* وميض الأزمات الأحمر */
+.crisis-flash {
+  position: fixed; inset: 0; pointer-events: none; z-index: 70; opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(255,40,60,0.25), rgba(180,0,20,0.55));
+}
+.crisis-flash.active { animation: crisis-pulse 0.55s ease-in-out 4; }
+@keyframes crisis-pulse { 0%,100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* تشوه الإرهاق عند انخفاض الصحة */
+.fatigue-overlay {
+  position: fixed; inset: 0; pointer-events: none; z-index: 63; opacity: 0;
+  transition: opacity 1.2s;
+  backdrop-filter: none;
+}
+.fatigue-overlay.active {
+  opacity: 1;
+  background: linear-gradient(115deg, rgba(255,0,90,0.07), rgba(0,180,255,0.07), rgba(255,220,0,0.05));
+  animation: fatigue-warp 3.2s ease-in-out infinite;
+}
+@keyframes fatigue-warp {
+  0%,100% { filter: hue-rotate(0deg) blur(0px); transform: scale(1); }
+  50% { filter: hue-rotate(28deg) blur(1.2px); transform: scale(1.012) skewX(0.4deg); }
+}
+
+/* تشويش تلفزيوني عند تبديل الأقسام */
+.tv-static {
+  position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.16) 0 1px, transparent 1px 3px),
+    repeating-conic-gradient(rgba(255,255,255,0.12) 0% 0.001%, transparent 0.001% 0.003%);
+  background-size: 100% 100%, 130px 130px;
+}
+.tv-static.active { animation: static-burst 0.28s steps(3) 1; }
+@keyframes static-burst {
+  0% { opacity: 0.95; transform: translateY(0); }
+  50% { opacity: 0.6; transform: translateY(-6px) scaleY(1.03); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+
+/* ===== أزرار ملموسة ===== */
+.btn-3d {
+  font-family: var(--font-head); font-weight: 700; font-size: 1rem;
+  color: var(--neon); background: linear-gradient(180deg, #15211c, #0b120f);
+  border: 1px solid var(--neon-dim); border-radius: 8px;
+  padding: 0.7rem 1.6rem; cursor: pointer; letter-spacing: 0.02em;
+  box-shadow: 0 4px 0 #04110c, 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07);
+  text-shadow: 0 0 8px var(--neon-dim);
+  transition: transform 0.05s, box-shadow 0.05s, filter 0.15s;
+}
+.btn-3d:hover { filter: brightness(1.2); }
+.btn-3d:active, .btn-3d.pressed {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #04110c, 0 2px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.btn-3d.btn-primary { font-size: 1.2rem; padding: 0.9rem 2.4rem; }
+.btn-3d.btn-danger {
+  color: var(--red); border-color: rgba(255,70,85,0.5);
+  text-shadow: 0 0 8px rgba(255,70,85,0.5);
+  background: linear-gradient(180deg, #241114, #120a0c);
+  box-shadow: 0 4px 0 #160507, 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+.btn-3d:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }
+
+/* ===== لوحات زجاجية ===== */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 22px rgba(70,255,190,0.05), inset 0 0 30px rgba(0,0,0,0.35);
+  padding: 0.9rem;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0a0d11; }
+::-webkit-scrollbar-thumb { background: #1f3a30; border-radius: 4px; }
+
+@media print {
+  .vignette, .grain, .crt::after, .crisis-flash, .fatigue-overlay,
+  .tv-static, .hud, .layout, .scene, .boot-screen { display: none !important; }
+  body { background: #fff; color: #000; }
+  .postmortem { position: static !important; background: #fff !important; color: #000 !important; }
+  .postmortem * { color: #000 !important; text-shadow: none !important; border-color: #999 !important; }
+  .pm-actions { display: none !important; }
+}

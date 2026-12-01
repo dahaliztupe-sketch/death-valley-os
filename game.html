@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Death Valley OS — غرفة القيادة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307090c'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%2346ffbe' font-family='monospace'%3EDV%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body class="crt game">
+<div class="vignette"></div>
+<div class="grain"></div>
+<div id="crisis-flash" class="crisis-flash"></div>
+<div id="fatigue-overlay" class="fatigue-overlay"></div>
+
+<div id="boot-screen" class="boot-screen">
+  <pre id="boot-log" class="boot-log"></pre>
+</div>
+
+<div id="scene" class="scene"><div id="scene-art" class="scene-art"></div></div>
+
+<header id="hud" class="hud">
+  <div class="hud-stat" id="hud-cash"><span class="hud-label">السيولة</span><span class="hud-value">$0</span></div>
+  <div class="hud-stat" id="hud-mrr"><span class="hud-label">الإيراد الشهري</span><span class="hud-value">$0</span></div>
+  <div class="hud-stat" id="hud-pmf"><span class="hud-label">ملاءمة السوق</span><span class="hud-value">0%</span></div>
+  <div class="hud-stat" id="hud-runway"><span class="hud-label">شهور متبقية</span><span class="hud-value">—</span></div>
+  <div class="hud-stat" id="hud-month"><span class="hud-label">الشهر</span><span class="hud-value">1</span></div>
+  <div class="ticker-wrap"><div id="ticker" class="ticker"></div></div>
+</header>
+
+<main class="layout">
+  <aside class="side side-right">
+    <div class="panel gauges-panel">
+      <div class="gauge-box" id="gauge-debt"></div>
+      <div class="gauge-box" id="gauge-health"></div>
+      <div class="gauge-box" id="gauge-mental"></div>
+    </div>
+    <div class="panel radar-panel" id="radar"></div>
+  </aside>
+
+  <section class="center">
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="terminal">وحدة الأوامر</button>
+      <button class="tab-btn" data-tab="team">الفريق</button>
+      <button class="tab-btn" data-tab="market">سوق العمل</button>
+      <button class="tab-btn" data-tab="product">خارطة المنتج</button>
+      <button class="tab-btn" data-tab="company">الشركة</button>
+    </nav>
+    <div id="tab-terminal" class="tab-page active"></div>
+    <div id="tab-team" class="tab-page"></div>
+    <div id="tab-market" class="tab-page"></div>
+    <div id="tab-product" class="tab-page"></div>
+    <div id="tab-company" class="tab-page"></div>
+  </section>
+
+  <aside class="side side-left">
+    <div class="panel founder-panel" id="founder-panel"></div>
+    <div class="panel library-panel" id="library-panel"></div>
+  </aside>
+</main>
+
+<div id="postmortem" class="postmortem hidden"></div>
+<div id="chat-overlay" class="chat-overlay hidden"></div>
+<div id="tv-static" class="tv-static"></div>
+
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+// متحكم شاشة اللعب الرئيسية.
+
+import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
+import { initAudio, sfx } from './lib/sfx.js';
+import {
+  newGame, loadGame, saveGame, pushSnapshot, getSnapshot, clearSave,
+  rngFor, syncRng, computeValuation, computeBurn, computeRunway, avgLoyalty,
+} from './engine/state.js';
+import { classify } from './engine/parser.js';
+import { OUTCOMES } from './data/decisions.js';
+import { endMonth, applyDecisionDeltas } from './engine/sim.js';
+import { bookForIntent } from './data/books.js';
+import { buildPostmortem } from './data/endings.js';
+import { updateHUD, pushTicker } from './ui/hud.js';
+import { renderGauges, renderRadar } from './ui/gauges.js';
+import { initTerminal, print, printInstant, shakeTerminal, staticTransition, crisisFlash } from './ui/terminal.js';
+import { renderScene } from './ui/scene.js';
+import { renderTeam, renderMarket, openChat } from './ui/team.js';
+import { renderTasks } from './ui/tasksui.js';
+import { showPostmortem } from './ui/postmortem.js';
+
+let state = null;
+
+// ---------- تهيئة ----------
+
+async function boot() {
+  const bootScreen = qs('#boot-screen');
+  const log = qs('#boot-log');
+  const lines = [
+    'DEATH VALLEY OS v0.1 — GARAGE BUILD',
+    'loading market chaos engine ........ OK',
+    'loading founder despair module ..... OK',
+    'loading rival intelligence ......... OK',
+    'calibrating runway calculator ...... OK',
+    'تذكير: 90% من الشركات الناشئة تفشل. حظًا.',
+  ];
+  for (const l of lines) {
+    log.textContent += l + '\n';
+    await new Promise(r => setTimeout(r, 260));
+  }
+  await new Promise(r => setTimeout(r, 350));
+  bootScreen.classList.add('done');
+  setTimeout(() => bootScreen.remove(), 800);
+}
+
+function loadOrRedirect() {
+  const saved = loadGame();
+  if (saved && !saved.gameOver) return saved;
+  const setupRaw = localStorage.getItem('dvos_setup');
+  if (setupRaw) {
+    localStorage.removeItem('dvos_setup');
+    const setup = JSON.parse(setupRaw);
+    return newGame(setup);
+  }
+  if (saved && saved.gameOver) return saved;
+  window.location.href = 'index.html';
+  return null;
+}
+
+// ---------- عرض ----------
+
+function renderFounderPanel() {
+  const host = qs('#founder-panel');
+  const f = state.founder;
+  const burn = computeBurn(state);
+  host.innerHTML = `
+    <div class="fp-name">${f.name}</div>
+    <div class="fp-company">${f.company} // ${f.backgroundName}</div>
+    <div class="fp-row"><span>المرحلة</span><b>${{ garage: 'المرآب', cowork: 'مساحة مشتركة', tower: 'البرج' }[state.stage]}</b></div>
+    <div class="fp-row"><span>الحرق الشهري</span><b>${fmtMoney(burn)}</b></div>
+    <div class="fp-row"><span>السمعة</span><b>${Math.round(state.reputation)}/100</b></div>
+    <div class="fp-row"><span>ولاء الفريق</span><b>${Math.round(avgLoyalty(state))}%</b></div>
+    <div class="fp-row"><span>التقييم التقديري</span><b>${fmtMoney(computeValuation(state))}</b></div>
+    <div class="fp-row"><span>حصتك</span><b>100%</b></div>`;
+}
+
+function renderLibrary() {
+  const host = qs('#library-panel');
+  host.innerHTML = '<div class="radar-title">مكتبة المؤسس</div>';
+  if (!state.booksCollected.length) {
+    host.appendChild(el('p', 'empty-note', 'كل درس قاسٍ سيجلب كتابًا إلى هنا.'));
+    return;
+  }
+  import('./data/books.js').then(({ bookById }) => {
+    for (const id of state.booksCollected) {
+      const b = bookById(id);
+      if (!b) continue;
+      const card = el('div', 'book-card');
+      card.innerHTML = `<h4>«${b.title}» — ${b.author}</h4><p>${b.lesson}</p>`;
+      host.appendChild(card);
+    }
+  });
+}
+
+function renderCompany() {
+  const host = qs('#tab-company');
+  const valuation = computeValuation(state);
+  const runway = computeRunway(state);
+  host.innerHTML = '';
+  host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
+  const grid = el('div', 'cards-grid');
+  const items = [
+    ['التقييم التقديري', fmtMoney(valuation)],
+    ['أعلى تقييم تاريخي', fmtMoney(state.highestValuation)],
+    ['جدول الحصص', 'المؤسس 100%'],
+    ['الأشهر المتبقية', runway === Infinity ? 'مكتفية ذاتيًا' : `${runway.toFixed(1)} شهر`],
+    ['ميزات منجزة', String(state.features.length)],
+    ['وظّفت / طردت', `${state.stats.hired} / ${state.stats.fired}`],
+    ['قرارات مصيرية', String(state.decisionsLog.length)],
+    ['كود العالم', state.seedCode],
+  ];
+  for (const [k, v] of items) {
+    const c = el('div', 'panel pm-stat');
+    c.innerHTML = `<div class="v">${v}</div><div class="k">${k}</div>`;
+    grid.appendChild(c);
+  }
+  host.appendChild(grid);
+  const rivalsTitle = el('h2', 'section-title', 'المنافسون');
+  host.appendChild(rivalsTitle);
+  for (const r of state.rivals) {
+    const c = el('div', 'panel task-card');
+    c.innerHTML = `<div class="task-head"><span class="task-name">«${r.name}»</span><span class="task-type">PMF ${Math.round(r.pmf)}</span></div>
+      <p class="task-desc">آخر تحرك: ${r.lastMove}. نسخ منك: ${r.steals}.</p>`;
+    host.appendChild(c);
+  }
+}
+
+function renderAll() {
+  updateHUD(state);
+  renderGauges(state);
+  renderRadar(state);
+  renderScene(state);
+  renderFounderPanel();
+  renderLibrary();
+  renderCompany();
+  renderTeam(state, handlers);
+  renderMarket(state, handlers);
+  renderTasks(state, handlers);
+}
+
+// ---------- إجراءات الإدارة ----------
+
+const handlers = {
+  onHire(cand) {
+    if (state.cash < cand.salary) return;
+    state.cash -= 0; // أول راتب يُخصم في حسم الشهر
+    state.candidates = state.candidates.filter(c => c.id !== cand.id);
+    state.employees.push({ ...cand });
+    state.stats.hired += 1;
+    printInstant(`انضم ${cand.name} (${cand.role === 'dev' ? 'مطور' : ''}) إلى الشركة براتب ${fmtMoney(cand.salary)}/شهر.`, 'term-good');
+    sfx.deal();
+    persistAndRender();
+  },
+  onFire(emp) {
+    if (state.cash < emp.salary) {
+      printInstant(`لا تملك حتى تعويض طرد ${emp.name} (${fmtMoney(emp.salary)}). محرج.`, 'term-bad');
+      return;
+    }
+    state.cash -= emp.salary;
+    state.employees = state.employees.filter(e => e.id !== emp.id);
+    for (const e of state.employees) e.loyalty = clamp(e.loyalty - 6, 0, 100);
+    state.stats.fired += 1;
+    printInstant(`طردت ${emp.name} بتعويض شهر. الفريق شاهد وسجّل.`, 'term-bad');
+    persistAndRender();
+  },
+  onChat(emp) { openChat(state, emp, () => {}); },
+  onAssign(taskId, assignee) {
+    const task = state.tasks.find(t => t.id === taskId);
+    if (!task) return;
+    task.assignee = assignee;
+    persistAndRender();
+  },
+};
+
+// ---------- دورة القرار ----------
+
+async function handleDecision(text) {
+  if (state.gameOver) return;
+  printInstant(`> ${text}`, 'term-user');
+
+  const { intent } = classify(text);
+  const rng = rngFor(state);
+  const outcome = OUTCOMES[intent].apply(state, rng);
+  applyDecisionDeltas(state, outcome.deltas);
+  state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
+
+  if (outcome.severity === 'crisis' || outcome.severity === 'bad') shakeTerminal();
+  await print(outcome.narrative, outcome.severity === 'bad' || outcome.severity === 'crisis' ? 'term-bad' : 'term-sys');
+
+  // درس الكتاب
+  const outcomeDef = OUTCOMES[intent];
+  if (outcomeDef.bookTag && intent !== 'unknown') {
+    const book = bookForIntent(outcomeDef.bookTag, state.booksCollected, rng);
+    if (book) {
+      state.booksCollected.push(book.id);
+      if (book.id === 'psychology-money') state.flags.psychBuff = true;
+      await print(`درس من «${book.title}» (${book.author}): ${book.lesson}`, 'term-book');
+      sfx.chime();
+    }
+  }
+
+  // سطر تغييرات الأرقام
+  const d = outcome.deltas;
+  const parts = [];
+  if (d.cash) parts.push(`سيولة ${d.cash > 0 ? '+' : ''}${fmtMoney(d.cash)}`);
+  if (d.mrr) parts.push(`إيراد ${d.mrr > 0 ? '+' : ''}$${d.mrr}`);
+  if (d.pmf) parts.push(`PMF ${d.pmf > 0 ? '+' : ''}${d.pmf}`);
+  if (d.techDebt) parts.push(`دين ${d.techDebt > 0 ? '+' : ''}${d.techDebt}`);
+  if (d.health) parts.push(`صحة ${d.health > 0 ? '+' : ''}${d.health}`);
+  if (d.mental) parts.push(`عقل ${d.mental > 0 ? '+' : ''}${d.mental}`);
+  if (parts.length) printInstant(parts.join(' | '), 'term-delta');
+
+  if (intent === 'unknown') { syncRng(state, rng); saveGame(state); renderAll(); return; }
+
+  // لقطة قبل حسم الشهر (لزر ماذا لو)
+  pushSnapshot(state);
+
+  // حسم الشهر
+  const res = endMonth(state, rng);
+  syncRng(state, rng);
+
+  await print('— حسم الشهر —', 'term-delta');
+  for (const l of res.log) printInstant(l, 'term-sys');
+  if (res.ticker.length) pushTicker(res.ticker);
+
+  if (res.crisis) {
+    crisisFlash();
+    shakeTerminal();
+    await print(`خبر عاجل: ${res.crisis.headline}`, 'term-news');
+    await print(res.crisis.narrative, 'term-bad');
+  }
+
+  saveGame(state);
+  renderAll();
+
+  if (res.ending) {
+    const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
+    const pmState = state;
+    setTimeout(() => showPostmortem(pmState, report, {
+      onWhatIf() {
+        const snap = getSnapshot(3);
+        if (!snap) { window.location.href = 'index.html'; return; }
+        snap.state.gameOver = false;
+        snap.state.health = Math.max(snap.state.health, 30);
+        snap.state.mental = Math.max(snap.state.mental, 30);
+        snap.state.cash = Math.max(snap.state.cash, 2000);
+        state = snap.state;
+        saveGame(state);
+        qs('#postmortem').classList.add('hidden');
+        printInstant('عدت ثلاثة أشهر إلى الوراء. هذه المرة، طبّق الدرس.', 'term-good');
+        renderAll();
+      },
+      onNewGame() {
+        clearSave();
+        window.location.href = 'index.html';
+      },
+    }), 1200);
+  }
+}
+
+// ---------- بدء ----------
+
+function persistAndRender() { saveGame(state); renderAll(); }
+
+document.addEventListener('pointerdown', initAudio, { once: true });
+
+document.addEventListener('DOMContentLoaded', async () => {
+  state = loadOrRedirect();
+  if (!state) return;
+
+  initTerminal(handleDecision);
+
+  // تبويبات بانتقال تشويش تلفزيوني
+  qsa('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfx.click();
+      staticTransition();
+      qsa('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      qsa('.tab-page').forEach(p => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
+    });
+  });
+
+  renderAll();
+  await boot();
+
+  if (state.gameOver) {
+    printInstant('هذه الشركة انتهت. التقرير قادم.', 'term-bad');
+    return;
+  }
+  if (state.month === 1 && !state.decisionsLog.length) {
+    await print(`النظام يعمل. أنت ${state.founder.name}، مؤسس «${state.founder.company}».`, 'term-sys');
+    await print(`رصيدك ${fmtMoney(state.cash)} ومنتج ناقص وملاءمة سوق ${Math.round(state.pmf)}%. الساعة تدق والحرق يعمل.`, 'term-sys');
+    await print('اكتب قرارك الأول، أو اختر من الاقتراحات أسفل الشاشة. تذكّر: لا أحد هنا ليجاملك.', 'term-sys');
+  } else {
+    printInstant(`مرحبًا بعودتك. الشهر ${state.month}، والسيولة ${fmtMoney(state.cash)}. الوادي لم يشتاق إليك.`, 'term-sys');
+  }
+});

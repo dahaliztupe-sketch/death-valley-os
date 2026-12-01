@@ -1,0 +1,71 @@
+// النهايات الأربع وتقرير تشريح الجثة.
+
+const ENDING_TEXT = {
+  bankruptcy: {
+    title: 'الإفلاس النقدي',
+    narrative: 'نفدت السيولة. الرواتب لم تُدفع، الخوادم ستُطفأ، والبريد الوارد مليء بمطالبات. الشركة التي بنيتها شهرًا بشهر أصبحت بين عشية وضحاها درسًا سيحفظه غيرك. أغلب من سبقوك إلى الوادي دفنوا هنا بالضبط.',
+  },
+  burnout: {
+    title: 'الانهيار الصحي',
+    narrative: 'انهار جسدك قبل أن تنهار الشركة. سيارة إسعاف، غرفة طوارئ، وطبيب يسألك متى كانت آخر مرة نمت فيها ست ساعات. بنيت شركة ودفعت ثمنها من عمرك. المستشفى لا يقبل الأسهم تعويضًا.',
+  },
+  clinic: {
+    title: 'الانهيار النفسي',
+    narrative: 'البارانويا التي ظننتها حدسًا رياديًا كانت إنذارًا أخير. وقّع أهلك أوراق دخولك مصحة نفسية بينما كان فريقك لا يعرف هل تصلى له أم للشركة. العقل أغلى أصول المؤسس، وأنت رهنته بلا رهن عائلي.',
+  },
+  walkout: {
+    title: 'تمرد الفريق',
+    narrative: 'لم يستقل واحد، استقالوا جميعًا. رسالة جماعية مهذبة البنية، قاسية المعنى: لم يعد أحد يؤمن بقيادتك. الشركة ليست كودًا وخوادم؛ الشركة أشخاص، والأشخاص غادروا للتو.',
+  },
+};
+
+export function checkEndings(state) {
+  if (state.cash < 0) return { type: 'bankruptcy', ...ENDING_TEXT.bankruptcy };
+  if (state.health <= 0) return { type: 'burnout', ...ENDING_TEXT.burnout };
+  if (state.mental <= 0) return { type: 'clinic', ...ENDING_TEXT.clinic };
+  if (state.employees.length >= 2) {
+    const avgLoyalty = state.employees.reduce((s, e) => s + e.loyalty, 0) / state.employees.length;
+    if (avgLoyalty < 15) return { type: 'walkout', ...ENDING_TEXT.walkout };
+  }
+  return null;
+}
+
+const ADVICE = {
+  bankruptcy: 'المال أكسجين الشركة. من يحسب الحرق أسبوعيًا لا يفاجأ بنهايته شهريًا.',
+  burnout: 'الجدول المستدام يهزم البطولة المؤقتة. من يركض ماراثونًا بسرعة عدو يموت عند الكيلومتر الثالث.',
+  clinic: 'لا يوجد نمو يستحق عقلك. اطلب مساعدة مبكرًا، فالاستشارة أرخص من الانهيار.',
+  walkout: 'الناس لا يتركون الشركات، يتركون القادة. الولاء يُبنى قبل العاصفة لا أثناءها.',
+};
+
+export function buildPostmortem(state, ending, valuation) {
+  const log = state.decisionsLog || [];
+  const scored = log.map(d => ({
+    ...d,
+    impact: Math.abs(d.deltas.cash || 0) + Math.abs((d.deltas.mrr || 0) * 12) + Math.abs(d.deltas.pmf || 0) * 500 + Math.abs(d.deltas.health || 0) * 100 + Math.abs(d.deltas.mental || 0) * 100,
+  }));
+  scored.sort((a, b) => b.impact - a.impact);
+  const pivotal = scored.slice(0, 3).filter(d => d.impact > 0);
+  const fatalMistake = [...log].sort((a, b) => (a.deltas.cash || 0) - (b.deltas.cash || 0))[0] || null;
+
+  const fired = state.stats?.fired || 0;
+  const hired = state.stats?.hired || 0;
+
+  const shareText =
+    `شركتي «${state.founder.company}» صمدت ${state.month} شهرًا في Death Valley OS قبل نهايتها: ${ending.title}. ` +
+    `أعلى تقييم وصلت له: ${valuation}. الخطأ القاتل: ${fatalMistake ? fatalMistake.text : 'لا شيء يُذكر'}. هل تصمد أطول مني؟ كود عالمي: ${state.seedCode}`;
+
+  return {
+    endingTitle: ending.title,
+    narrative: ending.narrative,
+    months: state.month,
+    highestValuation: valuation,
+    cashLeft: Math.max(0, Math.round(state.cash)),
+    hired, fired,
+    brokenDreams: hired,
+    fatalMistake: fatalMistake ? { month: fatalMistake.month, text: fatalMistake.text } : null,
+    pivotal: pivotal.map(p => ({ month: p.month, text: p.text })),
+    advice: ADVICE[ending.type],
+    shareText,
+    seedCode: state.seedCode,
+  };
+}

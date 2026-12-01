@@ -1,0 +1,94 @@
+// لوحتا الفريق وسوق العمل + المحادثة الفردية.
+
+import { el, qs, fmtMoney } from '../lib/dom.js';
+import { faceSVG, chatLines, roleName, traitById, ROLES } from '../data/employees.js';
+import { sfx } from '../lib/sfx.js';
+
+function statBar(label, value) {
+  const cls = value < 30 ? 'low' : value < 55 ? 'mid' : '';
+  return `<div class="stat-row"><span>${label}</span><div class="stat-bar"><div class="stat-fill ${cls}" style="width:${Math.round(value)}%"></div></div></div>`;
+}
+
+export function renderTeam(state, handlers) {
+  const host = qs('#tab-team');
+  host.innerHTML = '';
+  host.appendChild(el('h2', 'section-title', 'فريقك الحالي'));
+  if (!state.employees.length) {
+    host.appendChild(el('p', 'empty-note', 'لا أحد معك بعد. المؤسس وحيد في المرآب — وظّف من سوق العمل عندما تسمح السيولة، وتذكّر: كل راتب يلتهم أشهر بقائك.'));
+    return;
+  }
+  const grid = el('div', 'cards-grid');
+  for (const emp of state.employees) {
+    const t = traitById(emp.trait);
+    const card = el('div', 'panel emp-card');
+    card.innerHTML = `
+      <div class="face">${faceSVG(emp.face, emp.stress)}</div>
+      <h3>${emp.name}</h3>
+      <div class="emp-role">${roleName(emp.role)} — منذ ${emp.months} شهر</div>
+      <span class="trait-badge" title="${t ? t.desc : ''}">${t ? t.name : ''}</span>
+      ${statBar('مهارة', emp.skill * 10)}
+      ${statBar('ولاء', emp.loyalty)}
+      ${statBar('توتر', emp.stress)}
+      ${statBar('غرور', emp.ego)}
+      <div class="emp-salary">${fmtMoney(emp.salary)}/شهر</div>`;
+    const actions = el('div', 'emp-actions');
+    const chat = el('button', 'mini-btn', 'محادثة 1:1');
+    chat.addEventListener('click', () => { sfx.click(); handlers.onChat(emp); });
+    const fire = el('button', 'mini-btn danger', `اطرد (${fmtMoney(emp.salary)})`);
+    fire.addEventListener('click', () => { sfx.click(); handlers.onFire(emp); });
+    actions.append(chat, fire);
+    card.appendChild(actions);
+    grid.appendChild(card);
+  }
+  host.appendChild(grid);
+}
+
+export function renderMarket(state, handlers) {
+  const host = qs('#tab-market');
+  host.innerHTML = '';
+  host.appendChild(el('h2', 'section-title', 'سوق العمل هذا الشهر'));
+  const grid = el('div', 'cards-grid');
+  for (const cand of state.candidates) {
+    const t = traitById(cand.trait);
+    const affordable = state.cash >= cand.salary;
+    const card = el('div', 'panel emp-card');
+    card.innerHTML = `
+      <div class="face">${faceSVG(cand.face, cand.stress)}</div>
+      <h3>${cand.name}</h3>
+      <div class="emp-role">${roleName(cand.role)}</div>
+      <span class="trait-badge" title="${t ? t.desc : ''}">${t ? t.name : ''}</span>
+      ${statBar('مهارة', cand.skill * 10)}
+      ${statBar('ولاء', cand.loyalty)}
+      ${statBar('توتر', cand.stress)}
+      ${statBar('غرور', cand.ego)}
+      <div class="emp-salary">${fmtMoney(cand.salary)}/شهر</div>`;
+    const actions = el('div', 'emp-actions');
+    const hire = el('button', 'mini-btn', 'وظّف');
+    hire.disabled = !affordable;
+    hire.title = affordable ? '' : 'لا تكفي السيولة لأول راتب';
+    hire.addEventListener('click', () => { sfx.click(); handlers.onHire(cand); });
+    actions.appendChild(hire);
+    card.appendChild(actions);
+    grid.appendChild(card);
+  }
+  host.appendChild(grid);
+}
+
+export function openChat(state, emp, onClose) {
+  const overlay = qs('#chat-overlay');
+  const avg = (ROLES.find(r => r.id === emp.role) || ROLES[0]).baseSalary;
+  const lines = chatLines(emp, avg);
+  overlay.innerHTML = '';
+  const card = el('div', 'panel chat-card');
+  card.innerHTML = `
+    <div class="face">${faceSVG(emp.face, emp.stress)}</div>
+    <h3>${emp.name}</h3>
+    <div class="emp-role">${roleName(emp.role)}</div>`;
+  const box = el('div', 'chat-lines');
+  for (const l of lines) box.appendChild(el('div', 'chat-line', l));
+  const close = el('button', 'btn-3d', 'إغلاق');
+  close.addEventListener('click', () => { sfx.click(); overlay.classList.add('hidden'); overlay.innerHTML = ''; onClose && onClose(); });
+  card.append(box, close);
+  overlay.appendChild(card);
+  overlay.classList.remove('hidden');
+}

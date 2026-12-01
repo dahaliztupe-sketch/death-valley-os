@@ -1,0 +1,154 @@
+// الموظفون: الأدوار، السمات، توليد المرشحين، والوجوه التوليدية SVG.
+
+export const ROLES = [
+  { id: 'dev', name: 'مطور', baseSalary: 900 },
+  { id: 'design', name: 'مصمم', baseSalary: 750 },
+  { id: 'marketing', name: 'تسويق', baseSalary: 700 },
+  { id: 'sales', name: 'مبيعات', baseSalary: 700 },
+  { id: 'legal', name: 'قانوني', baseSalary: 1000 },
+];
+
+export const TRAITS = [
+  {
+    id: 'toxic-genius', name: 'العبقري السام',
+    desc: 'ينهي المهام بسرعة مضاعفة، لكنه يسمم ولاء الفريق ويضيف دينًا تقنيًا.',
+    speedMult: 2.0, salaryMult: 1.5,
+  },
+  {
+    id: 'team-glue', name: 'صمغ الفريق',
+    desc: 'يرفع ولاء ومعنويات من حوله كل شهر.',
+    speedMult: 0.9, salaryMult: 1.1,
+  },
+  {
+    id: 'mercenary', name: 'المرتزق',
+    desc: 'ممتاز وغالٍ، ويهرب فور اقتراب السفينة من الغرق.',
+    speedMult: 1.2, salaryMult: 1.6,
+  },
+  {
+    id: 'workaholic', name: 'مدمن العمل',
+    desc: 'إنتاجية عالية، وتوتره يتراكم حتى ينفجر.',
+    speedMult: 1.4, salaryMult: 1.2,
+  },
+  {
+    id: 'slacker', name: 'المتهرب',
+    desc: 'يختفي عند الحاجة. رخيص مقابل مهارته، وهذا هو الفخ.',
+    speedMult: 0.6, salaryMult: 0.7,
+  },
+  {
+    id: 'visionary', name: 'صاحب الرؤية',
+    desc: 'يرفع ملاءمة المنتج للسوق ببطء كل شهر، ويكره المهام المملة.',
+    speedMult: 1.0, salaryMult: 1.3,
+  },
+  {
+    id: 'loyal', name: 'المخلص',
+    desc: 'يبقى معك في العاصفة، ويعمل فوق طاقته بلا شكوى.',
+    speedMult: 1.0, salaryMult: 0.9,
+  },
+  {
+    id: 'drama', name: 'صانع الدراما',
+    desc: 'كل أسبوع أزمة جديدة. يرفع توتر الفريق كله.',
+    speedMult: 1.0, salaryMult: 0.95,
+  },
+];
+
+const MALE_NAMES = ['كريم', 'يوسف', 'عمر', 'طارق', 'مازن', 'هشام', 'زياد', 'سليم', 'نادر', 'فارس', 'آدم', 'باسل'];
+const FEMALE_NAMES = ['ليلى', 'سارة', 'نور', 'مريم', 'هدى', 'جنى', 'ريم', 'سلمى', 'دانا', 'ياسمين', 'فرح', 'ملك'];
+const SURNAMES = ['الحداد', 'منصور', 'الشاذلي', 'عبد النور', 'السيد', 'قنديل', 'حلمي', 'بركات', 'الزيات', 'فوزي', 'عاشور', 'نصار'];
+
+export function roleName(roleId) {
+  return (ROLES.find(r => r.id === roleId) || ROLES[0]).name;
+}
+
+export function traitById(id) { return TRAITS.find(t => t.id === id) || null; }
+
+export function genCandidate(rng, month, candidateCostMult = 1) {
+  const role = rng.pick(ROLES);
+  const trait = rng.pick(TRAITS);
+  const female = rng.chance(0.45);
+  const first = female ? rng.pick(FEMALE_NAMES) : rng.pick(MALE_NAMES);
+  const skill = rng.int(2, 9);
+  const salary = Math.round(
+    (role.baseSalary * (0.55 + skill / 6) * trait.salaryMult * candidateCostMult) / 10
+  ) * 10;
+  return {
+    id: `cand-${month}-${rng.int(1000, 9999)}`,
+    name: `${first} ${rng.pick(SURNAMES)}`,
+    female,
+    role: role.id,
+    trait: trait.id,
+    salary,
+    skill,
+    loyalty: rng.int(35, 70),
+    stress: rng.int(10, 30),
+    ego: rng.int(15, 90),
+    months: 0,
+    face: {
+      skin: rng.pick(['#e8b98a', '#d9a066', '#b57a4a', '#8d5a34', '#f0c8a0']),
+      hair: rng.pick(['#1a1a1a', '#3b2a1a', '#0d0d0f', '#4a4a52', '#2e1f14']),
+      hairStyle: rng.int(0, 3),
+      hijab: female && rng.chance(0.55),
+      glasses: rng.chance(0.25),
+      seed: rng.int(0, 9999),
+    },
+  };
+}
+
+// وجه SVG توليدي: يتجه نحو الحزن والتوتر كلما ارتفع التوتر، وهالات سوداء تحت العين.
+export function faceSVG(face, stress = 20) {
+  const s = Math.max(0, Math.min(100, stress));
+  const browTilt = (s / 100) * 10 - 3;      // الحواجب تميل للأسفل مع التوتر
+  const mouthCurve = 6 - (s / 100) * 12;    // الابتسامة تنقلب عبوسًا
+  const eyeBag = (s / 100) * 3;             // هالات سوداء
+  const pupilY = 42 + (s / 100) * 2;
+  const skinShadow = s > 60 ? 'fill-opacity="0.25"' : 'fill-opacity="0.1"';
+
+  const hairTop = face.hijab
+    ? `<path d="M20 34 Q20 8 50 8 Q80 8 80 34 L80 52 Q80 40 50 40 Q20 40 20 52 Z" fill="#3a4a5a"/>
+       <path d="M22 34 Q22 12 50 12 Q78 12 78 34 L76 36 Q76 16 50 16 Q24 16 24 36 Z" fill="#4a5f75"/>`
+    : face.hairStyle === 0
+      ? `<path d="M22 32 Q24 10 50 10 Q76 10 78 32 L74 34 Q70 18 50 18 Q30 18 26 34 Z" fill="${face.hair}"/>`
+      : face.hairStyle === 1
+        ? `<path d="M20 34 Q20 8 50 8 Q80 8 80 34 L80 40 Q72 22 50 22 Q28 22 20 40 Z" fill="${face.hair}"/>`
+        : face.hairStyle === 2
+          ? `<path d="M24 30 Q28 12 50 12 Q72 12 76 30 L72 32 Q66 20 50 20 Q34 20 28 32 Z" fill="${face.hair}"/>`
+          : `<path d="M26 28 Q32 14 50 14 Q68 14 74 28 Q66 20 50 20 Q34 20 26 28 Z" fill="${face.hair}"/>`;
+
+  const glasses = face.glasses
+    ? `<circle cx="38" cy="44" r="7" fill="none" stroke="#222" stroke-width="1.6"/>
+       <circle cx="62" cy="44" r="7" fill="none" stroke="#222" stroke-width="1.6"/>
+       <line x1="45" y1="44" x2="55" y2="44" stroke="#222" stroke-width="1.6"/>`
+    : '';
+
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="وجه الموظف">
+  <circle cx="50" cy="50" r="48" fill="#0d1218"/>
+  <ellipse cx="50" cy="52" rx="26" ry="30" fill="${face.skin}"/>
+  ${hairTop}
+  <ellipse cx="38" cy="${47 + eyeBag}" rx="5" ry="${1.5 + eyeBag * 0.5}" fill="#3a2a20" ${skinShadow}/>
+  <ellipse cx="62" cy="${47 + eyeBag}" rx="5" ry="${1.5 + eyeBag * 0.5}" fill="#3a2a20" ${skinShadow}/>
+  <circle cx="38" cy="${pupilY}" r="3" fill="#1a1a1a"/>
+  <circle cx="62" cy="${pupilY}" r="3" fill="#1a1a1a"/>
+  <line x1="32" y1="${34 + browTilt}" x2="44" y2="${36 - browTilt}" stroke="#2a1c12" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="56" y1="${36 - browTilt}" x2="68" y2="${34 + browTilt}" stroke="#2a1c12" stroke-width="2.4" stroke-linecap="round"/>
+  ${glasses}
+  <path d="M40 68 Q50 ${68 + mouthCurve} 60 68" fill="none" stroke="#7a4a34" stroke-width="2.4" stroke-linecap="round"/>
+</svg>`;
+}
+
+// ردود المحادثة الفردية — تعكس الولاء والتوتر والغرور والراتب.
+export function chatLines(emp, avgSalaryForRole) {
+  const lines = [];
+  const t = traitById(emp.trait);
+  if (emp.stress > 70) lines.push('«بصراحة؟ لم أنم منذ أيام. لو استمر الضغط هكذا سأنفجر أو أستقيل، أيهما أسبق.»');
+  else if (emp.stress > 45) lines.push('«الشغل كثير هذه الأيام، لكنني صامد. فقط لا تضف مهمة أخرى هذا الشهر.»');
+  else lines.push('«الأمور تحت السيطرة من جهتي. أعطني مهمة واضحة وسأنجزها.»');
+
+  if (emp.loyalty < 30) lines.push('«سأكون صريحًا: وصلتني عروض أخرى، وأنا أفكر فيها بجدية.»');
+  else if (emp.loyalty > 70) lines.push('«أنا هنا لأنني أؤمن بما نبنيه، حتى لو تأخر الراتب يومًا. لا تخذلني.»');
+
+  if (emp.salary < avgSalaryForRole * 0.85) lines.push('«أعرف أن راتبي أقل من السوق. أقدّر الظروف، لكن التقدير لا يدفع الإيجار.»');
+  else if (emp.salary > avgSalaryForRole * 1.2) lines.push('«تدفع لي جيدًا، وأنا أستحق كل قرش. المهارة لها سعر.»');
+
+  if (emp.ego > 70) lines.push('«نصف ما يعمل في هذا المنتج بسببي، وربما أكثر. أتمنى أن تلاحظ ذلك.»');
+  if (t) lines.push(`«الناس يصفونني بـ"${t.name}"... ولهم في ذلك حديث طويل.»`);
+  return lines;
+}

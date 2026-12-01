@@ -1,0 +1,162 @@
+// حسم الشهر: اقتصاد، فريق، مهام، منافسون، فوضى، ونهايات.
+
+import { computeBurn, computeValuation, avgLoyalty } from './state.js';
+import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
+import { genCandidate, traitById } from '../data/employees.js';
+import { rollChaos } from '../data/events.js';
+import { rivalsTurn } from '../data/rivals.js';
+import { checkEndings } from '../data/endings.js';
+import { clamp } from '../lib/dom.js';
+
+function applyDeltas(state, deltas) {
+  if (deltas.cash) state.cash += deltas.cash;
+  if (deltas.mrr) state.mrr = Math.max(0, state.mrr + deltas.mrr);
+  if (deltas.pmf) state.pmf = clamp(state.pmf + deltas.pmf, 0, 100);
+  if (deltas.techDebt) state.techDebt = clamp(state.techDebt + deltas.techDebt, 0, 100);
+  if (deltas.health) state.health = clamp(state.health + deltas.health, 0, 100);
+  if (deltas.mental) state.mental = clamp(state.mental + deltas.mental, 0, 100);
+  if (deltas.reputation) state.reputation = clamp(state.reputation + deltas.reputation, 0, 100);
+  if (deltas.morale) {
+    for (const e of state.employees) e.loyalty = clamp(e.loyalty + deltas.morale, 0, 100);
+  }
+}
+
+export function applyDecisionDeltas(state, deltas) { applyDeltas(state, deltas); }
+
+// حسم شهر كامل بعد القرار. يعيد سجلًا بما حدث + أي فوضى + نهاية محتملة.
+export function endMonth(state, rng) {
+  const log = [];
+  const ticker = [];
+
+  // 1) تقدم المهام
+  const completed = [];
+  for (const task of state.tasks) {
+    if (!task.assignee) continue;
+    let skill, speedMult = 1;
+    if (task.assignee === 'founder') {
+      skill = state.founder.skills[task.role === 'dev' ? 'dev' : task.role] || 4;
+      if (state.flags.overworkBoost) speedMult = 1.6;
+    } else {
+      const emp = state.employees.find(e => e.id === task.assignee);
+      if (!emp) { task.assignee = null; continue; }
+      skill = emp.skill;
+      const trait = traitById(emp.trait);
+      speedMult = trait ? trait.speedMult : 1;
+      emp.stress = clamp(emp.stress + task.difficulty * 3, 0, 100);
+    }
+    task.progress += taskMonthlyGain(skill, speedMult, state.techDebt);
+    if (task.progress >= task.need) completed.push(task);
+  }
+  for (const task of completed) {
+    state.tasks = state.tasks.filter(t => t.id !== task.id);
+    applyDeltas(state, { pmf: task.rewards.pmf, mrr: task.rewards.mrr, techDebt: task.rewards.debt });
+    if (task.type === 'feature') {
+      state.features.push(task.name);
+      log.push(`اكتملت ميزة «${task.name}»: ملاءمة +${task.rewards.pmf}، إيراد +$${task.rewards.mrr}/شهر، دين تقني +${task.rewards.debt}.`);
+    } else if (task.type === 'refactor') {
+      log.push(`اكتملت «${task.name}»: الدين التقني ${task.rewards.debt}. الكود يتنفس مجددًا.`);
+    } else {
+      log.push(`أُصلح العطل «${task.name}» قبل أن يتحول لكارثة علاقات عامة.`);
+    }
+  }
+  // مهام الأعطال المهملة تعاقب
+  for (const task of state.tasks) {
+    if (task.type === 'bug' && !task.assignee) {
+      task.ignoredMonths = (task.ignoredMonths || 0) + 1;
+      if (task.ignoredMonths >= 2) {
+        applyDeltas(state, { mrr: -Math.round(state.mrr * 0.05), reputation: -3 });
+        log.push(`العطل المهمل «${task.name}» كلّفك عملاء وسمعة هذا الشهر.`);
+      }
+    }
+  }
+
+  // 2) الاقتصاد
+  const buffs = new Set(state.booksCollected || []);
+  const driftUp = buffs.has('crossing-chasm') ? 0.5 : 0;
+  const churnMult = buffs.has('hooked') ? 0.9 : 1;
+  let growth = (state.pmf - 30) / 220 + driftUp / 100;
+  if (state.marketingBoost > 0) { growth += 0.08; state.marketingBoost -= 1; }
+  if (state.techDebt > 70) growth -= 0.05 * churnMult;
+  state.mrr = Math.max(0, Math.round(state.mrr * (1 + growth)));
+
+  const burn = computeBurn(state);
+  state.cash = Math.round(state.cash + state.mrr - burn);
+  log.push(`الحرق: $${burn.toLocaleString('en-US')} | الإيراد: $${state.mrr.toLocaleString('en-US')} | السيولة الآن: $${Math.round(state.cash).toLocaleString('en-US')}.`);
+
+  // 3) انجراف المؤشرات الطبيعي
+  state.pmf = clamp(state.pmf - 1 + driftUp, 0, 100);
+  if (!state.flags.costCut) state.techDebt = clamp(state.techDebt + 1, 0, 100);
+  if (state.flags.costCut) state.flags.costCut -= 1;
+  if (state.flags.fundingWinter) state.flags.fundingWinter -= 1;
+  state.flags.overworkBoost = 0;
+
+  // 4) الفريق: سمات وضغط وولاء
+  const loyaltyDriftUp = buffs.has('no-rules') ? 0.4 : 0;
+  for (const emp of [...state.employees]) {
+    emp.months += 1;
+    const trait = emp.trait;
+    if (trait === 'team-glue') {
+      for (const other of state.employees) if (other.id !== emp.id) other.loyalty = clamp(other.loyalty + 3, 0, 100);
+    }
+    if (trait === 'toxic-genius') {
+      for (const other of state.employees) if (other.id !== emp.id) other.loyalty = clamp(other.loyalty - 4, 0, 100);
+      state.techDebt = clamp(state.techDebt + 3, 0, 100);
+    }
+    if (trait === 'visionary') state.pmf = clamp(state.pmf + 1.5, 0, 100);
+    if (trait === 'drama') {
+      for (const other of state.employees) if (other.id !== emp.id) other.stress = clamp(other.stress + 3, 0, 100);
+    }
+    if (trait === 'workaholic') emp.stress = clamp(emp.stress + 6, 0, 100);
+
+    const runway = burn - state.mrr > 0 ? state.cash / (burn - state.mrr) : 99;
+    if (trait === 'mercenary' && runway < 2 && rng.chance(0.5)) {
+      state.employees = state.employees.filter(e => e.id !== emp.id);
+      log.push(`المرتزق ${emp.name} استقال فجأة: شم رائحة الغرق قبل إعلانه.`);
+      continue;
+    }
+    if (emp.stress > 85 && rng.chance(0.4)) {
+      state.employees = state.employees.filter(e => e.id !== emp.id);
+      log.push(`${emp.name} انفجر توترًا واستقال برسالة من سطرين.`);
+      continue;
+    }
+    // تعافٍ بطيء وانجراف الولاء نحو الوسط
+    emp.stress = clamp(emp.stress - 4, 0, 100);
+    emp.loyalty = clamp(emp.loyalty + (emp.loyalty < 50 ? 1 : -0.5) + loyaltyDriftUp, 0, 100);
+  }
+
+  // 5) المنافسون
+  ticker.push(...rivalsTurn(state, rng));
+
+  // 6) الفوضى
+  const crisis = rollChaos(state, rng);
+  if (crisis) {
+      applyDeltas(state, crisis.deltas);
+    ticker.push(`عاجل: ${crisis.headline}`);
+  }
+
+  // 7) سوق العمل وعروض المهام تتجدد
+  state.candidates = Array.from({ length: rng.int(3, 4) }, () =>
+    genCandidate(rng, state.month, state.founder.candidateCostMult));
+  state.tasks.push(...genTaskOffers(state, rng));
+  state.tasks = state.tasks.slice(-7);
+
+  // 8) التقييم والمرحلة
+  const valuation = computeValuation(state);
+  state.highestValuation = Math.max(state.highestValuation, valuation);
+  const prevStage = state.stage;
+  state.stage = valuation >= 2_000_000 ? 'tower' : valuation >= 100_000 ? 'cowork' : 'garage';
+  if (state.stage !== prevStage) {
+    const names = { garage: 'المرآب', cowork: 'مساحة العمل المشتركة', tower: 'برج المقر الرئيسي' };
+    log.push(`انتقلت الشركة إلى: ${names[state.stage]}.`);
+  }
+
+  state.month += 1;
+
+  // 9) النهايات
+  const ending = checkEndings(state);
+  if (ending) state.gameOver = true;
+
+  return { log, ticker, crisis, ending, valuation };
+}
+
+export { avgLoyalty, applyDeltas };

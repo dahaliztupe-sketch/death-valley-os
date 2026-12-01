@@ -1,0 +1,10 @@
+{
+  "name": "death-valley-os",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Death Valley OS - محاكاة قاسية لريادة الأعمال",
+  "scripts": {
+    "test": "node test/sim.test.js"
+  }
+}

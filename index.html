@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Death Valley OS — 90% من الشركات الناشئة تفشل</title>
+<meta name="description" content="محاكاة قاسية لريادة الأعمال: من المرآب إلى يونيكورن، أو إلى تشريح الجثة.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307090c'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%2346ffbe' font-family='monospace'%3EDV%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body class="crt landing">
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="os-badge">DEATH VALLEY OS</div>
+    <h1 class="hero-title glitch" data-text="وادي الموت">وادي الموت</h1>
+    <p class="hero-stat">90% من الشركات الناشئة تفشل.</p>
+    <p class="hero-sub">ليس لأن مؤسسيها أغبياء، بل لأن الوادي لا يرحم.
+    ابدأ في مرآب برأس مال لا يكفي لبضعة أشهر، وحاول أن تخرج حيًا بشركة بمليار دولار.</p>
+    <div class="hero-actions">
+      <button id="btn-new" class="btn-3d btn-primary">أسس شركتك</button>
+      <button id="btn-continue" class="btn-3d hidden">استكمل شركتك</button>
+    </div>
+    <p class="hero-hint">قراراتك مكتوبة بيدك. النتائج بلا مجاملة. الفشل يُشرَّح ويُنشَر.</p>
+  </div>
+</header>
+
+<section class="features">
+  <article class="feature">
+    <h2>طرفية القرارات</h2>
+    <p>اكتب أي قرار: أطلق ميزة، سرّح نصف الفريق، راهن على حملة، أو العبها قذرة.
+    النظام يقرأ نيتك ويرد بواقعية قاسية، مع درس من كتاب حقيقي في ريادة الأعمال.</p>
+  </article>
+  <article class="feature">
+    <h2>فريق بقلوب وعيوب</h2>
+    <p>وظّف من سوق عمل فيه العبقري السام والمرتزق وصانع الدراما.
+    كل موظف له ولاء وتوتر وغرور، ووجه يتغير تحت الضغط.</p>
+  </article>
+  <article class="feature">
+    <h2>أحداث لا تستأذن</h2>
+    <p>تعويم عملة، شتاء تمويل، منافس مفتوح المصدر، انقطاع خوادم عالمي.
+    السوق لا يهتم بخطتك.</p>
+  </article>
+  <article class="feature">
+    <h2>تشريح الجثة</h2>
+    <p>عند النهاية تحصل على تقرير ملحمي: أعلى تقييم، الخطأ القاتل،
+    وأقسى ثلاثة قرارات غيّرت مصير شركتك. شاركه وتحدَّ غيرك.</p>
+  </article>
+</section>
+
+<div id="setup-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>تأسيس شركة</h2>
+    <label>اسم المؤسس
+      <input id="founder-name" type="text" maxlength="30" placeholder="مثال: أحمد">
+    </label>
+    <label>اسم الشركة
+      <input id="company-name" type="text" maxlength="30" placeholder="مثال: نقطة">
+    </label>
+    <div class="bg-picker" id="bg-picker"></div>
+    <label>كود بذرة العالم (اختياري، لنفس الأحداث مع أصدقائك)
+      <input id="seed-code" type="text" maxlength="8" placeholder="مثال: X7K2P9">
+    </label>
+    <div class="modal-actions">
+      <button id="btn-start" class="btn-3d btn-primary">ابدأ في المرآب</button>
+      <button id="btn-cancel" class="btn-3d">إلغاء</button>
+    </div>
+    <p id="setup-error" class="setup-error"></p>
+  </div>
+</div>
+
+<footer class="credits">
+  <h3>الاعتمادات</h3>
+  <p>فكرة وتصميم وتطوير: مؤسس اللعبة ومساعده. المحتوى التعليمي مستند إلى كتب ريادة
+  أعمال حقيقية تُذكر بأسمائها داخل اللعبة. الأصوات مولّدة برمجيًا.
+  لا تُجمع أي بيانات؛ لعبتك محفوظة على جهازك فقط.</p>
+</footer>
+
+<script type="module" src="js/landing.js"></script>
+</body>
+</html>

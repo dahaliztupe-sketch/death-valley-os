@@ -1,0 +1,98 @@
+// مشهد البيئة المتطور: مرآب → مساحة عمل مشتركة → برج المقر الرئيسي.
+// SVG إجرائي خفيف بلا أصول خارجية، مع parallax بسيط.
+
+import { qs } from '../lib/dom.js';
+
+const SCENES = {
+  garage: `
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#05070a"/><stop offset="1" stop-color="#0a1210"/>
+      </linearGradient>
+      <linearGradient id="neon-g" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#46ffbe" stop-opacity="0.55"/><stop offset="1" stop-color="#46ffbe" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky-g)"/>
+    <rect y="620" width="1600" height="280" fill="#080b0e"/>
+    <rect x="250" y="240" width="700" height="380" fill="#0b0f13" stroke="#16211c" stroke-width="3"/>
+    <rect x="270" y="260" width="660" height="200" fill="#070a0d" stroke="#1a2a24" stroke-width="2"/>
+    <rect x="300" y="290" width="120" height="80" fill="#0d1512" stroke="#46ffbe" stroke-opacity="0.35"/>
+    <rect x="450" y="290" width="120" height="80" fill="#0d1512" stroke="#46ffbe" stroke-opacity="0.2"/>
+    <rect x="600" y="290" width="120" height="80" fill="#0d1512" stroke="#ffb347" stroke-opacity="0.25"/>
+    <rect x="350" y="500" width="240" height="14" fill="#101820"/>
+    <rect x="365" y="430" width="90" height="70" fill="#0a0e12" stroke="#46ffbe" stroke-opacity="0.5"/>
+    <rect x="480" y="450" width="70" height="50" fill="#0a0e12" stroke="#4fc3ff" stroke-opacity="0.4"/>
+    <text x="600" y="200" font-family="Share Tech Mono" font-size="34" fill="#46ffbe" fill-opacity="0.7">GARAGE_01</text>
+    <rect x="240" y="230" width="10" height="400" fill="url(#neon-g)" opacity="0.35"/>
+    <circle cx="1300" cy="180" r="90" fill="#ffb347" opacity="0.06"/>
+    <circle cx="1300" cy="180" r="40" fill="#ffb347" opacity="0.08"/>
+  </svg>`,
+  cowork: `
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky-c" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#04060b"/><stop offset="1" stop-color="#0b1220"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky-c)"/>
+    <rect y="600" width="1600" height="300" fill="#070a10"/>
+    <g fill="#0a0f16" stroke="#1b2a3a" stroke-width="2">
+      <rect x="150" y="200" width="260" height="400"/><rect x="460" y="150" width="300" height="450"/><rect x="820" y="220" width="240" height="380"/>
+    </g>
+    <g fill="#46ffbe" opacity="0.55">
+      <rect x="180" y="240" width="26" height="18"/><rect x="230" y="240" width="26" height="18"/><rect x="180" y="300" width="26" height="18"/>
+      <rect x="500" y="190" width="30" height="20"/><rect x="560" y="190" width="30" height="20"/><rect x="620" y="250" width="30" height="20"/>
+      <rect x="500" y="310" width="30" height="20"/><rect x="860" y="260" width="24" height="16"/><rect x="920" y="260" width="24" height="16"/>
+    </g>
+    <g fill="#4fc3ff" opacity="0.4">
+      <rect x="230" y="360" width="26" height="18"/><rect x="560" y="380" width="30" height="20"/><rect x="890" y="330" width="24" height="16"/>
+    </g>
+    <text x="520" y="120" font-family="Share Tech Mono" font-size="34" fill="#46ffbe" fill-opacity="0.7">CO-WORK FLOOR 3</text>
+    <rect x="140" y="190" width="8" height="420" fill="#46ffbe" opacity="0.18"/>
+  </svg>`,
+  tower: `
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky-t" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#03050a"/><stop offset="1" stop-color="#10131f"/>
+      </linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0c1420"/><stop offset="0.5" stop-color="#14202e"/><stop offset="1" stop-color="#0c1420"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky-t)"/>
+    <rect y="650" width="1600" height="250" fill="#05070c"/>
+    <rect x="500" y="80" width="380" height="600" fill="url(#glass)" stroke="#2a3f55" stroke-width="3"/>
+    <g fill="#46ffbe" opacity="0.5">
+      ${Array.from({ length: 9 }, (_, r) => Array.from({ length: 4 }, (_, c) =>
+        `<rect x="${540 + c * 80}" y="${120 + r * 60}" width="36" height="24" opacity="${0.25 + ((r * 7 + c * 3) % 5) * 0.12}"/>`
+      ).join('')).join('')}
+    </g>
+    <rect x="660" y="40" width="60" height="40" fill="#0c1420" stroke="#46ffbe" stroke-opacity="0.5"/>
+    <circle cx="690" cy="30" r="8" fill="#ff4655" opacity="0.8"/>
+    <text x="540" y="730" font-family="Share Tech Mono" font-size="40" fill="#46ffbe" fill-opacity="0.8">HQ TOWER</text>
+    <g fill="#080d14"><rect x="150" y="350" width="200" height="300"/><rect x="1100" y="300" width="240" height="350"/></g>
+  </svg>`,
+};
+
+let parallaxBound = false;
+
+export function renderScene(state) {
+  const host = qs('#scene-art');
+  if (!host) return;
+  const svg = SCENES[state.stage] || SCENES.garage;
+  if (host.dataset.stage !== state.stage) {
+    host.dataset.stage = state.stage;
+    host.innerHTML = svg;
+  }
+  if (!parallaxBound) {
+    parallaxBound = true;
+    window.addEventListener('mousemove', e => {
+      const dx = (e.clientX / window.innerWidth - 0.5) * 14;
+      const dy = (e.clientY / window.innerHeight - 0.5) * 8;
+      host.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+  }
+}

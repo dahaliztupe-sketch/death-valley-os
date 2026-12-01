@@ -1,0 +1,60 @@
+// صفحة الهبوط وإعداد الشركة.
+
+import { qs, el } from './lib/dom.js';
+import { initAudio, sfx } from './lib/sfx.js';
+import { BACKGROUNDS } from './data/backgrounds.js';
+import { hasSave } from './engine/state.js';
+
+let selectedBg = 'dropout';
+
+document.addEventListener('pointerdown', initAudio, { once: true });
+
+function openModal() {
+  qs('#setup-modal').classList.remove('hidden');
+  qs('#founder-name').focus();
+}
+
+function closeModal() { qs('#setup-modal').classList.add('hidden'); }
+
+function renderBgPicker() {
+  const host = qs('#bg-picker');
+  host.innerHTML = '';
+  for (const bg of BACKGROUNDS) {
+    const opt = el('div', `bg-option${bg.id === selectedBg ? ' selected' : ''}`);
+    opt.innerHTML = `<h3>${bg.name}</h3><p>${bg.desc}</p>
+      <p>سيولة $${bg.cash.toLocaleString('en-US')} · PMF ${bg.pmf}% · برمجة ${bg.skills.dev}/10</p>`;
+    opt.addEventListener('click', () => {
+      sfx.click();
+      selectedBg = bg.id;
+      renderBgPicker();
+    });
+    host.appendChild(opt);
+  }
+}
+
+function start() {
+  const founder = qs('#founder-name').value.trim();
+  const company = qs('#company-name').value.trim();
+  const seed = qs('#seed-code').value.trim();
+  const err = qs('#setup-error');
+  if (founder.length < 2) { err.textContent = 'اكتب اسم المؤسس.'; return; }
+  if (company.length < 2) { err.textContent = 'اكتب اسم الشركة.'; return; }
+  sfx.deal();
+  localStorage.setItem('dvos_setup', JSON.stringify({
+    founderName: founder,
+    companyName: company,
+    backgroundId: selectedBg,
+    seedCode: seed || null,
+  }));
+  window.location.href = 'game.html';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (hasSave()) qs('#btn-continue').classList.remove('hidden');
+  renderBgPicker();
+  qs('#btn-new').addEventListener('click', () => { sfx.click(); openModal(); });
+  qs('#btn-continue').addEventListener('click', () => { sfx.click(); window.location.href = 'game.html'; });
+  qs('#btn-cancel').addEventListener('click', () => { sfx.click(); closeModal(); });
+  qs('#btn-start').addEventListener('click', start);
+  qs('#setup-modal').addEventListener('click', e => { if (e.target.id === 'setup-modal') closeModal(); });
+});

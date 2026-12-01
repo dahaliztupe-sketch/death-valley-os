@@ -1,0 +1,139 @@
+// حالة اللعبة: الإنشاء، الحفظ المحلي، واللقطات الشهرية لزر «ماذا لو».
+
+import { createRng, randomSeed, seedToCode, codeToSeed, hashSeed } from '../lib/rng.js';
+import { backgroundById } from '../data/backgrounds.js';
+import { initRivals } from '../data/rivals.js';
+
+const SAVE_KEY = 'dvos_save_v1';
+const SNAPS_KEY = 'dvos_snaps_v1';
+
+export function newGame({ founderName, companyName, backgroundId, seedCode }) {
+  let seed;
+  if (seedCode) {
+    seed = codeToSeed(seedCode);
+    if (seed === null) seed = hashSeed(seedCode);
+  } else {
+    seed = randomSeed();
+  }
+  const rng = createRng(seed);
+  const bg = backgroundById(backgroundId);
+  const state = {
+    v: 1,
+    seed, seedCode: seedToCode(seed),
+    rngState: rng.state(),
+    month: 1,
+    stage: 'garage',
+    cash: bg.cash,
+    mrr: 0,
+    pmf: bg.pmf,
+    techDebt: 20,
+    health: bg.health,
+    mental: bg.mental,
+    reputation: bg.reputation,
+    founder: {
+      name: founderName,
+      company: companyName,
+      background: bg.id,
+      backgroundName: bg.name,
+      skills: { ...bg.skills },
+      stressTakenMult: bg.stressTakenMult,
+      candidateCostMult: bg.candidateCostMult,
+    },
+    employees: [],
+    candidates: [],
+    tasks: [],
+    features: [],
+    booksCollected: [],
+    rivals: initRivals(rng),
+    decisionsLog: [],
+    highestValuation: 0,
+    marketingBoost: 0,
+    flags: {},
+    stats: { hired: 0, fired: 0 },
+    gameOver: false,
+  };
+  state.rngState = rng.state();
+  return state;
+}
+
+export function rngFor(state) {
+  const rng = createRng(state.seed);
+  rng.restore(state.rngState);
+  return rng;
+}
+
+export function syncRng(state, rng) { state.rngState = rng.state(); }
+
+export function computeBurn(state) {
+  const salaries = state.employees.reduce((s, e) => s + e.salary, 0);
+  const users = Math.round(state.mrr / 12);
+  let server = 150 + users * 2;
+  if (state.techDebt > 70) server *= 2;
+  server = Math.round(server * (state.flags.serverCostMult || 1));
+  const office = state.stage === 'garage' ? 100 : state.stage === 'cowork' ? 900 : 5000;
+  // معيشة المؤسس: الفرق بين راتب وحقيقية التضحية
+  const founderLiving = state.stage === 'garage' ? 1600 : state.stage === 'cowork' ? 2500 : 4000;
+  let burn = salaries + server + office + founderLiving;
+  if (state.flags.costCut) burn = Math.round(burn * 0.85);
+  if (state.flags.psychBuff) burn = Math.round(burn * 0.97);
+  return burn;
+}
+
+export function computeValuation(state) {
+  const base = state.mrr * 18 * (0.5 + state.pmf / 50);
+  const featuresBonus = state.features.length * 2500;
+  const repBonus = Math.max(0, state.reputation) * 1000;
+  let val = base + featuresBonus + repBonus;
+  if ((state.booksCollected || []).includes('built-to-sell')) val *= 1.08;
+  return Math.max(0, Math.round(val));
+}
+
+export function computeRunway(state) {
+  const burn = computeBurn(state);
+  const net = burn - state.mrr;
+  if (net <= 0) return Infinity;
+  return state.cash / net;
+}
+
+export function avgLoyalty(state) {
+  if (!state.employees.length) return 50;
+  return state.employees.reduce((s, e) => s + e.loyalty, 0) / state.employees.length;
+}
+
+export function saveGame(state) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* مساحة ممتلئة */ }
+}
+
+export function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+export function hasSave() { return !!loadGame(); }
+
+export function clearSave() {
+  localStorage.removeItem(SAVE_KEY);
+  localStorage.removeItem(SNAPS_KEY);
+}
+
+export function pushSnapshot(state) {
+  try {
+    const snaps = JSON.parse(localStorage.getItem(SNAPS_KEY) || '[]');
+    snaps.push({ month: state.month, state: JSON.parse(JSON.stringify(state)) });
+    while (snaps.length > 8) snaps.shift();
+    localStorage.setItem(SNAPS_KEY, JSON.stringify(snaps));
+  } catch { /* تجاهل */ }
+}
+
+export function getSnapshot(monthsBack = 3) {
+  try {
+    const snaps = JSON.parse(localStorage.getItem(SNAPS_KEY) || '[]');
+    if (snaps.length < 2) return null;
+    const target = snaps[snaps.length - 1].month - monthsBack;
+    let best = snaps[0];
+    for (const s of snaps) if (s.month <= target) best = s;
+    return best;
+  } catch { return null; }
+}

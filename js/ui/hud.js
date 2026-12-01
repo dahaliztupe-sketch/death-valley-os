@@ -1,0 +1,43 @@
+// الشريط العلوي وشريط الأخبار العاجلة.
+
+import { qs, fmtMoney, clamp } from '../lib/dom.js';
+import { computeRunway } from '../engine/state.js';
+
+const prev = {};
+
+function setStat(id, text, level = '') {
+  const box = qs(id);
+  if (!box) return;
+  const v = box.querySelector('.hud-value');
+  if (v.textContent !== text) {
+    v.textContent = text;
+    v.classList.remove('flicker');
+    void v.offsetWidth;
+    v.classList.add('flicker');
+  }
+  v.classList.toggle('danger', level === 'danger');
+  v.classList.toggle('warn', level === 'warn');
+}
+
+export function updateHUD(state) {
+  setStat('#hud-cash', fmtMoney(state.cash), state.cash < 0 ? 'danger' : state.cash < 3000 ? 'warn' : '');
+  setStat('#hud-mrr', fmtMoney(state.mrr));
+  setStat('#hud-pmf', `${Math.round(state.pmf)}%`, state.pmf < 30 ? 'danger' : state.pmf < 45 ? 'warn' : '');
+  const runway = computeRunway(state);
+  const runwayText = runway === Infinity ? '∞' : runway < 1 ? '<1' : `${Math.floor(runway)}`;
+  setStat('#hud-runway', runwayText, runway !== Infinity && runway < 2 ? 'danger' : runway < 4 ? 'warn' : '');
+  setStat('#hud-month', String(state.month));
+}
+
+export function pushTicker(items) {
+  const t = qs('#ticker');
+  if (!t || !items.length) return;
+  tickerMemory.push(...items);
+  while (tickerMemory.length > 12) tickerMemory.shift();
+  t.textContent = tickerMemory.join('   •••   ');
+  t.style.animation = 'none';
+  void t.offsetWidth;
+  t.style.animation = '';
+}
+
+const tickerMemory = [];
