@@ -15,6 +15,7 @@ import { updateHUD, pushTicker } from './ui/hud.js';
 import { renderGauges, renderRadar } from './ui/gauges.js';
 import { initTerminal, print, printInstant, shakeTerminal, staticTransition, crisisFlash, showCrisisChoices } from './ui/terminal.js';
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/events.js';
+import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES } from './data/reactions.js';
 import { bookById } from './data/books.js';
 import { renderScene } from './ui/scene.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
@@ -201,6 +202,17 @@ async function pickCrisisChoice(idx) {
     const bk = bookById(mit.bookId);
     if (bk) printInstant(`درس «${bk.title}» خفّف الضربة: خسائر الأزمة -40%.`, 'term-book');
   }
+  // رد فعل الفريق على طريقة حسمك للأزمة
+  const toneMap = CRISIS_CHOICE_TONES[pc.id];
+  if (toneMap && toneMap[idx] && rng.chance(0.6)) {
+    const tone = toneMap[idx];
+    const line = teamReaction(state, rng, tone);
+    if (line) {
+      state.stats.tones[tone] = (state.stats.tones[tone] || 0) + 1;
+      printInstant(line, 'term-reaction');
+      if (state.stats.tones[tone] === 3 && PATTERN_LINES[tone]) printInstant(PATTERN_LINES[tone], 'term-reaction');
+    }
+  }
   const d = mit.deltas;
   const parts = [];
   if (d.cash) parts.push(`سيولة ${d.cash > 0 ? '+' : ''}${fmtMoney(d.cash)}`);
@@ -235,6 +247,17 @@ async function handleDecision(text) {
 
   if (outcome.severity === 'crisis' || outcome.severity === 'bad') shakeTerminal();
   await print(outcome.narrative, outcome.severity === 'bad' || outcome.severity === 'crisis' ? 'term-bad' : 'term-sys');
+
+  // رد فعل الفريق على قرارك الشهري
+  const intentTone = INTENT_TONES[intent];
+  if (intentTone && state.employees.length && rng.chance(0.6)) {
+    const line = teamReaction(state, rng, intentTone);
+    if (line) {
+      state.stats.tones[intentTone] = (state.stats.tones[intentTone] || 0) + 1;
+      printInstant(line, 'term-reaction');
+      if (state.stats.tones[intentTone] === 3 && PATTERN_LINES[intentTone]) printInstant(PATTERN_LINES[intentTone], 'term-reaction');
+    }
+  }
 
   // درس الكتاب
   const outcomeDef = OUTCOMES[intent];

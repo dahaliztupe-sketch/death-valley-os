@@ -140,5 +140,47 @@ check('bankrupt rival exits and entrant arrives', !rst.rivals.some(r => r.id ===
 const c = genCandidate(rngFor(state), 1, 1);
 check('candidate fields', c.name && c.salary > 0 && c.skill >= 2 && c.skill <= 9 && c.face);
 
+// 7) ردود فعل الفريق
+import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES } from '../js/data/reactions.js';
+const rEmpty = newGame({ founderName: 'ف', companyName: 'ر', backgroundId: 'corporate', seedCode: 'REACT01' });
+rEmpty.employees = [];
+check('teamReaction null without employees', teamReaction(rEmpty, rngFor(rEmpty), 'honor') === null);
+check('teamReaction null on unknown tone', teamReaction(state, rngFor(state), 'nope') === null);
+const rFull = newGame({ founderName: 'ف', companyName: 'ر', backgroundId: 'corporate', seedCode: 'REACT02' });
+rFull.employees.push(genCandidate(rngFor(rFull), 1, 1));
+const rLine = teamReaction(rFull, rngFor(rFull), 'bold');
+check('teamReaction returns line with employee name', typeof rLine === 'string' && rLine.includes(rFull.employees[0].name));
+check('INTENT_TONES covers layoff', INTENT_TONES.layoff === 'harsh');
+check('CRISIS_CHOICE_TONES covers karma', Array.isArray(CRISIS_CHOICE_TONES.karma) && CRISIS_CHOICE_TONES.karma.length === 2);
+check('PATTERN_LINES covers harsh', typeof PATTERN_LINES.harsh === 'string');
+
+// 8) أزمة الكرما بخيارين تحصد البذرة القذرة
+const kst = newGame({ founderName: 'ك', companyName: 'ر', backgroundId: 'corporate', seedCode: 'KARMA01' });
+kst.month = 8; kst.mrr = 2000;
+OUTCOMES.dirty_trick.apply(kst, rngFor(kst));
+check('karma event requires dirtySeed', !!CHAOS_EVENTS.find(e => e.id === 'karma' && e.needsFlag === 'dirtySeed' && e.choices));
+const kRes = resolveCrisisChoice(kst, rngFor(kst), 'karma', 0);
+check('karma choice 0 applies and clears seed', !!kRes && kst.flags.dirtySeed === 0 && kRes.deltas.reputation < 0);
+const kst2 = newGame({ founderName: 'ك', companyName: 'ر', backgroundId: 'corporate', seedCode: 'KARMA02' });
+kst2.month = 8; kst2.mrr = 2000; kst2.flags.dirtySeed = 2;
+const kRes2 = resolveCrisisChoice(kst2, rngFor(kst2), 'karma', 1);
+check('karma choice 1 applies scaled deltas', !!kRes2 && kRes2.deltas.reputation === -16 && kst2.flags.dirtySeed === 0);
+
+// 9) تنويع الأزمات مع التكرار: seen flags و variants
+const seenSt = newGame({ founderName: 'س', companyName: 'ن', backgroundId: 'corporate', seedCode: 'SEEN01' });
+seenSt.month = 8; seenSt.mrr = 3000;
+const rngSeen = rngFor(seenSt);
+let sawChoice = false;
+for (let i = 0; i < 40 && !sawChoice; i++) {
+  const ev = rollChaos(seenSt, rngSeen);
+  if (ev && ev.pending) { sawChoice = true; check('seen flag set on choice crisis', seenSt.flags[`seen:${ev.id}`] === 1); }
+}
+check('a pending crisis fired within 40 months', sawChoice);
+const soSt = newGame({ founderName: 'ع', companyName: 'ط', backgroundId: 'corporate', seedCode: 'OUTAGE1' });
+soSt.month = 8; soSt.mrr = 2000;
+soSt.flags['seen:server-outage'] = 2; // كأن الأزمة ظهرت مرتين: الثانية تستخدم نسخة التكرار
+const soRes = resolveCrisisChoice(soSt, rngFor(soSt), 'server-outage', 0);
+check('server-outage repeat variant applies bigger compensation', !!soRes && soRes.deltas.reputation === 7);
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

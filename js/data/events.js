@@ -82,6 +82,23 @@ export const CHAOS_EVENTS = [
         apply: (state) => ({ reputation: -4, pmf: -2, mrr: -Math.round(state.mrr * 0.07) }),
       },
     ],
+    variants: [
+      {
+        narrative: 'المزود سقط مجددًا. الفارق هذه المرة أن عملاءك يتذكرون المرة الأولى: تسامحهم أقل، وسؤالهم لم يعد «متى تعود الخدمة» بل «لماذا بقينا معكم أصلًا».',
+        choices: [
+          {
+            label: 'اعتذر وعوّض بسخاء',
+            result: 'تعويض مضاعف ورسالة شخصية منك لكل عميل متضرر. كلفك كثيرًا، لكن عملاءك قالوها صراحة: «يخطئون ويصلحون». السمعة التي تبنيها الأزمات المتكررة لا يشتريها إعلان.',
+            apply: (state) => ({ cash: -Math.round(500 + state.mrr * 0.08), reputation: 7, mrr: -Math.round(state.mrr * 0.02) }),
+          },
+          {
+            label: 'أعلن خطة بنية تحتية جديدة',
+            result: 'حوّلت الأزمة إلى إعلان: خطة نقل لمراكز بيانات متعددة خلال 90 يومًا. نصف العملاء انتظروا ليروا التنفيذ، والنصف الآخر بدأ يبحث عن بديل بهدوء. الوعود تشترى وقتًا فقط.',
+            apply: (state) => ({ reputation: -2, techDebt: 8, mrr: -Math.round(state.mrr * 0.05) }),
+          },
+        ],
+      },
+    ],
   },
   {
     id: 'viral-luck', weight: 2, minMonth: 2, bookTag: 'marketing',
@@ -123,7 +140,27 @@ export const CHAOS_EVENTS = [
   {
     id: 'poach-attempt', weight: 3, minMonth: 3, needsStaff: true, bookTag: 'team',
     headline: 'شركة كبرى تفتح حملة اصطياد للمواهب',
-    buildChoices(state, rng) {
+    buildChoices(state, rng, seen = 0) {
+      // التكرار: حملة اصطياد ثانية تكون أصعب، والولاء لا يُشترى مرتين بالطريقة نفسها
+      if (seen > 0) {
+        const targets = state.employees.filter(e => e.ego > 55 || e.trait === 'mercenary');
+        const t = targets.length ? rng.pick(targets) : rng.pick(state.employees[0]);
+        return {
+          narrative: `حملة اصطياد جديدة، وهذه المرة ${t.name} يعرف قيمته السوقية بدقة ويعرف أنك تعرف. المال وحده لن يحسمها؛ الرسالة وصلتك قبل أن تصله: «اعرض عليه ما لا يُرفض».`,
+          choices: [
+            {
+              label: 'عرض مضاد + ترقية معلنة',
+              result: `رفعت راتبه وقلدته لقبًا جديدًا أمام الفريق. بقي ${t.name}، لكن بشروطه هو هذه المرة. الولاء يُشترى بالمال مرة واحدة؛ بعدها يُشترى بالمعنى أو لا يُشترى.`,
+              apply: (state2) => { t.salary = Math.round(t.salary * 1.35 / 10) * 10; t.loyalty = Math.min(100, t.loyalty + 10); return { cash: -1500, morale: 5 }; },
+            },
+            {
+              label: 'ودعه باحتراف',
+              result: `${t.name} غادر وهذه المرة لا أحد يلومه. الفريق سجل الدرس الحقيقي: من يبقى هنا يبقى لأنه يريد، لا لأنه لا يجد بديلًا.`,
+              apply: (state2) => { state2.employees = state2.employees.filter(e => e.id !== t.id); return { morale: -8, reputation: 2, mental: -4 }; },
+            },
+          ],
+        };
+      }
       // اختر الهدف وحسم نتيجة العرض المضاد مرة واحدة (تُخزن في الأعلام حتى لا تتغير بين العرض والحسم)
       if (!state.flags.poachTarget) {
         const targets = state.employees.filter(e => e.ego > 55 || e.trait === 'mercenary');
@@ -210,16 +247,29 @@ export const CHAOS_EVENTS = [
     ],
   },
   {
-    id: 'karma', weight: 3, minMonth: 4, needsFlag: 'dirtySeed',
+    id: 'karma', weight: 3, minMonth: 4, needsFlag: 'dirtySeed', bookTag: 'crisis',
     headline: 'حساب قديم يفتح: فضيحة التلاعب تطفو',
-    narratives: [
-      'البذرة التي دفنتها نبتت. أحد المتضررين القدامى ربط الخيوط ونشر القصة كاملة بالأسماء والتواريخ. الاعتذار المتأخر يقرأه السوق كاعتراف، والصمت يقرأه كذنب. اخترت الطريق المختصر يومًا؛ هذا حساب الطريق.',
+    narrative: 'البذرة التي دفنتها نبتت. أحد المتضررين القدامى ربط الخيوط ونشر القصة كاملة بالأسماء والتواريخ. فريقك يقرأ الآن ما فعلته قبل أن يقرأه السوق. كيف تواجهها؟',
+    choices: [
+      {
+        label: 'اعترف واعتذر علنًا',
+        result: 'وقفت أمام الفريق أولًا ثم أمام السوق: «فعلتها وكان خطأ». الاعتراف أوجع السمعة أيامًا ثم بدأ يبنيها من جديد على أساس أصلب. الفريق رأى قائدًا يدفع ثمن أخطائه بنفسه.',
+        apply: (state) => {
+          const seeds = state.flags.dirtySeed || 1;
+          state.flags.dirtySeed = 0;
+          return { reputation: -4 * seeds, mental: -4, morale: 4 };
+        },
+      },
+      {
+        label: 'أنكر وواجه قانونيًا',
+        result: 'بيان إنكار وتهديد بملاحقة قانونية. نصف السوق لم يصدق، والنصف الآخر انتظر الدليل. الفضيحة امتدت أسابيع بدل أيام، وفريقك تعلم منك الدرس المعكوس: الأخطاء تُدار ولا تُعترف.',
+        apply: (state) => {
+          const seeds = state.flags.dirtySeed || 1;
+          state.flags.dirtySeed = 0;
+          return { reputation: -8 * seeds, mrr: -Math.round(state.mrr * 0.1 * seeds), morale: -8, mental: -6 };
+        },
+      },
     ],
-    apply(state) {
-      const seeds = state.flags.dirtySeed || 1;
-      state.flags.dirtySeed = 0;
-      return { reputation: -8 * seeds, mrr: -Math.round(state.mrr * 0.1 * seeds), morale: -6 };
-    },
   },
   {
     id: 'star-engineer', weight: 2, minMonth: 5, needsReputation: 40,
@@ -271,9 +321,17 @@ export function rollChaos(state, rng) {
 
   // حدث بخيارات: يُبنى ويُعلّق بانتظار قرار اللاعب (لا يطبق شيئًا الآن)
   if (picked.choices || picked.buildChoices) {
-    const built = picked.buildChoices ? picked.buildChoices(state, rng) : null;
-    const choices = built ? built.choices : picked.choices;
-    const narrative = built ? built.narrative : picked.narrative;
+    const seenKey = `seen:${picked.id}`;
+    const seen = state.flags[seenKey] || 0;
+    state.flags[seenKey] = seen + 1;
+    const built = picked.buildChoices ? picked.buildChoices(state, rng, seen) : null;
+    let choices = built ? built.choices : picked.choices;
+    let narrative = built ? built.narrative : picked.narrative;
+    // نسخة التكرار: الأزمة الثانية من نفس النوع تتذكر اختيارك الأول
+    if (seen > 0 && picked.variants && picked.variants[Math.min(seen - 1, picked.variants.length - 1)]) {
+      const v = picked.variants[Math.min(seen - 1, picked.variants.length - 1)];
+      if (!built) { choices = v.choices || choices; narrative = v.narrative || narrative; }
+    }
     if (choices && choices.length) {
       return {
         id: picked.id, headline: picked.headline, narrative,
@@ -284,6 +342,7 @@ export function rollChaos(state, rng) {
   }
 
   // حدث مباشر (العواقب أو البشائر)
+  state.flags[`seen:${picked.id}`] = (state.flags[`seen:${picked.id}`] || 0) + 1;
   const deltas = picked.apply(state, rng) || {};
   const narrative = rng.pick(picked.narratives || [picked.narrative]);
   return { id: picked.id, headline: picked.headline, narrative, deltas };
@@ -309,8 +368,13 @@ export function mitigateWithBooks(state, bookTag, deltas) {
 export function resolveCrisisChoice(state, rng, crisisId, choiceIdx) {
   const ev = CHAOS_EVENTS.find(e => e.id === crisisId);
   if (!ev) return null;
-  const built = ev.buildChoices ? ev.buildChoices(state, rng) : null;
-  const choices = built ? built.choices : ev.choices;
+  // seen كانت تُحتسب عند عرض الأزمة؛ استخدم القيمة نفسها ليبقى الحسم مطابقًا للعرض
+  const seen = Math.max(0, (state.flags[`seen:${ev.id}`] || 1) - 1);
+  const built = ev.buildChoices ? ev.buildChoices(state, rng, seen) : null;
+  let choices = built ? built.choices : ev.choices;
+  if (!built && seen > 0 && ev.variants && ev.variants[Math.min(seen - 1, ev.variants.length - 1)]) {
+    choices = ev.variants[Math.min(seen - 1, ev.variants.length - 1)].choices || choices;
+  }
   const pick = choices && choices[choiceIdx];
   if (!pick) return null;
   const deltas = pick.apply(state, rng) || {};

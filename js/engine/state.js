@@ -49,7 +49,7 @@ export function newGame({ founderName, companyName, backgroundId, seedCode }) {
     highestValuation: 0,
     marketingBoost: 0,
     flags: {},
-    stats: { hired: 0, fired: 0 },
+    stats: { hired: 0, fired: 0, tones: {} },
     gameOver: false,
   };
   state.rngState = rng.state();
@@ -107,7 +107,9 @@ export function saveGame(state) {
 export function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const s = raw ? JSON.parse(raw) : null;
+    if (s && s.stats && !s.stats.tones) s.stats.tones = {};
+    return s;
   } catch { return null; }
 }
 

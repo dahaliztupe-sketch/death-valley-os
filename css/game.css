@@ -236,6 +236,7 @@
 .term-bad { color: var(--red); text-shadow: 0 0 6px rgba(255,70,85,0.5); }
 .term-good { color: var(--neon); text-shadow: 0 0 6px var(--neon-dim); }
 .term-book { color: var(--blue); font-size: 0.86rem; border-inline-start: 2px solid var(--blue); padding-inline-start: 0.6rem; margin: 0.3rem 0; }
+.term-reaction { color: var(--text-dim); font-size: 0.86rem; font-style: italic; border-inline-start: 2px solid var(--amber-dim); padding-inline-start: 0.6rem; margin: 0.3rem 0; }
 .term-delta { color: var(--text-dim); font-family: var(--mono); font-size: 0.8rem; }
 .term-news { color: var(--amber); font-size: 0.85rem; }
 
