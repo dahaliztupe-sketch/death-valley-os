@@ -709,7 +709,7 @@ export const CHAOS_EVENTS = [
     headline: 'إشعار ضريبي عن سنة لم تتابعها',
     narrative: 'تقدير يبدو أكبر من اللازم، وموعد سداد قريب. لا أحد في شركتك يفهم هذا الجزء، وأنت أيضًا.',
     choices: [
-      { label: 'وظّف محاسبًا لمراجعة الملف', result: 'وجد أخطاء لصالحك وأخرى ضدك. الصافي أقل مما طُلب منك، وأوضح بكثير.', apply: (state) => ({ cash: -1100, mental: 2 }) },
+      { label: 'وظّف محاسبًا لمراجعة الملف', result: 'وجد أخطاء لصالحك وأخرى ضدك. الصافي أقل مما طُلب منك، وأوضح بكثير.', apply: (state) => ({ cash: -1100, mental: 2, pmf: -1, techDebt: 1 }) },
       { label: 'ادفع المطلوب كما هو', result: 'انتهى الأمر بسرعة وبأعلى سعر ممكن.', apply: (state) => ({ cash: -4000 }) },
       { label: 'اطلب تقسيط المبلغ', result: 'قبلوا بالتقسيط مع غرامة صغيرة. قيد جديد يلاحق سيولتك.', apply: (state) => ({ cash: -1500, mental: -2 }) },
     ],
@@ -739,7 +739,7 @@ export const CHAOS_EVENTS = [
     headline: 'لقطة شاشة لخطأ مضحك في منتجك تنتشر',
     narrative: 'آلاف المشاركات الساخرة. بعضهم يضحك معك وبعضهم عليك. اسم شركتك في كل مكان، لا بالمعنى الذي أردته.',
     choices: [
-      { label: 'ردّ بطرافة وأصلح الخطأ علنًا', result: 'قلبت السخرية إلى ودّ. وصل أناس جدد بسبب نكتة.', apply: (state) => ({ reputation: 3, mrr: 150 }) },
+      { label: 'ردّ بطرافة وأصلح الخطأ علنًا', result: 'قلبت السخرية إلى ودّ. وصل أناس جدد بسبب نكتة.', apply: (state) => ({ reputation: 3, mrr: 150, mental: -2 }) },
       { label: 'أصلح بهدوء ولا تعلق', result: 'انطفأ الأمر بعد يومين. لم تربح شيئًا، ولم تخسر.', apply: (state) => ({ techDebt: -2 }) },
       { label: 'اطلب حذف المنشورات', result: 'الطلب نفسه صار خبرًا. أسوأ ما يمكن فعله.', apply: (state) => ({ reputation: -4, mental: -2 }) },
     ],
@@ -979,7 +979,7 @@ export const CHAOS_EVENTS = [
     headline: 'متدرب يقترح فكرة بسيطة تغيّر طريقة التسجيل',
     narrative: 'هو في الشهر الثاني. فكرته تبدو مجنونة وبسيطة معًا.',
     choices: [
-      { label: 'جرّبها في أسبوع', result: 'رفعت التسجيل 12%. وقصة تروى في الفريق.', apply: (state) => ({ pmf: 3, reputation: 1 }) },
+      { label: 'جرّبها في أسبوع', result: 'رفعت التسجيل 12%. وقصة تروى في الفريق.', apply: (state) => ({ pmf: 3, reputation: 1, mental: -2 }) },
       { label: 'اطلب منه رقمًا يدعمها أولًا', result: 'وجد رقمًا مقنعًا. أخذ وقتًا.', apply: (state) => ({ pmf: 1 }) },
       { label: 'أجّلها لما بعد الإطلاق', result: 'ضاعت. ولن يقترح مرة أخرى.', apply: (state) => ({ mental: -1 }) },
     ],
@@ -1059,13 +1059,13 @@ export const CHAOS_EVENTS = [
     headline: 'نصف المسجلين يتركون المنتج في الدقيقة الأولى',
     narrative: 'لا شكوى ولا رسالة. فقط صمت. حللت التسجيل فوجدت خطوتين زائدتين.',
     choices: [
-      { label: 'احذف الخطوتين وأطلق الآن', result: 'ارتفع الإكمال 20%. أسهل قرار هذا الشهر.', apply: (state) => ({ pmf: 3 }) },
+      { label: 'احذف الخطوتين وأطلق الآن', result: 'ارتفع الإكمال 20%. أسهل قرار هذا الشهر، لكنك نشرته على عجل.', apply: (state) => ({ pmf: 3, techDebt: 2, cash: -400 }) },
       { label: 'أضف فيديو قصيرًا يشرح', result: 'لم يشاهده أحد تقريبًا.', apply: (state) => ({ pmf: 0, cash: -300 }) },
       { label: 'أضف دعمًا بالمحادثة في الخطوة نفسها', result: 'ساعد قلة. وأتعب فريقك.', apply: (state) => ({ pmf: 1, mental: -2 }) },
     ],
   },
   {
-    id: 'legal-contract', weight: 1, minMonth: 8, bookTag: 'finance',
+    id: 'legal-contract', weight: 2, minMonth: 6, bookTag: 'finance',
     headline: 'عميل كبير يرسل عقدًا من 40 صفحة بشروط قاسية',
     narrative: 'فيه بند مسؤولية غير محدودة. الصفقة مهمة والمحامي غالٍ.',
     choices: [
@@ -1085,7 +1085,7 @@ export const CHAOS_EVENTS = [
     ],
   },
   {
-    id: 'founder-media-deal', weight: 1, minMonth: 12, bookTag: 'strategy',
+    id: 'founder-media-deal', weight: 2, minMonth: 9, bookTag: 'strategy',
     headline: 'قناة تعرض إنتاج فيلم وثائقي عن رحلتك',
     narrative: 'الكاميرات في مكتبك أسبوعين. ستظهر أخطاؤك كلها.',
     choices: [
