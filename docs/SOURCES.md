@@ -44,3 +44,10 @@ wooden_table_02, plastic_monobloc_chair_01, sofa_02, sofa_03, mid_century_lounge
 
 ## الصور المولّدة بالذكاء الاصطناعي (بورتريهات الشخصيات assets/portraits وkeyart.jpg وغيرها)
 وُلّدت بأداة توليد صور داخل بيئة العمل (ليست CC0 ولا من مكتبة مرخصة). الوضع القانوني: مكتب حقوق النشر الأمريكي (تقرير Copyright and AI، الجزء 2، يناير 2025) يرى أن مخرجات الذكاء الاصطناعي لا تُحمى بحق المؤلف إلا بقدر مساهمة بشرية إبداعية، وأن الموجِّهات (prompts) وحدها لا تكفي: https://copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf . أي لا يمكن ادعاء ملكية حصرية لها، وشروط الاستخدام التجاري عند مزوّد أداة التوليد لم أتحقق منها. لا بأس بها لنموذج أولي ومشروع شخصي. قبل أي إطلاق تجاري أو متجر تطبيقات: تُراجع شروط الأداة، أو تُستبدل برسوم بشرية/أصول CC0 مثل Quaternius أو Kenney.
+
+## AI art: FLUX.1 schnell (generated 2026-12-01)
+- Model: black-forest-labs/FLUX.1-schnell, Apache-2.0 (github.com/black-forest-labs/flux/blob/main/model_cards/FLUX.1-schnell.md). Outputs may be used commercially.
+- Generated through the free HF Space black-forest-labs/FLUX.1-schnell on the user's free Hugging Face account (ToS: huggingface.co/terms-of-service, read 2026-12-01). No personal data in prompts. Faces are synthetic, not real people.
+- Files in assets/art/flux/: hero-salt-flat, portrait-founder, valley-night-camp, portrait-investor, war-room (bottom 8% cropped: the model drew a fake logo watermark).
+- Prompts: desert salt flat founder with neon container office; tired founder portrait with desert sunset; starry valley with tent camp; cold investor portrait vs neon city; abandoned startup office with red dead monitors. All "no text".
+- Status: art direction candidates, not yet wired into the game. Not human-reviewed for rights beyond the licence above.
