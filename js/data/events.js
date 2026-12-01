@@ -874,6 +874,126 @@ export const CHAOS_EVENTS = [
       { label: 'اعتذر واطلب موعدًا لاحقًا', result: 'لم يعودوا. الفرصة ذهبت.', apply: (state) => ({ mental: 1 }) },
     ],
   },
+  {
+    id: 'domain-lapse', weight: 1, minMonth: 4, bookTag: 'product',
+    headline: 'انتهى تسجيل نطاقك ولم يصلك التذكير',
+    narrative: 'الموقع يعرض صفحة غريبة منذ الصباح. العملاء لا يصلون إليك.',
+    choices: [
+      { label: 'جدّد فورًا وادفع رسم الاسترداد', result: 'عاد الموقع بعد ساعات. لن تنسى هذا التاريخ مرة ثانية.', apply: (state) => ({ cash: -250, reputation: -1 }) },
+      { label: 'جدّد وفعّل التجديد التلقائي لكل النطاقات', result: 'أصلحت المشكلة وسدّدت ثغرة أكبر منها.', apply: (state) => ({ cash: -150, techDebt: -1 }) },
+      { label: 'انقل النطاق لمزوّد أوفى', result: 'أخذ يومين. وفّرت لاحقًا، وخسرت اليوم.', apply: (state) => ({ cash: 100, mrr: -80 }) },
+    ],
+  },
+  {
+    id: 'feature-creep', weight: 2, minMonth: 7, bookTag: 'product',
+    headline: 'فريقك يريد إضافة ست ميزات قبل الإطلاق التالي',
+    narrative: 'كل واحدة منطقية وحدها. معًا هي ثلاثة أشهر من العمل.',
+    choices: [
+      { label: 'اختر واحدة فقط وأطلقها الآن', result: 'أطلقت أبسط مما أرادوا، وأسرع بكثير. التعلم بدأ.', apply: (state) => ({ pmf: 2, mental: -1 }) },
+      { label: 'وافق على ثلاث وأجّل الباقي', result: 'التزام معقول. الإطلاق تأخر شهرًا.', apply: (state) => ({ pmf: 1, techDebt: 2 }) },
+      { label: 'وافق على كلها', result: 'أطلقتم متأخرين ومرهقين. نصف الميزات لم يستعملها أحد.', apply: (state) => ({ techDebt: 6, mental: -4 }) },
+    ],
+  },
+  {
+    id: 'customer-love', weight: 1, minMonth: 5, bookTag: 'marketing',
+    headline: 'عميل يرسل لك رسالة طويلة يشكرك فيها',
+    narrative: 'قال إن منتجك وفّر عليه يومين كل أسبوع. هذا ما لا تعرضه الأرقام.',
+    choices: [
+      { label: 'انشر قصته بإذنه', result: 'القصة أقنعت عملاء جددًا أكثر من أي إعلان.', apply: (state) => ({ reputation: 3, mrr: 150 }) },
+      { label: 'اتصل به واسأله عن المزيد', result: 'عرفت ميزة لم تنتبه لها. هديّة صغيرة.', apply: (state) => ({ pmf: 2 }) },
+      { label: 'احفظها لأيام الصعوبة', result: 'ستحتاجها. وقد لا تقرؤها إلا حينها.', apply: (state) => ({ mental: 3 }) },
+    ],
+  },
+  {
+    id: 'hosting-outage-vendor', weight: 2, minMonth: 6, bookTag: 'product',
+    headline: 'مزوّد خدمة البريد يتعطل ولا يصل إشعار واحد لعملائك',
+    narrative: 'لا أحد يعرف أن الرسائل لم تصل. العملاء يظنونك أهملتهم.',
+    choices: [
+      { label: 'أرسل اعتذارًا شخصيًا مع شرح واضح', result: 'بدا صدقك غريبًا ثم محبوبًا. كسبت ثقتهم.', apply: (state) => ({ reputation: 2, mental: -2 }) },
+      { label: 'بدّل المزوّد فورًا', result: 'أصلحت الجذر. وخسرت يومًا في الإعداد.', apply: (state) => ({ techDebt: -2, cash: -300 }) },
+      { label: 'انتظر المزوّد حتى يعود', result: 'عاد بعد يوم، وبقيت شكاوى متفرقة.', apply: (state) => ({ reputation: -2 }) },
+    ],
+  },
+  {
+    id: 'salary-ask', weight: 2, minMonth: 6, bookTag: 'team',
+    headline: 'موظف يطلب زيادة 30% ويقول إنه يحتاجها فعلًا',
+    narrative: 'هو من خيرة فريقك. قدراتك المالية لا تغطي الطلب كاملًا.',
+    choices: [
+      { label: 'وافق على زيادة جزئية الآن وزيادة أخرى بعد ثلاثة أشهر', result: 'مقبول للطرفين، وصريح. التزام لا يُنسى.', apply: (state) => ({ cash: -700, mental: 1 }) },
+      { label: 'ارفض بصدق واشرح وضع الشركة', result: 'تقبّل أو تظاهر بذلك. الثقة بقيت، والحماس نزل.', apply: (state) => ({ mental: -1, reputation: 1 }) },
+      { label: 'أعطه الحصة بدل الراتب', result: 'سعد اليوم. وستدفع ثمنها في جولة التمويل.', apply: (state) => ({ pmf: 1, mental: 1 }) },
+    ],
+  },
+  {
+    id: 'bad-press', weight: 1, minMonth: 8, bookTag: 'marketing',
+    headline: 'مقال ينتقد طريقة تعاملك مع بيانات العملاء',
+    narrative: 'بعض ما فيه غير دقيق وبعضه صحيح. الصحيح هو ما يؤلم.',
+    choices: [
+      { label: 'اعترف بالصحيح علنًا وصحّح الباقي', result: 'الاعتراف خفف الحدّة. تعلّمت أكثر من أي مرة.', apply: (state) => ({ reputation: 1, techDebt: -2, mental: -2 }) },
+      { label: 'ارسل ردًا غاضبًا', result: 'انتشر الرد أكثر من المقال.', apply: (state) => ({ reputation: -4 }) },
+      { label: 'اصمت وعالج المشكلة من الداخل', result: 'لا أحد رأى ما أصلحته. لكنه صار أفضل.', apply: (state) => ({ techDebt: -4, reputation: -1 }) },
+    ],
+  },
+  {
+    id: 'pricing-test', weight: 2, minMonth: 5, bookTag: 'marketing',
+    headline: 'تجربة سعر جديد على 20% من الزوار',
+    narrative: 'النتيجة أولية لكن مغرية. يمكن تعميمها الآن أو تأجيلها حتى تتأكد.',
+    choices: [
+      { label: 'عمّم الآن', result: 'ارتفع الدخل شهرين ثم بدأ الاحتفاظ ينزل.', apply: (state) => ({ mrr: 350, pmf: -2 }) },
+      { label: 'أكمل التجربة شهرًا آخر', result: 'نتيجة أوضح وأقل إغراءً. قرار أحكم.', apply: (state) => ({ pmf: 2 }) },
+      { label: 'تراجع، السعر القديم أنسب', result: 'لا مخاطرة، ولا اكتشاف.', apply: (state) => ({ mental: 1 }) },
+    ],
+  },
+  {
+    id: 'cofounder-vision', weight: 2, minMonth: 9, bookTag: 'team',
+    headline: 'شريكك يريد التوجه إلى سوق مختلف تمامًا',
+    narrative: 'يقول إن السوق الحالي صغير. أنت تظنه يملّ فقط. كلاكما مقتنع.',
+    choices: [
+      { label: 'ادعُ مستشارًا محايدًا للحكم بينكما', result: 'أعطى المستشار رأيًا ثالثًا. أخّر الحسم وأفاد.', apply: (state) => ({ cash: -600, mental: -1 }) },
+      { label: 'اتبع رأيه شهرين كتجربة', result: 'جرّبت ما رفضته، وتعلمت منه.', apply: (state) => ({ pmf: -1, mental: 1 }) },
+      { label: 'تمسّك برأيك وقل له ذلك بوضوح', result: 'حسمت. وتوترت العلاقة.', apply: (state) => ({ mental: -3, pmf: 1 }) },
+    ],
+  },
+  {
+    id: 'late-delivery', weight: 2, minMonth: 6, bookTag: 'product',
+    headline: 'وعدت عميلًا بتسليم الأسبوع القادم ولن تصل',
+    narrative: 'الخلل في تفصيل صغير، والوقت ضاق. يمكنك الكذب بسهولة.',
+    choices: [
+      { label: 'أخبره بالتأخر مع موعد جديد وتعويض صغير', result: 'احترم صراحتك. العقد باقٍ.', apply: (state) => ({ cash: -300, reputation: 2 }) },
+      { label: 'سلّم نسخة ناقصة في الموعد', result: 'استلمها وسكت. ثم عاد بقائمة طلبات.', apply: (state) => ({ techDebt: 3, reputation: -1 }) },
+      { label: 'اطلب أسبوعين دون تفسير', result: 'غضب. ولن يثق بمواعيدك بعد الآن.', apply: (state) => ({ reputation: -3 }) },
+    ],
+  },
+  {
+    id: 'seasonal-dip', weight: 2, minMonth: 10, bookTag: 'marketing',
+    headline: 'انخفاض موسمي في الاستخدام يبدو كأنه انهيار',
+    narrative: 'الأرقام نزلت ثلاثين بالمئة. هل هو موسم أم أنت؟ لا تعرف بعد.',
+    choices: [
+      { label: 'قارن بالعام الماضي عند المنافسين المنشورة أرقامهم', result: 'وجدت نمطًا موسميًا واضحًا. هدأت.', apply: (state) => ({ mental: 3 }) },
+      { label: 'خفّض الصرف الآن احتياطًا', result: 'تحوطك كان في محله، ومبالغًا قليلًا.', apply: (state) => ({ cash: 900, pmf: -1 }) },
+      { label: 'أطلق حملة تحفيز عاجلة', result: 'أنفقت على مشكلة لا وجود لها.', apply: (state) => ({ cash: -1800, mrr: 100 }) },
+    ],
+  },
+  {
+    id: 'intern-idea', weight: 1, minMonth: 4, bookTag: 'team',
+    headline: 'متدرب يقترح فكرة بسيطة تغيّر طريقة التسجيل',
+    narrative: 'هو في الشهر الثاني. فكرته تبدو مجنونة وبسيطة معًا.',
+    choices: [
+      { label: 'جرّبها في أسبوع', result: 'رفعت التسجيل 12%. وقصة تروى في الفريق.', apply: (state) => ({ pmf: 3, reputation: 1 }) },
+      { label: 'اطلب منه رقمًا يدعمها أولًا', result: 'وجد رقمًا مقنعًا. أخذ وقتًا.', apply: (state) => ({ pmf: 1 }) },
+      { label: 'أجّلها لما بعد الإطلاق', result: 'ضاعت. ولن يقترح مرة أخرى.', apply: (state) => ({ mental: -1 }) },
+    ],
+  },
+  {
+    id: 'data-request', weight: 1, minMonth: 9, bookTag: 'finance',
+    headline: 'مستثمر محتمل يطلب فتح كل بياناتك الداخلية',
+    narrative: 'هذا طبيعي في بعض الجولات. لكن الأمر يفتح بابًا لا يُغلق.',
+    choices: [
+      { label: 'افتح غرفة بيانات مرتبة بصلاحيات محددة', result: 'أخذ يومين. ظهرت مشاكل وعالجتها قبل أن يراها.', apply: (state) => ({ techDebt: -2, reputation: 1 }) },
+      { label: 'أرسل ملفات مجمّعة سريعًا', result: 'فهم المستثمر أكثر من اللازم عن ضعفك.', apply: (state) => ({ reputation: -1, cash: 500 }) },
+      { label: 'ارفض مشاركة غير الأساسي', result: 'احترمك البعض وانسحب آخرون.', apply: (state) => ({ pmf: 1, mental: -1 }) },
+    ],
+  },
 ];
 CHAOS_EVENTS.push(...STORY_EVENTS);
 
