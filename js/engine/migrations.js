@@ -1,8 +1,11 @@
 // ترقية ملفات الحفظ القديمة إلى المخطط الحالي. كل خطوة ترفع نسخة واحدة وتكون آمنة للتكرار.
-export const CURRENT_SCHEMA = 2;
+import { rollStartSkill } from '../data/skills.js';
+export const CURRENT_SCHEMA = 3;
 
 const STEPS = {
   // 1 -> 2: نبرات القيادة، أعلام الأحداث، بيانات الأحداث المتكررة
+  // 2 -> 3: المهارات والخبرة والأدوات (المهارة الابتدائية تُشتق من كود العالم)
+  2: (s) => { s.prog = s.prog || { xp: Math.min(400, (s.month || 1) * 20), skills: [rollStartSkill(s.seedCode || 'AAAAAA')], tools: [], startSkill: null }; s.prog.startSkill = s.prog.startSkill || s.prog.skills[0]; return s; },
   1: (s) => {
     s.stats = s.stats || { hired: 0, fired: 0 };
     if (!s.stats.tones) s.stats.tones = {};

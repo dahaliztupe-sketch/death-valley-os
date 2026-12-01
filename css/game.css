@@ -451,3 +451,18 @@
 .codex-item { padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
 .codex-item b { display: block; }
 .codex-item small { opacity: .7; line-height: 1.6; }
+
+/* المهارات والمتجر */
+#tab-skills { display: none; flex-direction: column; gap: 12px; overflow-y: auto; }
+#tab-skills.active { display: flex; }
+.sk-head { display: flex; flex-direction: column; gap: 6px; }
+.sk-bar { height: 8px; background: #0b1512; border: 1px solid #1f3a30; border-radius: 4px; overflow: hidden; }
+.sk-bar i { display: block; height: 100%; background: var(--accent, #3dff9a); }
+.sk-sub { color: #8fa89c; font-size: 0.85em; }
+.sk-fx { color: #f0c36a; font-size: 0.85em; margin-top: 2px; }
+.sk-row { padding: 8px 0; border-bottom: 1px solid #16281f; display: flex; flex-direction: column; gap: 3px; }
+.sk-tier { color: #0b0f0d; font-weight: 700; padding: 1px 8px; border-radius: 10px; font-size: 0.8em; }
+.sk-tierhead { margin-top: 10px; font-weight: 700; color: #cfe8dc; }
+.sk-buy { align-self: flex-start; margin-top: 4px; padding: 6px 14px; font-size: 0.9em; }
+.sk-buy:disabled { opacity: 0.45; cursor: not-allowed; }
+.sk-tier { align-self: flex-start; }

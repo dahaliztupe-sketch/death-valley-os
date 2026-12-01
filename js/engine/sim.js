@@ -7,6 +7,7 @@ import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
 import { checkEndings } from '../data/endings.js';
 import { clamp } from '../lib/dom.js';
+import { modifyDeltas, monthlyPassives, addXp } from '../data/skills.js';
 
 function applyDeltas(state, deltas) {
   if (deltas.cash) state.cash += deltas.cash;
@@ -21,7 +22,11 @@ function applyDeltas(state, deltas) {
   }
 }
 
-export function applyDecisionDeltas(state, deltas) { applyDeltas(state, deltas); }
+export function applyDecisionDeltas(state, deltas, ctx = {}) {
+  applyDeltas(state, modifyDeltas(state, deltas, ctx));
+  // خبرة: كل قرار 8 نقاط، وقرار الأزمة 14
+  addXp(state, ctx.crisis ? 14 : 8);
+}
 
 // حسم شهر كامل بعد القرار. يعيد سجلًا بما حدث + أي فوضى + نهاية محتملة.
 export function endMonth(state, rng) {
@@ -85,6 +90,9 @@ export function endMonth(state, rng) {
   const burn = computeBurn(state);
   state.cash = Math.round(state.cash + state.mrr - burn);
   log.push(`الحرق: $${burn.toLocaleString('en-US')} | الإيراد: $${state.mrr.toLocaleString('en-US')} | السيولة الآن: $${Math.round(state.cash).toLocaleString('en-US')}.`);
+
+  monthlyPassives(state, burn);
+  addXp(state, 25);
 
   // 3) انجراف المؤشرات الطبيعي
   state.pmf = clamp(state.pmf - 1 + driftUp, 0, 100);

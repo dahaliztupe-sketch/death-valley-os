@@ -22,6 +22,8 @@ import { renderScene } from './ui/scene.js';
 import { renderCodex } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderTasks } from './ui/tasksui.js';
+import { renderSkills } from './ui/skillshop.js';
+import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
 import { loadRiskModel } from './engine/director.js';
 import { REAL_TICKER, realityComparison } from './data/realdata.js';
@@ -145,6 +147,7 @@ function renderAll() {
   renderTeam(state, handlers);
   renderMarket(state, handlers);
   renderTasks(state, handlers);
+  renderSkills(state, (msg) => { saveGame(state); printInstant(msg, 'term-sys'); renderAll(); });
 }
 
 // ---------- إجراءات الإدارة ----------
@@ -200,7 +203,7 @@ async function pickCrisisChoice(idx) {
   if (!res) { saveGame(state); renderAll(); return; }
   const ev = CHAOS_EVENTS.find(e => e.id === pc.id);
   const mit = mitigateWithBooks(state, ev && ev.bookTag, res.deltas);
-  applyDecisionDeltas(state, mit.deltas);
+  applyDecisionDeltas(state, mit.deltas, { crisis: true });
   state.decisionsLog.push({ month: state.month, text: `أزمة «${pc.headline}» — الخيار ${idx + 1}`, intent: 'crisis_choice', deltas: mit.deltas });
   printInstant(`> ${pc.choices[idx] ? pc.choices[idx].label : 'الخيار ' + (idx + 1)}`, 'term-user');
   await print(res.result, 'term-sys');
@@ -248,7 +251,7 @@ async function handleDecision(text) {
   const { intent } = classify(text);
   const rng = rngFor(state);
   const outcome = OUTCOMES[intent].apply(state, rng);
-  applyDecisionDeltas(state, outcome.deltas);
+  applyDecisionDeltas(state, outcome.deltas, { intent });
   state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
 
   if (outcome.severity === 'crisis' || outcome.severity === 'bad') shakeTerminal();
@@ -397,6 +400,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (state.month === 1 && !state.decisionsLog.length) {
     await print(`النظام يعمل. أنت ${state.founder.name}، مؤسس «${state.founder.company}».`, 'term-sys');
     await print(`في جيبك ${fmtMoney(state.cash)}، منتج ناقص، وملاءمة سوق ${Math.round(state.pmf)}%. الحرق بدأ منذ اللحظة الأولى.`, 'term-sys');
+    { const sk = skillById(ensureProg(state).startSkill); if (sk) await print(`مهارتك الابتدائية: «${sk.name}» (${TIERS[sk.tier].name}). ${sk.real}. تجدها في تبويب المهارات مع المتجر.`, 'term-sys'); }
     await print('اكتب قرار شهرك الأول في الأسفل، أو المس اقتراحًا جاهزًا. لا إجابات خاطئة هنا؛ عواقب فقط.', 'term-sys');
   } else {
     printInstant(`عدت. الشهر ${state.month}، والسيولة ${fmtMoney(state.cash)}. الوادي لم يشتاق إليك.`, 'term-sys');

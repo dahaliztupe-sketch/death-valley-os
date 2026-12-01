@@ -340,5 +340,31 @@ check('newGame stamps schemaVersion', newGame({ founderName: 'ا', companyName: 
   check('sw.js is fresh (run npm run build:sw)', before === after);
 }
 
+// ===== جولة 7: المهارات والمتجر =====
+{
+  const sk = await import('../js/data/skills.js');
+  const { migrateState } = await import('../js/engine/migrations.js');
+  const counts = { common: 0, rare: 0, unique: 0, legendary: 0 };
+  const N = 20000;
+  for (let i = 0; i < N; i++) counts[sk.skillById(sk.rollStartSkill('Q' + i)).tier]++;
+  check('start odds near target', Math.abs(counts.common / N - 0.6) < 0.03 && Math.abs(counts.legendary / N - 0.02) < 0.01);
+  check('start skill deterministic', sk.rollStartSkill('ABC123') === sk.rollStartSkill('ABC123'));
+  const g = newGame({ founderName: 'اختبار', companyName: 'شركة', backgroundId: 'dropout', seedCode: 'CCCCCC' });
+  check('new game has one skill', g.prog.skills.length === 1 && g.prog.startSkill === g.prog.skills[0]);
+  const g2 = newGame({ founderName: 'اختبار', companyName: 'شركة', backgroundId: 'dropout', seedCode: 'CCCCCC' });
+  check('skill does not disturb rng', g.rngState === g2.rngState);
+  const old = { v: 1, seedCode: 'CCCCCC', month: 5, schemaVersion: 2, flags: {}, stats: { tones: {} }, booksCollected: [], decisionsLog: [] };
+  const mig = migrateState(old);
+  check('migration adds prog', mig && mig.prog && mig.prog.skills.length === 1 && mig.schemaVersion === 3);
+  g.cash = 100000; g.prog.xp = 0;
+  check('shop level gate', !sk.canBuy(g, 'skill', 'crisis-mgmt').ok);
+  g.prog.xp = 2000;
+  check('shop buys and charges', sk.buy(g, 'skill', 'crisis-mgmt').ok && g.cash === 100000 - sk.TIERS.unique.price);
+  check('only one legendary', (sk.buy(g, 'skill', 'lean-ops'), !sk.canBuy(g, 'skill', 'enterprise-sales').ok));
+  check('soften capped', sk.activeFx(g).soften <= 0.4);
+  const d = sk.modifyDeltas(g, { cash: -1000 }, { crisis: true });
+  check('crisis softens loss', d.cash > -1000);
+}
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

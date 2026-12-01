@@ -3,6 +3,7 @@
 import { createRng, randomSeed, seedToCode, codeToSeed, hashSeed } from '../lib/rng.js';
 import { backgroundById } from '../data/backgrounds.js';
 import { initRivals } from '../data/rivals.js';
+import { ensureProg } from '../data/skills.js';
 import { migrateState, CURRENT_SCHEMA } from './migrations.js';
 import { mirrorSave, clearMirror } from './storage.js';
 
@@ -56,6 +57,7 @@ export function newGame({ founderName, companyName, backgroundId, seedCode }) {
     schemaVersion: CURRENT_SCHEMA,
   };
   state.rngState = rng.state();
+  ensureProg(state);
   return state;
 }
 

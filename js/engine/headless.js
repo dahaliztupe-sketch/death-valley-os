@@ -1,9 +1,10 @@
 // تشغيل لعبة كاملة بلا واجهة (للمعايرة والتدريب والاختبارات). لا يستخدم DOM ولا localStorage.
-import { newGame, rngFor, syncRng, computeRunway, avgLoyalty } from './state.js';
+import { newGame, rngFor, syncRng, computeRunway, avgLoyalty, computeBurn } from './state.js';
 import { classify } from './parser.js';
 import { OUTCOMES, SUGGESTIONS } from '../data/decisions.js';
 import { endMonth, applyDecisionDeltas } from './sim.js';
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
+import { SKILLS, TOOLS, canBuy, buy } from '../data/skills.js';
 import { BACKGROUNDS } from '../data/backgrounds.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -43,8 +44,20 @@ export const POLICIES = {
   reckless: (state, rng) => rng.pick(['أعمل بلا نوم طوال الشهر', 'العبها قذرة: إشاعة عن المنافس', 'توسع إلى سوق خليجي', 'اطلب جولة تمويل من المستثمرين', 'أحرق ميزانية على حملة تسويقية']),
 };
 
-export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths = 26 }) {
+// روبوت المتجر: يشتري أرخص مهارة متاحة ثم أداة، بشرط أن يبقى له سيولة تكفي ~4 أشهر حرقًا
+function botShop(state) {
+  const burn = computeBurn(state);
+  const keep = burn * 4;
+  const opts = [...SKILLS.map(s => ['skill', s.id]), ...TOOLS.map(t => ['tool', t.id])]
+    .map(([k, id]) => [k, id, canBuy(state, k, id)]).filter(x => x[2].ok && state.cash - x[2].price > keep)
+    .sort((a, b) => a[2].price - b[2].price);
+  if (opts[0]) buy(state, opts[0][0], opts[0][1]);
+}
+
+export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths = 26, skillMode = 'start', startSkill = null }) {
   const state = newGame({ founderName: 'روبوت', companyName: 'محاكاة', backgroundId: backgroundId || BACKGROUNDS[0].id, seedCode });
+  if (skillMode === 'none') { state.prog.skills = []; state.prog.tools = []; }
+  if (startSkill) state.prog.skills = [startSkill];
   const rng = rngFor(state);
   const pol = POLICIES[policy];
   const trace = [];
@@ -54,12 +67,13 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
     const text = pol(state, rng);
     const { intent } = classify(text);
     const outcome = OUTCOMES[intent].apply(state, rng);
-    applyDecisionDeltas(state, outcome.deltas);
+    applyDecisionDeltas(state, outcome.deltas, { intent });
     state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
     if (state.cash > 8000 && state.candidates[0] && state.employees.length < 4 && state.cash > state.candidates[0].salary * 5) {
       state.employees.push({ ...state.candidates[0] }); state.candidates.shift();
     }
     for (const t of state.tasks) if (!t.assignee) t.assignee = state.employees[0] ? state.employees[0].id : 'founder';
+    if (skillMode === 'shop') botShop(state);
     const res = endMonth(state, rng);
     if (res.crisis && res.crisis.pending) {
       const idx = Math.floor(rng.next() * res.crisis.choices.length);
@@ -67,7 +81,7 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
       if (r) {
         const ev = CHAOS_EVENTS.find(e => e.id === res.crisis.id);
         const mit = mitigateWithBooks(state, ev && ev.bookTag, r.deltas);
-        applyDecisionDeltas(state, mit.deltas);
+        applyDecisionDeltas(state, mit.deltas, { crisis: true });
       }
     }
     if (res.ending) ending = res.ending;
