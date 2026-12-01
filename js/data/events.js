@@ -272,6 +272,50 @@ export const CHAOS_EVENTS = [
     ],
   },
   {
+    id: 'buyout-offer', weight: 3, minMonth: 6, needsMrr: 1500, bookTag: 'fundraise',
+    headline: 'عملاق تقني يعرض شراء شركتك بالكامل',
+    buildChoices(state, rng, seen = 0) {
+      if (seen > 0) return null; // العرض يأتي مرة واحدة
+      const valuation = Math.max(state.highestValuation || 0, state.mrr * 18);
+      const offer = Math.round(valuation * 1.4 / 10000) * 10000;
+      const strongest = [...state.rivals].sort((a, b) => b.cash - a.cash)[0];
+      const buyer = strongest && strongest.cash > 40000 ? strongest : null;
+      const buyerName = buyer ? `«${buyer.name}»` : 'عملاق تقني إقليمي';
+      return {
+        narrative: `${buyerName} يعرض ${offer.toLocaleString('en-US')}$ مقابل شركتك كاملة: فريقك ينتقل بعقود مضمونة، وأنت تخرج براتب تنفيذي وعامين التزام. الرقم أعلى من تقييمك الحالي بـ 40%. توقّع وتخرج من الوادي، أو ترفض وتقاتل مشترٍ صار خصمًا؟`,
+        choices: [
+          {
+            label: 'وقّع البيع واخرج فائزًا',
+            result: `وقّعت. ${offer.toLocaleString('en-US')}$ في الحساب، الديون وراءك، والفريق انتقل بعقود أفضل. بعضهم سماها خيانة للحلم؛ أنت تسميها خروجًا مشرفًا من وادٍ يأكل أبناءه.`,
+            apply: (s) => { s.flags.acceptedBuyout = 1; return {}; },
+          },
+          {
+            label: 'ارفض وقاتل وحدك',
+            result: buyer
+              ? `رفضت. رد ${buyerName} لم يتأخر: نسخة مجانية من منتجك أُطلقت هذا الأسبوع. الرسالة واضحة: من لا يُشترى يُسحق. فريقك وقف معك، والسوق صار حربًا.`
+              : 'رفضت. المشتري سحب العرض وأطلق نسخة منافسة بأسعار قاتلة. من لا يُشترى يُسحق، والسوق صار حربًا.',
+            apply: (s) => {
+              if (buyer) { buyer.aggression = 0.95; buyer.retaliate = 3; }
+              return { morale: 6, reputation: 4, mental: -5 };
+            },
+          },
+        ],
+      };
+    },
+  },
+  {
+    id: 'rival-alliance', weight: 2, minMonth: 8, needsMrr: 2000,
+    headline: 'منافسوك يتحالفون ضدك: اتفاق أسعار سرّي',
+    narratives: [
+      'تسريب من مجلس مغلق: منافساك الأكبر اتفقا على تقاسم السوق وخنقك بالأسعار معًا. واحد يهاجم عملاءك الكبار والثاني يخطف الجدد. السوق الذي كان ثلاث جبهات صار جبهة واحدة ضدك.',
+      'مصدر من داخل «نمو»: اجتماع بين منافسيك انتهى بمصافحة. من اليوم، عروضهم تتزامن وأسعارهم تتحرك معًا — ضدك أنت تحديدًا.',
+    ],
+    apply(state) {
+      state.flags.allianceMonths = 3;
+      return { mrr: -Math.round(state.mrr * 0.12), pmf: -4 };
+    },
+  },
+  {
     id: 'star-engineer', weight: 2, minMonth: 5, needsReputation: 40,
     headline: 'مهندس بارز يترك عملاقًا تقنيًا ويبحث عن تحدٍ حقيقي',
     narratives: [

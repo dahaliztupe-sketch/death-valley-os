@@ -182,5 +182,33 @@ soSt.flags['seen:server-outage'] = 2; // كأن الأزمة ظهرت مرتين
 const soRes = resolveCrisisChoice(soSt, rngFor(soSt), 'server-outage', 0);
 check('server-outage repeat variant applies bigger compensation', !!soRes && soRes.deltas.reputation === 7);
 
+// 10) عرض الاستحواذ: القبول يفتح نهاية الاستحواذ، والرفض يستفز المشتري
+const boSt = newGame({ founderName: 'ب', companyName: 'ع', backgroundId: 'corporate', seedCode: 'BUYOUT1' });
+boSt.month = 10; boSt.mrr = 3000; boSt.highestValuation = 3000000;
+const boBuilt = CHAOS_EVENTS.find(e => e.id === 'buyout-offer').buildChoices(boSt, rngFor(boSt), 0);
+check('buyout offer builds with price', !!boBuilt && boBuilt.narrative.includes('$'));
+const boRes = resolveCrisisChoice(boSt, rngFor(boSt), 'buyout-offer', 0);
+check('accepting buyout sets flag', !!boRes && boSt.flags.acceptedBuyout === 1);
+check('accepted buyout yields acquired ending', checkEndings(boSt)?.type === 'acquired');
+const boSt2 = newGame({ founderName: 'ب', companyName: 'ع', backgroundId: 'corporate', seedCode: 'BUYOUT2' });
+boSt2.month = 10; boSt2.mrr = 3000; boSt2.highestValuation = 3000000;
+const bo2 = resolveCrisisChoice(boSt2, rngFor(boSt2), 'buyout-offer', 1);
+check('rejecting buyout angers strongest rival', !!bo2 && boSt2.rivals.some(r => r.retaliate > 0));
+const boSt3 = newGame({ founderName: 'ب', companyName: 'ع', backgroundId: 'corporate', seedCode: 'BUYOUT3' });
+boSt3.month = 10; boSt3.mrr = 3000;
+check('buyout offer comes once', CHAOS_EVENTS.find(e => e.id === 'buyout-offer').buildChoices(boSt3, rngFor(boSt3), 1) === null);
+
+// 11) تحالف المنافسين يضغط ثم يتفكك
+const alSt = newGame({ founderName: 'ت', companyName: 'ح', backgroundId: 'corporate', seedCode: 'ALLY01' });
+alSt.month = 10; alSt.mrr = 4000;
+const alEv = CHAOS_EVENTS.find(e => e.id === 'rival-alliance');
+const alD = alEv.apply(alSt);
+check('alliance sets months and hits mrr', alSt.flags.allianceMonths === 3 && alD.mrr < 0);
+const alBefore = alSt.mrr;
+rivalsTurn(alSt, rngFor(alSt));
+check('alliance decrements', alSt.flags.allianceMonths === 2);
+for (let i = 0; i < 2; i++) rivalsTurn(alSt, rngFor(alSt));
+check('alliance dissolves after 3 months', alSt.flags.allianceMonths === 0);
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);

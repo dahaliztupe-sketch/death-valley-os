@@ -363,6 +363,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderAll();
   await boot();
 
+  // بطاقة التهيئة لأول لاعب (مرة واحدة على هذا الجهاز)
+  const isFresh = state.month === 1 && !state.decisionsLog.length;
+  let seenOnboarding = false;
+  try { seenOnboarding = localStorage.getItem('dvos_onboarded') === '1'; } catch {}
+  if (isFresh && !seenOnboarding) {
+    await new Promise(resolve => {
+      const ob = qs('#onboarding');
+      ob.classList.remove('hidden');
+      qs('#onboard-close').addEventListener('click', () => {
+        sfx.click();
+        ob.classList.add('hidden');
+        try { localStorage.setItem('dvos_onboarded', '1'); } catch {}
+        resolve();
+      }, { once: true });
+    });
+  }
+
   if (state.gameOver) {
     printInstant('هذه الشركة انتهت. التقرير قادم.', 'term-bad');
     return;

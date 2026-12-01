@@ -25,6 +25,17 @@ const NEW_ENTRANTS = ['وثبة', 'سهم', 'رافد', 'منحى', 'زخم'];
 // المنافسون لاعبون حقيقيون: ينزفون، يفلسون، يثأرون إذا لعبت قذرًا، ويستفزهم نموك.
 export function rivalsTurn(state, rng) {
   const ticker = [];
+  // تحالف المنافسين: لمدة 3 أشهر يتحركون ضدك بتزامن أقسى
+  const allied = (state.flags.allianceMonths || 0) > 0;
+  if (allied) {
+    state.flags.allianceMonths -= 1;
+    if (rng.chance(0.5)) {
+      const hit = Math.round(state.mrr * 0.06);
+      state.mrr = Math.max(0, state.mrr - hit);
+      ticker.push('التحالف يضغط: عروض منافسة متزامنة انتزعت جزءًا من عملائك هذا الشهر.');
+    }
+    if (state.flags.allianceMonths === 0) ticker.push('تحالف المنافسين تفكك؛ كل منهم عاد لحساباته الخاصة.');
+  }
   for (const r of [...state.rivals]) {
     // إفلاس المنافس: سوقك يلتقط عملاءه
     if (r.cash <= 0) {
@@ -52,7 +63,7 @@ export function rivalsTurn(state, rng) {
     if (r.hungry > 0) { r.hungry -= 1; r.aggression = 0.9; }
     r.pmf = Math.max(5, Math.min(95, r.pmf + rng.int(-3, 4)));
     r.cash += rng.int(-8000, 12000);
-    if (rng.chance(r.aggression * 0.45)) {
+    if (rng.chance(r.aggression * (allied ? 0.6 : 0.45))) {
       // تحرك عدائي ضدك تحديدًا
       if (r.aggression > 0.6 && state.pmf > 40 && rng.chance(0.4)) {
         r.steals += 1;

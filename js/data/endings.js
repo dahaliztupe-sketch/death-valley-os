@@ -37,7 +37,8 @@ export function checkEndings(state) {
     const avgLoyalty = state.employees.reduce((s, e) => s + e.loyalty, 0) / state.employees.length;
     if (avgLoyalty < 15) return { type: 'walkout', ...ENDING_TEXT.walkout };
   }
-  // نهايتا انتصار: استحواذ عند تقييم مرتفع، ونجاة عند إكمال سنتين.
+  // نهايتا انتصار: استحواذ عند تقييم مرتفع أو قبول عرض شراء، ونجاة عند إكمال سنتين.
+  if (state.flags && state.flags.acceptedBuyout) return { type: 'acquired', ...ENDING_TEXT.acquired };
   if (state.month >= 14 && state.highestValuation >= 8_000_000) return { type: 'acquired', ...ENDING_TEXT.acquired };
   if (state.month > 24) return { type: 'survivor', ...ENDING_TEXT.survivor };
   return null;

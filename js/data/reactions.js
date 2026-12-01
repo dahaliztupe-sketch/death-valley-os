@@ -69,6 +69,7 @@ export const CRISIS_CHOICE_TONES = {
   'internet-shutdown': ['cautious', 'cheap'],
   'data-leak-scare': ['honor', 'smart'],
   'karma': ['honor', 'harsh'],
+  'buyout-offer': ['smart', 'bold'],
 };
 
 // ذاكرة النبرات: لو نفس النبرة اتكررت 3 مرات، الفريق يبدأ يبني صورة عنك
