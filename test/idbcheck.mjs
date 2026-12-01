@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer';
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage();
+await p.setViewport({ width: 540, height: 960, isMobile: true, hasTouch: true });
+p.on('pageerror', e => console.log('[pageerror]', String(e).slice(0, 300)));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await p.goto('http://127.0.0.1:8901/index.html', { waitUntil: 'domcontentloaded' });
+await p.evaluate(() => localStorage.clear()); await wait(2500);
+await p.click('#btn-new'); await wait(300);
+await p.type('#founder-name', 'يوسف'); await p.type('#company-name', 'نقطة'); await p.click('#btn-start');
+await p.waitForFunction(() => !document.querySelector('#boot-screen'), { timeout: 100000 });
+const ob = await p.$('#onboarding:not(.hidden)'); if (ob) { await p.click('#onboard-close'); await wait(500); }
+await p.click('.term-input'); await p.type('.term-input', 'اعمل بلا نوم طوال الشهر'); await p.click('.term-send');
+await wait(9000);
+const mirrored = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('dvos'); r.onsuccess = () => { const t = r.result.transaction(['saves', 'history']); const g = t.objectStore('saves').get('current'); g.onsuccess = () => res({ month: g.result && g.result.month, ver: r.result.version, stores: [...r.result.objectStoreNames] }); }; r.onerror = () => res('err'); }));
+console.log('mirror', JSON.stringify(mirrored));
+await p.evaluate(() => localStorage.removeItem('dvos_save_v1'));
+await p.goto('http://127.0.0.1:8901/index.html', { waitUntil: 'domcontentloaded' }); await wait(2000);
+console.log('continue visible after wipe:', await p.evaluate(() => !document.querySelector('#btn-continue').classList.contains('hidden') && !!localStorage.getItem('dvos_save_v1')));
+await b.close();
