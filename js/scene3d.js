@@ -113,56 +113,195 @@ function box(w, h, d, color, rough = 0.85) {
   return m;
 }
 
+// نسيج canvas إجرائي
+function makeCanvasTexture(w, h, painter) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  painter(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// خرسانة/معدن باهت: ضجيج خفيف
+function noiseTexture(base, fleck, n = 900) {
+  return makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) {
+      ctx.fillStyle = `rgba(${fleck},${(Math.random() * 0.05).toFixed(3)})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+  });
+}
+
+// بوستر «القاهرة تستحق أفكارًا أفضل»
+function posterTexture() {
+  return makeCanvasTexture(340, 460, (ctx, w, h) => {
+    ctx.fillStyle = '#0d1a16'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#3dffa0'; ctx.lineWidth = 5; ctx.strokeRect(12, 12, w - 24, h - 24);
+    ctx.fillStyle = '#3dffa0'; ctx.textAlign = 'center';
+    ctx.font = '700 44px "Noto Kufi Arabic", sans-serif';
+    ctx.fillText('القاهرة', w / 2, 110);
+    ctx.font = '700 34px "Noto Kufi Arabic", sans-serif';
+    ctx.fillText('تستحق', w / 2, 185);
+    ctx.fillText('أفكارًا أفضل', w / 2, 250);
+    // مثلث التحذير/الوادي
+    ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(w / 2, 300); ctx.lineTo(w / 2 + 55, 390); ctx.lineTo(w / 2 - 55, 390); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = '#ffb347'; ctx.font = '700 40px monospace'; ctx.fillText('!', w / 2, 375);
+  });
+}
+
+// علم مصر (مبسّط)
+function flagTexture() {
+  return makeCanvasTexture(300, 200, (ctx, w, h) => {
+    ctx.fillStyle = '#a12b2b'; ctx.fillRect(0, 0, w, h / 3);
+    ctx.fillStyle = '#cfc8bd'; ctx.fillRect(0, h / 3, w, h / 3);
+    ctx.fillStyle = '#151312'; ctx.fillRect(0, 2 * h / 3, w, h / 3);
+    ctx.fillStyle = '#b8934a';
+    ctx.beginPath(); ctx.moveTo(w / 2, h / 2 - 22); ctx.lineTo(w / 2 + 14, h / 2 + 18); ctx.lineTo(w / 2 - 14, h / 2 + 18); ctx.closePath(); ctx.fill();
+  });
+}
+
+// أفق القاهرة ليلًا: مباني + هرم + مئذنة
+function skylineTexture() {
+  return makeCanvasTexture(512, 300, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0a1526'); g.addColorStop(0.65, '#132c44'); g.addColorStop(1, '#1d4258');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // نجوم
+    ctx.fillStyle = 'rgba(220,230,255,0.5)';
+    for (let i = 0; i < 40; i++) ctx.fillRect(Math.random() * w, Math.random() * h * 0.4, 1.2, 1.2);
+    // هرم بعيد
+    ctx.fillStyle = '#0b1626';
+    ctx.beginPath(); ctx.moveTo(w * 0.62, h * 0.82); ctx.lineTo(w * 0.72, h * 0.42); ctx.lineTo(w * 0.82, h * 0.82); ctx.closePath(); ctx.fill();
+    // مئذنة
+    ctx.fillRect(w * 0.52, h * 0.3, w * 0.022, h * 0.52);
+    ctx.beginPath(); ctx.moveTo(w * 0.515, h * 0.3); ctx.lineTo(w * 0.531, h * 0.22); ctx.lineTo(w * 0.547, h * 0.3); ctx.closePath(); ctx.fill();
+    ctx.fillRect(w * 0.505, h * 0.42, w * 0.052, h * 0.03);
+    // مباني
+    ctx.fillStyle = '#0d1c30';
+    const bs = [[0.02, 0.55, 0.09], [0.13, 0.62, 0.07], [0.22, 0.5, 0.1], [0.34, 0.6, 0.08], [0.86, 0.58, 0.09], [0.44, 0.66, 0.07]];
+    for (const [x, y, bw] of bs) ctx.fillRect(w * x, h * y, w * bw, h * (0.98 - y));
+    // نوافذ مضيئة
+    for (let i = 0; i < 90; i++) {
+      ctx.fillStyle = Math.random() < 0.7 ? 'rgba(255,196,110,0.85)' : 'rgba(140,220,255,0.7)';
+      ctx.fillRect(Math.random() * w, h * 0.55 + Math.random() * h * 0.4, 2, 2.4);
+    }
+  });
+}
+
+// السبورة: «معدل الحرق = الحياة» + منحنى + خطة 90 يوم
+function whiteboardTexture() {
+  return makeCanvasTexture(512, 340, (ctx, w, h) => {
+    ctx.fillStyle = '#b8beb4'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(0,0,0,0.06)'; for (let i = 0; i < 300; i++) ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    ctx.fillStyle = '#22303c'; ctx.textAlign = 'right';
+    ctx.font = '700 30px "Noto Kufi Arabic", sans-serif';
+    ctx.fillText('معدل الحرق = الحياة', w - 22, 48);
+    ctx.strokeStyle = '#22303c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(20, 62); ctx.lineTo(w - 20, 62); ctx.stroke();
+    // منحنى نزول
+    ctx.strokeStyle = '#a12b2b'; ctx.lineWidth = 3; ctx.beginPath();
+    const pts = [[30, 90], [90, 100], [150, 96], [210, 118], [270, 142], [330, 170], [390, 205]];
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    ctx.font = '400 17px "IBM Plex Sans Arabic", sans-serif'; ctx.fillStyle = '#33424e';
+    const rows = ['أقل حرق ✓', 'أطول بقاء ✓', 'مزيد من الخيارات'];
+    rows.forEach((t, i) => ctx.fillText(t, w - 40, 100 + i * 30));
+    ctx.font = '700 24px "Noto Kufi Arabic", sans-serif'; ctx.fillStyle = '#22303c';
+    ctx.fillText('خطة 90 يوم', w - 40, 245);
+    ctx.font = '400 15px "IBM Plex Sans Arabic", sans-serif'; ctx.fillStyle = '#33424e';
+    const todo = ['أطلق النسخة التجريبية ☐', 'زيادة المستخدمين إلى 50 ألف ☐', 'خفض الحرق إلى 200 ألف ☐', 'جولة تمويل ☐'];
+    todo.forEach((t, i) => ctx.fillText(t, w - 40, 275 + i * 24));
+  });
+}
+
+// ورقة مكتوبة
+function paperTexture() {
+  return makeCanvasTexture(120, 160, (ctx, w, h) => {
+    ctx.fillStyle = '#c9c4b4'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(40,50,60,0.5)'; ctx.lineWidth = 1.4;
+    for (let y = 26; y < h - 14; y += 16) {
+      ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(w - 12 - Math.random() * 30, y); ctx.stroke();
+    }
+    ctx.strokeStyle = '#a12b2b'; ctx.beginPath(); ctx.moveTo(12, 14); ctx.lineTo(52, 14); ctx.stroke();
+  });
+}
+
+// سجادة بخطوط
+function rugTexture() {
+  return makeCanvasTexture(256, 180, (ctx, w, h) => {
+    ctx.fillStyle = '#2e1d18'; ctx.fillRect(0, 0, w, h);
+    const cols = ['#4a2c20', '#233028', '#5a3a24', '#1d2a30'];
+    for (let i = 0; i < 14; i++) {
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(0, i * 13, w, 7);
+    }
+    ctx.strokeStyle = '#6a4a2c'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, w - 8, h - 8);
+  });
+}
+
 function buildGarage() {
   const root = new THREE.Group();
 
-  // أرضية وجدران
+  // أرضية خرسانة محببة
+  const floorTex = noiseTexture('#151a16', '200,220,205');
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(4, 3.5);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 12),
-    new THREE.MeshStandardMaterial({ color: 0x141a16, roughness: 0.95 })
+    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.95 })
   );
   floor.rotation.x = -Math.PI / 2;
   root.add(floor);
 
+  // سجادة تحت المكتب
+  const rug = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.0, 2.0),
+    new THREE.MeshStandardMaterial({ map: rugTexture(), roughness: 0.98 })
+  );
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(0.1, 0.006, -0.3);
+  root.add(rug);
+
+  // جدران محببة
+  const wallTex = noiseTexture('#131a16', '180,200,185', 1400);
+  wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.repeat.set(3, 1.4);
   const backWall = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 6),
-    new THREE.MeshStandardMaterial({ color: 0x0b100e, roughness: 0.92 })
+    new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.92 })
   );
   backWall.position.set(0, 3, -3);
   root.add(backWall);
 
+  const sideTex = noiseTexture('#10160f', '170,190,175', 1200);
+  sideTex.wrapS = sideTex.wrapT = THREE.RepeatWrapping; sideTex.repeat.set(2.5, 1.4);
   const sideWall = new THREE.Mesh(
     new THREE.PlaneGeometry(12, 6),
-    new THREE.MeshStandardMaterial({ color: 0x090e0c, roughness: 0.92 })
+    new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.92 })
   );
   sideWall.rotation.y = Math.PI / 2;
   sideWall.position.set(-5, 3, 0);
   root.add(sideWall);
 
-  // نافذة: ليل مطير ووهج مدينة بعيد
+  // نافذة: أفق القاهرة ليلًا + مطر
   const winGlow = new THREE.Mesh(
     new THREE.PlaneGeometry(1.7, 1.4),
-    new THREE.MeshBasicMaterial({ color: 0x1a2f4a })
+    new THREE.MeshBasicMaterial({ map: skylineTexture() })
   );
   winGlow.position.set(2.6, 2.4, -2.98);
   root.add(winGlow);
-  const cityGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.7, 0.5),
-    new THREE.MeshBasicMaterial({ color: 0x2a4a6a, transparent: true, opacity: 0.8 })
-  );
-  cityGlow.position.set(2.6, 1.95, -2.97);
-  root.add(cityGlow);
-  const frame = box(1.8, 0.06, 0.06, 0x11181a);
-  frame.position.set(2.6, 3.12, -2.96);
-  root.add(frame);
-  const frameB = frame.clone(); frameB.position.y = 1.68; root.add(frameB);
-  const frameV = box(0.06, 1.5, 0.06, 0x11181a);
-  frameV.position.set(2.6, 2.4, -2.96);
-  root.add(frameV);
+  const frameMat = 0x11181a;
+  for (const fy of [3.12, 2.4, 1.68]) {
+    const f = box(1.8, 0.06, 0.06, frameMat);
+    f.position.set(2.6, fy, -2.95); root.add(f);
+  }
+  for (const fx of [1.72, 2.6, 3.48]) {
+    const f = box(0.06, 1.5, 0.06, frameMat);
+    f.position.set(fx, 2.4, -2.95); root.add(f);
+  }
 
-  // مطر خارج النافذة
+  // مطر كثيف خارج النافذة
   const rainGeo = new THREE.BufferGeometry();
-  const N = 220;
+  const N = 520;
   const pos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     pos[i * 3] = 1.8 + Math.random() * 1.7;
@@ -170,15 +309,54 @@ function buildGarage() {
     pos[i * 3 + 2] = -2.94 - Math.random() * 0.02;
   }
   rainGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x8ab4d4, size: 0.03, transparent: true, opacity: 0.9 }));
+  rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x9ac2e0, size: 0.022, transparent: true, opacity: 0.85 }));
   root.add(rain);
 
+  // بوستر القاهرة + العلم على الجدار الخلفي
+  const poster = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.85, 1.15),
+    new THREE.MeshStandardMaterial({ map: posterTexture(), roughness: 0.85 })
+  );
+  poster.position.set(-3.55, 2.4, -2.97);
+  poster.rotation.z = 0.02;
+  root.add(poster);
+
+  const flag = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.9, 0.6),
+    new THREE.MeshStandardMaterial({ map: flagTexture(), roughness: 0.9 })
+  );
+  flag.position.set(0.95, 2.72, -2.97);
+  flag.rotation.z = -0.015;
+  root.add(flag);
+
+  // السبورة البيضاء بمحتوى الحرق
+  const wb = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.5, 1.0),
+    new THREE.MeshStandardMaterial({ map: whiteboardTexture(), roughness: 0.7 })
+  );
+  wb.position.set(-2.05, 2.32, -2.96);
+  root.add(wb);
+  const wbFrame = box(1.58, 1.08, 0.03, 0x2a3134, 0.6);
+  wbFrame.position.set(-2.05, 2.32, -3.0);
+  root.add(wbFrame);
+  // ملاحظات لاصقة حول السبورة
+  const stickyCols = [0xd4c26a, 0xd48a5a, 0x9ac26a];
+  [[-2.95, 2.75], [-2.92, 2.45], [-1.15, 2.6], [-1.18, 2.15]].forEach(([sx, sy], i) => {
+    const st = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.09, 0.09),
+      new THREE.MeshStandardMaterial({ color: stickyCols[i % 3], roughness: 0.9 })
+    );
+    st.position.set(sx, sy, -2.95);
+    st.rotation.z = (Math.random() - 0.5) * 0.3;
+    root.add(st);
+  });
+
   // المكتب المعدني
-  const desk = box(3.4, 0.09, 1.25, 0x27302e, 0.55);
+  const desk = box(3.6, 0.09, 1.3, 0x2c3532, 0.55);
   desk.position.set(0, 0.95, -1.1);
   root.add(desk);
-  for (const x of [-1.55, 1.55]) {
-    const leg = box(0.07, 0.95, 1.1, 0x141b1b, 0.6);
+  for (const x of [-1.65, 1.65]) {
+    const leg = box(0.07, 0.95, 1.15, 0x1a2222, 0.6);
     leg.position.set(x, 0.47, -1.1);
     root.add(leg);
   }
@@ -205,81 +383,212 @@ function buildGarage() {
     const stand = box(0.3, 0.1, 0.3, 0x22271f, 0.7);
     stand.position.y = -0.46;
     g.add(stand);
+    // ملاحظة لاصقة على الإطار
+    const st = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.07, 0.07),
+      new THREE.MeshStandardMaterial({ color: 0xd4c26a, roughness: 0.9 })
+    );
+    st.position.set(0.44, 0.28, 0.367);
+    st.rotation.z = 0.2;
+    g.add(st);
     g.position.set(x, 1.45, -1.35);
     g.rotation.y = rotY;
+    g.rotation.x = -0.05;
     root.add(g);
   };
   mkCRT(-1.15, crtTextures[0], 0.2);
   mkCRT(0, crtTextures[2], 0);
   mkCRT(1.15, crtTextures[1], -0.2);
 
-  // لوحة المفاتيح
+  // لوحة المفاتيح + فأرة
   const kb = box(0.85, 0.05, 0.3, 0x272c24, 0.75);
-  kb.position.set(0, 1.02, -0.62);
+  kb.position.set(0, 1.03, -0.58);
   root.add(kb);
+  const mouse = new THREE.Mesh(
+    new THREE.SphereGeometry(0.05, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0x272c24, roughness: 0.6 })
+  );
+  mouse.scale.set(0.8, 0.55, 1.15);
+  mouse.position.set(0.62, 1.03, -0.56);
+  root.add(mouse);
 
-  // كرسي (ظهر فقط، من خلف الكاميرا تقريبًا)
-  const chairBack = box(0.75, 0.9, 0.09, 0x14181c, 0.9);
-  chairBack.position.set(1.85, 0.95, 0.55);
-  chairBack.rotation.y = -0.75;
-  root.add(chairBack);
+  // كوب قهوة
+  const mug = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.045, 0.04, 0.11, 12),
+    new THREE.MeshStandardMaterial({ color: 0x6a3a2a, roughness: 0.5 })
+  );
+  mug.position.set(-0.78, 1.06, -0.68);
+  root.add(mug);
+  const handle = new THREE.Mesh(
+    new THREE.TorusGeometry(0.03, 0.009, 6, 12, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x6a3a2a, roughness: 0.5 })
+  );
+  handle.position.set(-0.72, 1.06, -0.68);
+  handle.rotation.z = -Math.PI / 2;
+  root.add(handle);
 
-  // صناديق وكراكيب
+  // منفضة
+  const ash = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.05, 0.03, 12),
+    new THREE.MeshStandardMaterial({ color: 0x3a3f3a, roughness: 0.4, metalness: 0.5 })
+  );
+  ash.position.set(0.98, 1.02, -0.8);
+  root.add(ash);
+
+  // أوراق مبعثرة على المكتب
+  const pTex = paperTexture();
+  const paperGeo = new THREE.PlaneGeometry(0.21, 0.29);
+  const paperMat = new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.9 });
+  [[-0.4, -0.55, 0.3], [-0.15, -0.8, -0.2], [0.35, -0.75, 0.5], [0.75, -0.55, -0.4], [-1.05, -0.75, 0.15], [1.3, -0.7, 0.35], [0.15, -0.45, -0.55]].forEach(([px, pz, r], i) => {
+    const p = new THREE.Mesh(paperGeo, paperMat);
+    p.rotation.x = -Math.PI / 2;
+    p.rotation.z = r;
+    p.position.set(px, 1.001 + i * 0.0012, pz);
+    root.add(p);
+  });
+
+  // راديو صغير
+  const radio = box(0.3, 0.17, 0.11, 0x3a2f22, 0.6);
+  radio.position.set(-1.45, 1.09, -1.55);
+  radio.rotation.y = 0.25;
+  root.add(radio);
+  for (const kx of [-0.07, 0.07]) {
+    const knob = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.02, 8),
+      new THREE.MeshStandardMaterial({ color: 0x1c1812, roughness: 0.4 })
+    );
+    knob.rotation.x = Math.PI / 2;
+    knob.position.set(-1.45 + kx, 1.06, -1.49);
+    knob.rotation.y = 0.25;
+    root.add(knob);
+  }
+
+  // كومة كتب على يمين المكتب
+  [[0x4a3a2a, 0], [0x2a3a4a, 0.12], [0x3a2a3a, -0.08]].forEach(([col, rot], i) => {
+    const b = box(0.26 - i * 0.02, 0.045, 0.19, col, 0.8);
+    b.position.set(1.42, 1.02 + i * 0.048, -1.5);
+    b.rotation.y = rot;
+    root.add(b);
+  });
+
+  // كرسي المؤسس + جاكيت ملقى على ظهره (مقدمة المشهد)
+  const chair = new THREE.Group();
+  const chairMat = new THREE.MeshStandardMaterial({ color: 0x151a1e, roughness: 0.9 });
+  const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.56, 0.08), chairMat);
+  cBack.position.set(0, 0.88, 0);
+  chair.add(cBack);
+  const cSeat = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.07, 0.5), chairMat);
+  cSeat.position.set(0, 0.52, 0.16);
+  chair.add(cSeat);
+  const cPole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0x11151a, roughness: 0.5, metalness: 0.6 }));
+  cPole.position.set(0, 0.27, 0.16);
+  chair.add(cPole);
+  const cBase = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.04, 10), new THREE.MeshStandardMaterial({ color: 0x11151a, roughness: 0.5, metalness: 0.6 }));
+  cBase.position.set(0, 0.12, 0.16);
+  chair.add(cBase);
+  // الجاكيت
+  const jacket = new THREE.Mesh(
+    new THREE.BoxGeometry(0.66, 0.26, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x232f3d, roughness: 0.95 })
+  );
+  jacket.position.set(0, 1.18, 0.02);
+  jacket.rotation.x = -0.12;
+  chair.add(jacket);
+  chair.position.set(0.14, 0, 1.45);
+  chair.rotation.y = -0.25;
+  root.add(chair);
+
+  // وحدة كمبيوتر تحت المكتب بشريط LED أخضر
+  const tower = box(0.24, 0.52, 0.48, 0x14181c, 0.6);
+  tower.position.set(-1.25, 0.28, -0.75);
+  root.add(tower);
+  const led = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.015, 0.4),
+    new THREE.MeshBasicMaterial({ color: 0x3dffa0 })
+  );
+  led.position.set(-1.25, 0.28, -0.508);
+  root.add(led);
+  const ledGlow = new THREE.PointLight(0x3dffa0, 0.8, 1.2, 2);
+  ledGlow.position.set(-1.25, 0.3, -0.45);
+  root.add(ledGlow);
+
+  // أرفف يسارية عليها صناديق
+  for (const sy of [1.9, 2.6]) {
+    const shelf = box(1.5, 0.05, 0.5, 0x232a2e, 0.8);
+    shelf.position.set(-4.85, sy, -1.6);
+    shelf.rotation.y = Math.PI / 2;
+    root.add(shelf);
+    for (let i = 0; i < 3; i++) {
+      const sb = box(0.3 + Math.random() * 0.12, 0.22 + Math.random() * 0.12, 0.32, [0x3a2f1c, 0x2c3328, 0x33291a][i], 0.95);
+      sb.position.set(-4.8, sy + 0.2, -2.0 + i * 0.42);
+      sb.rotation.y = (Math.random() - 0.5) * 0.4;
+      root.add(sb);
+    }
+  }
+
+  // صناديق أرضية
   const crate1 = box(0.7, 0.5, 0.55, 0x3a2f1c, 0.95);
-  crate1.position.set(-3.2, 0.25, -2.2);
+  crate1.position.set(-3.4, 0.25, -1.9);
   crate1.rotation.y = 0.3;
   root.add(crate1);
   const crate2 = box(0.55, 0.42, 0.5, 0x33291a, 0.95);
-  crate2.position.set(-3.0, 0.71, -2.15);
+  crate2.position.set(-3.2, 0.71, -1.85);
   crate2.rotation.y = -0.2;
   root.add(crate2);
-  const shelf = box(1.6, 0.05, 0.5, 0x1c2126, 0.8);
-  shelf.position.set(-4.9, 1.9, -2.3);
-  shelf.rotation.y = Math.PI / 2;
-  root.add(shelf);
 
-  // سبورة بيضاء بمخطط
-  const wb = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.5, 1.0),
-    new THREE.MeshStandardMaterial({ color: 0x5d665f, roughness: 0.85 })
-  );
-  wb.position.set(-2.4, 2.3, -2.97);
-  root.add(wb);
-  const wbFrame = box(1.58, 1.08, 0.03, 0x2a3134, 0.6);
-  wbFrame.position.set(-2.4, 2.3, -3.0);
-  root.add(wbFrame);
-
-  // كابل متدلٍ
-  const cableCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.2, 1.35, -1.6),
-    new THREE.Vector3(-0.6, 0.7, -2.2),
-    new THREE.Vector3(0.4, 0.5, -2.4),
-    new THREE.Vector3(1.2, 0.9, -1.9),
-  ]);
-  const cable = new THREE.Mesh(
-    new THREE.TubeGeometry(cableCurve, 32, 0.02, 6),
+  // كابلات: خلف المكتب + متدلية من السقف + على الجدار
+  const mkCable = pts => new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 32, 0.02, 6),
     new THREE.MeshStandardMaterial({ color: 0x05070a, roughness: 0.9 })
   );
-  root.add(cable);
+  root.add(mkCable([[-1.2, 1.35, -1.6], [-0.6, 0.7, -2.2], [0.4, 0.5, -2.4], [1.2, 0.9, -1.9]]));
+  root.add(mkCable([[-4.9, 4.8, -2.5], [-3.0, 3.9, -2.9], [-1.2, 4.3, -2.95], [0.02, 4.15, -0.92]]));
+  root.add(mkCable([[1.0, 1.0, -1.7], [1.3, 0.4, -2.5], [2.2, 0.25, -2.9], [3.0, 0.3, -2.95]]));
+  root.add(mkCable([[-1.3, 0.6, -0.85], [-1.5, 0.2, -1.6], [-1.8, 0.1, -2.6]]));
 
-  // المصباح المعلق
+  // مصباح إديسون المعلق (مصباح مرئي متوهج)
   const cord = box(0.015, 1.5, 0.015, 0x0a0a0a, 0.9);
-  cord.position.set(0, 4.2, -0.9);
+  cord.position.set(0, 3.35, -0.9);
   root.add(cord);
   const shade = new THREE.Mesh(
-    new THREE.ConeGeometry(0.22, 0.2, 12, 1, true),
+    new THREE.ConeGeometry(0.2, 0.16, 12, 1, true),
     new THREE.MeshStandardMaterial({ color: 0x2f3a34, roughness: 0.5, side: THREE.DoubleSide })
   );
-  shade.position.set(0, 3.42, -0.9);
+  shade.position.set(0, 2.74, -0.9);
   root.add(shade);
-  bulb = new THREE.PointLight(0xffd9a0, bulbBase, 10, 1.8);
-  bulb.position.set(0, 3.3, -0.9);
+  const glassBulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
+  );
+  glassBulb.position.set(0, 2.6, -0.9);
+  root.add(glassBulb);
+  const bulbHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffc06a, transparent: true, opacity: 0.22 })
+  );
+  bulbHalo.position.copy(glassBulb.position);
+  root.add(bulbHalo);
+  bulb = new THREE.PointLight(0xffc98a, bulbBase, 10, 1.8);
+  bulb.position.set(0, 2.56, -0.9);
   root.add(bulb);
+  glassBulb.userData.isBulb = true;
+  bulb.userData.glass = glassBulb;
+  bulb.userData.halo = bulbHalo;
 
-  // توهج الشاشات على المكتب
+  // توهج الشاشات على المكتب والكرسي
   screenGlow = new THREE.PointLight(0x3dffa0, 3.2, 5, 1.8);
-  screenGlow.position.set(0, 1.5, -0.4);
+  screenGlow.position.set(0, 1.5, -0.3);
   root.add(screenGlow);
+
+  // تعبئة دافئة من جهة الناظر (ارتداد الغرفة)
+  const frontFill = new THREE.PointLight(0xffd9a8, 5, 8, 2);
+  frontFill.position.set(0.6, 2.1, 2.6);
+  root.add(frontFill);
+
+  // تعبئة باردة من جهة النافذة
+  const winFill = new THREE.PointLight(0x3a6a9a, 2.6, 6, 2);
+  winFill.position.set(2.6, 2.3, -2.4);
+  root.add(winFill);
 
   // غبار معلّق في شعاع المصباح
   const dustGeo = new THREE.BufferGeometry();
@@ -305,6 +614,7 @@ function animate(t) {
   // وميض المصباح + اهتزاز خفيف
   const flicker = bulb.userData.flickerAmp || 0.06;
   bulb.intensity = bulbBase * (1 - flicker + Math.sin(s * 13) * flicker * 0.4 + (Math.random() < flicker * 0.06 ? -flicker * 3 : 0));
+  if (bulb.userData.halo) bulb.userData.halo.material.opacity = 0.14 + (bulb.intensity / bulbBase) * 0.12;
   screenGlow.intensity = 3.0 + Math.sin(s * 2.2) * 0.4;
 
   // المطر
@@ -321,8 +631,8 @@ function animate(t) {
 
   // parallax بالماوس
   camera.position.x += ((mouseX * 0.5) - camera.position.x) * 0.04;
-  camera.position.y += ((1.72 + mouseY * 0.2) - camera.position.y) * 0.04;
-  camera.lookAt(0, 1.32, -1.25);
+  camera.position.y += ((1.7 + mouseY * 0.2) - camera.position.y) * 0.04;
+  camera.lookAt(0, 1.28, -1.25);
 
   renderer.render(scene, camera);
 
@@ -362,12 +672,12 @@ export async function initScene3D(host, opts = {}) {
 
     scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x04080a, 0.075);
-    scene.add(new THREE.AmbientLight(0x2a3a34, 0.85));
+    scene.add(new THREE.AmbientLight(0x33302a, 0.75));
     scene.add(buildGarage());
 
     camera = new THREE.PerspectiveCamera(46, (host.clientWidth || window.innerWidth) / (host.clientHeight || window.innerHeight), 0.1, 40);
-    camera.position.set(0.15, 1.72, 2.2);
-    camera.lookAt(0, 1.32, -1.25);
+    camera.position.set(0.1, 1.7, 2.55);
+    camera.lookAt(0, 1.28, -1.25);
 
     // الشاشتان الثابتتان
     paintStaticCRT(crtCanvases[0].getContext('2d'), 440, 300, paintMenu);
