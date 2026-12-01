@@ -994,6 +994,106 @@ export const CHAOS_EVENTS = [
       { label: 'ارفض مشاركة غير الأساسي', result: 'احترمك البعض وانسحب آخرون.', apply: (state) => ({ pmf: 1, mental: -1 }) },
     ],
   },
+  {
+    id: 'api-abuse', weight: 2, minMonth: 6, bookTag: 'product',
+    headline: 'مستخدم واحد يستهلك نصف موارد خادمك عبر واجهة البرمجة',
+    narrative: 'يبدو أنه يسحب البيانات آليًا. الشروط لا تمنعه صراحة.',
+    choices: [
+      { label: 'ضع حدًا للطلبات وأخبره', result: 'قبل الحد بعد رسالة مهذبة. لم تخسر عميلًا.', apply: (state) => ({ techDebt: -2, mental: 1 }) },
+      { label: 'احجبه فورًا', result: 'هدأ الخادم. وعاد بحساب آخر بعد يومين.', apply: (state) => ({ techDebt: 1 }) },
+      { label: 'اعرض عليه خطة مدفوعة للاستخدام الكثيف', result: 'حوّلت المشكلة إلى دخل. فكرة لم تخطر لك.', apply: (state) => ({ mrr: 250, cash: 400 }) },
+    ],
+  },
+  {
+    id: 'ceo-burnout-friend', weight: 1, minMonth: 7, bookTag: 'mind',
+    headline: 'صديق مؤسس يتصل منهارًا في منتصف الليل',
+    narrative: 'يحتاج أن يتحدث. أمامك عرض مهم في الصباح.',
+    choices: [
+      { label: 'اسمعه ساعة ثم نم', result: 'كنت له مرة حين احتاج. وفي الصباح لم تكن في أفضل حالاتك.', apply: (state) => ({ mental: -1, reputation: 1 }) },
+      { label: 'اتفق على الغد واعتذر بلطف', result: 'نمت جيدًا. وبقي إحساس غريب.', apply: (state) => ({ mental: 1 }) },
+      { label: 'ابقَ معه حتى الفجر', result: 'قربتما أكثر. والعرض خرج باهتًا.', apply: (state) => ({ mental: -4, reputation: 1 }) },
+    ],
+  },
+  {
+    id: 'bank-freeze', weight: 1, minMonth: 10, bookTag: 'finance',
+    headline: 'البنك يجمّد حسابك مؤقتًا للمراجعة',
+    narrative: 'لا سبب واضح. الرواتب بعد ثلاثة أيام.',
+    choices: [
+      { label: 'زر الفرع بنفسك مع الأوراق', result: 'حُلّت في يومين. أرهقتك الطوابير.', apply: (state) => ({ mental: -3, cash: 0 }) },
+      { label: 'افتح حسابًا ثانيًا في بنك آخر', result: 'تنويع لم تفعله من قبل. كلفة رسوم صغيرة.', apply: (state) => ({ cash: -200, mental: 1 }) },
+      { label: 'انتظر المراجعة', result: 'تأخرت الرواتب يومًا. تذمر الفريق.', apply: (state) => ({ mental: -2, reputation: -1 }) },
+    ],
+  },
+  {
+    id: 'open-source-fork', weight: 1, minMonth: 9, bookTag: 'product',
+    headline: 'مطوّر يفرّع أداة مفتوحة تعتمد عليها ويعيد تسميتها',
+    narrative: 'لم يخالف الترخيص. لكن المجتمع منقسم، وأنت في الوسط.',
+    choices: [
+      { label: 'ادعم الأصل ماليًا بمبلغ صغير', result: 'لفتت خطوتك الانتباه. المجتمع شكرك.', apply: (state) => ({ cash: -500, reputation: 2 }) },
+      { label: 'انتقل إلى الفرع الأحدث', result: 'الفرع أسرع، لكن مصيره غير مضمون.', apply: (state) => ({ techDebt: 3, pmf: 1 }) },
+      { label: 'ابقَ على الأصل ولا تتدخل', result: 'لم تخسر ولم تكسب. الوقت يمر.', apply: (state) => ({ mental: 1 }) },
+    ],
+  },
+  {
+    id: 'office-lease', weight: 1, minMonth: 10, bookTag: 'finance',
+    headline: 'مالك مساحة العمل يرفع الإيجار 25% أو يطلب الإخلاء',
+    narrative: 'لا مكان قريب بنفس السعر. فريقك اعتاد المكان.',
+    choices: [
+      { label: 'فاوض على عقد سنتين بسعر أقل', result: 'نزل الارتفاع إلى النصف مقابل التزام أطول.', apply: (state) => ({ cash: -600, mental: -1 }) },
+      { label: 'انتقل لمساحة أرخص وأبعد', result: 'وفّرت. وفقد الفريق نصف ساعة يوميًا.', apply: (state) => ({ cash: 400, mental: -3 }) },
+      { label: 'ادفع الزيادة وانهِ الأمر', result: 'أرحت رأسك. وزاد نزيفك.', apply: (state) => ({ cash: -1200 }) },
+    ],
+  },
+  {
+    id: 'referral-program', weight: 2, minMonth: 6, bookTag: 'marketing',
+    headline: 'عميل يقترح برنامج إحالة بعمولة',
+    narrative: 'فكرة بسيطة. قد تنمو بها بلا إعلان، أو تفتح بابًا للغش.',
+    choices: [
+      { label: 'أطلقه مع حد أعلى للمكافآت', result: 'نما التسجيل 8% وبلا فوضى. الحد أنقذك.', apply: (state) => ({ mrr: 250, cash: -300 }) },
+      { label: 'أطلقه بلا حد', result: 'أُغرقت بحسابات مزيفة تحصد المكافآت.', apply: (state) => ({ mrr: 100, cash: -1200, reputation: -1 }) },
+      { label: 'أجّله حتى تبني نظام كشف', result: 'مرّ شهر. الفرصة بقيت، وحذرك كان جيدًا.', apply: (state) => ({ techDebt: -1 }) },
+    ],
+  },
+  {
+    id: 'onboarding-fix', weight: 2, minMonth: 4, bookTag: 'product',
+    headline: 'نصف المسجلين يتركون المنتج في الدقيقة الأولى',
+    narrative: 'لا شكوى ولا رسالة. فقط صمت. حللت التسجيل فوجدت خطوتين زائدتين.',
+    choices: [
+      { label: 'احذف الخطوتين وأطلق الآن', result: 'ارتفع الإكمال 20%. أسهل قرار هذا الشهر.', apply: (state) => ({ pmf: 3 }) },
+      { label: 'أضف فيديو قصيرًا يشرح', result: 'لم يشاهده أحد تقريبًا.', apply: (state) => ({ pmf: 0, cash: -300 }) },
+      { label: 'أضف دعمًا بالمحادثة في الخطوة نفسها', result: 'ساعد قلة. وأتعب فريقك.', apply: (state) => ({ pmf: 1, mental: -2 }) },
+    ],
+  },
+  {
+    id: 'legal-contract', weight: 1, minMonth: 8, bookTag: 'finance',
+    headline: 'عميل كبير يرسل عقدًا من 40 صفحة بشروط قاسية',
+    narrative: 'فيه بند مسؤولية غير محدودة. الصفقة مهمة والمحامي غالٍ.',
+    choices: [
+      { label: 'استأجر محاميًا وفاوض على البند', result: 'عُدّل البند. صفقة أصغر وأكثر أمانًا.', apply: (state) => ({ cash: -1500, mrr: 400 }) },
+      { label: 'وقّع كما هو لتربح الوقت', result: 'وقّعت على مخاطرة ستلاحقك. الدخل فوري.', apply: (state) => ({ mrr: 600, mental: -3 }) },
+      { label: 'ارفض بأدب', result: 'خسرت صفقة، وربحت نومًا هادئًا.', apply: (state) => ({ mental: 2 }) },
+    ],
+  },
+  {
+    id: 'team-offsite', weight: 1, minMonth: 9, bookTag: 'team',
+    headline: 'الفريق يطلب يومًا خارج المكتب بعد أشهر من الضغط',
+    narrative: 'التكلفة بسيطة، والوقت ثمين. الجميع يلاحظ قرارك.',
+    choices: [
+      { label: 'نظّم يومًا بسيطًا وبلا عمل', result: 'عاد الفريق أخف. وقلّت الخلافات.', apply: (state) => ({ cash: -500, mental: 4 }) },
+      { label: 'اجعلها نصف يوم فقط', result: 'قبلوها بشيء من الخيبة.', apply: (state) => ({ mental: 1 }) },
+      { label: 'أجّلها حتى بعد الإطلاق', result: 'ثم جاء إطلاق آخر، وتأجلت مجددًا.', apply: (state) => ({ mental: -3, reputation: -1 }) },
+    ],
+  },
+  {
+    id: 'founder-media-deal', weight: 1, minMonth: 12, bookTag: 'strategy',
+    headline: 'قناة تعرض إنتاج فيلم وثائقي عن رحلتك',
+    narrative: 'الكاميرات في مكتبك أسبوعين. ستظهر أخطاؤك كلها.',
+    choices: [
+      { label: 'وافق بشروط على المراجعة النهائية', result: 'حصلت على مراجعة جزئية. الفيلم أنصفك.', apply: (state) => ({ reputation: 4, mental: -3 }) },
+      { label: 'وافق بلا شروط', result: 'أخرجوا نسخة درامية تضخّم أزماتك.', apply: (state) => ({ reputation: 1, mental: -4 }) },
+      { label: 'ارفض وحافظ على خصوصيتك', result: 'فاتتك الفرصة. حفظت هدوءك.', apply: (state) => ({ mental: 2 }) },
+    ],
+  },
 ];
 CHAOS_EVENTS.push(...STORY_EVENTS);
 
