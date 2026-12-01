@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '14d1c6c315c8';
+const VERSION = 'f7a244eafe09';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -69,6 +69,7 @@ const FILES = [
  "js/lib/music.js",
  "js/lib/rng.js",
  "js/lib/search.js",
+ "js/lib/sessionlog.js",
  "js/lib/sfx.js",
  "js/lib/sw-register.js",
  "js/scene3d-office.js",

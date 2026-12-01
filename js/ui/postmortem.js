@@ -2,6 +2,7 @@
 
 import { el, qs, fmtMoney } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
+import { exportLog } from '../lib/sessionlog.js';
 import { makeClip } from '../lib/clip.js';
 import { createCloud, scoreEntry, runFingerprint } from '../engine/cloud.js';
 
@@ -70,6 +71,7 @@ export function showPostmortem(state, report, handlers) {
       box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3>' + (top.length ? '<ol>' + top.map(t => `<li>${String(t.name).replace(/[<>&]/g, '')}: ${fmtMoney(t.valuation)} • ${t.months} شهرًا</li>`).join('') + '</ol>' : '<p>لا نتائج بعد.</p>');
     });
   }
+  mk('انسخ سجل الجلسة (للاختبار)', '', () => { const t = exportLog(); if (navigator.clipboard) navigator.clipboard.writeText(t); });
   mk('اطبع التقرير', '', () => window.print());
   mk('ماذا لو؟ عودة ثلاثة أشهر', '', () => handlers.onWhatIf());
   mk('شركة جديدة', 'btn-danger', () => handlers.onNewGame());

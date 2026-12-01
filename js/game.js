@@ -28,6 +28,7 @@ import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt }
 import { renderSkills } from './ui/skillshop.js';
 import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
+import { logEvent } from './lib/sessionlog.js';
 import { loadRiskModel } from './engine/director.js';
 import { REAL_TICKER, realityComparison } from './data/realdata.js';
 import { closestFounder } from './data/progress.js';
@@ -230,6 +231,7 @@ async function pickCrisisChoice(idx) {
   const res = resolveCrisisChoice(state, rng, pc.id, idx);
   syncRng(state, rng);
   if (!res) { saveGame(state); renderAll(); return; }
+  logEvent('crisis', { id: pc.id, choice: idx, month: state.month });
   const ev = CHAOS_EVENTS.find(e => e.id === pc.id);
   const mit = mitigateWithBooks(state, ev && ev.bookTag, res.deltas);
   applyDecisionDeltas(state, mit.deltas, { crisis: true });
@@ -355,6 +357,7 @@ async function handleDecision(text) {
   autoSave(state).then((r) => { const cs = document.querySelector('#cloud-status'); if (cs && r && !r.skipped) cs.textContent = r.ok ? '☁ تم الحفظ' : '☁ تعذر الحفظ (اللعبة محلية)'; renderCloudPanel(); }).catch(() => { const cs = document.querySelector('#cloud-status'); if (cs) cs.textContent = '☁ تعذر الحفظ (اللعبة محلية)'; });
 
   if (res.ending) {
+    logEvent('ending', { type: res.ending.type, month: state.month });
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
     report.endingType = res.ending.type;
     report.reality = realityComparison(report.months, report.victory);
