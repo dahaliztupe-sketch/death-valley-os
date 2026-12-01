@@ -65,7 +65,7 @@
     0 1px 0 rgba(255,255,255,0.05);
 }
 .hud-label {
-  font-size: 0.64rem; color: var(--text-dim); letter-spacing: 0.05em;
+  font-size: 0.64rem; color: var(--text-dim);
   margin-bottom: 0.1rem;
 }
 .hud-value {

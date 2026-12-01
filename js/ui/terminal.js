@@ -27,7 +27,7 @@ export function initTerminal(submitHandler) {
   const row = el('div', 'term-input-row');
   const prompt = el('span', 'term-prompt', '>');
   inputEl = el('input', 'term-input');
-  inputEl.placeholder = 'اكتب قرارك لهذا الشهر...';
+  inputEl.placeholder = 'اكتب قرار هذا الشهر بجملة واحدة…';
   inputEl.maxLength = 200;
   const send = el('button', 'btn-3d term-send', 'نفّذ');
   const doSubmit = () => {

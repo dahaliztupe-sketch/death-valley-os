@@ -32,7 +32,7 @@ async function boot() {
     'loading founder despair module ..... OK',
     'loading rival intelligence ......... OK',
     'calibrating runway calculator ...... OK',
-    'تذكير: 90% من الشركات الناشئة تفشل. حظًا.',
+    'تذكير أخير: تسع من كل عشر شركات تموت هنا. بالتوفيق.',
   ];
   for (const l of lines) {
     log.textContent += l + '\n';
@@ -289,9 +289,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   if (state.month === 1 && !state.decisionsLog.length) {
     await print(`النظام يعمل. أنت ${state.founder.name}، مؤسس «${state.founder.company}».`, 'term-sys');
-    await print(`رصيدك ${fmtMoney(state.cash)} ومنتج ناقص وملاءمة سوق ${Math.round(state.pmf)}%. الساعة تدق والحرق يعمل.`, 'term-sys');
-    await print('اكتب قرارك الأول، أو اختر من الاقتراحات أسفل الشاشة. تذكّر: لا أحد هنا ليجاملك.', 'term-sys');
+    await print(`في جيبك ${fmtMoney(state.cash)}، منتج ناقص، وملاءمة سوق ${Math.round(state.pmf)}%. الحرق بدأ منذ اللحظة الأولى.`, 'term-sys');
+    await print('اكتب قرار شهرك الأول في الأسفل، أو المس اقتراحًا جاهزًا. لا إجابات خاطئة هنا؛ عواقب فقط.', 'term-sys');
   } else {
-    printInstant(`مرحبًا بعودتك. الشهر ${state.month}، والسيولة ${fmtMoney(state.cash)}. الوادي لم يشتاق إليك.`, 'term-sys');
+    printInstant(`عدت. الشهر ${state.month}، والسيولة ${fmtMoney(state.cash)}. الوادي لم يشتاق إليك.`, 'term-sys');
   }
 });

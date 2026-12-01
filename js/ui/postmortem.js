@@ -30,7 +30,7 @@ export function showPostmortem(state, report, handlers) {
       <h3>نصيحة قاسية للمستقبل</h3>
       <p>${report.advice}</p>
     </div>
-    <div class="pm-seed">كود هذا العالم: ${report.seedCode} — شاركه ليلعب أصدقاؤك نفس الظروف</div>`;
+    <div class="pm-seed">كود هذا العالم: ${report.seedCode} — أرسله لأصدقائك ليموتوا في نفس الظروف</div>`;
 
   const actions = el('div', 'pm-actions');
   const mk = (label, cls, fn) => {
@@ -49,7 +49,7 @@ export function showPostmortem(state, report, handlers) {
   });
   const mkShareLabel = actions.lastChild;
   mk('اطبع التقرير', '', () => window.print());
-  mk('ماذا لو... (عودة 3 أشهر)', '', () => handlers.onWhatIf());
+  mk('ماذا لو؟ عودة ثلاثة أشهر', '', () => handlers.onWhatIf());
   mk('شركة جديدة', 'btn-danger', () => handlers.onNewGame());
 
   card.appendChild(actions);

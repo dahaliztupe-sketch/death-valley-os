@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=Noto+Kufi+Arabic:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Almarai:wght@400;700&family=Readex+Pro:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+body { background: #04080a; color: #cfe8da; font-family: system-ui; padding: 2rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2.5rem; }
+.card { border: 1px solid #2c3a3a; border-radius: 10px; padding: 1.4rem; }
+.tag { font-family: 'Share Tech Mono', monospace; color: #6f8a7e; font-size: 0.75rem; margin-bottom: 0.8rem; }
+.h { font-size: 3rem; font-weight: 800; color: #3dffa0; text-shadow: 0 0 12px rgba(61,255,160,0.5); line-height: 1.25; margin-bottom: 0.6rem; }
+.stat { font-size: 1.4rem; font-weight: 700; color: #ff4655; margin-bottom: 0.8rem; }
+.body { font-size: 1rem; line-height: 1.9; color: #9db8ac; margin-bottom: 0.8rem; }
+.small { font-size: 0.75rem; color: #6f8a7e; margin-bottom: 0.4rem; }
+.kpi { font-family: 'Share Tech Mono', monospace; font-size: 1.2rem; color: #3dffa0; }
+.kpi-ar { font-size: 1.2rem; color: #3dffa0; font-variant-numeric: tabular-nums; }
+.f-changa .h, .f-changa .stat { font-family: 'Changa', sans-serif; }
+.f-kufi .h, .f-kufi .stat { font-family: 'Noto Kufi Arabic', sans-serif; }
+.b-plex .body, .b-plex .small, .b-plex .kpi-ar { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+.b-almarai .body, .b-almarai .small, .b-almarai .kpi-ar { font-family: 'Almarai', sans-serif; }
+.b-readex .body, .b-readex .small, .b-readex .kpi-ar { font-family: 'Readex Pro', sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="row">
+  <div class="card f-changa b-plex">
+    <div class="tag">DISPLAY: Changa / BODY: IBM Plex (current)</div>
+    <div class="h">وادي الموت</div>
+    <div class="stat">90% من الشركات الناشئة تموت هنا.</div>
+    <div class="body">رصيدك $12,000 ومنتج ناقص وملاءمة سوق 25%. الحرق بدأ بالفعل، والساعة لا ترحم.</div>
+    <div class="small">السيولة · الإيراد الشهري · ملاءمة السوق · شهور متبقية</div>
+    <div class="kpi">$12.0K | PMF 25% | 6.5</div>
+    <div class="kpi-ar">سيولة -$2,000 | إيراد +$450 | دين +6</div>
+  </div>
+  <div class="card f-kufi b-plex">
+    <div class="tag">DISPLAY: Noto Kufi Arabic / BODY: IBM Plex</div>
+    <div class="h">وادي الموت</div>
+    <div class="stat">90% من الشركات الناشئة تموت هنا.</div>
+    <div class="body">رصيدك $12,000 ومنتج ناقص وملاءمة سوق 25%. الحرق بدأ بالفعل، والساعة لا ترحم.</div>
+    <div class="small">السيولة · الإيراد الشهري · ملاءمة السوق · شهور متبقية</div>
+    <div class="kpi">$12.0K | PMF 25% | 6.5</div>
+    <div class="kpi-ar">سيولة -$2,000 | إيراد +$450 | دين +6</div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="card f-kufi b-almarai">
+    <div class="tag">DISPLAY: Noto Kufi / BODY: Almarai</div>
+    <div class="h">وادي الموت</div>
+    <div class="stat">90% من الشركات الناشئة تموت هنا.</div>
+    <div class="body">رصيدك $12,000 ومنتج ناقص وملاءمة سوق 25%. الحرق بدأ بالفعل، والساعة لا ترحم.</div>
+    <div class="small">السيولة · الإيراد الشهري · ملاءمة السوق · شهور متبقية</div>
+    <div class="kpi-ar">سيولة -$2,000 | إيراد +$450 | دين +6</div>
+  </div>
+  <div class="card f-kufi b-readex">
+    <div class="tag">DISPLAY: Noto Kufi / BODY: Readex Pro</div>
+    <div class="h">وادي الموت</div>
+    <div class="stat">90% من الشركات الناشئة تموت هنا.</div>
+    <div class="body">رصيدك $12,000 ومنتج ناقص وملاءمة سوق 25%. الحرق بدأ بالفعل، والساعة لا ترحم.</div>
+    <div class="small">السيولة · الإيراد الشهري · ملاءمة السوق · شهور متبقية</div>
+    <div class="kpi-ar">سيولة -$2,000 | إيراد +$450 | دين +6</div>
+  </div>
+</div>
+
+</body>
+</html>

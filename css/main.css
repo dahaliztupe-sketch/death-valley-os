@@ -20,7 +20,7 @@
   --text-dim: #6f8a7e;
   --mono: 'Share Tech Mono', monospace;
   --font: 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  --font-head: 'Changa', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-head: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
