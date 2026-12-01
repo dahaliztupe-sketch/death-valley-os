@@ -89,17 +89,15 @@ function force3dOn() {
   try { return sessionStorage.getItem('dv3d') === '1'; } catch { return false; }
 }
 
-// الأجهزة الضعيفة أو من طلب تقليل الحركة: صورة ثابتة من نفس المشهد
+// من طلب تقليل الحركة أو ?photo: صورة ثابتة. غير ذلك (حتى الهواتف) نجرّب المشهد ثلاثي الأبعاد
+// بوضع الرسوم المنخفضة تلقائيًا (lowGfxMode في scene3d)، ومراقب الإطارات يسقط للصورة الثابتة عند الاختناق.
 function isLowEnd() {
   const q = new URLSearchParams(location.search);
   if (force3dOn()) return false;
   if (q.has('photo')) return true;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
-  const coarse = matchMedia('(pointer: coarse)').matches;
-  const small = Math.min(window.innerWidth, window.innerHeight) < 760;
-  const lowMem = navigator.deviceMemory && navigator.deviceMemory <= 4;
-  const lowCpu = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
-  return (coarse && small) || lowMem || (coarse && lowCpu);
+  try { if (localStorage.getItem('dv_lowgfx') === 'static') return true; } catch {}
+  return false;
 }
 
 function setFallback(host, state) {

@@ -740,8 +740,23 @@ function animate(t) {
   }
 }
 
+// وضع الرسوم المنخفضة: تلقائي على الشاشات اللمسية الصغيرة (الهواتف) والعتاد الضعيف، أو يدوي عبر localStorage dv_lowgfx=1/0
+export function lowGfxMode() {
+  try {
+    const forced = localStorage.getItem('dv_lowgfx');
+    if (forced === '1') return true;
+    if (forced === '0') return false;
+  } catch {}
+  const cores = navigator.hardwareConcurrency || 4;
+  const mem = navigator.deviceMemory || 4;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const smallScreen = Math.min(window.innerWidth, window.innerHeight) < 760;
+  return (coarse && smallScreen) || cores <= 4 || mem <= 4;
+}
+
 export async function initScene3D(host, opts = {}) {
   if (renderer) return true;
+  const lowGfx = lowGfxMode();
   try {
     THREE = await import('three');
     const [ec, rp, ubp, op, gl] = await Promise.all([
@@ -760,13 +775,13 @@ export async function initScene3D(host, opts = {}) {
     disposed = false;
     onLowFps = opts.onLowFps || null;
     noWatchdog = !!opts.noWatchdog;
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer = new THREE.WebGLRenderer({ antialias: !lowGfx, alpha: false, powerPreference: 'low-power' });
+    renderer.setPixelRatio(lowGfx ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
     renderer.setClearColor(0x04080a);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.72;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !lowGfx;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.appendChild(renderer.domElement);
 
@@ -785,15 +800,17 @@ export async function initScene3D(host, opts = {}) {
     paintStaticCRT(crtCanvases[1].getContext('2d'), 440, 300, paintBurn);
     crtTextures[1].needsUpdate = true;
 
-    // ما بعد المعالجة: توهج خفيف للشاشات والمصباح
-    composer = new PP.EffectComposer(renderer);
-    composer.addPass(new PP.RenderPass(scene, camera));
-    bloomPass = new PP.UnrealBloomPass(
-      new THREE.Vector2(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight),
-      0.28, 0.5, 0.95
-    );
-    composer.addPass(bloomPass);
-    composer.addPass(new PP.OutputPass());
+    // ما بعد المعالجة: توهج خفيف للشاشات والمصباح (يُتخطى في وضع الرسوم المنخفضة)
+    if (!lowGfx) {
+      composer = new PP.EffectComposer(renderer);
+      composer.addPass(new PP.RenderPass(scene, camera));
+      bloomPass = new PP.UnrealBloomPass(
+        new THREE.Vector2(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight),
+        0.28, 0.5, 0.95
+      );
+      composer.addPass(bloomPass);
+      composer.addPass(new PP.OutputPass());
+    }
 
     window.addEventListener('mousemove', onMouse);
     window.addEventListener('resize', onResize);

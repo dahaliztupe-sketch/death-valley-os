@@ -6,5 +6,13 @@
   "description": "Death Valley OS - محاكاة قاسية لريادة الأعمال",
   "scripts": {
     "test": "node test/sim.test.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4"
   }
 }

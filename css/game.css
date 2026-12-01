@@ -405,3 +405,14 @@
   .side { flex-direction: row; flex-wrap: wrap; }
   .side .panel { flex: 1 1 160px; }
 }
+
+/* ===== لمس: أهداف نقر أكبر على الهواتف ===== */
+@media (pointer: coarse) {
+  .tab-btn { padding: 0.7rem 1.1rem; font-size: 0.9rem; }
+  .chip { padding: 0.5rem 1rem; font-size: 0.85rem; }
+  .crisis-btn { padding: 0.9rem 1rem; font-size: 0.95rem; min-width: 160px; min-height: 48px; }
+  .term-input { font-size: 1.05rem; padding: 0.35rem 0; }
+  .term-send { min-width: 56px; min-height: 48px; font-size: 1rem; }
+  .term-input-row { padding: 0.7rem 0.9rem; }
+  button, .btn { min-height: 44px; }
+}
