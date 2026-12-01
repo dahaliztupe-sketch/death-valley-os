@@ -15,7 +15,8 @@ import { bookForIntent } from './data/books.js';
 import { buildPostmortem } from './data/endings.js';
 import { updateHUD, pushTicker } from './ui/hud.js';
 import { renderGauges, renderRadar } from './ui/gauges.js';
-import { initTerminal, print, printInstant, shakeTerminal, staticTransition, crisisFlash, showCrisisChoices } from './ui/terminal.js';
+import { initCards, render as renderCards, sinkLine } from './ui/cards.js';
+import { setSink, initTerminal, print, printInstant, shakeTerminal, staticTransition, crisisFlash, showCrisisChoices } from './ui/terminal.js';
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/events.js';
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES } from './data/reactions.js';
 import { bookById } from './data/books.js';
@@ -173,6 +174,7 @@ function renderAll() {
   renderTasks(state, handlers);
   renderCloudPanel();
   renderSkills(state, (msg) => { saveGame(state); printInstant(msg, 'term-sys'); renderAll(); });
+  renderCards();
 }
 
 // ---------- إجراءات الإدارة ----------
@@ -399,6 +401,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!state) return;
 
   initTerminal(handleDecision);
+  const classic = new URLSearchParams(location.search).has('classic');
+  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i) }); }
 
   // تبويبات بانتقال تشويش تلفزيوني
   qsa('.tab-btn').forEach(btn => {

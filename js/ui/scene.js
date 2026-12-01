@@ -113,7 +113,7 @@ function force3dOn() {
 function isLowEnd() {
   const q = new URLSearchParams(location.search);
   if (force3dOn()) return false;
-  if (q.has('photo')) return true;
+  if (q.has('photo') || document.body.classList.contains('card-mode')) return true;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
   try { if (localStorage.getItem('dv_lowgfx') === 'static') return true; } catch {}
   return false;

@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = 'baa7f3eb5f1c';
+const VERSION = '2f511945c12c';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -29,6 +29,7 @@ const FILES = [
  "assets/keyart.jpg",
  "content/content.json",
  "content/risk-model.json",
+ "css/cards.css",
  "css/fonts.css",
  "css/game.css",
  "css/landing.css",
@@ -70,6 +71,7 @@ const FILES = [
  "js/lib/sw-register.js",
  "js/scene3d-office.js",
  "js/scene3d.js",
+ "js/ui/cards.js",
  "js/ui/codex.js",
  "js/ui/gauges.js",
  "js/ui/hud.js",

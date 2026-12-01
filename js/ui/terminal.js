@@ -8,6 +8,8 @@ let outEl = null;
 let inputEl = null;
 let onSubmit = null;
 let typing = Promise.resolve();
+let sink = null, instant = false;
+export function setSink(fn, inst = false) { sink = fn; instant = inst; }
 
 export function initTerminal(submitHandler) {
   const host = qs('#tab-terminal');
@@ -68,11 +70,14 @@ function typeLine(text, cls) {
 }
 
 export function print(text, cls = 'term-sys') {
+  if (sink) sink(text, cls);
+  if (instant) { const l = el('div', `term-line ${cls}`, text); outEl.appendChild(l); return Promise.resolve(); }
   typing = typing.then(() => typeLine(text, cls));
   return typing;
 }
 
 export function printInstant(text, cls = 'term-sys') {
+  if (sink) sink(text, cls);
   const line = el('div', `term-line ${cls}`, text);
   outEl.appendChild(line);
   outEl.scrollTop = outEl.scrollHeight;

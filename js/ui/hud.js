@@ -11,7 +11,13 @@ function setStat(id, text, level = '') {
   if (!box) return;
   const v = box.querySelector('.hud-value');
   if (v.textContent !== text) {
-    v.textContent = text;
+    const a = parseFloat((v.textContent || '').replace(/[^0-9.\-]/g, '')), b = parseFloat(text.replace(/[^0-9.\-]/g, ''));
+    const pre = text.match(/^[^0-9\-]*/)[0], suf = text.match(/[^0-9.]*$/)[0];
+    if (isFinite(a) && isFinite(b) && a !== b && !matchMedia('(prefers-reduced-motion: reduce)').matches && /^[$\d\-]/.test(text) && (v.textContent || '').endsWith(suf)) {
+      const t0 = performance.now(), dec = (text.match(/\.(\d+)/) || [,''])[1].length;
+      const step = (t) => { const k = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - k, 3); v.textContent = pre + (a + (b - a) * e).toFixed(dec) + suf; if (k < 1) requestAnimationFrame(step); else v.textContent = text; };
+      requestAnimationFrame(step);
+    } else v.textContent = text;
     v.classList.remove('flicker');
     void v.offsetWidth;
     v.classList.add('flicker');
