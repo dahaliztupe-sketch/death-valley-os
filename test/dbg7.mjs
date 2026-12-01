@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer';
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage();
+await p.setViewport({ width: 1440, height: 810 });
+p.on('pageerror', e => console.log('[pageerror]', String(e).slice(0, 300)));
+p.on('console', m => { if (m.type() !== 'log') console.log('[c]', m.type(), m.text().slice(0, 200)); });
+p.on('requestfailed', r => console.log('[reqfail]', r.url().slice(-60)));
+p.on('response', r => { if (r.status() >= 400) console.log('[http', r.status() + ']', r.url().slice(-60)); });
+await p.goto('http://127.0.0.1:8901/test/viewer.html', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__ready === true, { timeout: 60000 }).catch(() => console.log('no __ready'));
+console.log('__ok:', await p.evaluate(() => window.__ok));
+await new Promise(r => setTimeout(r, 5000));
+console.log('canvas size:', await p.evaluate(() => { const c = document.querySelector('#host canvas'); return c ? c.width + 'x' + c.height : 'none'; }));
+await p.screenshot({ path: '/tmp/dbg7.png' });
+await b.close();

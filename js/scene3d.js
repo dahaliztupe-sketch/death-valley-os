@@ -2,11 +2,13 @@
 // الشاشات الثلاث داخل المشهد تعرض إحصاءات اللعبة الحية (canvas textures).
 // يُحمَّل three.js من CDN عبر import map؛ أي فشل يسقط إلى صورة ثابتة.
 
-const CDN = 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
+// يُحمَّل عبر import map في الصفحة (jsdelivr)؛ الحجب أو الفشل يسقط للصورة الثابتة
+const TEX = new URL('../assets/tex/', import.meta.url).href;
 
-let THREE = null;
+let THREE = null, PP = null;
 let renderer = null, scene = null, camera = null, rafId = 0;
-let bulb = null, bulbBase = 42, screenGlow = null;
+let composer = null, bloomPass = null;
+let bulb = null, bulbBase = 17, screenGlow = null;
 let rain = null, dust = null;
 let crtCanvases = [], crtTextures = [];
 let mouseX = 0, mouseY = 0, disposed = false;
@@ -111,6 +113,22 @@ function box(w, h, d, color, rough = 0.85) {
     new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.15 })
   );
   return m;
+}
+
+// خامة PBR من خامات ambientCG (CC0 1.0) المخزنة محليًا
+function pbr(name, rx, ry, opts = {}) {
+  const tl = new THREE.TextureLoader();
+  const map = tl.load(TEX + name + '_color.jpg');
+  map.colorSpace = THREE.SRGBColorSpace;
+  const normalMap = tl.load(TEX + name + '_normal.jpg');
+  for (const t of [map, normalMap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); }
+  return new THREE.MeshStandardMaterial({
+    map, normalMap,
+    normalScale: new THREE.Vector2(opts.normalScale || 1, opts.normalScale || 1),
+    roughness: opts.rough ?? 0.9,
+    color: opts.tint ?? 0xffffff,
+    metalness: opts.metal ?? 0.05,
+  });
 }
 
 // نسيج canvas إجرائي
@@ -218,7 +236,7 @@ function whiteboardTexture() {
 // ورقة مكتوبة
 function paperTexture() {
   return makeCanvasTexture(120, 160, (ctx, w, h) => {
-    ctx.fillStyle = '#c9c4b4'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#9a958a'; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = 'rgba(40,50,60,0.5)'; ctx.lineWidth = 1.4;
     for (let y = 26; y < h - 14; y += 16) {
       ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(w - 12 - Math.random() * 30, y); ctx.stroke();
@@ -243,43 +261,41 @@ function rugTexture() {
 function buildGarage() {
   const root = new THREE.Group();
 
-  // أرضية خرسانة محببة
-  const floorTex = noiseTexture('#151a16', '200,220,205');
-  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(4, 3.5);
+  // أرضية خرسانة حقيقية (CC0)
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 12),
-    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.95 })
+    pbr('floor', 3, 2.6, { rough: 0.95, normalScale: 1.2, tint: 0x5f6058 })
   );
   floor.rotation.x = -Math.PI / 2;
+  floor.userData.noCast = true;
   root.add(floor);
 
   // سجادة تحت المكتب
   const rug = new THREE.Mesh(
     new THREE.PlaneGeometry(3.0, 2.0),
-    new THREE.MeshStandardMaterial({ map: rugTexture(), roughness: 0.98 })
+    pbr('carpet', 1, 1, { rough: 0.98, tint: 0x5f4a3c })
   );
   rug.rotation.x = -Math.PI / 2;
   rug.position.set(0.1, 0.006, -0.3);
+  rug.userData.noCast = true;
   root.add(rug);
 
-  // جدران محببة
-  const wallTex = noiseTexture('#131a16', '180,200,185', 1400);
-  wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.repeat.set(3, 1.4);
+  // جدران خرسانة
   const backWall = new THREE.Mesh(
     new THREE.PlaneGeometry(14, 6),
-    new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.92 })
+    pbr('wall', 3, 1.4, { rough: 0.94, normalScale: 0.8, tint: 0x6e7268 })
   );
   backWall.position.set(0, 3, -3);
+  backWall.userData.noCast = true;
   root.add(backWall);
 
-  const sideTex = noiseTexture('#10160f', '170,190,175', 1200);
-  sideTex.wrapS = sideTex.wrapT = THREE.RepeatWrapping; sideTex.repeat.set(2.5, 1.4);
   const sideWall = new THREE.Mesh(
     new THREE.PlaneGeometry(12, 6),
-    new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.92 })
+    pbr('wall', 2.6, 1.4, { rough: 0.94, normalScale: 0.8, tint: 0x64685e })
   );
   sideWall.rotation.y = Math.PI / 2;
   sideWall.position.set(-5, 3, 0);
+  sideWall.userData.noCast = true;
   root.add(sideWall);
 
   // نافذة: أفق القاهرة ليلًا + مطر
@@ -351,12 +367,12 @@ function buildGarage() {
     root.add(st);
   });
 
-  // المكتب المعدني
-  const desk = box(3.6, 0.09, 1.3, 0x2c3532, 0.55);
+  // مكتب ورشة: سطح خشب مهترئ وأرجل معدن
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.09, 1.3), pbr('wood', 2, 0.8, { rough: 0.72, tint: 0x4c4136 }));
   desk.position.set(0, 0.95, -1.1);
   root.add(desk);
   for (const x of [-1.65, 1.65]) {
-    const leg = box(0.07, 0.95, 1.15, 0x1a2222, 0.6);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, 1.15), pbr('metal', 1, 1, { rough: 0.5, metal: 0.6, tint: 0x5a6560 }));
     leg.position.set(x, 0.47, -1.1);
     root.add(leg);
   }
@@ -514,24 +530,28 @@ function buildGarage() {
 
   // أرفف يسارية عليها صناديق
   for (const sy of [1.9, 2.6]) {
-    const shelf = box(1.5, 0.05, 0.5, 0x232a2e, 0.8);
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.5), pbr('metal', 1.5, 0.5, { rough: 0.55, metal: 0.55, tint: 0x4a5450 }));
     shelf.position.set(-4.85, sy, -1.6);
     shelf.rotation.y = Math.PI / 2;
     root.add(shelf);
     for (let i = 0; i < 3; i++) {
-      const sb = box(0.3 + Math.random() * 0.12, 0.22 + Math.random() * 0.12, 0.32, [0x3a2f1c, 0x2c3328, 0x33291a][i], 0.95);
+      const sb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.3 + Math.random() * 0.12, 0.22 + Math.random() * 0.12, 0.32),
+        pbr('cardboard', 1, 1, { rough: 0.95, tint: [0x9a8468, 0x7a7a6a, 0x8a7458][i] })
+      );
       sb.position.set(-4.8, sy + 0.2, -2.0 + i * 0.42);
       sb.rotation.y = (Math.random() - 0.5) * 0.4;
       root.add(sb);
     }
   }
 
-  // صناديق أرضية
-  const crate1 = box(0.7, 0.5, 0.55, 0x3a2f1c, 0.95);
+  // صناديق كرتون حقيقية
+  const cardMat = pbr('cardboard', 1, 1, { rough: 0.95, tint: 0x6f5f4a });
+  const crate1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.55), cardMat);
   crate1.position.set(-3.4, 0.25, -1.9);
   crate1.rotation.y = 0.3;
   root.add(crate1);
-  const crate2 = box(0.55, 0.42, 0.5, 0x33291a, 0.95);
+  const crate2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.5), cardMat);
   crate2.position.set(-3.2, 0.71, -1.85);
   crate2.rotation.y = -0.2;
   root.add(crate2);
@@ -571,6 +591,16 @@ function buildGarage() {
   bulb = new THREE.PointLight(0xffc98a, bulbBase, 10, 1.8);
   bulb.position.set(0, 2.56, -0.9);
   root.add(bulb);
+  // كشاف اتجاهي من المصباح يولّد الظلال الحقيقية
+  const spot = new THREE.SpotLight(0xffc98a, 15, 12, 0.95, 0.6, 1.6);
+  spot.position.set(0, 2.56, -0.9);
+  spot.target.position.set(0, 0.9, -1.1);
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(1024, 1024);
+  spot.shadow.bias = -0.002;
+  spot.shadow.radius = 4;
+  root.add(spot, spot.target);
+  bulb.userData.spot = spot;
   glassBulb.userData.isBulb = true;
   bulb.userData.glass = glassBulb;
   bulb.userData.halo = bulbHalo;
@@ -581,12 +611,12 @@ function buildGarage() {
   root.add(screenGlow);
 
   // تعبئة دافئة من جهة الناظر (ارتداد الغرفة)
-  const frontFill = new THREE.PointLight(0xffd9a8, 5, 8, 2);
+  const frontFill = new THREE.PointLight(0xffd9a8, 2.2, 8, 2);
   frontFill.position.set(0.6, 2.1, 2.6);
   root.add(frontFill);
 
   // تعبئة باردة من جهة النافذة
-  const winFill = new THREE.PointLight(0x3a6a9a, 2.6, 6, 2);
+  const winFill = new THREE.PointLight(0x3a6a9a, 1.5, 6, 2);
   winFill.position.set(2.6, 2.3, -2.4);
   root.add(winFill);
 
@@ -603,6 +633,13 @@ function buildGarage() {
   dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffe9c0, size: 0.014, transparent: true, opacity: 0.35 }));
   root.add(dust);
 
+  // الظلال: الكل يستقبل، والأسطح الكبيرة لا ترمي
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.receiveShadow = true;
+    o.castShadow = !o.userData.noCast && !o.material.transparent && o.geometry.type !== 'PlaneGeometry';
+  });
+
   return root;
 }
 
@@ -615,6 +652,7 @@ function animate(t) {
   const flicker = bulb.userData.flickerAmp || 0.06;
   bulb.intensity = bulbBase * (1 - flicker + Math.sin(s * 13) * flicker * 0.4 + (Math.random() < flicker * 0.06 ? -flicker * 3 : 0));
   if (bulb.userData.halo) bulb.userData.halo.material.opacity = 0.14 + (bulb.intensity / bulbBase) * 0.12;
+  if (bulb.userData.spot) bulb.userData.spot.intensity = 15 * (bulb.intensity / bulbBase);
   screenGlow.intensity = 3.0 + Math.sin(s * 2.2) * 0.4;
 
   // المطر
@@ -634,7 +672,7 @@ function animate(t) {
   camera.position.y += ((1.7 + mouseY * 0.2) - camera.position.y) * 0.04;
   camera.lookAt(0, 1.28, -1.25);
 
-  renderer.render(scene, camera);
+  if (composer) composer.render(); else renderer.render(scene, camera);
 
   // حارس الأداء: هبوط مستمر إلى صورة ثابتة
   fpsWatch.frames++;
@@ -654,7 +692,14 @@ function animate(t) {
 export async function initScene3D(host, opts = {}) {
   if (renderer) return true;
   try {
-    THREE = await import(CDN);
+    THREE = await import('three');
+    const [ec, rp, ubp, op] = await Promise.all([
+      import('three/addons/postprocessing/EffectComposer.js'),
+      import('three/addons/postprocessing/RenderPass.js'),
+      import('three/addons/postprocessing/UnrealBloomPass.js'),
+      import('three/addons/postprocessing/OutputPass.js'),
+    ]);
+    PP = { EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ubp.UnrealBloomPass, OutputPass: op.OutputPass };
   } catch {
     return false; // CDN محجوب → fallback
   }
@@ -667,12 +712,14 @@ export async function initScene3D(host, opts = {}) {
     renderer.setSize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
     renderer.setClearColor(0x04080a);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 0.72;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x04080a, 0.075);
-    scene.add(new THREE.AmbientLight(0x33302a, 0.75));
+    scene.add(new THREE.AmbientLight(0x33302a, 0.5));
     scene.add(buildGarage());
 
     camera = new THREE.PerspectiveCamera(46, (host.clientWidth || window.innerWidth) / (host.clientHeight || window.innerHeight), 0.1, 40);
@@ -684,6 +731,16 @@ export async function initScene3D(host, opts = {}) {
     crtTextures[0].needsUpdate = true;
     paintStaticCRT(crtCanvases[1].getContext('2d'), 440, 300, paintBurn);
     crtTextures[1].needsUpdate = true;
+
+    // ما بعد المعالجة: توهج خفيف للشاشات والمصباح
+    composer = new PP.EffectComposer(renderer);
+    composer.addPass(new PP.RenderPass(scene, camera));
+    bloomPass = new PP.UnrealBloomPass(
+      new THREE.Vector2(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight),
+      0.28, 0.5, 0.95
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new PP.OutputPass());
 
     window.addEventListener('mousemove', onMouse);
     window.addEventListener('resize', onResize);
@@ -701,6 +758,7 @@ function onMouse(e) {
 }
 
 function onResize() {
+  if (composer) composer.setSize(window.innerWidth, window.innerHeight);
   if (!renderer || !camera) return;
   const w = window.innerWidth, h = window.innerHeight;
   camera.aspect = w / h;
@@ -723,6 +781,7 @@ export function updateScene3D(state, fmtMoney) {
 }
 
 export function disposeScene3D() {
+  if (composer) { try { composer.dispose(); } catch {} composer = null; bloomPass = null; }
   disposed = true;
   cancelAnimationFrame(rafId);
   window.removeEventListener('mousemove', onMouse);
