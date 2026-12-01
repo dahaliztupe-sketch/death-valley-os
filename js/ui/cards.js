@@ -28,6 +28,45 @@ function scoreOpts(s) {
   return keys.map((x, i) => [x, sc[x] + ((i * 7 + k * 13) % 11)]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
 }
 
+
+// وسوم العواقب: اتجاه الأثر المعتاد لكل قرار (مقاسة من 60 محاكاة لكل قرار، بلا أرقام). ؟ = يختلف بحسب الحالة.
+const FIELD = { cash: ['نقد', 'نقد', 1], mrr: ['إيراد', 'إيراد', 1], pmf: ['ملاءمة', 'ملاءمة', 1], techDebt: ['دين', 'دين تقني', -1],
+  health: ['صحة', 'صحة', 1], mental: ['ذهن', 'ذهن', 1], reputation: ['سمعة', 'سمعة', 1], morale: ['ولاء', 'ولاء', 1], burn: ['حرق', 'حرق', -1] };
+const TAGS = {
+  launch_feature: 'mrr↑ pmf↑ techDebt↑ health↓ mental↓', marketing: 'cash↓ mrr↑ reputation↑ pmf±',
+  refactor: 'techDebt↓ health↓ mental↓', pivot: 'cash↓ pmf± techDebt↑ mental↓ reputation↓',
+  rest: 'health↑ mental↑', overwork: 'health↓ mental↓', raise_prices: 'mrr± pmf↓ reputation±',
+  cut_costs: 'burn↓ techDebt↑ reputation↓ morale↓', sales_push: 'mrr↑ pmf↑ reputation↑ health↓',
+  dirty_trick: 'mrr↑ reputation↓ morale↓ mental↓', layoff: 'burn↓ morale↓', partnership: 'cash± pmf↑ mental↓',
+  focus_retention: 'mrr↑ pmf↑ health↓', fundraise: 'cash↑ health↓ mental↓ reputation±',
+};
+function tagRow(k) {
+  const row = el('span', 'opt-tags');
+  (TAGS[k] || '').split(' ').filter(Boolean).forEach(t => {
+    const f = FIELD[t.slice(0, -1)]; if (!f) return; const d = t.slice(-1);
+    const good = d === '±' ? 'mix' : ((d === '↑') === (f[2] === 1)) ? 'good' : 'bad';
+    const c = el('span', `tag ${good}`, `${f[0]} ${d === '±' ? '؟' : d}`); c.title = f[1];
+    c.setAttribute('aria-label', `${f[1]} ${d === '↑' ? 'يرتفع' : d === '↓' ? 'ينخفض' : 'يختلف'}`);
+    row.append(c);
+  });
+  return row;
+}
+
+// سبب النتيجة: يعتمد فقط على شروط موجودة فعلًا في منطق القرار وعلى حالة الشركة قبل القرار.
+function whyFor(k, s) {
+  if (k === 'launch_feature') {
+    const teamDev = (s.employees || []).filter(e => e.role === 'dev').length;
+    const speed = 1 + teamDev * 0.5 + (s.founder.skills.dev || 0) / 12;
+    const ok = s.techDebt < 60 && speed >= 1.3;
+    return ok ? `السبب: الدين التقني ${Math.round(s.techDebt)} (تحت 60) وسرعة البناء ${speed.toFixed(1)} (فوق 1.3).`
+      : `السبب: الإطلاق يحتاج دينًا تقنيًا تحت 60 وسرعة بناء فوق 1.3؛ عندك ${Math.round(s.techDebt)} و${speed.toFixed(1)}.`;
+  }
+  if (k === 'marketing') return s.pmf < 35 ? `السبب: ملاءمة المنتج للسوق ${Math.round(s.pmf)}، وتحت 35 يتسرب الزوار.` : `السبب: ملاءمة المنتج ${Math.round(s.pmf)}، وفوق 35 يتحول الإعلان إلى عملاء.`;
+  if (k === 'refactor') return s.techDebt > 50 ? `السبب: الدين التقني ${Math.round(s.techDebt)} فوق 50، فالسداد يعيد السرعة.` : `السبب: الدين التقني ${Math.round(s.techDebt)} ليس خطرًا بعد، فالأثر أقل.`;
+  if (k === 'pivot') return s.pmf < 30 ? `السبب: ملاءمة المنتج ${Math.round(s.pmf)} تحت 30، فالانعطاف يصحح الاتجاه.` : `السبب: ملاءمة المنتج ${Math.round(s.pmf)} فوق 30، فالانعطاف يهدم ما نجح.`;
+  return '';
+}
+
 let api = null, S = null, queue = [], busy = false, root = null, drawer = null, last = null;
 const vib = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch { /* ignore */ } };
 
@@ -102,6 +141,7 @@ function showBeat() {
   if (b.cls === 'term-reaction') body.append(el('div', 'card-kicker', 'من الفريق'));
   body.append(el('p', 'card-text', b.text.replace(/^خبر عاجل:\s*/, '')));
   if (b.deltas) body.append(el('div', 'card-deltas', b.deltas));
+  if (b.why) body.append(el('div', 'card-why', b.why));
   const next = el('button', 'big-btn', queue.length ? 'التالي ◂' : 'تابع ◂'); next.type = 'button';
   next.addEventListener('click', () => { sfx.click(); vib(10); showBeat(); });
   body.append(next);
@@ -109,9 +149,10 @@ function showBeat() {
   sfx.typeTick && sfx.typeTick(); next.focus({ preventScroll: true });
 }
 
-async function act(fn) {
+async function act(fn, why) {
   if (busy) return; busy = true; queue = [];
   try { await fn(); } finally { busy = false; }
+  if (why && queue.length) queue[0].why = why;
   if (queue.length) showBeat(); else render();
 }
 
@@ -169,8 +210,9 @@ function decisionCard() {
 function optBtn(k, i) {
   const [label, idx] = OPTS[k];
   const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
-  b.append(el('span', 'opt-ico', String(i + 1)), el('span', 'opt-lbl', label));
-  b.addEventListener('click', () => { sfx.deal(); vib(20); act(() => api.submit(SUGGESTIONS[idx])); });
+  const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', label), tagRow(k));
+  b.append(el('span', 'opt-ico', String(i + 1)), col);
+  b.addEventListener('click', () => { sfx.deal(); vib(20); const why = whyFor(k, S()); act(() => api.submit(SUGGESTIONS[idx]), why); });
   return b;
 }
 

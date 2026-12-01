@@ -43,3 +43,9 @@ body.card-mode .game { height: 100dvh; }
 .drawer .tabs { overflow-x: auto; flex-wrap: nowrap; }
 body.card-mode .scene { opacity: .35; filter: blur(2px); }
 @media (prefers-reduced-motion: reduce) { .card.enter, .card.shake { animation: none; } .drawer { transition: none; } }
+.opt-col{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;flex:1}
+.opt-tags{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.tag{padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.08);line-height:1.5}
+.tag.good{box-shadow:inset 0 0 0 1px rgba(80,220,150,.6)}.tag.bad{box-shadow:inset 0 0 0 1px rgba(255,90,90,.65)}.tag.mix{box-shadow:inset 0 0 0 1px rgba(200,200,200,.4);opacity:.85}
+.card-why{margin-top:10px;font-size:14px;opacity:.85;border-inline-start:3px solid var(--accent,#7df);padding-inline-start:10px}
+body.card-mode #postmortem{background:#05090b}
