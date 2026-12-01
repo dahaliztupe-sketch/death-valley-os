@@ -154,17 +154,19 @@ export function renderScene(state) {
     return;
   }
 
-  if (state.stage === 'office') {
-    if (host.dataset.stage !== 'office' && host.dataset.stage !== 'office-pending') {
+  if (state.stage === 'office' || state.stage === 'cowork' || state.stage === 'tower') {
+    const stg = state.stage;
+    if (host.dataset.stage !== stg && host.dataset.stage !== stg + '-pending') {
+      disposeOffice();
       disposeScene3D();
-      host.dataset.stage = 'office-pending'; host.innerHTML = ''; host.style.transform = '';
-      const svgFallback = () => { disposeOffice(); sceneMode = 'fallback'; host.dataset.stage = 'office'; host.innerHTML = SCENES.office; };
+      host.dataset.stage = stg + '-pending'; host.innerHTML = ''; host.style.transform = '';
+      const svgFallback = () => { disposeOffice(); sceneMode = 'fallback'; host.dataset.stage = stg; host.innerHTML = SCENES[stg] || SCENES.cowork; };
       if (isLowEnd()) { svgFallback(); return; }
-      initOffice(host, { onLowFps: svgFallback, noWatchdog: force3dOn() }).then(ok => { if (ok) { sceneMode = 'office3d'; host.dataset.stage = 'office'; } else svgFallback(); });
+      initOffice(host, { variant: stg, onLowFps: svgFallback, noWatchdog: force3dOn() }).then(ok => { if (ok) { sceneMode = 'office3d'; host.dataset.stage = stg; } else svgFallback(); });
     }
     return;
   }
-  if (host.dataset.stage === 'office') disposeOffice();
+  if (['office', 'cowork', 'tower'].includes(host.dataset.stage)) disposeOffice();
 
   // المراحل اللاحقة: SVG مؤقت
   if (host.dataset.stage !== state.stage) {

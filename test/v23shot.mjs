@@ -16,7 +16,7 @@ if (await p.$('#onboarding:not(.hidden)')) { await wait(800); await p.click('#on
 await wait(1500);
 await p.click('.term-input'); await p.type('.term-input', 'اعمل بلا نوم طوال الشهر'); await p.click('.term-send');
 await wait(9000);
-await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('dvos_save_v1')); s.cash = 14000; s.prog.xp = 400; s.stage = 'office'; s.prog.hq = 'office'; s.prog.skills.push('negotiation'); localStorage.setItem('dvos_save_v1', JSON.stringify(s)); sessionStorage.setItem('dv3d', '1'); location.reload(); });
+await p.evaluate((STG) => { const s = JSON.parse(localStorage.getItem('dvos_save_v1')); s.cash = 14000; s.prog.xp = 400; s.stage = STG; s.prog.hq = STG; s.prog.skills.push('negotiation'); localStorage.setItem('dvos_save_v1', JSON.stringify(s)); sessionStorage.setItem('dv3d', '1'); location.reload(); }, process.env.STG || 'office');
 await p.waitForFunction(() => !document.querySelector('#boot-screen'), { timeout: 100000 });
 await wait(2500);
 await p.evaluate(() => document.querySelector('.tab-btn[data-tab="commands"]')?.click());
@@ -24,5 +24,5 @@ await wait(12000);
 await p.evaluate(() => { document.querySelectorAll('.tab-page, .tabs, .tab-bar, #ticker, .panel').forEach(e => e.style.visibility = 'hidden'); });
 await wait(500);
 console.log(await p.evaluate(() => JSON.stringify({stage: document.querySelector('#scene-art')?.dataset.stage, canvas: !!document.querySelector('#scene-art canvas'), svg: !!document.querySelector('#scene-art svg'), url: location.href})));
-await p.screenshot({ path: '/downloads/v23-office.png' });
+await p.screenshot({ path: '/downloads/v23-' + (process.env.STG || 'office') + '.png' });
 await b.close();

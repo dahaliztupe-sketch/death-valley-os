@@ -37,3 +37,7 @@
 
 ## الموسيقى
 مولّدة إجرائيًا بالكامل داخل js/lib/music.js عبر Web Audio (أمواج جيبية ومثلثية ومنشارية). لا ملفات صوت ولا عينات خارجية، فلا ترخيص خارجي. زر «موسيقى» في الشريط العلوي يكتم ويحفظ الاختيار في localStorage.
+
+## أصول مشهدي المساحة المشتركة والبرج (CC0، Poly Haven، دقة 1k، جُلبت 1 ديسمبر 2026)
+wooden_table_02, plastic_monobloc_chair_01, sofa_02, sofa_03, mid_century_lounge_chair, modern_coffee_table_01, metal_stool_01.
+الصفحة: https://polyhaven.com/a/<الاسم>. كلها تُحمَّل وقت التشغيل عند بلوغ المرحلة، خارج التخزين المسبق.
