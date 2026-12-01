@@ -178,3 +178,7 @@
 .why-picker legend { color: #9fe8c7; font-size: 14px; padding: 0 6px; }
 .why-picker label { display: flex; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }
 .why-picker input[type=radio] { width: 18px; height: 18px; flex: none; padding: 0; background: none; border: none; accent-color: #46ffbe; }
+
+.hero { position: relative; overflow: hidden; }
+.hero-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; z-index: 0; pointer-events: none; }
+.hero-inner { position: relative; z-index: 1; }

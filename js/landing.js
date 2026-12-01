@@ -2,6 +2,7 @@
 
 import { qs, el } from './lib/dom.js';
 import { initAudio, sfx } from './lib/sfx.js';
+import { makeClip } from './lib/clip.js';
 import { BACKGROUNDS } from './data/backgrounds.js';
 import { hasSave } from './engine/state.js';
 import { restoreIfMissing } from './engine/storage.js';
@@ -61,3 +62,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   qs('#btn-start').addEventListener('click', start);
   qs('#setup-modal').addEventListener('click', e => { if (e.target.id === 'setup-modal') closeModal(); });
 });
+
+{ const h = document.querySelector('.hero'); const c = makeClip('war', 'hero-clip'); if (h && c) h.insertBefore(c, h.firstChild); }
