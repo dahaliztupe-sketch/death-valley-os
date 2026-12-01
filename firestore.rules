@@ -1,7 +1,5 @@
 rules_version = '2';
-// قواعد Firestore للّعبة. لا تُنشر إلا بعد موافقة المالك (انظر docs/CLOUD-SETUP.md).
-// حدود صريحة: القواعد تتحقق من الشكل والحدود وأن اللاعب يكتب وثيقته فقط وأن النتيجة لا تنقص.
-// لا تستطيع إثبات أن النتيجة جاءت من لعب حقيقي. من يعرف الواجهة يستطيع إرسال أرقام ضمن الحدود.
+// نُشرت هذه القواعد على مشروع Firebase (new-project-96549) بعد موافقة المالك. التعديل هنا لا ينشرها تلقائيًا.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -17,16 +15,16 @@ service cloud.firestore {
     match /leaderboard/{uid} {
       allow read: if true;
       allow create: if signedIn() && request.auth.uid == uid && validScore(request.resource.data);
-      // لا يُستبدل إلا بنتيجة أفضل (تقييم أعلى) من وثيقة اللاعب نفسه
       allow update: if signedIn() && request.auth.uid == uid && validScore(request.resource.data)
         && request.resource.data.valuation > resource.data.valuation;
       allow delete: if false;
     }
     match /saves/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['state', 'month'])
         && request.resource.data.state is string && request.resource.data.state.size() < 200000;
-      allow delete: if signedIn() && request.auth.uid == uid;
     }
   }
 }

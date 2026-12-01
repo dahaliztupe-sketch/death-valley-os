@@ -2,6 +2,7 @@
 
 import { el, qs, fmtMoney } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
+import { createCloud, scoreEntry, runFingerprint } from '../engine/cloud.js';
 
 export function showPostmortem(state, report, handlers) {
   const host = qs('#postmortem');
@@ -49,6 +50,21 @@ export function showPostmortem(state, report, handlers) {
     }
   });
   const mkShareLabel = actions.lastChild;
+  // لوحة الصدارة (اختيارية، تُرسل فقط بعد ضغطك): الاسم والتقييم والبذرة وبصمة القرارات. النتائج «غير موثقة».
+  const cloud = createCloud();
+  if (cloud.enabled) {
+    const lb = mk('أرسل نتيجتي للصدارة', 'btn-primary', async () => {
+      const name = (window.prompt('الاسم الذي يظهر في اللوحة (حتى 20 حرفًا):', state.founder.name) || '').trim();
+      if (!name) return;
+      lb.textContent = 'جارٍ الإرسال...';
+      const r = await cloud.submitScore(scoreEntry(state, report.endingType || '', name, await runFingerprint(state)));
+      lb.textContent = r.ok ? 'أُرسلت' : (r.status === 403 ? 'لديك نتيجة أعلى محفوظة' : 'تعذر الإرسال');
+      const top = await cloud.topScores(10);
+      let box = card.querySelector('.pm-lb');
+      if (!box) { box = el('div', 'pm-section pm-lb'); card.insertBefore(box, card.querySelector('.pm-seed')); }
+      box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3>' + (top.length ? '<ol>' + top.map(t => `<li>${String(t.name).replace(/[<>&]/g, '')}: ${fmtMoney(t.valuation)} • ${t.months} شهرًا</li>`).join('') + '</ol>' : '<p>لا نتائج بعد.</p>');
+    });
+  }
   mk('اطبع التقرير', '', () => window.print());
   mk('ماذا لو؟ عودة ثلاثة أشهر', '', () => handlers.onWhatIf());
   mk('شركة جديدة', 'btn-danger', () => handlers.onNewGame());

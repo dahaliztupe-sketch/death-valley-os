@@ -325,6 +325,7 @@ async function handleDecision(text) {
 
   if (res.ending) {
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
+    report.endingType = res.ending.type;
     report.reality = realityComparison(report.months, report.victory);
     const pmState = state;
     setTimeout(() => showPostmortem(pmState, report, {
