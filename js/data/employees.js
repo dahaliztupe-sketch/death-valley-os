@@ -94,14 +94,17 @@ export function genCandidate(rng, month, candidateCostMult = 1) {
   };
 }
 
-// بورتريهات فحمية حقيقية (مرحلة د): مقصوصة من لوحة الشخصيات المعتمدة في الاتجاه الفني.
+// بورتريهات فحمية حقيقية (مرحلة د): تسعة مقصوصة من لوحة الشخصيات المعتمدة في الاتجاه الفني،
+// وعشرة مولّدة بدفعة إضافية بنفس الستايل (فحم + إضاءة فوسفور خضراء، seeds مختلفة).
 // الاختيار ثابت لكل موظف (seed)، ويحترم الحجاب والنوع. التوتر يغمق ويشحب البورتريه
 // ويضيف حجاب ضغط فوقه بدل تشويه الملامح كما كان في وجوه SVG.
 const PORTRAITS = {
-  male: [['yazan', '35% 28%'], ['omar', '45% 22%'], ['tariq', '40% 22%'], ['hassan', '35% 28%'], ['kareem', '45% 26%']],
-  female: [['fatima', '30% 26%'], ['salma', '45% 28%']],
-  hijab: [['leen', '45% 22%'], ['nour', '45% 22%']],
+  male: [['yazan', '35% 28%'], ['omar', '45% 22%'], ['tariq', '40% 22%'], ['hassan', '35% 28%'], ['kareem', '45% 26%'], ['nader', '40% 28%'], ['saif', '50% 30%'], ['walid', '50% 32%'], ['amin', '55% 30%'], ['sherif', '45% 28%']],
+  female: [['fatima', '30% 26%'], ['salma', '45% 28%'], ['dina', '50% 32%'], ['farah', '50% 30%'], ['rania', '50% 30%']],
+  hijab: [['leen', '45% 22%'], ['nour', '45% 22%'], ['mona', '50% 32%'], ['asma', '50% 30%']],
 };
+// بورتريه المؤسس: شخصية من الخلف أمام شاشات CRT في جراج ليلي (بلا ملامح، محايد النوع).
+export const FOUNDER_PORTRAIT = { slug: 'founder', pos: '50% 40%' };
 
 export function portraitHTML(face, stress = 20) {
   const pool = face.hijab ? PORTRAITS.hijab : face.female ? PORTRAITS.female : PORTRAITS.male;

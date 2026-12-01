@@ -1,7 +1,7 @@
 // لوحتا الفريق وسوق العمل + المحادثة الفردية.
 
 import { el, qs, fmtMoney } from '../lib/dom.js';
-import { portraitHTML, chatLines, roleName, traitById, ROLES } from '../data/employees.js';
+import { portraitHTML, chatLines, roleName, traitById, ROLES, FOUNDER_PORTRAIT } from '../data/employees.js';
 import { sfx } from '../lib/sfx.js';
 
 function statBar(label, value) {
@@ -13,11 +13,22 @@ export function renderTeam(state, handlers) {
   const host = qs('#tab-team');
   host.innerHTML = '';
   host.appendChild(el('h2', 'section-title', 'فريقك الحالي'));
+  // بطاقة المؤسس: بورتريه رمزي من الخلف (محايد النوع) لأن اللاعب هو المؤسس نفسه.
+  const fcard = el('div', 'panel emp-card founder-card');
+  fcard.innerHTML = `
+    <div class="face"><img src="assets/portraits/${FOUNDER_PORTRAIT.slug}.jpg" alt="بورتريه المؤسس" loading="lazy" style="object-position:${FOUNDER_PORTRAIT.pos}"></div>
+    <h3>${state.founder.name} (أنت)</h3>
+    <div class="emp-role">المؤسس — ${state.founder.backgroundName}</div>
+    ${statBar('صحتك', state.health)}
+    ${statBar('استقرارك العقلي', state.mental)}`;
+  const wrap = el('div', 'cards-grid');
+  wrap.appendChild(fcard);
   if (!state.employees.length) {
+    host.appendChild(wrap);
     host.appendChild(el('p', 'empty-note', 'لا أحد معك بعد. المؤسس وحيد في المرآب — وظّف من سوق العمل عندما تسمح السيولة، وتذكّر: كل راتب يلتهم أشهر بقائك.'));
     return;
   }
-  const grid = el('div', 'cards-grid');
+  const grid = wrap;
   for (const emp of state.employees) {
     const t = traitById(emp.trait);
     const card = el('div', 'panel emp-card');
