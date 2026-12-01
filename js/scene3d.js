@@ -1,4 +1,4 @@
-// مشهد المرآب ثلاثي الأبعاد — low-poly إجرائي بالكامل بلا أصول خارجية.
+// مشهد المرآب ثلاثي الأبعاد — نماذج CC0 (Poly Haven) + خامات PBR (ambientCG) + عناصر إجرائية.
 // الشاشات الثلاث داخل المشهد تعرض إحصاءات اللعبة الحية (canvas textures).
 // يُحمَّل three.js من CDN عبر import map؛ أي فشل يسقط إلى صورة ثابتة.
 
@@ -224,6 +224,17 @@ function skylineTexture() {
       ctx.fillStyle = Math.random() < 0.7 ? 'rgba(255,196,110,0.85)' : 'rgba(140,220,255,0.7)';
       ctx.fillRect(Math.random() * w, h * 0.55 + Math.random() * h * 0.4, 2, 2.4);
     }
+    // لافتة نيون مقهى على العمارة اليمين
+    ctx.save();
+    ctx.shadowColor = '#ff2a55'; ctx.shadowBlur = 16;
+    ctx.fillStyle = '#ff4a70';
+    ctx.fillRect(w * 0.868, h * 0.6, w * 0.014, h * 0.22);
+    ctx.fillRect(w * 0.89, h * 0.6, w * 0.014, h * 0.22);
+    ctx.fillRect(w * 0.912, h * 0.6, w * 0.014, h * 0.22);
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = 'rgba(255,42,85,0.5)';
+    ctx.fillRect(w * 0.86, h * 0.585, w * 0.075, h * 0.03);
+    ctx.restore();
   });
 }
 
@@ -388,6 +399,8 @@ async function buildGarage() {
   });
   const deskBB = new THREE.Box3().setFromObject(deskModel);
   const deskTop = deskBB.max.y - 0.02;
+  // كل النماذج التانية بتتحمّل بالتوازي (أسرع بكتير على الموبايل)
+  const propJobs = [];
 
   // ثلاث شاشات CRT
   const crtBody = new THREE.MeshStandardMaterial({ color: 0x2a2f28, roughness: 0.7, metalness: 0.2 });
@@ -476,8 +489,8 @@ async function buildGarage() {
   });
 
   // بومبوكس حقيقي + دفتر على المكتب
-  root.add(await placeFit('boombox', 'boombox_1k.gltf', { width: 0.42, x: -1.15, y: deskTop + 0.87, z: -1.35, rotY: 0.25 }));
-  root.add(await placeFit('binder_notebook', 'binder_notebook_1k.gltf', { width: 0.32, x: 0.58, y: deskTop, z: -0.5, rotY: 0.7 }));
+  propJobs.push(placeFit('boombox', 'boombox_1k.gltf', { width: 0.42, x: -1.15, y: deskTop + 0.87, z: -1.35, rotY: 0.25 }));
+  propJobs.push(placeFit('binder_notebook', 'binder_notebook_1k.gltf', { width: 0.32, x: 0.58, y: deskTop, z: -0.5, rotY: 0.7 }));
 
   // كومة كتب على يمين المكتب
   [[0x4a3a2a, 0], [0x2a3a4a, 0.12], [0x3a2a3a, -0.08]].forEach(([col, rot], i) => {
@@ -529,12 +542,64 @@ async function buildGarage() {
   root.add(ledGlow);
 
   // رف معدني حقيقي + صناديق وكراتين وكراكيب مرآب حقيقية
-  root.add(await placeFit('steel_frame_shelves_01', 'steel_frame_shelves_01_1k.gltf', { height: 2.2, x: -4.5, y: 0, z: -1.6, rotY: Math.PI / 2 }));
-  root.add(await placeFit('cardboard_box_01', 'cardboard_box_01_1k.gltf', { width: 0.62, x: -3.4, y: 0, z: -1.9, rotY: 0.3 }));
-  root.add(await placeFit('cardboard_box_01', 'cardboard_box_01_1k.gltf', { width: 0.5, x: -3.15, y: 0.52, z: -1.85, rotY: -0.25 }));
-  root.add(await placeFit('plastic_crate_01', 'plastic_crate_01_1k.gltf', { width: 0.55, x: 3.05, y: 0, z: -1.85, rotY: 0.5 }));
-  root.add(await placeFit('portable_generator', 'portable_generator_1k.gltf', { width: 0.8, x: -2.7, y: 0, z: -0.35, rotY: 0.5 }));
-  root.add(await placeFit('metal_toolbox', 'metal_toolbox_1k.gltf', { width: 0.5, x: 2.25, y: 0, z: -0.9, rotY: -0.6 }));
+  propJobs.push(placeFit('steel_frame_shelves_01', 'steel_frame_shelves_01_1k.gltf', { height: 2.2, x: -4.5, y: 0, z: -1.6, rotY: Math.PI / 2 }));
+  propJobs.push(placeFit('cardboard_box_01', 'cardboard_box_01_1k.gltf', { width: 0.62, x: -3.4, y: 0, z: -1.9, rotY: 0.3 }));
+  propJobs.push(placeFit('cardboard_box_01', 'cardboard_box_01_1k.gltf', { width: 0.5, x: -3.15, y: 0.52, z: -1.85, rotY: -0.25 }));
+  propJobs.push(placeFit('plastic_crate_01', 'plastic_crate_01_1k.gltf', { width: 0.55, x: 3.05, y: 0, z: -1.85, rotY: 0.5 }));
+  propJobs.push(placeFit('portable_generator', 'portable_generator_1k.gltf', { width: 0.8, x: -2.7, y: 0, z: -0.35, rotY: 0.5 }));
+  propJobs.push(placeFit('metal_toolbox', 'metal_toolbox_1k.gltf', { width: 0.5, x: 2.25, y: 0, z: -0.9, rotY: -0.6 }));
+
+  // طبقة الفوضى: عدّة وكراكيب وأغراض صغيرة (نماذج CC0 إضافية)
+  // مصباح مكتب بذراع فوق الأوراق — مصدر الإضاءة الدافئ التاني
+  propJobs.push(placeFit('desk_lamp_arm_01', 'desk_lamp_arm_01_1k.gltf', { height: 0.48, x: 1.45, y: deskTop, z: -0.62, rotY: 1.9 }));
+  // رأس المصباح نفسه مضيء في النموذج — النور كفاية
+  const deskLampLight = new THREE.PointLight(0xffb46a, 1.6, 2.4, 2);
+  deskLampLight.position.set(1.28, deskTop + 0.34, -0.68);
+  root.add(deskLampLight);
+  // ساعة حيطة + كليب بورد + علبة سجاير + مفاتيح وعلب
+  propJobs.push(placeFit('wall_clock', 'wall_clock_1k.gltf', { width: 0.3, x: 1.15, y: 2.85, z: -2.96 }));
+  propJobs.push(placeFit('clipboard', 'clipboard_1k.gltf', { width: 0.28, x: -1.25, y: deskTop, z: -0.6, rotY: 0.4 }));
+  propJobs.push(placeFit('cigarette_pack', 'cigarette_pack_1k.gltf', { width: 0.09, x: 0.85, y: deskTop, z: -0.72, rotY: 0.5 }));
+  propJobs.push(placeFit('combination_wrench', 'combination_wrench_1k.gltf', { width: 0.2, x: 1.32, y: deskTop, z: -0.78, rotY: 1.1 }));
+  propJobs.push(placeFit('can_rusted', 'can_rusted_1k.gltf', { width: 0.12, x: 1.02, y: deskTop, z: -0.55, rotY: 0.7 }));
+  propJobs.push(placeFit('can_rusted', 'can_rusted_1k.gltf', { width: 0.12, x: 0.9, y: 0, z: 0.5, rotY: 2.1 }));
+  propJobs.push(placeFit('combination_wrench', 'combination_wrench_1k.gltf', { width: 0.22, x: -2.35, y: 0, z: 0.35, rotY: -0.4 }));
+  propJobs.push(placeFit('spray_paint_bottles', 'spray_paint_bottles_1k.gltf', { width: 0.3, x: 3.0, y: 0.49, z: -1.8, rotY: 0.3 }));
+  propJobs.push(placeFit('metal_jerrycan', 'metal_jerrycan_1k.gltf', { width: 0.32, x: -3.25, y: 0, z: 0.2, rotY: 0.9 }));
+  propJobs.push(placeFit('trashbag', 'trashbag_1k.gltf', { width: 0.55, x: -4.25, y: 0, z: -0.55, rotY: 0.7 }));
+
+  // أوراق متناثرة على الأرض + أوراق مثبتة على الحيطة
+  const floorPaperTex = paperTexture();
+  const floorPaperMat = new THREE.MeshStandardMaterial({ map: floorPaperTex, color: 0xf2ece0, roughness: 0.95 });
+  const paperSpots = [
+    [-1.9, 0.9, 0.6], [-1.2, 1.3, -0.4], [-0.4, 0.7, 1.1], [0.4, 1.1, 0.3],
+    [1.4, 0.5, -0.8], [-2.5, 0.3, 1.4], [0.9, 1.6, -0.2], [-0.8, 0.2, 1.7], [1.8, 1.2, 1.0]
+  ];
+  paperSpots.forEach(([px, pz, pr], i) => {
+    const pp = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.3), floorPaperMat);
+    pp.rotation.x = -Math.PI / 2;
+    pp.rotation.z = pr;
+    pp.position.set(px, 0.004 + i * 0.0008, pz);
+    pp.userData.noCast = true;
+    root.add(pp);
+  });
+  [[-0.75, 2.5, 0.12], [-0.62, 2.18, -0.08], [-0.88, 2.0, 0.2]].forEach(([px, py, pr]) => {
+    const wp = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28), floorPaperMat);
+    wp.position.set(px, py, -2.96);
+    wp.rotation.z = pr;
+    root.add(wp);
+  });
+
+  // مشترك كهرباء على الأرض وراء المكتب
+  const strip = box(0.24, 0.055, 0.08, 0x1a1d20, 0.6);
+  strip.position.set(1.9, 0.03, -2.55);
+  strip.rotation.y = 0.5;
+  root.add(strip);
+
+  // نور نيون القاهرة بيتسلل من النافذة (اللافتة مرسومة في تكستشر الأفق)
+  const neonGlow = new THREE.PointLight(0xff3a5f, 1.1, 5.5, 2);
+  neonGlow.position.set(2.4, 2.4, -2.5);
+  root.add(neonGlow);
 
   // كابلات: خلف المكتب + متدلية من السقف + على الجدار
   const mkCable = pts => new THREE.Mesh(
@@ -545,16 +610,23 @@ async function buildGarage() {
   root.add(mkCable([[-4.9, 4.8, -2.5], [-3.0, 3.9, -2.9], [-1.2, 4.3, -2.95], [0.02, 4.15, -0.92]]));
   root.add(mkCable([[1.0, 1.0, -1.7], [1.3, 0.4, -2.5], [2.2, 0.25, -2.9], [3.0, 0.3, -2.95]]));
   root.add(mkCable([[-1.3, 0.6, -0.85], [-1.5, 0.2, -1.6], [-1.8, 0.1, -2.6]]));
+  root.add(mkCable([[1.5, 1.2, -1.75], [1.7, 0.4, -2.1], [1.85, 0.08, -2.45], [1.9, 0.05, -2.55]]));
+  root.add(mkCable([[-0.5, 0.05, 0.4], [0.2, 0.04, 0.9], [0.8, 0.05, 0.5], [1.1, 0.04, -0.2], [0.6, 0.05, -0.7]]));
+  root.add(mkCable([[-4.9, 3.4, -1.2], [-4.85, 2.4, -0.6], [-4.9, 1.5, -1.0], [-4.85, 0.7, -0.4]]));
+  root.add(mkCable([[-2.7, 0.5, -0.35], [-2.4, 0.15, -1.2], [-2.6, 0.05, -2.3], [-2.2, 0.06, -2.7]]));
 
   // مصباح معلّق صناعي حقيقي (نموذج CC0)
-  const lampModel = await placeFit('hanging_industrial_lamp', 'hanging_industrial_lamp_1k.gltf', { height: 1.0, x: 0, y: 2.45, z: -0.9 });
-  root.add(lampModel);
+  propJobs.push(placeFit('hanging_industrial_lamp', 'hanging_industrial_lamp_1k.gltf', { height: 1.0, x: 0, y: 2.45, z: -0.9 }));
   const cordUp = new THREE.Mesh(
     new THREE.CylinderGeometry(0.012, 0.012, 2.5, 6),
     new THREE.MeshStandardMaterial({ color: 0x0a0c0e, roughness: 0.9 })
   );
   cordUp.position.set(0, 4.7, -0.9);
   root.add(cordUp);
+
+  // تحميل كل نماذج الفوضى دفعة واحدة
+  const propModels = await Promise.all(propJobs);
+  propModels.forEach(m => root.add(m));
   const glassBulb = new THREE.Mesh(
     new THREE.SphereGeometry(0.055, 12, 10),
     new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
