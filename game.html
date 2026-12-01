@@ -25,14 +25,14 @@
 
 <div id="scene" class="scene"><div id="scene-art" class="scene-art"></div></div>
 
-<header id="hud" class="hud">
+<header id="hud" class="hud" role="banner" aria-label="مؤشرات الشركة">
   <div class="hud-stat" id="hud-cash"><span class="hud-label">السيولة</span><span class="hud-value">$0</span></div>
   <div class="hud-stat" id="hud-mrr"><span class="hud-label">الإيراد الشهري</span><span class="hud-value">$0</span></div>
   <div class="hud-stat" id="hud-pmf"><span class="hud-label">ملاءمة السوق</span><span class="hud-value">0%</span></div>
   <div class="hud-stat" id="hud-runway"><span class="hud-label">شهور متبقية</span><span class="hud-value">—</span></div>
   <div class="hud-stat" id="hud-month"><span class="hud-label">الشهر</span><span class="hud-value">1</span></div>
-  <div class="ticker-wrap"><div id="ticker" class="ticker"></div></div>
-  <div class="goal-row"><span id="month-goal"></span> <span id="cloud-status"></span></div>
+  <div class="ticker-wrap"><div id="ticker" class="ticker" aria-live="off"></div></div>
+  <div class="goal-row"><span id="month-goal" role="status" aria-live="polite"></span> <span id="cloud-status" role="status" aria-live="polite"></span></div>
 </header>
 
 <main class="layout">
@@ -47,12 +47,12 @@
 
   <section class="center">
     <nav class="tabs" id="tabs">
-      <button class="tab-btn active" data-tab="terminal">وحدة الأوامر</button>
-      <button class="tab-btn" data-tab="team">الفريق</button>
-      <button class="tab-btn" data-tab="market">سوق العمل</button>
-      <button class="tab-btn" data-tab="product">خارطة المنتج</button>
-      <button class="tab-btn" data-tab="skills">التطور</button>
-      <button class="tab-btn" data-tab="company">الشركة</button>
+      <button class="tab-btn active" role="tab" data-tab="terminal">وحدة الأوامر</button>
+      <button class="tab-btn" role="tab" data-tab="team">الفريق</button>
+      <button class="tab-btn" role="tab" data-tab="market">سوق العمل</button>
+      <button class="tab-btn" role="tab" data-tab="product">خارطة المنتج</button>
+      <button class="tab-btn" role="tab" data-tab="skills">التطور</button>
+      <button class="tab-btn" role="tab" data-tab="company">الشركة</button>
     </nav>
     <div id="tab-terminal" class="tab-page active"></div>
     <div id="tab-team" class="tab-page"></div>

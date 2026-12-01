@@ -485,3 +485,7 @@
 .founder a { color: #5fd38d; }
 .goal-row { width: 100%; font-size: 12px; color: #9fe8c7; padding: 4px 10px; display: flex; justify-content: space-between; gap: 8px; }
 #cloud-status { color: #7f948b; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .ticker { animation: none !important; }
+}
