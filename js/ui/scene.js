@@ -79,13 +79,17 @@ const SCENES = {
 
 let parallaxBound = false;
 
+// المرآب: صورة فوتوغرافية للمشهد (v2). cowork/tower يبقيان SVG حتى مشهد Three.js.
+const PHOTO_STAGES = new Set(['garage']);
+
 export function renderScene(state) {
   const host = qs('#scene-art');
   if (!host) return;
-  const svg = SCENES[state.stage] || SCENES.garage;
   if (host.dataset.stage !== state.stage) {
     host.dataset.stage = state.stage;
-    host.innerHTML = svg;
+    host.innerHTML = PHOTO_STAGES.has(state.stage)
+      ? '<div class="scene-photo"></div>'
+      : (SCENES[state.stage] || SCENES.cowork);
   }
   if (!parallaxBound) {
     parallaxBound = true;

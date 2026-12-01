@@ -1,18 +1,26 @@
+/* Death Valley OS — نظام التصميم: غرفة قيادة المؤسس (v2) */
+
 :root {
-  --bg: #07090c;
-  --bg-2: #0c1016;
-  --panel: rgba(16, 22, 30, 0.82);
-  --panel-border: rgba(70, 255, 190, 0.14);
-  --neon: #46ffbe;
-  --neon-dim: rgba(70, 255, 190, 0.55);
+  --bg: #04080a;
+  --bg-2: #081210;
+  --screen: #03100b;
+  --screen-2: #062118;
+  --metal-1: #1a2226;
+  --metal-2: #0c1214;
+  --metal-edge: #2c3a3a;
+  --rivet: #42534e;
+  --neon: #3dffa0;
+  --neon-dim: rgba(61, 255, 160, 0.55);
+  --neon-faint: rgba(61, 255, 160, 0.14);
   --amber: #ffb347;
+  --amber-dim: rgba(255, 179, 71, 0.55);
   --red: #ff4655;
   --blue: #4fc3ff;
-  --text: #d7e3dd;
-  --text-dim: #7d8f8a;
+  --text: #cfe8da;
+  --text-dim: #6f8a7e;
   --mono: 'Share Tech Mono', monospace;
-  --font: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
-  --font-head: 'Cairo', system-ui, sans-serif;
+  --font: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-head: 'Changa', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,10 +36,10 @@ body {
 
 .hidden { display: none !important; }
 
-/* ===== طبقات CRT ===== */
+/* ===== طبقات CRT العامة ===== */
 .vignette {
   position: fixed; inset: 0; pointer-events: none; z-index: 60;
-  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%);
 }
 
 .grain {
@@ -50,7 +58,7 @@ body {
 
 .crt::after {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 62;
-  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.14) 2px 4px);
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.16) 2px 4px);
   mix-blend-mode: multiply;
 }
 
@@ -62,11 +70,10 @@ body {
 .crisis-flash.active { animation: crisis-pulse 0.55s ease-in-out 4; }
 @keyframes crisis-pulse { 0%,100% { opacity: 0; } 50% { opacity: 1; } }
 
-/* تشوه الإرهاق عند انخفاض الصحة */
+/* تشوه الإرهاق */
 .fatigue-overlay {
   position: fixed; inset: 0; pointer-events: none; z-index: 63; opacity: 0;
   transition: opacity 1.2s;
-  backdrop-filter: none;
 }
 .fatigue-overlay.active {
   opacity: 1;
@@ -78,7 +85,7 @@ body {
   50% { filter: hue-rotate(28deg) blur(1.2px); transform: scale(1.012) skewX(0.4deg); }
 }
 
-/* تشويش تلفزيوني عند تبديل الأقسام */
+/* تشويش تلفزيوني */
 .tv-static {
   position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0;
   background:
@@ -93,43 +100,95 @@ body {
   100% { opacity: 0; transform: translateY(0); }
 }
 
-/* ===== أزرار ملموسة ===== */
-.btn-3d {
-  font-family: var(--font-head); font-weight: 700; font-size: 1rem;
-  color: var(--neon); background: linear-gradient(180deg, #15211c, #0b120f);
-  border: 1px solid var(--neon-dim); border-radius: 8px;
-  padding: 0.7rem 1.6rem; cursor: pointer; letter-spacing: 0.02em;
-  box-shadow: 0 4px 0 #04110c, 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07);
-  text-shadow: 0 0 8px var(--neon-dim);
-  transition: transform 0.05s, box-shadow 0.05s, filter 0.15s;
-}
-.btn-3d:hover { filter: brightness(1.2); }
-.btn-3d:active, .btn-3d.pressed {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 #04110c, 0 2px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
-}
-.btn-3d.btn-primary { font-size: 1.2rem; padding: 0.9rem 2.4rem; }
-.btn-3d.btn-danger {
-  color: var(--red); border-color: rgba(255,70,85,0.5);
-  text-shadow: 0 0 8px rgba(255,70,85,0.5);
-  background: linear-gradient(180deg, #241114, #120a0c);
-  box-shadow: 0 4px 0 #160507, 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07);
-}
-.btn-3d:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }
-
-/* ===== لوحات زجاجية ===== */
+/* ===== اللوحة المعدنية المحفورة (مع براغي الزوايا) ===== */
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  position: relative;
+  border: 1px solid var(--metal-edge);
   border-radius: 10px;
-  backdrop-filter: blur(6px);
-  box-shadow: 0 0 22px rgba(70,255,190,0.05), inset 0 0 30px rgba(0,0,0,0.35);
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.85),
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 4px 14px rgba(0,0,0,0.55);
+  background:
+    radial-gradient(circle 3px at 11px 11px, var(--rivet) 1.6px, #050a08 2.6px),
+    radial-gradient(circle 3px at calc(100% - 11px) 11px, var(--rivet) 1.6px, #050a08 2.6px),
+    radial-gradient(circle 3px at 11px calc(100% - 11px), var(--rivet) 1.6px, #050a08 2.6px),
+    radial-gradient(circle 3px at calc(100% - 11px) calc(100% - 11px), var(--rivet) 1.6px, #050a08 2.6px),
+    repeating-linear-gradient(105deg, rgba(255,255,255,0.014) 0 3px, transparent 3px 7px),
+    linear-gradient(180deg, var(--metal-1), var(--metal-2) 65%);
+  background-repeat: no-repeat;
   padding: 0.9rem;
 }
 
+/* عنوان محفور داخل اللوحات */
+.section-title, .radar-title, .gauge-title {
+  letter-spacing: 0.04em;
+}
+
+/* ===== شاشة CRT (زجاج فوسفوري بإطار معدني) ===== */
+.crt-screen {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(61,255,160,0.06), transparent 60%),
+    linear-gradient(180deg, var(--screen-2), var(--screen) 30%);
+  border: 1px solid #04140d;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 5px var(--metal-2),
+    0 0 0 6px var(--metal-edge),
+    0 0 0 7px rgba(0,0,0,0.9),
+    inset 0 0 46px rgba(0,0,0,0.55),
+    inset 0 0 90px rgba(61,255,160,0.05),
+    0 10px 30px rgba(0,0,0,0.6);
+  overflow: hidden;
+}
+/* خطوط المسح داخل الشاشة */
+.crt-screen::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,0.22) 2px 4px);
+  mix-blend-mode: multiply;
+}
+/* انعكاس الزجاج */
+.crt-screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,0.05) 0%, transparent 22%),
+    radial-gradient(ellipse at 50% 120%, transparent 60%, rgba(0,0,0,0.35) 100%);
+}
+
+/* ===== زر الكونسول ===== */
+.btn-3d {
+  font-family: var(--font-head); font-weight: 700; font-size: 1rem;
+  color: var(--neon);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.08), transparent 42%),
+    linear-gradient(180deg, #1c2b26, #0b1410);
+  border: 1px solid #050b08;
+  outline: 1px solid var(--metal-edge);
+  border-radius: 8px;
+  padding: 0.7rem 1.6rem; cursor: pointer; letter-spacing: 0.03em;
+  box-shadow: 0 4px 0 #030805, 0 7px 16px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.09);
+  text-shadow: 0 0 10px var(--neon-dim), 0 1px 0 rgba(0,0,0,0.8);
+  transition: transform 0.05s, box-shadow 0.05s, filter 0.15s;
+}
+.btn-3d:hover { filter: brightness(1.25); }
+.btn-3d:active, .btn-3d.pressed {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #030805, 0 2px 6px rgba(0,0,0,0.65), inset 0 2px 6px rgba(0,0,0,0.4);
+}
+.btn-3d.btn-primary { font-size: 1.2rem; padding: 0.9rem 2.4rem; }
+.btn-3d.btn-danger {
+  color: var(--red);
+  text-shadow: 0 0 10px rgba(255,70,85,0.5), 0 1px 0 rgba(0,0,0,0.8);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.07), transparent 42%),
+    linear-gradient(180deg, #2a1518, #130a0c);
+}
+.btn-3d:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #0a0d11; }
-::-webkit-scrollbar-thumb { background: #1f3a30; border-radius: 4px; }
+::-webkit-scrollbar-track { background: #070b09; }
+::-webkit-scrollbar-thumb { background: #223730; border-radius: 4px; }
 
 @media print {
   .vignette, .grain, .crt::after, .crisis-flash, .fatigue-overlay,
