@@ -26,6 +26,10 @@ check('parser dirty', classify('انشر إشاعة تضرب سمعة المنا
 check('parser fundraise', classify('أعرض على مستثمرين جولة تمويل').intent === 'fundraise');
 check('parser unknown', classify('أشرب قهوة مع أمي').intent === 'unknown');
 check('parser normalize hamza', classify('إطلاق ميزة').intent === 'launch_feature');
+check('parser layoff', classify('سرّح أضعف حلقة في الفريق').intent === 'layoff');
+check('parser partnership', classify('أعقد شراكة مع شركة أكبر').intent === 'partnership');
+check('parser retention', classify('شهر كامل للاحتفاظ بالعملاء الحاليين').intent === 'focus_retention');
+check('parser expand gulf', classify('توسع إلى السوق السعودية').intent === 'expand');
 
 // 3) لعبة كاملة 24 شهرًا بقرارات متنوعة دون انهيار
 const state = newGame({ founderName: 'اختبار', companyName: 'تجربة', backgroundId: 'corporate', seedCode: 'TEST99' });
@@ -77,6 +81,28 @@ const broke = newGame({ founderName: 'م', companyName: 'ن', backgroundId: 'dro
 broke.cash = -5;
 const resBroke = endMonth(broke, rngFor(broke));
 check('bankruptcy ending fires', resBroke.ending && resBroke.ending.type === 'bankruptcy');
+
+// 5ب) نهايتا الانتصار تعملان
+import { checkEndings } from '../js/data/endings.js';
+const rich = newGame({ founderName: 'غ', companyName: 'ظ', backgroundId: 'corporate', seedCode: 'WIN0001' });
+rich.month = 15; rich.highestValuation = 9_000_000;
+check('acquired ending fires', checkEndings(rich)?.type === 'acquired');
+const old = newGame({ founderName: 'ق', companyName: 'ك', backgroundId: 'corporate', seedCode: 'WIN0002' });
+old.month = 25; old.highestValuation = 50_000;
+check('survivor ending fires', checkEndings(old)?.type === 'survivor');
+
+// 5ج) التسريح يقلص الفريق ويرفع الإحصاء
+const laySt = newGame({ founderName: 'ل', companyName: 'ي', backgroundId: 'corporate', seedCode: 'LAYOFF1' });
+laySt.employees.push(genCandidate(rngFor(laySt), 1, 1));
+const beforeLay = laySt.employees.length;
+OUTCOMES.layoff.apply(laySt, rngFor(laySt));
+check('layoff removes employee', laySt.employees.length === beforeLay - 1 && laySt.stats.fired === 1);
+
+// 5د) الحيلة القذرة تزرع بذرة، والفوضى قد تحصدها
+import { rollChaos } from '../js/data/events.js';
+const dt = newGame({ founderName: 'س', companyName: 'ش', backgroundId: 'corporate', seedCode: 'DIRTY01' });
+OUTCOMES.dirty_trick.apply(dt, rngFor(dt));
+check('dirty trick plants seed', dt.flags.dirtySeed === 1);
 
 // 6) مرشح يولد بحقول سليمة
 const c = genCandidate(rngFor(state), 1, 1);

@@ -103,6 +103,39 @@ export const CHAOS_EVENTS = [
     ],
     apply(state) { return { reputation: -5, pmf: -3 }; },
   },
+  {
+    id: 'karma', weight: 3, minMonth: 4, needsFlag: 'dirtySeed',
+    headline: 'حساب قديم يفتح: فضيحة التلاعب تطفو',
+    narratives: [
+      'البذرة التي دفنتها نبتت. أحد المتضررين القدامى ربط الخيوط ونشر القصة كاملة بالأسماء والتواريخ. الاعتذار المتأخر يقرأه السوق كاعتراف، والصمت يقرأه كذنب. اخترت الطريق المختصر يومًا؛ هذا حساب الطريق.',
+    ],
+    apply(state) {
+      const seeds = state.flags.dirtySeed || 1;
+      state.flags.dirtySeed = 0;
+      return { reputation: -8 * seeds, mrr: -Math.round(state.mrr * 0.1 * seeds), morale: -6 };
+    },
+  },
+  {
+    id: 'star-engineer', weight: 2, minMonth: 5, needsReputation: 40,
+    headline: 'مهندس بارز يترك عملاقًا تقنيًا ويبحث عن تحدٍ حقيقي',
+    narratives: [
+      'مهندس عشرة سنوات في شركة عالمية كتب تدوينة: «سئمت صيانة البيروقراطية، أريد أن أبني شيئًا يهمه أحد». سمع باسمك في السوق. متاح للتوظيف هذا الشهر في سوق العمل — لن يظل متاحًا طويلًا.',
+    ],
+    apply(state, rng) {
+      state.flags.starCandidate = 1;
+      return {};
+    },
+  },
+  {
+    id: 'key-client-threat', weight: 2, minMonth: 5, needsMrr: 1000, needsDebt: 60,
+    headline: 'أكبر عملائك يهدد بالرحيل: «الخدمة تتدهور»',
+    narratives: [
+      'عميلك الأكبر استدعاك لاجتماع «تقييم العلاقة»، وهذه تسمية مهذبة للإنذار الأخير. الأعطال المتكررة كلفت فريقه ساعات، ومدير العمليات عندهم يعرض عليه بديلك كل أسبوع. الدين التقني لم يعد رقمًا في لوحتك؛ صار مكالمة غاضبة.',
+    ],
+    apply(state) {
+      return { mrr: -Math.round(state.mrr * 0.15), reputation: -3 };
+    },
+  },
 ];
 
 export function rollChaos(state, rng) {
@@ -112,7 +145,10 @@ export function rollChaos(state, rng) {
   const pool = CHAOS_EVENTS.filter(e =>
     state.month >= (e.minMonth || 1) &&
     (!e.needsStaff || state.employees.length > 0) &&
-    (!e.needsDebt || state.techDebt >= e.needsDebt)
+    (!e.needsDebt || state.techDebt >= e.needsDebt) &&
+    (!e.needsMrr || state.mrr >= e.needsMrr) &&
+    (!e.needsReputation || state.reputation >= e.needsReputation) &&
+    (!e.needsFlag || state.flags[e.needsFlag])
   );
   if (!pool.length) return null;
   const total = pool.reduce((s, e) => s + e.weight, 0);

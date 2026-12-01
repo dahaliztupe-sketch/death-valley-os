@@ -18,6 +18,11 @@ export const SUGGESTIONS = [
   '20 مكالمة مبيعات بنفسي',
   'العبها قذرة: إشاعة عن المنافس',
   'أسبوع بلا عمل لأستعيد عقلي',
+  'سرّح أضعف حلقة لتمديد المدرج',
+  'اعقد شراكة مع شركة أكبر',
+  'شهر كامل مع العملاء الحاليين فقط',
+  'اطلب جولة تمويل من المستثمرين',
+  'توسع إلى سوق خليجي',
 ];
 
 export const OUTCOMES = {
@@ -117,6 +122,7 @@ export const OUTCOMES = {
     bookTag: 'runway',
     apply(state, rng) {
       const mult = state.founder.stressTakenMult || 1;
+      state.flags.resting = 1;
       const deltas = {
         health: Math.round(rng.int(12, 20) / mult),
         mental: Math.round(rng.int(10, 16) / mult),
@@ -201,6 +207,7 @@ export const OUTCOMES = {
   dirty_trick: {
     bookTag: 'crisis',
     apply(state, rng) {
+      state.flags.dirtySeed = (state.flags.dirtySeed || 0) + 1;
       const caught = rng.chance(0.45);
       if (caught) {
         return {
@@ -221,11 +228,105 @@ export const OUTCOMES = {
 
   expand: {
     bookTag: 'expand',
-    apply() {
+    apply(state, rng) {
+      const buffs = collectBuffs(state);
+      if (state.pmf < 55 || state.stage === 'garage') {
+        return {
+          deltas: { cash: -rng.int(400, 900), reputation: -2 },
+          narrative: 'فتحت قناة مبيعات في سوق خليجي ومنتجك لم يُحسم محليًا بعد. تذاكر ومكالمات وتجهيزات قانونية أكلت مالًا ووقتًا، والعائد صفر تقريبًا. التوسع يضخّم ما هو موجود؛ وما لا يعمل في مدينتك لن يعمل في مدينتين.',
+          severity: 'bad',
+        };
+      }
+      const cost = rng.int(2500, 4500);
+      if (state.cash < cost) {
+        return {
+          deltas: {},
+          narrative: 'درست التوسع الخليجي ثم أغلقت الملف: السيولة لا تحمل تذاكر ومستشارين قانونيين الآن. قرار تأجيل صائب، وليس جبنًا.',
+          severity: 'neutral',
+        };
+      }
+      const win = state.pmf >= 70 || rng.chance(0.55);
+      if (win) {
+        const gain = Math.round(rng.int(600, 1400) * (buffs['crossing-chasm'] ? 1.2 : 1));
+        return {
+          deltas: { cash: -cost, mrr: gain, reputation: 6, pmf: -2, health: -4 },
+          narrative: `أول عقد خليجي وُقّع. عملاء يدفعون بالدولار وإيراد جديد +$${gain}/شهر. لكن منتجك الآن يخدم سوقين بفريق واحد، والملاءمة المحلية بدأت تتوه قليلًا. التوسع مكافأة وفخ في عقد واحد.`,
+          severity: 'good',
+        };
+      }
       return {
-        deltas: {},
-        narrative: 'التوسع العالمي يحتاج سيولة وملاءمة سوق لا تملكهما بعد، وسوقك المحلي لم يُحسم. احسم مدينتك أولًا؛ الإمبراطوريات تُبنى حيًا بحي. (تُفتح خريطة التوسع في مرحلة قادمة من اللعبة.)',
+        deltas: { cash: -cost, reputation: -3, pmf: -4, mental: -5 },
+        narrative: 'ثلاثة أشهر لاحقًا: لا عقد واحد. السوق الخليجي أرحب بالاجتماعات وأبخل بالتوقيع، وثقافة الشراء مختلفة عما قرأت في التقارير. خسرت مالًا وتعلمت أن الخرائط لا تصنع السوق.',
+        severity: 'bad',
+      };
+    },
+  },
+
+  layoff: {
+    bookTag: 'layoff',
+    apply(state, rng) {
+      const buffs = collectBuffs(state);
+      if (!state.employees.length) {
+        return {
+          deltas: {},
+          narrative: 'لا يوجد من تسرّحه. أنت وحدك في المرآب؛ الطرد الوحيد المتاح هو أن تطرد نفسك، وقد جرّبها كثيرون قبلك بلا فائدة.',
+          severity: 'neutral',
+        };
+      }
+      // أضعف حلقة: أقل ولاء ثم أقل مهارة
+      const sorted = [...state.employees].sort((a, b) => (a.loyalty - b.loyalty) || (a.skill - b.skill));
+      const target = sorted[0];
+      state.employees = state.employees.filter(e => e.id !== target.id);
+      const moraleMult = buffs['hard-thing'] ? 0.7 : 1;
+      const moraleHit = -Math.round(rng.int(8, 14) * moraleMult);
+      state.stats.fired += 1;
+      return {
+        deltas: { morale: moraleHit, reputation: -3, mental: -4 },
+        narrative: `سرّحت ${target.name}. الحرق نزل والمدرج امتد أسابيع ثمينة. لكن من بقي ينظر إليك الآن نظرة مختلفة: كل واحد يحسب ترتيبه في قائمتك القادمة. التسريح يشتري وقتًا بعملة لا تُطبع: الثقة.`,
         severity: 'neutral',
+      };
+    },
+  },
+
+  partnership: {
+    bookTag: 'expand',
+    apply(state, rng) {
+      if (state.pmf < 35) {
+        return {
+          deltas: { mental: -3, reputation: -2 },
+          narrative: 'عرضت شراكة على شركة أكبر فسألتك: ماذا تملك لنشارك عليه؟ ملاءمة ضعيفة لا تصنع شراكات، تصنع اجتماعات مجاملة. ابنِ قيمة أولًا ثم اطلب التحالف.',
+          severity: 'bad',
+        };
+      }
+      const upfront = rng.int(1500, 3000);
+      const mrrCut = Math.round(state.mrr * 0.1);
+      state.flags.partnership = 1;
+      return {
+        deltas: { cash: upfront, mrr: -mrrCut, reputation: 5, pmf: 2 },
+        narrative: `شراكة توزيع مع شركة راسخة: دفعة مقدمة $${upfront} وقناة عملاء جاهزة، مقابل عمولة تأكل ~$${mrrCut}/شهر من إيرادك واسمك يظهر بجانب اسمهم بخط أصغر. بعت جزءًا من المستقبل لشراء الحاضر؛ حساب صحيح أحيانًا، وندم مؤجل أحيانًا.`,
+        severity: 'good',
+      };
+    },
+  },
+
+  focus_retention: {
+    bookTag: 'pmf',
+    apply(state, rng) {
+      const buffs = collectBuffs(state);
+      if (state.mrr < 100) {
+        return {
+          deltas: { pmf: 3, mental: 2 },
+          narrative: 'جلست مع عملائك القلائل المحتملين وسألت وسمعت دوّنت. لا إيراد يُحتفظ به بعد، لكنك عرفت أخيرًا لماذا يتردد الناس. المعرفة التي اشتريتها بأسبوع سماع أرخص من سنة بناء أعمى.',
+          severity: 'good',
+        };
+      }
+      state.flags.retentionFocus = 2;
+      const saved = Math.round(state.mrr * 0.05);
+      const pmfGain = buffs['four-steps'] ? 3 : 2;
+      return {
+        deltas: { mrr: saved, pmf: pmfGain, health: -2 },
+        narrative: `شهر كامل بلا مطاردة جديدة: مكالمات احتفاظ، إصلاح ما يزعج، رد على كل تذكرة. من كان سيغادر بقي، ومن بقي أوصى غيره (+$${saved}/شهر). النمو الحقيقي يبدأ بسد الثقوب لا بفتح صنابير جديدة.`,
+        severity: 'good',
       };
     },
   },
@@ -240,17 +341,34 @@ export const OUTCOMES = {
           severity: 'bad',
         };
       }
-      if (state.pmf < 40) {
+      if (state.flags.funded) {
         return {
-          deltas: { reputation: -3, mental: -5 },
-          narrative: 'عرضت على مستثمرين وملاءمة منتجك للسوق ضعيفة. سألوك أسئلة لم تملك إجاباتها، وخرجت بعبارة «سنتابع داخليًا ونعود إليك»، أي لا. المستثمرون يشمون الضعف كما تشم أسماك القرش الدم. (جولات التمويل الكاملة تُفتح في المرحلة الثانية.)',
+          deltas: { reputation: -2, mental: -2 },
+          narrative: 'ذهبت لجولة ثانية وأرقامك لم تتضاعف بعد. المستثمر الذي وقّع معك أول مرة يراقب بحذر، والجديد يسأل لماذا تحتاج مالًا جديدًا بهذه السرعة. التمويل إدمان مؤسسي؛ كل جولة ترفع سقف التوقعات.',
           severity: 'bad',
         };
       }
+      if (state.pmf < 40) {
+        return {
+          deltas: { reputation: -3, mental: -5 },
+          narrative: 'عرضت على مستثمرين وملاءمة منتجك للسوق ضعيفة. سألوك أسئلة لم تملك إجاباتها، وخرجت بعبارة «سنتابع داخليًا ونعود إليك»، أي لا. المستثمرون يشمون الضعف كما تشم أسماك القرش الدم.',
+          severity: 'bad',
+        };
+      }
+      // جولة ملاكية صغيرة: نجاح مشروط بملاءمة قوية
+      if (state.pmf >= 55 || rng.chance(0.5)) {
+        const raise = rng.int(12000, 22000);
+        state.flags.funded = 1;
+        return {
+          deltas: { cash: raise, reputation: 8, mental: -6, health: -4 },
+          narrative: `بعد 14 عرضًا و11 رفضًا: شيك ملاكي بقيمة $${raise} دخل الحساب. المدرج امتد سنة تقريبًا، ومعه امتدت التوقعات. صار لك مجلس يسألك كل ربع سنة لماذا لم تكبر أسرع. المال وقود وسوط في آن واحد.`,
+          severity: 'good',
+        };
+      }
       return {
-        deltas: { reputation: 3 },
-        narrative: 'جسست نبض مستثمرين وملاءمتك قوية، فسمعت أول «حدثني أكثر» حقيقي. لم يُغلق شيء بعد؛ العروض الجدية ومجالس الإدارة تُفتح في المرحلة الثانية من اللعبة.',
-        severity: 'good',
+        deltas: { mental: -6, health: -4, reputation: 2 },
+        narrative: 'شهران من العروض والسفر والـ «نعود إليك». لم يُغلق شيء. التمويل وظيفة بدوام كامل تسرق منك وظيفتك الحقيقية: بناء شركة تستحق التمويل.',
+        severity: 'bad',
       };
     },
   },

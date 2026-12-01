@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer';
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage();
+await p.setViewport({ width: 1440, height: 810, deviceScaleFactor: 1 });
+p.on('pageerror', e => console.log('[pageerror]', String(e).slice(0, 400)));
+await p.goto('http://127.0.0.1:8901/index.html', { waitUntil: 'domcontentloaded' });
+await p.click('#btn-new');
+await new Promise(r => setTimeout(r, 300));
+await p.type('#founder-name', 'يوسف');
+await p.type('#company-name', 'نقطة');
+await p.click('#btn-start');
+await p.waitForFunction(() => !document.querySelector('#boot-screen'), { timeout: 240000 });
+await new Promise(r => setTimeout(r, 2500));
+// قرار شراكة (نية جديدة) لعرض النتيجة في الطرفية
+await p.type('.term-input', 'أعقد شراكة مع شركة أكبر للتوزيع');
+await p.click('.term-send');
+await new Promise(r => setTimeout(r, 9000));
+await p.click('[data-tab="terminal"]');
+await new Promise(r => setTimeout(r, 600));
+await p.screenshot({ path: '/tmp/v11-terminal.png' });
+console.log('ok');
+await b.close();

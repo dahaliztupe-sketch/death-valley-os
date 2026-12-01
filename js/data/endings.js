@@ -17,6 +17,16 @@ const ENDING_TEXT = {
     title: 'تمرد الفريق',
     narrative: 'لم يستقل واحد، استقالوا جميعًا. رسالة جماعية مهذبة البنية، قاسية المعنى: لم يعد أحد يؤمن بقيادتك. الشركة ليست كودًا وخوادم؛ الشركة أشخاص، والأشخاص غادروا للتو.',
   },
+  acquired: {
+    title: 'الاستحواذ',
+    victory: true,
+    narrative: 'العرض جاء من حيث لم تتوقع: شركة أكبر رأت في منتجك ما فاتها بناؤه. توقيع واحد، والديون تسقط، والفريق يتنفس، واسم شركتك يدخل التاريخ بصفة «قصة نجاح». خرجت من الوادي بالطريقة الوحيدة التي يعترف بها الوادي: رقم في حسابك البنكي.',
+  },
+  survivor: {
+    title: 'النجاة من الوادي',
+    victory: true,
+    narrative: 'سنتان كاملتان. تسعون بالمئة من الشركات الناشئة تموت قبل هذا اليوم، وأنت هنا: إيراد يتجدد، فريق يثق، ومنتج يعيش. لم تعد ناشئة تحاول ألا تموت؛ صرت شركة تخطط كيف تعيش. الوادي لم يهزمك، وهذه أقسى شهادة يمنحها.',
+  },
 };
 
 export function checkEndings(state) {
@@ -27,6 +37,9 @@ export function checkEndings(state) {
     const avgLoyalty = state.employees.reduce((s, e) => s + e.loyalty, 0) / state.employees.length;
     if (avgLoyalty < 15) return { type: 'walkout', ...ENDING_TEXT.walkout };
   }
+  // نهايتا انتصار: استحواذ عند تقييم مرتفع، ونجاة عند إكمال سنتين.
+  if (state.month >= 14 && state.highestValuation >= 8_000_000) return { type: 'acquired', ...ENDING_TEXT.acquired };
+  if (state.month > 24) return { type: 'survivor', ...ENDING_TEXT.survivor };
   return null;
 }
 
@@ -35,6 +48,8 @@ const ADVICE = {
   burnout: 'الجدول المستدام يهزم البطولة المؤقتة. من يركض ماراثونًا بسرعة عدو يموت عند الكيلومتر الثالث.',
   clinic: 'لا يوجد نمو يستحق عقلك. اطلب مساعدة مبكرًا، فالاستشارة أرخص من الانهيار.',
   walkout: 'الناس لا يتركون الشركات، يتركون القادة. الولاء يُبنى قبل العاصفة لا أثناءها.',
+  acquired: 'خرجت فائزًا. تذكر من وقف معك في المرآب، فالوادي يتذكر من ينسى.',
+  survivor: 'النجاة ليست خط النهاية، هي بداية اللعبة الحقيقية. حافظ على ما أبقاك حيًا: انضباط الحرق وقربك من العميل.',
 };
 
 export function buildPostmortem(state, ending, valuation) {
@@ -56,6 +71,7 @@ export function buildPostmortem(state, ending, valuation) {
 
   return {
     endingTitle: ending.title,
+    victory: !!ending.victory,
     narrative: ending.narrative,
     months: state.month,
     highestValuation: valuation,

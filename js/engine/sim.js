@@ -34,6 +34,7 @@ export function endMonth(state, rng) {
     if (!task.assignee) continue;
     let skill, speedMult = 1;
     if (task.assignee === 'founder') {
+      if (state.flags.resting) continue; // المؤسس في إجازة: مهامه تتجمد هذا الشهر
       skill = state.founder.skills[task.role === 'dev' ? 'dev' : task.role] || 4;
       if (state.flags.overworkBoost) speedMult = 1.6;
     } else {
@@ -77,6 +78,8 @@ export function endMonth(state, rng) {
   let growth = (state.pmf - 30) / 220 + driftUp / 100;
   if (state.marketingBoost > 0) { growth += 0.08; state.marketingBoost -= 1; }
   if (state.techDebt > 70) growth -= 0.05 * churnMult;
+  if (state.flags.retentionFocus) { growth += 0.04; state.flags.retentionFocus -= 1; }
+  if (state.flags.partnership) growth += 0.05;
   state.mrr = Math.max(0, Math.round(state.mrr * (1 + growth)));
 
   const burn = computeBurn(state);
@@ -89,9 +92,14 @@ export function endMonth(state, rng) {
   if (state.flags.costCut) state.flags.costCut -= 1;
   if (state.flags.fundingWinter) state.flags.fundingWinter -= 1;
   state.flags.overworkBoost = 0;
+  state.flags.resting = 0;
 
   // 4) الفريق: سمات وضغط وولاء
   const loyaltyDriftUp = buffs.has('no-rules') ? 0.4 : 0;
+  // مؤسس يرتاح والفريق يعمل: الولاء يتآكل قليلًا (القيادة حضور، ليست رقمًا في كشوف المرتبات)
+  if (state.flags.resting && state.employees.length) {
+    for (const e of state.employees) e.loyalty = clamp(e.loyalty - 2, 0, 100);
+  }
   for (const emp of [...state.employees]) {
     emp.months += 1;
     const trait = emp.trait;
@@ -137,6 +145,18 @@ export function endMonth(state, rng) {
   // 7) سوق العمل وعروض المهام تتجدد
   state.candidates = Array.from({ length: rng.int(3, 4) }, () =>
     genCandidate(rng, state.month, state.founder.candidateCostMult));
+  // حدث المهندس البارز: مرشح استثنائي يظهر مرة واحدة في سوق العمل
+  if (state.flags.starCandidate) {
+    const star = genCandidate(rng, state.month, state.founder.candidateCostMult);
+    star.skill = 9;
+    star.name = 'كريم الشاذلي';
+    star.salary = Math.round(star.salary * 1.4 / 10) * 10;
+    star.loyalty = 55;
+    star.trait = 'visionary';
+    state.candidates.unshift(star);
+    state.flags.starCandidate = 0;
+    log.push('المهندس البارز ظهر في سوق العمل: مهارة 9 وسعر أعلى 40%. الفرصة لهذا الشهر فقط.');
+  }
   state.tasks.push(...genTaskOffers(state, rng));
   state.tasks = state.tasks.slice(-7);
 
