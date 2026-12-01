@@ -774,6 +774,106 @@ export const CHAOS_EVENTS = [
       { label: 'استخدم الاهتمام لتسريع جولة تمويل', result: 'الاهتمام رفع شهية المستثمرين، وقد يُكلّفك سمعة الصدق.', apply: (state) => ({ cash: 2500, reputation: -2 }) },
     ],
   },
+  {
+    id: 'refund-wave', weight: 2, minMonth: 5, bookTag: 'product',
+    headline: 'طلبات استرجاع جماعية بعد انقطاع يومين',
+    narrative: 'عملاء كثيرون يطالبون بأموالهم دفعة واحدة. بعضهم محق وبعضهم يستغل الفرصة.',
+    choices: [
+      { label: 'ارجع المال للجميع دون جدال', result: 'أعدت الثقة بثمن غالٍ. كثيرون عادوا لاحقًا.', apply: (state) => ({ cash: -2000, reputation: 3 }) },
+      { label: 'ارجع لمن تضرر فعلًا فقط', result: 'عدالة مكلفة في الوقت. بعضهم غضب علنًا.', apply: (state) => ({ cash: -800, reputation: 0, mental: -3 }) },
+      { label: 'قدّم رصيدًا بدل المال', result: 'قبل أغلبهم. ومن رفض وصفك بالمراوغ.', apply: (state) => ({ cash: -300, reputation: -1 }) },
+    ],
+  },
+  {
+    id: 'beta-flop', weight: 2, minMonth: 3, bookTag: 'product',
+    headline: 'تجربة الإصدار التجريبي مع عشرة مستخدمين تنتهي بصمت',
+    narrative: 'لم يعد أحد منهم في الأسبوع الثاني. الأرقام لا تكذب، وأنت تريدها أن تفعل.',
+    choices: [
+      { label: 'اتصل بكل واحد واسأل لماذا غادر', result: 'وجدت سببًا واحدًا متكررًا. أصلحته وبدأت من جديد.', apply: (state) => ({ pmf: 3, mental: -3 }) },
+      { label: 'أضف ميزات أكثر', result: 'زاد المنتج تعقيدًا ولم يزد استخدامه.', apply: (state) => ({ techDebt: 4, pmf: -1 }) },
+      { label: 'جرّب جمهورًا مختلفًا', result: 'المجموعة الجديدة تفاعلت أفضل. ربما وجدت سوقك.', apply: (state) => ({ pmf: 2, cash: -400 }) },
+    ],
+  },
+  {
+    id: 'rival-leak', weight: 1, minMonth: 7, bookTag: 'strategy',
+    headline: 'وثيقة داخلية من منافس تصلك بالبريد دون طلب',
+    narrative: 'فيها خطة تسعيرهم القادمة. من أرسلها يريد شيئًا. وفتحها بلا قصد قد يكون أول خطأ.',
+    choices: [
+      { label: 'احذفها وأخبر المنافس', result: 'سمعتك عند السوق صارت أقوى. المنافس يحترمك ويكرهك.', apply: (state) => ({ reputation: 3 }) },
+      { label: 'اقرأها واستخدم ما فيها', result: 'استفدت من التسعير. ثم ظهرت الرسالة في نقاش عام.', apply: (state) => ({ mrr: 300, reputation: -4 }) },
+      { label: 'أرسلها لمحاميك واسأل أولًا', result: 'تأخر الأمر أسبوعًا، وكنت محميًا تمامًا.', apply: (state) => ({ cash: -500, mental: 1 }) },
+    ],
+  },
+  {
+    id: 'mentor-offer', weight: 1, minMonth: 4, bookTag: 'mind',
+    headline: 'مؤسس ناجح يعرض أن يرشدك مجانًا مقابل ساعتين أسبوعيًا',
+    narrative: 'نصائحه ثمينة، لكن ساعتان في الأسبوع هي ما لا تملكه. وقد يكون له مأرب.',
+    choices: [
+      { label: 'اقبل وخصص ساعتين ثابتتين', result: 'غيّرت له زاوية رؤيتك مرتين. الثمن وقت من نومك.', apply: (state) => ({ pmf: 2, mental: -2 }) },
+      { label: 'اقبل بساعة كل أسبوعين', result: 'نصف الفائدة بربع التعب. صفقة معقولة.', apply: (state) => ({ pmf: 1 }) },
+      { label: 'اعتذر بلباقة', result: 'حافظت على وقتك. لن تعرف أبدًا ما فاتك.', apply: (state) => ({ mental: 1 }) },
+    ],
+  },
+  {
+    id: 'data-loss-scare', weight: 2, minMonth: 6, bookTag: 'product',
+    headline: 'نسخة احتياطية تفشل بصمت منذ أسبوعين',
+    narrative: 'اكتشفت الأمر مصادفة. لم يضِع شيء، لكن كان يمكن أن يضيع كل شيء.',
+    choices: [
+      { label: 'أصلح النسخ وأضف تنبيهات وجرّب الاستعادة', result: 'يوم كامل من العمل المملّ. ونوم أعمق.', apply: (state) => ({ techDebt: -5, mental: 2 }) },
+      { label: 'أصلح النسخ فقط', result: 'يعمل الآن. ولا يوجد من يراقبه.', apply: (state) => ({ techDebt: -2 }) },
+      { label: 'تجاهل، لم يحدث شيء', result: 'الحظ لا يبقى.', apply: (state) => ({ techDebt: 3, mental: -1 }) },
+    ],
+  },
+  {
+    id: 'price-hike', weight: 2, minMonth: 9, bookTag: 'marketing',
+    headline: 'يرتفع سعر الاشتراك عند منافسيك ويُغريك اللحاق بهم',
+    narrative: 'عملاؤك لم يسألوا عن ذلك. لكن هامشك يتأكل بصمت.',
+    choices: [
+      { label: 'ارفع السعر 15% للعملاء الجدد فقط', result: 'جديدك يدفع أكثر ولا شكوى من القدامى.', apply: (state) => ({ mrr: 250, pmf: -1 }) },
+      { label: 'ارفع للجميع مع إشعار مبكر', result: 'غادر بعضهم، وبقي من يرى القيمة.', apply: (state) => ({ mrr: 400, reputation: -2 }) },
+      { label: 'ثبّت السعر وأعلنه ميزة', result: 'سمعة جيدة وهامش ضيّق.', apply: (state) => ({ reputation: 2, cash: -300 }) },
+    ],
+  },
+  {
+    id: 'team-conflict', weight: 2, minMonth: 6, bookTag: 'team',
+    headline: 'اثنان من فريقك يتشاجران علنًا في اجتماع الأسبوع',
+    narrative: 'الحقيقة أن كلًا منهما محق جزئيًا. بقية الفريق ينظر إليك.',
+    choices: [
+      { label: 'اجمعهما على انفراد وحُلّ الأمر الليلة', result: 'انتهى النزاع قبل أن يكبر. هدأ الفريق.', apply: (state) => ({ mental: -2, reputation: 1 }) },
+      { label: 'أعلن قاعدة جديدة للاجتماعات', result: 'القاعدة جيدة، والنزاع بقي تحت السطح.', apply: (state) => ({ techDebt: 1, mental: 1 }) },
+      { label: 'انتظر، سيحلّونها بأنفسهم', result: 'لم يفعلوا. غادر أحدهما بعد شهر.', apply: (state) => ({ mental: -4, techDebt: 3 }) },
+    ],
+  },
+  {
+    id: 'grant-chance', weight: 1, minMonth: 5, bookTag: 'finance',
+    headline: 'منحة حكومية صغيرة لشركات التقنية الناشئة',
+    narrative: 'التقديم يستهلك أسبوعًا من الأوراق. الفرصة قد لا تتكرر، واحتمال القبول ليس مضمونًا.',
+    choices: [
+      { label: 'قدّم بجدية وأعطها أسبوعًا', result: 'قُبل الطلب بعد شهرين. مال حقيقي وأوراق كثيرة.', apply: (state) => ({ cash: 4500, mental: -3 }) },
+      { label: 'قدّم بسرعة بمستند واحد', result: 'رُفض الطلب. لم تخسر كثيرًا، ولم تربح.', apply: (state) => ({ mental: -1 }) },
+      { label: 'تجاهلها وركز على العملاء', result: 'عملك لم يتأثر. ولا مال جديد.', apply: (state) => ({ pmf: 1 }) },
+    ],
+  },
+  {
+    id: 'partner-trust', weight: 1, minMonth: 8, bookTag: 'strategy',
+    headline: 'شريك تجاري يطلب الدفع مقدمًا قبل أن يسلّم',
+    narrative: 'سمعته جيدة، لكن عقدك ضعيف. مبلغ كبير بالنسبة لك.',
+    choices: [
+      { label: 'وافق بدفعات على مراحل', result: 'ترددوا ثم قبلوا. انتظمت العلاقة.', apply: (state) => ({ cash: -800, reputation: 1 }) },
+      { label: 'ادفع كاملًا لتكسب ودّه', result: 'سلّم متأخرًا ببضعة أسابيع، وبلا اعتذار.', apply: (state) => ({ cash: -3500, techDebt: 2 }) },
+      { label: 'ابحث عن مورد آخر', result: 'أخذ شهرًا. لا شيء يشبه الأمان.', apply: (state) => ({ pmf: -1, mental: -2 }) },
+    ],
+  },
+  {
+    id: 'media-interview', weight: 1, minMonth: 10, bookTag: 'marketing',
+    headline: 'برنامج بودكاست كبير يدعوك لحلقة كاملة',
+    narrative: 'فرصة لا تتكرر، لكنك لم تتدرب على الحديث عن الفشل علنًا.',
+    choices: [
+      { label: 'اقبل وكن صريحًا عن إخفاقاتك', result: 'الحلقة لامست ناسًا كثيرين. وصل أول عميل من خارج بلدك.', apply: (state) => ({ reputation: 4, mrr: 200 }) },
+      { label: 'اقبل مع أجوبة مكتوبة سلفًا', result: 'خرجت لامعًا وباردًا. الأثر محدود.', apply: (state) => ({ reputation: 1 }) },
+      { label: 'اعتذر واطلب موعدًا لاحقًا', result: 'لم يعودوا. الفرصة ذهبت.', apply: (state) => ({ mental: 1 }) },
+    ],
+  },
 ];
 CHAOS_EVENTS.push(...STORY_EVENTS);
 
