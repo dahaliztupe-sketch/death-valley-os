@@ -1253,10 +1253,10 @@ export function rollChaos(state, rng) {
     const chainPool = CHAOS_EVENTS.filter(e => e.chain && eligible(state, e));
     if (chainPool.length && rng.chance(0.45)) picked = weightedPick(chainPool, state, rng);
   }
-  // حملة «الوادي يتذكر»: ما يقارب بطاقة كل ثلاثة أشهر عند الاستحقاق (22%)، حتى لا تغرق وسط الأحداث الأخرى
+  // حملة «الوادي يتذكر»: ما يقارب بطاقة كل ثلاثة أشهر عند الاستحقاق (16%)، حتى لا تغرق وسط الأحداث الأخرى
   if (!picked) {
     const campPool = CHAOS_EVENTS.filter(e => e.camp && eligible(state, e));
-    if (campPool.length && rng.chance(0.22)) picked = weightedPick(campPool, state, rng);
+    if (campPool.length && rng.chance(0.16)) picked = weightedPick(campPool, state, rng);
   }
   if (!picked) {
     const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);

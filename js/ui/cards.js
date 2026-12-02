@@ -186,6 +186,7 @@ const CRISIS_CATS = [
 ];
 // explicit overrides where the first-match regex order misfiles an event
 const CAT_OVERRIDE = {
+  'camp-collide-1': 'money', 'camp-collide-2': 'people', 'camp-epilogue': 'people',
   'camp-salma-1': 'people', 'camp-salma-2': 'people', 'camp-amin-1': 'people', 'camp-amin-2': 'people',
   'camp-tariq-1': 'money', 'camp-tariq-2': 'money', 'camp-rania-1': 'product', 'camp-rania-2': 'product',
   'rival-leak': 'product', 'viral-bug': 'product', 'time-zone-bug': 'product', 'key-client-threat': 'product',

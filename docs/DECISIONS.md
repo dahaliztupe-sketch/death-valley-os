@@ -69,3 +69,6 @@ Card motion in CSS only (staggered reveal, tone pulse, portrait push-in, reduced
 
 ## 2026-12-02 21:33 Campaign B2/B3/B4 first slice
 Cast: salma, tariq, rania, amin (fictional; portraits already in assets/portraits). Chapter 1: 4 meeting cards. Chapter 2: 4 callback cards whose text and payoff depend on the run state first, then the legacy. Legacy is device-only (localStorage dvos_legacy_v1, 5 states + 2 counters), kept out of the save file and cloud sync, with a reset button in the drawer. Chapter 1 cards skip characters the legacy already knows. Pacing: 22% monthly roll when a campaign card is due. Survival cost measured: prudent 71% to 70%, random 13% to 12% at month 60. Tests are in npm test (legacy-test, campaign-test, audio-smoke). Chapters 3 and 4 are not written yet.
+
+## 2026-12-02 21:38 Campaign chapters 3 and 4
+Added camp-collide-1 (tariq + salma), camp-collide-2 (rania + amin), camp-epilogue (a closing card that names how each of the four remembers you). Campaign roll lowered to 16% per month after a measured survival dip at 22% (random 13% to 10%). At 16%: random 12%, prudent 74% at month 60. In 200 prudent 60-month runs: epilogue 30, collide-1 22, collide-2 15. Collisions need both characters known (this run or legacy), so they are rare by design.

@@ -102,4 +102,36 @@ export const CAMPAIGN_EVENTS = [
       { label: 'اعرض عليه تعويضًا عادلًا ووداعًا محترمًا', tags: 'cash↓ mental±', result: 'قبل التعويض وصافحك. انتهى الأمر بنظافة لا بدفء.', apply: (s) => { set(s, 'amin', 'saved', 'camp-amin-2'); return { cash: -8000, mental: 1 }; } },
       { label: 'أجّل الحديث لوقت أنسب', tags: 'mental↓', result: 'ما لم يُقل يُسدد لاحقًا بفائدة.', apply: (s) => { s.flags['done:camp-amin-2'] = 1; return { mental: -2 }; } },
     ]),
+  // ---------- الفصل 3: التقاء الطرق ----------
+  E('camp-collide-1', 26, 6, 'صفقة طارق تحتاج صمت سلمى',
+    'طارق جاهز لجولة كبيرة، لكن بندًا فيها يعني تسريح الفريق الذي تقوده سلمى أو إسكات اعتراضها علنًا. كلاهما يعرف أن ما بينكما من ذاكرة سيُحسب هنا.',
+    [
+      { label: 'فاوض على حماية الفريق ولو بمال أقل', tags: 'cash↓ morale↑ reputation↑', result: 'تأخر التمويل وتقلّص. سلمى عرفت وقالت كلمتين فقط: شكرًا. وطارق احترم الحدّ الذي وضعته.', apply: (s) => { set(s, 'salma', 'saved', 'camp-collide-1'); if (standing(s, 'tariq') !== 'unmet') set(s, 'tariq', good(standing(s, 'tariq')) ? 'trusted' : 'used', 'camp-collide-1'); return { cash: 20000, morale: 6, reputation: 3, pmf: 1 }; } },
+      { label: 'اقبل الصفقة كاملة وسرّح الفريق بتعويض عادل', tags: 'cash↑↑ morale↓↓ risk!', result: 'وصل المال بسرعة، ورحل الفريق بتعويض محترم. سلمى لم تعلّق. وجه المكتب تغيّر.', apply: (s) => { set(s, 'salma', 'betrayed', 'camp-collide-1'); return { cash: 110000, morale: -10, reputation: -3, mental: -3 }; } },
+      { label: 'ارفض الجولة وابقَ بما تملك', tags: 'cash± mental↑', result: 'رفضت. الطريق أبطأ لكنه طريقك. طارق قال إن بابه مفتوح، وهذه المرة صدّقته.', apply: (s) => { s.flags['done:camp-collide-1'] = 1; return { mental: 3, pmf: 2, morale: 3 }; } },
+    ], { when: once('camp-collide-1', (s) => standing(s, 'tariq') !== 'unmet' && standing(s, 'salma') !== 'unmet') }),
+  E('camp-collide-2', 30, 6, 'مقال رانيا يلمس قصة أمين',
+    'رانيا تكتب عن الصداقة والمال في الشركات الصغيرة، وفي مسودتها قصة تشبه قصتك مع أمين. أرسلت لك الفقرة لتتأكد من الوقائع فقط. القرار لك: ماذا ستقول، ولمن أولًا.',
+    [
+      { label: 'اتصل بأمين أولًا ثم أكّد الوقائع لرانيا', tags: 'mental↑ reputation↑', result: 'تحدثتما قبل النشر. القصة خرجت صادقة ومنصفة، وأمين شكرك لأنك لم تفاجئه.', apply: (s) => { set(s, 'amin', 'trusted', 'camp-collide-2'); set(s, 'rania', 'trusted', 'camp-collide-2'); return { mental: 3, reputation: 4 }; } },
+      { label: 'أكّد الوقائع لرانيا بدقة دون إخبار أمين', tags: 'reputation↑ mental↓ risk!', result: 'خرجت القصة دقيقة. أمين قرأها من الصحيفة، وهذا ما أزعجه لا ما كُتب.', apply: (s) => { set(s, 'rania', 'trusted', 'camp-collide-2'); set(s, 'amin', 'betrayed', 'camp-collide-2'); return { reputation: 3, mental: -3 }; } },
+      { label: 'اطلب حذف الفقرة', tags: 'reputation↓ mental±', result: 'حذفتها رانيا لكنها لاحظت ما طلبت. الصمت له ثمن أيضًا.', apply: (s) => { set(s, 'rania', 'used', 'camp-collide-2'); return { reputation: -2, mental: 1 }; } },
+    ], { when: once('camp-collide-2', (s) => standing(s, 'rania') !== 'unmet' && standing(s, 'amin') !== 'unmet') }),
+
+  // ---------- الفصل 4: الإرث ----------
+  E('camp-epilogue', 46, 8, 'الوادي يتذكر',
+    'تجلس وحدك في المكتب. أسماء أربعة تمرّ في بالك.',
+    [
+      { label: 'اكتب لكل واحد منهم رسالة شكر صادقة', tags: 'mental↑ reputation↑', result: 'كتبتها بيدك، قصيرة وصادقة. لم تنتظر ردًا، وجاء بعضها.', apply: (s) => { s.flags['done:camp-epilogue'] = 1; return { mental: 5, reputation: 3 }; } },
+      { label: 'اترك الماضي خلفك وتابع العمل', tags: 'mental±', result: 'الشركة لا تتوقف. والوادي لا ينسى لكنه لا يطالب.', apply: (s) => { s.flags['done:camp-epilogue'] = 1; return { mental: 1 }; } },
+      { label: 'خذ إجازة قصيرة مع من تحب', tags: 'mental↑↑ cash↓', result: 'ثلاثة أيام بلا هاتف. عدتَ أخف، وتعرف الآن ما الذي يستحق أن تحميه.', apply: (s) => { s.flags['done:camp-epilogue'] = 1; return { mental: 7, cash: -3000, health: 3 }; } },
+    ], {
+      when: once('camp-epilogue', (s) => ['salma', 'tariq', 'rania', 'amin'].some(w => standing(s, w) !== 'unmet')),
+      buildChoices: (s) => {
+        const L = { trusted: 'وثق بك', used: 'شعر أنك استعملته', betrayed: 'لم تفِ له', saved: 'حميتَه ذات مرة', unmet: 'لم تعرفه جيدًا' };
+        const line = (w, n) => `${n}: ${L[standing(s, w)]}.`;
+        const narrative = 'تجلس وحدك في المكتب والأسماء تمرّ في بالك. ' + [line('salma', 'سلمى'), line('tariq', 'طارق'), line('rania', 'رانيا'), line('amin', 'أمين')].join(' ') + ' الوادي لا يحكم عليك، لكنه يتذكر.';
+        return { narrative, choices: CAMPAIGN_EVENTS.find(e => e.id === 'camp-epilogue').choices };
+      },
+    }),
 ];
