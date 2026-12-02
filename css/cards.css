@@ -126,7 +126,17 @@ body.card-mode .card-portrait img{object-position:50% 18%}
 .card-dark[data-cat] .card-kicker{background:#5a1a22;color:#f0d6d8}
 /* keep the last option reachable above the floating bar */
 .layout{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-@media (max-height:700px){.card-portrait{height:min(188px,20vh)}}
+@media (max-height:700px){
+  .card-portrait{height:min(188px,15vh)}
+  .card-body{padding:10px 12px 12px;gap:6px}
+  .card-headline{font-size:18px;line-height:1.4}
+  .card-text{font-size:15px;line-height:1.55}
+  .card-dark .card-text{font-size:15px;line-height:1.6}
+  .impact-row{gap:4px;margin:5px 0 2px}
+  .impact-chip{font-size:11px;padding:2px 8px}
+  .impact-title{font-size:11px}
+  body.card-mode .card-body{padding:8px 10px 10px;gap:5px}
+}
 
 /* A1 motion polish: staggered reveal, tone pulse, slow portrait push-in. Zero asset weight. */
 .card.enter .card-body > * { animation: bodyIn .36s cubic-bezier(.2,.9,.3,1) both; }
@@ -184,3 +194,12 @@ html.hi-contrast .set-input { background: #000 !important; color: #fff !importan
 .impact-chip.worse { border-style: dashed; border-color: #ff8a6b; color: #ffd9cf; }
 html.hi-contrast .impact-chip { background: #000 !important; color: #fff !important; border-color: #fff !important; }
 .impact-title { font-size: 12px; opacity: .85; align-self: center; }
+
+/* شاشات قصيرة جدًا (≤660px): الصورة الشخصية تضحّى بها لتبقى الرقائق وزر المتابعة مرئيين */
+@media (max-height:660px){ .card-portrait{ display:none; } }
+
+/* شاشات قصيرة: تلميح الرقائق أصغر حتى لا يدفع زر المتابعة تحت الطيّة */
+@media (max-height:700px){
+  .ftue-tip{font-size:12px;line-height:1.45;padding:5px 8px;gap:6px}
+  .ftue-skip{min-height:32px;padding:4px 10px;font-size:12px}
+}
