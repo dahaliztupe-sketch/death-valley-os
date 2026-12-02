@@ -1,0 +1,13 @@
+# CI: secret scan + tests. Enabled with the user approval of 2026-12-02 21:22.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: bash tools/secret-scan.sh
+      - run: npm test
