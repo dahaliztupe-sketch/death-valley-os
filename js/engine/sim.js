@@ -124,7 +124,7 @@ export function endMonth(state, rng) {
       for (const other of state.employees) if (other.id !== emp.id) other.loyalty = clamp(other.loyalty + 3, 0, 100);
     }
     if (trait === 'toxic-genius') {
-      for (const other of state.employees) if (other.id !== emp.id) other.loyalty = clamp(other.loyalty - 4, 0, 100);
+      for (const other of state.employees) if (other.id !== emp.id) other.loyalty = clamp(other.loyalty - (state.month > 24 ? 2.5 : 4), 0, 100);
       state.techDebt = clamp(state.techDebt + 3, 0, 100);
     }
     if (trait === 'visionary') state.pmf = clamp(state.pmf + 1.5, 0, 100);
