@@ -111,10 +111,13 @@ export function initCards(opts) {
 
 function toggleDrawer(on) { drawer.classList.toggle('open', on); drawer.setAttribute('aria-hidden', String(!on)); }
 
+let faceHint = null; // category of the current crisis card
 function founderFace(tone) {
   const s = S();
   let x = 'neutral';
-  if (tone === 'bad') x = (s.mental != null && s.mental < 25) ? 'broken' : 'stressed';
+  if (tone === 'bad' && faceHint === 'legal' && !(s.mental < 25)) x = 'determined';
+  else if (tone === 'bad' && faceHint === 'product' && !(s.mental < 25)) x = 'neutral';
+  else if (tone === 'bad') x = (s.mental != null && s.mental < 25) ? 'broken' : 'stressed';
   else if (tone === 'good') x = (s.mrr || 0) >= 5000 ? 'proud' : 'relieved';
   else if ((s.mental != null && s.mental < 35) || (s.cash != null && s.cash < 3000)) x = 'determined';
   return `<img src="assets/expr/founder-${x}.webp" alt="المؤسس" style="object-position:50% 12%" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
@@ -186,7 +189,9 @@ function crisisCat(id) {
 function crisisCard() {
   const s = S(), pc = s.pendingCrisis;
   const cat0 = crisisCat(pc.id);
+  faceHint = pc.dark ? null : (cat0 && cat0[0]);
   const { card, body } = frame(cat0 && cat0[0] === 'people' && !pc.dark && s.employees && s.employees.length ? 'team' : 'founder', 'bad');
+  faceHint = null;
   if (pc.dark) card.classList.add('card-dark');
   card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'أزمة: ' + pc.headline);
   const cat = crisisCat(pc.id);
