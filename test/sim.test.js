@@ -3,7 +3,7 @@
 
 import { newGame, rngFor, syncRng, computeBurn, computeValuation, computeRunway } from '../js/engine/state.js';
 import { classify } from '../js/engine/parser.js';
-import { OUTCOMES } from '../js/data/decisions.js';
+import { OUTCOMES, SUGGESTIONS } from '../js/data/decisions.js';
 import { endMonth, applyDecisionDeltas } from '../js/engine/sim.js';
 import { genCandidate } from '../js/data/employees.js';
 import { seedToCode, codeToSeed } from '../js/lib/rng.js';
@@ -19,6 +19,8 @@ const s1 = codeToSeed('X7K2P9');
 check('seed code roundtrip', seedToCode(s1) === 'X7K2P9');
 
 // 2) المحلل
+for (const [i, intent] of [[5,'cut_costs'],[6,'pivot'],[9,'rest']]) check(`suggestion ${i} classifies as ${intent}`, classify(SUGGESTIONS[i]).intent === intent);
+check('every suggestion is understood', SUGGESTIONS.every(t => classify(t).intent !== 'unknown'));
 check('parser launch', classify('أطلق ميزة جديدة طلبها العملاء').intent === 'launch_feature');
 check('parser marketing', classify('حملة تسويقية كبيرة').intent === 'marketing');
 check('parser rest', classify('أخذ إجازة وأستريح').intent === 'rest');
