@@ -171,7 +171,7 @@ function crisisCard() {
   const { card, body } = frame('founder', 'bad');
   body.append(el('div', 'card-kicker', 'أزمة: قرر الآن'));
   body.append(el('p', 'card-headline', pc.headline));
-  if (!last || last !== pc.id) body.append(el('p', 'card-text', pc.narrative));
+  if (pc.narrative) body.append(el('p', 'card-text', pc.narrative));
   last = pc.id;
   const row = el('div', 'choice-row');
   pc.choices.forEach((c, i) => {
