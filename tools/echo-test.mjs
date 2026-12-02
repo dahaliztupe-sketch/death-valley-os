@@ -1,0 +1,11 @@
+import { echoFor, ECHO_LINES } from '../js/data/reactions.js';
+import { OUTCOMES } from '../js/data/decisions.js';
+const A = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };
+A(Object.keys(ECHO_LINES).every(k => k in OUTCOMES), 'every echo key is a real intent');
+const st = { decisionsLog: [], flags: {} }; const push = (i) => st.decisionsLog.push({ intent: i });
+push('overwork'); push('rest'); push('overwork'); A(echoFor(st, 'overwork') === null, 'two is not enough');
+push('overwork'); A(typeof echoFor(st, 'overwork') === 'string', 'third in window fires');
+push('overwork'); A(echoFor(st, 'overwork') === null, 'only once per run');
+A(echoFor(st, 'unknown') === null, 'unknown intent never echoes');
+const before = JSON.stringify(st.decisionsLog); echoFor(st, 'rest'); A(JSON.stringify(st.decisionsLog) === before, 'decision log untouched (text only)');
+console.log('echo OK');

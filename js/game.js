@@ -21,7 +21,7 @@ import { initCards, render as renderCards, sinkLine, snap as snapImpact } from '
 let midSnap = null; // لقطة بعد أثر القرار وقبل أحداث الشهر: لفصل «قرارك» عن «الحظ» في الرقاقات (للقراءة فقط)
 import { setSink, initTerminal, print, printInstant, shakeTerminal, staticTransition, crisisFlash, showCrisisChoices } from './ui/terminal.js';
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/events.js';
-import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES } from './data/reactions.js';
+import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES, echoFor } from './data/reactions.js';
 import { bookById } from './data/books.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
@@ -303,6 +303,9 @@ async function handleDecision(text) {
       if (state.stats.tones[intentTone] === 3 && PATTERN_LINES[intentTone]) printInstant(PATTERN_LINES[intentTone], 'term-reaction');
     }
   }
+
+  // صدى النمط (نص فقط، لا أثر على الأرقام)
+  try { const echo = echoFor(state, intent); if (echo) printInstant(echo, 'term-reaction'); } catch {}
 
   // درس الكتاب
   const outcomeDef = OUTCOMES[intent];
