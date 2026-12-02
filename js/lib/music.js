@@ -1,6 +1,8 @@
 // موسيقى إلكترونية هادئة مولّدة بالكامل بـ Web Audio (بلا ملفات، بلا ترخيص خارجي).
 // تتحول إلى توتر في الأزمات: تسارع، نغمة صغيرة أخفض، وتشويه خفيف.
 const KEY = 'dv_music';
+let musicVol = 1;
+export function setMusicVolume(v) { musicVol = v; if (master) { try { master.gain.cancelScheduledValues(0); master.gain.setValueAtTime(0.75 * v, ctx.currentTime); } catch {} } }
 let ctx = null, master = null, timer = null, step = 0, nextT = 0, tension = 0, target = 0, on = true;
 try { on = localStorage.getItem(KEY) !== '0'; } catch {}
 // ثلاث مقامات: هادئ (لا ماجور خماسي)، متوتر (لا صغير مع درجة نصف مخفضة)
@@ -25,7 +27,7 @@ export function startMusic(audioCtx) {
   if (!on || timer || !audioCtx) return;
   ctx = audioCtx;
   master = ctx.createGain(); master.gain.value = 0.0001;
-  master.gain.linearRampToValueAtTime(0.75, ctx.currentTime + 3);
+  master.gain.linearRampToValueAtTime(Math.max(0.0001, 0.75 * musicVol), ctx.currentTime + 3);
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
   master.connect(lp).connect(ctx.destination);
   master._lp = lp;

@@ -152,3 +152,28 @@ body.card-mode .card-portrait img{object-position:50% 18%}
 .face-quad { display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; }
 .face-quad img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35) contrast(1.05) brightness(.9); border-inline-start: 1px solid rgba(0,0,0,.5); }
 .card.enter .card-portrait .face-quad img { animation: none; }
+
+/* ---- الإعدادات ---- */
+html.text-l .card-screen, html.text-l .drawer, html.text-l .set-dlg { zoom: 1.12; }
+html.text-xl .card-screen, html.text-xl .drawer, html.text-xl .set-dlg { zoom: 1.28; }
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+html.hi-contrast .card, html.hi-contrast .drawer, html.hi-contrast .set-dlg { background: #000 !important; color: #fff !important; border-color: #fff !important; }
+html.hi-contrast .big-btn, html.hi-contrast .bar-btn, html.hi-contrast .set-btn, html.hi-contrast .set-opt { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; box-shadow: none !important; }
+html.hi-contrast .set-opt[aria-checked=true] { background: #fff !important; color: #000 !important; }
+.set-back { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 8px; }
+.set-dlg { width: min(520px, 100%); max-height: calc(100dvh - 16px); overflow-y: auto; background: #071410; color: #d8fbe9; border: 2px solid #3dffa0; border-radius: 16px; padding: 14px; -webkit-overflow-scrolling: touch; }
+.set-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: -14px; background: #071410; padding: 6px 0; z-index: 1; }
+.set-head h2 { margin: 0; font-size: 20px; }
+.set-sec { border-top: 1px solid #1f4a37; padding: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.set-sec h3 { margin: 0; font-size: 15px; color: #3dffa0; }
+.set-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+.set-lbl { flex: 0 1 70px; font-size: 14px; }
+.set-row input[type=range] { flex: 2 1 90px; min-width: 0; min-height: 44px; accent-color: #3dffa0; }
+.set-val { width: 42px; text-align: end; font-size: 12px; }
+.set-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.set-opt, .set-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #3dffa0; background: #0a1c15; color: #d8fbe9; font: inherit; font-size: 14px; cursor: pointer; }
+.set-opt[aria-checked=true] { background: #3dffa0; color: #04110b; font-weight: 700; }
+.set-btn.danger { border-color: #ff6b6b; color: #ffd0d0; }
+.set-opt:focus-visible, .set-btn:focus-visible, .set-row input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.set-note { margin: 0; font-size: 13px; line-height: 1.7; opacity: .9; }
+.set-status { min-height: 22px; margin: 6px 0 0; font-size: 13px; color: #ffe08a; }

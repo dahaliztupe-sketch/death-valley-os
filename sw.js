@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '9db4a95d2376';
+const VERSION = 'd07b6b439a4b';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -59,6 +59,7 @@ const FILES = [
  "js/data/skills.js",
  "js/data/stories.js",
  "js/data/tasks.js",
+ "js/engine/accounts.js",
  "js/engine/cloud.js",
  "js/engine/cloudsync.js",
  "js/engine/director.js",
@@ -77,6 +78,7 @@ const FILES = [
  "js/lib/rng.js",
  "js/lib/search.js",
  "js/lib/sessionlog.js",
+ "js/lib/settings.js",
  "js/lib/sfx.js",
  "js/lib/sw-register.js",
  "js/scene3d-office.js",
@@ -87,6 +89,7 @@ const FILES = [
  "js/ui/hud.js",
  "js/ui/postmortem.js",
  "js/ui/scene.js",
+ "js/ui/settings-ui.js",
  "js/ui/skillshop.js",
  "js/ui/tasksui.js",
  "js/ui/team.js",

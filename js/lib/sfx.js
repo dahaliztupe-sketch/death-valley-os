@@ -3,6 +3,15 @@
 
 let ctx = null;
 let enabled = true;
+let sfxBus = null, ambBus = null, sfxVol = 1, ambVol = 1;
+// ناقلا صوت منفصلان (مؤثرات / أجواء) لضبط مستوى كل منهما من الإعدادات.
+function bus(kind) {
+  if (!ctx) return null;
+  if (kind === 'amb') { if (!ambBus) { ambBus = ctx.createGain(); ambBus.gain.value = ambVol; ambBus.connect(ctx.destination); } return ambBus; }
+  if (!sfxBus) { sfxBus = ctx.createGain(); sfxBus.gain.value = sfxVol; sfxBus.connect(ctx.destination); } return sfxBus;
+}
+export function setSfxVolume(v) { sfxVol = v; if (sfxBus) sfxBus.gain.value = v; }
+export function setAmbientVolume(v) { ambVol = v; if (ambBus) ambBus.gain.value = v; }
 
 export function initAudio() {
   if (ctx) return;
@@ -32,7 +41,7 @@ function osc(type, freq, t0, dur, peak = 0.15, freqEnd = null) {
   o.frequency.setValueAtTime(freq, t0);
   if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
   env(g, t0, 0.005, peak, dur);
-  o.connect(g).connect(ctx.destination);
+  o.connect(g).connect(bus('sfx'));
   o.start(t0);
   o.stop(t0 + dur + 0.05);
 }
@@ -49,7 +58,7 @@ function noise(t0, dur, peak = 0.12, filterFreq = 2000) {
   f.frequency.value = filterFreq;
   const g = ctx.createGain();
   env(g, t0, 0.004, peak, dur);
-  src.connect(f).connect(g).connect(ctx.destination);
+  src.connect(f).connect(g).connect(bus('sfx'));
   src.start(t0);
 }
 
@@ -108,19 +117,19 @@ export function startAmbient() {
   const lfoGain = ctx.createGain();
   lfoGain.gain.value = 0.02;
   lfo.connect(lfoGain).connect(g.gain);
-  src.connect(filter).connect(g).connect(ctx.destination);
+  src.connect(filter).connect(g).connect(bus('amb'));
   // همهمة عميقة: نغمتان متقاربتان تصنعان خفقانًا بطيئًا (يشتد مع تقدم اللعبة)
   const droneGain = ctx.createGain(); droneGain.gain.value = 0;
   const droneA = ctx.createOscillator(); droneA.type = 'sine'; droneA.frequency.value = 55;
   const droneB = ctx.createOscillator(); droneB.type = 'sine'; droneB.frequency.value = 55;
-  droneA.connect(droneGain); droneB.connect(droneGain); droneGain.connect(ctx.destination);
+  droneA.connect(droneGain); droneB.connect(droneGain); droneGain.connect(bus('amb'));
   // نبض خافت للمرحلة الأخيرة: كأن الوادي يتنفس
   const pulseGain = ctx.createGain(); pulseGain.gain.value = 0;
   const pulseOsc = ctx.createOscillator(); pulseOsc.type = 'sine'; pulseOsc.frequency.value = 41;
   const pulseLfo = ctx.createOscillator(); pulseLfo.frequency.value = 1.1;
   const pulseLfoGain = ctx.createGain(); pulseLfoGain.gain.value = 0.5;
   pulseLfo.connect(pulseLfoGain).connect(pulseGain.gain);
-  pulseOsc.connect(pulseGain).connect(ctx.destination);
+  pulseOsc.connect(pulseGain).connect(bus('amb'));
   for (const n of [src, lfo, droneA, droneB, pulseOsc, pulseLfo]) n.start();
   ambient = { src, lfo, lfoGain, gain: g, filter, droneGain, droneB, pulseGain, nodes: [src, lfo, droneA, droneB, pulseOsc, pulseLfo] };
   applyPhase(true);

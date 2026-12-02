@@ -80,3 +80,8 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - tools/audio-wave.mjs renders the generative music offline in headless Chrome and checks clipping, silence, DC offset, mood centroid. Found music at about -41 dBFS RMS; master gain 0.5 -> 0.75 (reversible, one constant in js/lib/music.js). Still needs a human ear.
 - Campaign collision cards now fire when EITHER character of the pair is known (neutral text). Per 200 runs of 60 months: 63 / 64 / epilogue 71 (was ~45 / 24). Prudent survival 69% (baseline 70-74), inside the 2-point noise band.
 - tools/touch-check.mjs (not in npm test, ~75s): at 320x640 and 390x844, long crisis cards have every choice uncovered, at least 44px tall, in view after scroll, and a real touch tap resolves the card.
+
+## الإعدادات والحسابات (2026-12-02 22:2x)
+- إعدادات اللاعب في js/lib/settings.js + js/ui/settings-ui.js (زر ⚙). كلها محلية. قابلة للعكس.
+- حسابات البريد خلف علم مطفأ (js/engine/accounts.js). السبب في docs/AUTH-DESIGN.md: رابط البريد محدود بـ5 رسائل يوميًا على Spark.
+- docs/GAP-LIST-GAME-FEATURES.md: قائمة الفجوات والمصادر.

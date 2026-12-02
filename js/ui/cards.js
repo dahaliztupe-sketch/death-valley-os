@@ -2,6 +2,8 @@ import { resetLegacy, activateLegacy } from '../engine/legacy.js';
 // شاشة البطاقات: قرار واحد لكل شاشة (على نسق Reigns)، سحب أو لمس، مع إحساس لمسي.
 import { el, qs, fmtMoney } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
+import { hapticsOn } from '../lib/settings.js';
+import { openSettings } from './settings-ui.js';
 import { computeRunway } from '../engine/state.js';
 import { portraitHTML } from '../data/employees.js';
 import { SUGGESTIONS } from '../data/decisions.js';
@@ -70,7 +72,7 @@ function whyFor(k, s) {
 }
 
 let api = null, S = null, queue = [], busy = false, root = null, drawer = null, last = null;
-const vib = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch { /* ignore */ } };
+const vib = (p) => { try { if (hapticsOn() && navigator.vibrate) navigator.vibrate(p); } catch { /* ignore */ } };
 
 export function cardModeOn() { return document.body.classList.contains('card-mode'); }
 
@@ -94,7 +96,9 @@ export function initCards(opts) {
   const open = el('button', 'bar-btn', '☰ الشركة'); open.type = 'button';
   open.addEventListener('click', () => { sfx.click(); vib(8); toggleDrawer(true); });
   const mus = qs('#music-btn'); if (mus) bar.append(mus);
-  bar.append(open);
+  const gear = el('button', 'bar-btn', '⚙'); gear.type = 'button'; gear.setAttribute('aria-label', 'الإعدادات');
+  gear.addEventListener('click', () => { sfx.click(); openSettings(S); });
+  bar.append(gear, open);
   const head = el('div', 'drawer-head');
   const close = el('button', 'bar-btn', '✕ إغلاق'); close.type = 'button';
   close.addEventListener('click', () => { sfx.click(); toggleDrawer(false); });
