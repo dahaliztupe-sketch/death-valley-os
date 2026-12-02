@@ -62,9 +62,9 @@ export function createCloud({ config = CLOUD_CONFIG, fetchFn = (...a) => fetch(.
         const a = await ensureAuth();
         const r = await fetchFn(`${base}:runQuery`, { method: 'POST', headers: hdr(a), body: JSON.stringify({ structuredQuery: {
           from: [{ collectionId: 'leaderboard' }], orderBy: [{ field: { fieldPath: 'valuation' }, direction: 'DESCENDING' }], limit: n } }) });
-        if (!r.ok) return [];
+        if (!r.ok) return null; // null = فشل الجلب، [] = لوحة فارغة فعلًا (للتمييز في الواجهة)
         return (await r.json()).filter(x => x.document).map(x => fromFields(x.document.fields));
-      } catch { return []; }
+      } catch { return null; }
     },
     async saveSlot(state) {
       if (!enabled) return { ok: false, reason: 'disabled' };
