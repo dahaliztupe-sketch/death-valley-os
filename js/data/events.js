@@ -12,6 +12,7 @@ function soften(deltas, mult) {
 }
 
 import { STORY_EVENTS } from './stories.js';
+import { LATE_EVENTS } from './late.js';
 
 export const CHAOS_EVENTS = [
   {
@@ -1206,6 +1207,7 @@ export const CHAOS_EVENTS = [
   },
 ];
 CHAOS_EVENTS.push(...STORY_EVENTS);
+CHAOS_EVENTS.push(...LATE_EVENTS);
 
 // معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
 let directorFn = null;

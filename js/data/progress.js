@@ -1,9 +1,16 @@
 // أهداف الشهر، الإنجازات، سطر السبب والأثر، ورائد المسار الأقرب (مقارنة بالنبرة فقط، لا ادعاء تطابق).
+import { actOf } from './endings.js';
 import { ensureProg, addXp } from './skills.js';
 import { computeBurn } from '../engine/state.js';
 import { founderById } from './founders.js';
 
 export function monthGoal(state) {
+  const act = actOf(state.month);
+  const g = baseGoal(state);
+  return state.month > 12 ? `${act.name.split(':')[0]}: ${g.replace(/^هدف الشهر: /, '')}` : g;
+}
+
+function baseGoal(state) {
   const burn = Math.max(1, computeBurn(state));
   const runway = burn && state.mrr < burn ? state.cash / (burn - state.mrr) : 99;
   if (state.cash < 0) return 'هدف الشهر: أوقف النزيف فورًا، فالسيولة سالبة.';
@@ -20,6 +27,9 @@ export const ACHIEVEMENTS = [
   { id: 'first5k', name: 'خمسة آلاف', desc: 'إيراد شهري 5,000$', xp: 60, ok: (s) => s.mrr >= 5000 },
   { id: 'month6', name: 'نصف سنة', desc: 'بلغت الشهر 6 حيًا', xp: 30, ok: (s) => s.month >= 6 },
   { id: 'month12', name: 'سنة كاملة', desc: 'بلغت الشهر 12 حيًا', xp: 60, ok: (s) => s.month >= 12 },
+  { id: 'month24', name: 'سنتان', desc: 'بلغت الشهر 24 حيًا', xp: 90, ok: (s) => s.month >= 24 },
+  { id: 'month36', name: 'ثلاث سنوات', desc: 'بلغت الشهر 36 حيًا', xp: 120, ok: (s) => s.month >= 36 },
+  { id: 'month48', name: 'أربع سنوات', desc: 'بلغت الشهر 48 حيًا', xp: 150, ok: (s) => s.month >= 48 },
   { id: 'team5', name: 'فريق من خمسة', desc: 'خمسة موظفين معًا', xp: 40, ok: (s) => s.employees.length >= 5 },
   { id: 'cowork', name: 'خرجت من المرآب', desc: 'انتقلت إلى مرحلة أعلى', xp: 30, ok: (s) => s.stage !== 'garage' },
   { id: 'cash50', name: 'خمسون ألفًا', desc: 'سيولة 50,000$', xp: 50, ok: (s) => s.cash >= 50000 },

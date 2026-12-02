@@ -85,10 +85,10 @@ check('bankruptcy ending fires', resBroke.ending && resBroke.ending.type === 'ba
 // 5ب) نهايتا الانتصار تعملان
 import { checkEndings } from '../js/data/endings.js';
 const rich = newGame({ founderName: 'غ', companyName: 'ظ', backgroundId: 'corporate', seedCode: 'WIN0001' });
-rich.month = 15; rich.highestValuation = 9_000_000;
+rich.month = 15; rich.highestValuation = 9_000_000; rich.flags.acceptedBuyout = true;
 check('acquired ending fires', checkEndings(rich)?.type === 'acquired');
 const old = newGame({ founderName: 'ق', companyName: 'ك', backgroundId: 'corporate', seedCode: 'WIN0002' });
-old.month = 25; old.highestValuation = 50_000;
+old.month = 61; old.highestValuation = 50_000;
 check('survivor ending fires', checkEndings(old)?.type === 'survivor');
 
 // 5ج) التسريح يقلص الفريق ويرفع الإحصاء

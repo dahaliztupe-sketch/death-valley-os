@@ -54,7 +54,7 @@ function botShop(state) {
   if (opts[0]) buy(state, opts[0][0], opts[0][1]);
 }
 
-export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths = 26, skillMode = 'start', startSkill = null }) {
+export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths = 62, skillMode = 'start', startSkill = null }) {
   const state = newGame({ founderName: 'روبوت', companyName: 'محاكاة', backgroundId: backgroundId || BACKGROUNDS[0].id, seedCode });
   if (skillMode === 'none') { state.prog.skills = []; state.prog.tools = []; }
   if (startSkill) state.prog.skills = [startSkill];

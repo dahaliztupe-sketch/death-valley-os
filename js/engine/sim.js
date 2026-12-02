@@ -8,7 +8,7 @@ import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { genCandidate, traitById } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
-import { checkEndings } from '../data/endings.js';
+import { checkEndings, ACTS, actOf, HORIZON } from '../data/endings.js';
 import { clamp } from '../lib/dom.js';
 import { scheduleEcho, dueEchoes } from '../data/echoes.js';
 import { modifyDeltas, monthlyPassives, addXp, levelOf } from '../data/skills.js';
@@ -89,6 +89,8 @@ export function endMonth(state, rng) {
   if (state.techDebt > 70) growth -= 0.05 * churnMult;
   if (state.flags.retentionFocus) { growth += 0.04; state.flags.retentionFocus -= 1; }
   if (state.flags.partnership) growth += 0.05;
+  // تشبّع السوق: النمو يتباطأ كلما اقترب الإيراد من سقف السوق القابل للخدمة، والسقف يتّسع ببطء مع الزمن
+  if (growth > 0) growth *= Math.max(0, 1 - state.mrr / (250000 * (1 + state.month / 24)));
   state.mrr = Math.max(0, Math.round(state.mrr * (1 + growth)));
 
   const burn = computeBurn(state);
@@ -102,7 +104,7 @@ export function endMonth(state, rng) {
   addXp(state, 25);
 
   // 3) انجراف المؤشرات الطبيعي
-  state.pmf = clamp(state.pmf - 1 + driftUp, 0, 100);
+  state.pmf = clamp(state.pmf - 1 - (state.month > 24 ? 0.4 : 0) + driftUp, 0, 100); // بعد السنتين: السوق يتحرك والمنتج يشيخ
   if (!state.flags.costCut) state.techDebt = clamp(state.techDebt + 1, 0, 100);
   if (state.flags.costCut) state.flags.costCut -= 1;
   if (state.flags.fundingWinter) state.flags.fundingWinter -= 1;
@@ -204,6 +206,12 @@ export function endMonth(state, rng) {
 
   checkAchievements(state, log);
   state.month += 1;
+  // انتقال الفصول: مكافأة صغيرة وهدف جديد
+  { const act = ACTS.find(a => a.from === state.month);
+    if (act && act.id > 1 && state.month <= HORIZON) {
+      addXp(state, 80); applyDeltas(state, { mental: 4, reputation: 2 });
+      log.push(`${act.name}. ${act.goal}. (+80 خبرة، راحة قصيرة بعد فصل كامل.)`);
+    } }
 
   // 9) النهايات
   const ending = checkEndings(state);

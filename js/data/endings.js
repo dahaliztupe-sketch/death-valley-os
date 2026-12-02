@@ -1,5 +1,15 @@
 // النهايات الأربع وتقرير تشريح الجثة.
 
+// الأفق الطويل: خمس سنوات في أربعة فصول. الفصل الأول (12 شهرًا) هو المدخل. غيّر HORIZON إلى 24 للعودة إلى النسخة القصيرة.
+export const HORIZON = 60;
+export const ACTS = [
+  { id: 1, from: 1, to: 12, name: 'الفصل الأول: المرآب', goal: 'انجُ سنتك الأولى' },
+  { id: 2, from: 13, to: 24, name: 'الفصل الثاني: الوادي', goal: 'ابنِ إيرادًا يتجدد وفريقًا يثق' },
+  { id: 3, from: 25, to: 42, name: 'الفصل الثالث: الصحراء المفتوحة', goal: 'وسّع بلا أن تفقد روح الشركة' },
+  { id: 4, from: 43, to: 60, name: 'الفصل الرابع: الإرث', goal: 'اترك شركة تعيش بعدك' },
+];
+export const actOf = (month) => ACTS.find(a => month >= a.from && month <= a.to) || ACTS[ACTS.length - 1];
+
 export const ENDING_TEXT = {
   bankruptcy: {
     title: 'الإفلاس النقدي',
@@ -23,9 +33,9 @@ export const ENDING_TEXT = {
     narrative: 'العرض جاء من حيث لم تتوقع: شركة أكبر رأت في منتجك ما فاتها بناؤه. توقيع واحد، والديون تسقط، والفريق يتنفس، واسم شركتك يدخل التاريخ بصفة «قصة نجاح». خرجت من الوادي بالطريقة الوحيدة التي يعترف بها الوادي: رقم في حسابك البنكي.',
   },
   survivor: {
-    title: 'النجاة من الوادي',
+    title: 'الإرث: خمس سنوات في الوادي',
     victory: true,
-    narrative: 'سنتان كاملتان. تسعون بالمئة من الشركات الناشئة تموت قبل هذا اليوم، وأنت هنا: إيراد يتجدد، فريق يثق، ومنتج يعيش. لم تعد ناشئة تحاول ألا تموت؛ صرت شركة تخطط كيف تعيش. الوادي لم يهزمك، وهذه أقسى شهادة يمنحها.',
+    narrative: 'خمس سنوات كاملة. نصف المنشآت الجديدة فقط يبلغ هذا اليوم (BLS)، وأنت هنا: إيراد يتجدد، فريق يثق، ومنتج يعيش. لم تعد ناشئة تحاول ألا تموت؛ صرت شركة تخطط كيف تعيش. الوادي لم يهزمك، وهذه أقسى شهادة يمنحها.',
   },
 };
 
@@ -39,8 +49,9 @@ export function checkEndings(state) {
   }
   // نهايتا انتصار: استحواذ عند تقييم مرتفع أو قبول عرض شراء، ونجاة عند إكمال سنتين.
   if (state.flags && state.flags.acceptedBuyout) return { type: 'acquired', ...ENDING_TEXT.acquired };
-  if (state.month >= 14 && state.highestValuation >= 8_000_000) return { type: 'acquired', ...ENDING_TEXT.acquired };
-  if (state.month > 24) return { type: 'survivor', ...ENDING_TEXT.survivor };
+  // الأفق الطويل: لا استحواذ تلقائي بالتقييم؛ العروض تأتي كأحداث يقرر اللاعب فيها. (للنسخة القصيرة: أعد السطر month>=14 && valuation>=8M)
+  if (HORIZON <= 24 && state.month >= 14 && state.highestValuation >= 8_000_000) return { type: 'acquired', ...ENDING_TEXT.acquired };
+  if (state.month > HORIZON) return { type: 'survivor', ...ENDING_TEXT.survivor };
   return null;
 }
 

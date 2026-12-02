@@ -59,6 +59,16 @@ export const INTENT_TONES = {
 
 // نبرة خيارات الأزمات: crisisId -> [tone1, tone2]
 export const CRISIS_CHOICE_TONES = {
+  'late-regulatory-audit': ['honor', 'cautious', 'bold'],
+  'late-ipo-window': ['bold', 'cautious', 'smart'],
+  'late-founder-succession': ['smart', 'honor', 'harsh'],
+  'late-key-person-exit': ['honor', 'smart', 'harsh'],
+  'late-market-crash': ['cautious', 'bold', 'harsh'],
+  'late-culture-drift': ['honor', 'cheap', 'harsh'],
+  'late-mega-acquirer': ['cautious', 'smart', 'bold'],
+  'late-legacy-choice': ['honor', 'honor', 'cheap'],
+  'late-competitor-clone': ['honor', 'smart', 'bold'],
+  'late-burnout-wave': ['honor', 'smart', 'harsh'],
   'currency-crash': ['bold', 'honor', 'cheap'],
   'funding-winter': ['cautious', 'bold', 'smart'],
   'oss-competitor': ['smart', 'bold'],

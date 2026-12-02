@@ -12,7 +12,7 @@ export function validate(c) {
     need(!ids.has('event:' + e.id), `duplicate event id ${e.id}`); ids.add('event:' + e.id);
     need(e.headline && e.headline.length > 8, `${e.id}: headline missing`);
     need(e.kind === 'dynamic' || e.narrative.length > 30, `${e.id}: narrative too short`);
-    need(Number.isInteger(e.minMonth) && e.minMonth >= 1 && e.minMonth <= 24, `${e.id}: minMonth out of range`);
+    need(Number.isInteger(e.minMonth) && e.minMonth >= 1 && e.minMonth <= 60, `${e.id}: minMonth out of range`);
     need(e.weight > 0, `${e.id}: weight`);
     if (e.kind === 'crisis') {
       need(e.choices.length >= 2 && e.choices.length <= 4, `${e.id}: choices must be 2-4`);
