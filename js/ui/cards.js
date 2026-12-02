@@ -4,7 +4,7 @@ import { el, qs, fmtMoney } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
 import { hapticsOn } from '../lib/settings.js';
 import { openSettings } from './settings-ui.js';
-import { computeRunway } from '../engine/state.js';
+import { computeRunway, avgLoyalty } from '../engine/state.js';
 import { portraitHTML } from '../data/employees.js';
 import { SUGGESTIONS } from '../data/decisions.js';
 
@@ -169,6 +169,11 @@ function showBeat() {
   body.append(el('p', 'card-text', b.text.replace(/^خبر عاجل:\s*/, '')));
   if (b.deltas) body.append(el('div', 'card-deltas', b.deltas));
   if (b.why) body.append(el('div', 'card-why', b.why));
+  if (b.impact && b.impact.length) {
+    const row = el('div', 'impact-row'); row.setAttribute('aria-label', 'أثر القرار والشهر');
+    for (const c of b.impact) { const chip = el('span', 'impact-chip ' + (c.worse ? 'worse' : 'better')); chip.textContent = `${c.lbl} ${c.up ? '▲' : '▼'} \u2066${c.txt}\u2069`; row.append(chip); }
+    body.append(row);
+  }
   const next = el('button', 'big-btn', queue.length ? 'التالي ◂' : 'تابع ◂'); next.type = 'button';
   next.addEventListener('click', () => { sfx.click(); vib(10); showBeat(); });
   body.append(next);
@@ -176,9 +181,24 @@ function showBeat() {
   sfx.typeTick && sfx.typeTick(); next.focus({ preventScroll: true });
 }
 
+// أثر القرار: فرق الأرقام قبل/بعد، بسهم ونص (لا لون وحده). يظهر على أول بطاقة من النتيجة (أثر القرار والشهر معًا).
+const IMPACT = [['cash', 'سيولة', 'm'], ['mrr', 'إيراد شهري', 'm'], ['pmf', 'ملاءمة', 'p'], ['health', 'صحة', 'p'], ['mental', 'ذهن', 'p'], ['loyalty', 'ولاء', 'p'], ['techDebt', 'دين تقني', 'd'], ['reputation', 'سمعة', 'p']];
+const snap = (st) => ({ cash: st.cash, mrr: st.mrr, pmf: st.pmf, health: st.health, mental: st.mental, loyalty: st.employees && st.employees.length ? avgLoyalty(st) : 0, techDebt: st.techDebt, reputation: st.reputation });
+export function impactOf(a, b) {
+  const out = [];
+  for (const [k, lbl, kind] of IMPACT) {
+    const d = (b[k] || 0) - (a[k] || 0); const min = kind === 'm' ? 200 : 1;
+    if (!Number.isFinite(d) || Math.abs(d) < min) continue;
+    const worse = kind === 'd' ? d > 0 : d < 0;
+    out.push({ lbl, up: d > 0, worse, txt: kind === 'm' ? fmtMoney(Math.abs(d)) : String(Math.round(Math.abs(d))) });
+  }
+  return out;
+}
 async function act(fn, why) {
   if (busy) return; busy = true; queue = [];
+  let before = null; try { before = snap(S()); } catch {}
   try { await fn(); } finally { busy = false; }
+  try { if (before && queue.length) queue[0].impact = impactOf(before, snap(S())); } catch {}
   if (why && queue.length) queue[0].why = why;
   if (queue.length) showBeat(); else render();
 }

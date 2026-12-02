@@ -90,3 +90,4 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - بإذن المستخدم (22:30): فُعّل Email/Password في Firebase (مشروع new-project-96549، Spark، دون لمس Google/Anonymous/القواعد). الربط عبر accounts:signUp مع idToken (accounts:update رُفض: يتطلب تحققًا من البريد). اختُبر حيًا بحساب تجريبي حُذف (tools/accounts-ui-live.mjs). مفتاح التراجع: ACCOUNTS_ENABLED في js/engine/accounts.js.
 - فحص عمى الألوان: tools/colorblind-check.mjs: كل رقاقات التأثير فيها سهم/رمز، ولقطات المحاكاة للمراجعة البشرية.
 - وضع الأداء: لا يُضاف مفتاح لأن وضع البطاقات يستخدم الصورة الثابتة أصلًا (لا 3D)؛ تقليل الحركة اليدوي يغطي الباقي.
+- أثر القرار: صف رقاقات (سهم + رقم) على أول بطاقة بعد كل قرار (js/ui/cards.js impactOf). tools/impact-check.mjs.
