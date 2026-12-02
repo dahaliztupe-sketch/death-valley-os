@@ -14,6 +14,7 @@ function soften(deltas, mult) {
 import { STORY_EVENTS } from './stories.js';
 import { LATE_EVENTS } from './late.js';
 import { CAMPAIGN_EVENTS } from './campaign.js';
+import { OPENING_EVENTS } from './openings.js';
 import { DARK_EVENTS } from './dark.js';
 
 export const CHAOS_EVENTS = [
@@ -1211,6 +1212,7 @@ export const CHAOS_EVENTS = [
 CHAOS_EVENTS.push(...STORY_EVENTS);
 CHAOS_EVENTS.push(...LATE_EVENTS);
 CHAOS_EVENTS.push(...CAMPAIGN_EVENTS);
+CHAOS_EVENTS.push(...OPENING_EVENTS);
 CHAOS_EVENTS.push(...DARK_EVENTS);
 
 // معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
@@ -1257,6 +1259,11 @@ export function rollChaos(state, rng) {
   if (!picked) {
     const campPool = CHAOS_EVENTS.filter(e => e.camp && eligible(state, e));
     if (campPool.length && rng.chance(state.cash > 400000 && state.mental > 50 && state.health > 40 ? 0.45 : 0.14)) picked = weightedPick(campPool, state, rng);
+  }
+  // افتتاحية الخلفية: ما يقارب 30% كل شهر مؤهل بين الشهرين 2 و9 (مرة واحدة في التشغيل)
+  if (!picked) {
+    const openPool = CHAOS_EVENTS.filter(e => e.opening && eligible(state, e));
+    if (openPool.length && rng.chance(0.3)) picked = weightedPick(openPool, state, rng);
   }
   if (!picked) {
     const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);
