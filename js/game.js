@@ -3,7 +3,7 @@
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
 import { restoreIfMissing } from './engine/storage.js';
 import { initAudio, sfx, startAmbient, setAmbientPhase, getCtx } from './lib/sfx.js';
-import { startMusic, toggleMusic, musicOn, setTension } from './lib/music.js';
+import { startMusic, toggleMusic, musicOn, setTension, setDark, setAct, stinger } from './lib/music.js';
 import {
   newGame, loadGame, saveGame, pushSnapshot, getSnapshot, clearSave,
   rngFor, syncRng, computeValuation, computeBurn, computeRunway, avgLoyalty,
@@ -358,6 +358,7 @@ async function handleDecision(text) {
 
   if (res.ending) {
     logEvent('ending', { type: res.ending.type, month: state.month });
+    try { const t = res.ending.type; stinger(t === 'survivor' || t === 'acquired' ? 'ok' : (t === 'death' || t === 'family' || t === 'threat') ? 'dark' : 'sad'); } catch {}
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
     report.endingType = res.ending.type;
     report.reality = realityComparison(report.months, report.victory);
@@ -396,6 +397,7 @@ document.addEventListener('pointerdown', () => {
 }, { once: true });
 function updateTension() {
   if (state && state.pendingCrisis) setTension(1);
+  if (state) { setDark(!!(state.pendingCrisis && state.pendingCrisis.dark)); setAct(state.month <= 12 ? 1 : state.month <= 24 ? 2 : 3); }
 }
 setInterval(() => { try { updateTension(); } catch {} }, 800);
 

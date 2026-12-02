@@ -63,3 +63,6 @@
 ## 2026-12-02 21:10 Dark chain follow-ups no longer get lost
 Finding: a forced-choice run (tools/chain-forced.mjs, 200 seeds per path) showed shady-call reached only 9 of 80 shady-money runs, because due follow-ups competed with about 100 other events. Fix: events tagged chain:true get a 45% priority roll when due (rollChaos). Result: shady-call 68/81, threat 60, threat-end 51, and the close-the-company ending fired 49 times on the forced path. Free-play rates barely change (random 13%, prudent 71% survival at month 60). Reversible: remove the chainPool block in rollChaos.
 Also: headless playRun accepts crisisPick and tick hooks for scripted runs.
+
+## 2026-12-02 21:20 A1/A2 polish (plan: docs/PLAN-POLISH-AND-CAMPAIGN.md)
+Card motion in CSS only (staggered reveal, tone pulse, portrait push-in, reduced-motion safe). Music stays generative Web Audio (0 bytes): added dark mood (slower, darker, sparse), chapter layers (third voice from chapter 2, slightly faster), and ending stingers (ok / sad / dark). No CC0 audio file added: the generated score costs no weight and no license risk. Unverified by ear: only a smoke test (tools/audio-smoke.mjs) runs it against a fake AudioContext. Reversible per file.
