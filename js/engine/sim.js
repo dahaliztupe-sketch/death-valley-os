@@ -146,7 +146,7 @@ export function endMonth(state, rng) {
     }
     // تعافٍ بطيء وانجراف الولاء نحو الوسط
     emp.stress = clamp(emp.stress - 4, 0, 100);
-    emp.loyalty = clamp(emp.loyalty + (emp.loyalty < 50 ? 1 : -0.5) + loyaltyDriftUp, 0, 100);
+    emp.loyalty = clamp(emp.loyalty + (emp.loyalty < 50 ? 1 : -0.5) + (emp.months > 12 ? 0.8 : 0) + loyaltyDriftUp, 0, 100);
   }
 
   // 4b) العواقب المؤجلة: جدول قرار هذا الشهر ثم أعد المستحق
