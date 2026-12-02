@@ -99,9 +99,9 @@ export function genCandidate(rng, month, candidateCostMult = 1) {
 // الاختيار ثابت لكل موظف (seed)، ويحترم الحجاب والنوع. التوتر يغمق ويشحب البورتريه
 // ويضيف حجاب ضغط فوقه بدل تشويه الملامح كما كان في وجوه SVG.
 const PORTRAITS = {
-  male: [['yazan', '35% 28%'], ['omar', '45% 22%'], ['tariq', '40% 22%'], ['hassan', '35% 28%'], ['kareem', '45% 26%'], ['nader', '40% 28%'], ['saif', '50% 30%'], ['walid', '50% 32%'], ['amin', '55% 30%'], ['sherif', '45% 28%']],
-  female: [['fatima', '30% 26%'], ['salma', '45% 28%'], ['dina', '50% 32%'], ['farah', '50% 30%'], ['rania', '50% 30%']],
-  hijab: [['leen', '45% 22%'], ['nour', '45% 22%'], ['mona', '50% 32%'], ['asma', '50% 30%']],
+  male: [['yazan', '35% 28%'], ['omar', '45% 22%'], ['tariq', '40% 22%'], ['hassan', '35% 28%'], ['kareem', '45% 26%'], ['nader', '40% 28%'], ['saif', '50% 30%'], ['walid', '50% 32%'], ['amin', '55% 30%'], ['sherif', '45% 28%'], ['team:emp-1', '50% 20%'], ['team:emp-3', '50% 22%'], ['team:emp-4', '50% 20%']],
+  female: [['fatima', '30% 26%'], ['salma', '45% 28%'], ['dina', '50% 32%'], ['farah', '50% 30%'], ['rania', '50% 30%'], ['team:emp-2', '50% 20%'], ['team:emp-5', '50% 22%']],
+  hijab: [['leen', '45% 22%'], ['nour', '45% 22%'], ['mona', '50% 32%'], ['asma', '50% 30%'], ['team:emp-0', '45% 20%']],
 };
 // بورتريه المؤسس: شخصية من الخلف أمام شاشات CRT في جراج ليلي (بلا ملامح، محايد النوع).
 export const FOUNDER_PORTRAIT = { slug: 'founder', pos: '50% 40%' };
@@ -112,7 +112,7 @@ export function portraitHTML(face, stress = 20) {
   const s = Math.max(0, Math.min(100, stress));
   const filt = `brightness(${(1 - s * 0.0032).toFixed(3)}) saturate(${(1 - s * 0.004).toFixed(3)}) contrast(${(1 + s * 0.0015).toFixed(3)})`;
   const veil = s > 55 ? `<div class="stress-veil" style="opacity:${(((s - 55) / 45) * 0.85).toFixed(2)}"></div>` : '';
-  return `<img src="assets/portraits/${slug}.jpg" alt="بورتريه الموظف" loading="lazy" style="object-position:${pos};filter:${filt}">${veil}`;
+  return `<img src="${slug.startsWith('team:') ? `assets/team/${slug.slice(5)}.webp` : `assets/portraits/${slug}.jpg`}" alt="بورتريه الموظف" loading="lazy" style="object-position:${pos};filter:${filt}">${veil}`;
 }
 
 // وجه SVG توليدي: يتجه نحو الحزن والتوتر كلما ارتفع التوتر، وهالات سوداء تحت العين.

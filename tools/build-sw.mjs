@@ -45,7 +45,7 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match('index.html'))));
     return;
   }
-  if (url.pathname.includes('/assets/models/') || url.pathname.includes('/assets/tex/') || url.pathname.includes('/assets/portraits') || url.pathname.includes('/assets/expr/')) {
+  if (url.pathname.includes('/assets/models/') || url.pathname.includes('/assets/tex/') || url.pathname.includes('/assets/portraits') || url.pathname.includes('/assets/expr/') || url.pathname.includes('/assets/team/')) {
     e.respondWith(caches.open(RUNTIME).then(c => c.match(req).then(m => m || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
     return;
   }
