@@ -84,7 +84,9 @@ export function computeBurn(state) {
   const office = state.stage === 'garage' ? 100 : state.stage === 'cowork' ? 900 : state.stage === 'office' ? 2200 : 5000;
   // معيشة المؤسس: الفرق بين راتب وحقيقية التضحية
   const founderLiving = state.stage === 'garage' ? 1600 : state.stage === 'cowork' ? 2500 : state.stage === 'office' ? 3200 : 4000;
-  let burn = salaries + server + office + founderLiving;
+  // الفصول المتأخرة: دعم ومبيعات وامتثال تتبع حجم الإيراد (تكلفة النمو)
+  const growthOverhead = state.month > 24 ? Math.round(state.mrr * Math.min(0.55, 0.2 + (state.month - 24) * 0.01)) : 0;
+  let burn = salaries + server + office + founderLiving + growthOverhead;
   if (state.flags.costCut) burn = Math.round(burn * 0.85);
   if (state.flags.psychBuff) burn = Math.round(burn * 0.97);
   return burn;
