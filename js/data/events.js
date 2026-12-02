@@ -1094,6 +1094,116 @@ export const CHAOS_EVENTS = [
       { label: 'ارفض وحافظ على خصوصيتك', result: 'فاتتك الفرصة. حفظت هدوءك.', apply: (state) => ({ mental: 2 }) },
     ],
   },
+  {
+    id: 'chargeback-wave', weight: 2, minMonth: 6, bookTag: 'finance',
+    headline: 'ثلاثة نزاعات دفع في أسبوع واحد',
+    narrative: 'بنك أحد العملاء يعيد المال ويطلب منك الإثبات. وإذا زادت النزاعات قد تُوقف بوابة الدفع حسابك.',
+    choices: [
+      { label: 'أرسل أدلة الاستخدام لكل نزاع', result: 'ربحت اثنين وخسرت واحدًا. صرت تحتفظ بسجلات أفضل.', apply: (state) => ({ cash: -400, techDebt: -1, mental: -2 }) },
+      { label: 'أعد المال دون جدال', result: 'أغلقت الملف بسرعة وبكلفة. النمط بقي.', apply: (state) => ({ cash: -1200 }) },
+      { label: 'اتصل بالعملاء مباشرة وافهم السبب', result: 'اتضح أن وصف الفاتورة غامض. عدّلته فاختفت النزاعات.', apply: (state) => ({ pmf: 1, reputation: 1, mental: -1 }) },
+    ],
+  },
+  {
+    id: 'time-zone-bug', weight: 1, minMonth: 4, bookTag: 'product',
+    headline: 'خطأ في التوقيت يرسل تذكيرات في الثالثة فجرًا',
+    narrative: 'عميل من بلد آخر يغضب علنًا. الخطأ يمس كل من يسكن خارج توقيتك.',
+    choices: [
+      { label: 'أصلحه الآن وأرسل اعتذارًا شخصيًا', result: 'أُغلق الأمر في يوم. العميل ترك تقييمًا إيجابيًا.', apply: (state) => ({ techDebt: -2, reputation: 2, mental: -2 }) },
+      { label: 'أصلحه في الدورة القادمة', result: 'تكررت الشكوى مرتين. التأجيل له كلفة صغيرة.', apply: (state) => ({ reputation: -1 }) },
+      { label: 'اجعل المستخدم يختار توقيته كميزة', result: 'حوّلت الخطأ إلى ميزة. أخذت أسبوعًا.', apply: (state) => ({ pmf: 2, techDebt: 2 }) },
+    ],
+  },
+  {
+    id: 'talent-referral', weight: 2, minMonth: 5, bookTag: 'team',
+    headline: 'موظفك يرشّح صديقًا ممتازًا لكنه يطلب أكثر من ميزانيتك',
+    narrative: 'الفريق يثق به، ورأيه في الصديق عالٍ. لا مال كافٍ لراتب كامل.',
+    choices: [
+      { label: 'وظّفه بدوام جزئي بحصة صغيرة', result: 'قبل، وبقي الحماس. حصتك تقلصت قليلًا.', apply: (state) => ({ pmf: 2, cash: -500 }) },
+      { label: 'اعتذر وأخبر الموظف السبب', result: 'فهم، وبقي شيء من الخيبة.', apply: (state) => ({ mental: -1 }) },
+      { label: 'وظّفه بالراتب الكامل', result: 'أدّى جيدًا، وضغط النقد صار أثقل.', apply: (state) => ({ pmf: 3, cash: -2200 }) },
+    ],
+  },
+  {
+    id: 'stolen-laptop', weight: 1, minMonth: 6, bookTag: 'crisis',
+    headline: 'سُرق حاسوب مطوّرك الرئيسي من مقهى',
+    narrative: 'عليه نسخة محلية من عمل أسبوع، وبعض مفاتيح الوصول.',
+    choices: [
+      { label: 'بدّل كل المفاتيح فورًا وأبلغ الشرطة', result: 'تعطّل العمل نصف يوم. لم يتسرب شيء.', apply: (state) => ({ cash: -900, techDebt: -1 }) },
+      { label: 'بدّل المفاتيح الأهم فقط', result: 'كان كافيًا هذه المرة.', apply: (state) => ({ mental: -1 }) },
+      { label: 'انتظر لعلّه يُعثر عليه', result: 'لا أحد وجده. وبقيت المفاتيح مكشوفة أسبوعًا.', apply: (state) => ({ techDebt: 4, reputation: -1 }) },
+    ],
+  },
+  {
+    id: 'review-site', weight: 2, minMonth: 5, bookTag: 'marketing',
+    headline: 'موقع تقييمات يعرض ظهورك مقابل اشتراك سنوي',
+    narrative: 'لا ضمان لنتيجة. لكن منافسيك هناك.',
+    choices: [
+      { label: 'جرّب الخطة المجانية فقط', result: 'ظهرت في الصفحة الثانية. وصل عدد قليل.', apply: (state) => ({ mrr: 60 }) },
+      { label: 'اشترك بالخطة المدفوعة لشهر', result: 'جاءت زيارات ولم يأتِ إلا عميل واحد. كلفة تعلّم.', apply: (state) => ({ cash: -600, mrr: 100 }) },
+      { label: 'تجاهل وابنِ شهادات عملائك بنفسك', result: 'أبطأ، لكنه يخصّك.', apply: (state) => ({ reputation: 2, mental: -1 }) },
+    ],
+  },
+  {
+    id: 'partner-exclusive', weight: 1, minMonth: 9, bookTag: 'strategy',
+    headline: 'شريك كبير يعرض حصرية سنة مقابل دفعة كبيرة',
+    narrative: 'ستغلق بابًا على الآخرين مقابل مال تحتاجه الآن.',
+    choices: [
+      { label: 'اقبل مع بند خروج بعد ستة أشهر', result: 'وافقوا على البند بعد جدال. توازن مقبول.', apply: (state) => ({ cash: 4000, reputation: 1, mental: -2 }) },
+      { label: 'اقبل بالشروط كما هي', result: 'المال دخل. وبعد ثمانية أشهر ندمت.', apply: (state) => ({ cash: 6000, pmf: -2 }) },
+      { label: 'ارفض واحفظ حريتك', result: 'خسرت دفعة قوية، وحافظت على خياراتك.', apply: (state) => ({ mental: 1, pmf: 1 }) },
+    ],
+  },
+  {
+    id: 'customer-lawsuit-threat', weight: 1, minMonth: 10, bookTag: 'finance',
+    headline: 'عميل يهدد بدعوى لأن خللًا في منتجك كلّفه مالًا',
+    narrative: 'التهديد في رسالة مكتوبة. المبلغ كبير، والتأمين لا يغطي.',
+    choices: [
+      { label: 'اطلب وساطة وعرض تعويض معقول', result: 'قبل بنصف ما طلب. الأمر انتهى بلا محكمة.', apply: (state) => ({ cash: -2200, mental: -3 }) },
+      { label: 'أرسل محاميك للرد', result: 'المحامي أوقف التهديد. وكلّفك أسبوعًا من القلق.', apply: (state) => ({ cash: -1800, mental: -2 }) },
+      { label: 'تجاهل وانتظر', result: 'الرسالة التالية جاءت من محكمة.', apply: (state) => ({ cash: -3500, mental: -5, reputation: -2 }) },
+    ],
+  },
+  {
+    id: 'innovation-day', weight: 1, minMonth: 6, bookTag: 'team',
+    headline: 'الفريق يقترح يومًا حرًّا شهريًا للتجارب',
+    narrative: 'قد تخرج منه ميزة ممتازة، وقد يمرّ كيوم ضائع.',
+    choices: [
+      { label: 'جرّب يومًا واحدًا وقيّمه', result: 'نتج عنه إصلاحان صغيران وحماس عالٍ.', apply: (state) => ({ pmf: 1, mental: 2, techDebt: -1 }) },
+      { label: 'اعتمد يومًا كل أسبوعين', result: 'ضاق الجدول، وخرجت ميزة لامعة.', apply: (state) => ({ pmf: 2, techDebt: 2, mental: 1 }) },
+      { label: 'ارفض الآن، العمل أولًا', result: 'قبل الفريق، وبقي الفضول.', apply: (state) => ({ mental: -1 }) },
+    ],
+  },
+  {
+    id: 'overseas-client', weight: 2, minMonth: 7, bookTag: 'marketing',
+    headline: 'عميل من الخليج يعرض عقدًا بالعملة الصعبة بشروط دفع بطيئة',
+    narrative: 'دفع بعد ستين يومًا. العقد ضعف أكبر عميل لديك.',
+    choices: [
+      { label: 'اقبل واطلب دفعة مقدمة 30%', result: 'قبلوا النصف. التدفق أفضل بكثير.', apply: (state) => ({ mrr: 500, cash: 1500, mental: -1 }) },
+      { label: 'اقبل كما هو', result: 'دخل نقي جميل بعد شهرين. الشهران الأولان ثقيلان.', apply: (state) => ({ mrr: 600, cash: -1000 }) },
+      { label: 'ارفض لأنك لا تحتمل التأخير', result: 'قراءة حذرة صحيحة وفرصة ضائعة.', apply: (state) => ({ mental: 1 }) },
+    ],
+  },
+  {
+    id: 'mood-slump', weight: 2, minMonth: 8, bookTag: 'mind',
+    headline: 'أسبوع كامل بلا تقدم يُحسّسك أن كل شيء عبث',
+    narrative: 'لا أزمة محددة. فقط ثقل. وفريقك ينتظر نبرتك.',
+    choices: [
+      { label: 'اكتب ثلاثة أمور أنجزتها فعلًا هذا العام', result: 'ذكّرتك بالمسافة المقطوعة. لم يمحُ التعب، لكنه خففه.', apply: (state) => ({ mental: 4 }) },
+      { label: 'اتصل بمؤسس تثق به', result: 'حديث ساعة كان أنفع من أسبوع تفكير.', apply: (state) => ({ mental: 5, reputation: 0 }) },
+      { label: 'اعمل ضعف الوقت لتعوّض', result: 'لم يتغير شيء، وزاد التعب.', apply: (state) => ({ mental: -5, techDebt: 1 }) },
+    ],
+  },
+  {
+    id: 'rival-hire', weight: 1, minMonth: 8, bookTag: 'strategy',
+    headline: 'المنافس يوظف مدير مبيعات مشهورًا',
+    narrative: 'سيجتذب كبار العملاء. ولن تقدر على مجاراته.',
+    choices: [
+      { label: 'ركّز على ما لا يستطيعه: السرعة وقربك من العميل', result: 'ربحت عملاء صغارًا أوفياء. نمو أبطأ وأثبت.', apply: (state) => ({ pmf: 2, reputation: 1 }) },
+      { label: 'اعرض على عملائك الحاليين تمديدًا بخصم', result: 'قفلت قاعدتك قبل أن يصل.', apply: (state) => ({ mrr: 200, cash: 1200 }) },
+      { label: 'قلّد تسعيره ومنتجه', result: 'لم تنجح، وأضعت وقتًا.', apply: (state) => ({ pmf: -2, cash: -400 }) },
+    ],
+  },
 ];
 CHAOS_EVENTS.push(...STORY_EVENTS);
 

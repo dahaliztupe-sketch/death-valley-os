@@ -15,5 +15,8 @@ export function makeClip(name, cls = 'clip') {
   s.type = 'video/webm';
   v.appendChild(s);
   v.addEventListener('error', () => v.remove(), true);
+  // توفير البطارية: أوقف الفيديو خارج الشاشة أو والصفحة مخفية
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach(e => { if (!v.isConnected) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe(v);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else if (v.isConnected) v.play().catch(() => {}); });
   return v;
 }
