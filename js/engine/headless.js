@@ -54,7 +54,7 @@ function botShop(state) {
   if (opts[0]) buy(state, opts[0][0], opts[0][1]);
 }
 
-export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths = 62, skillMode = 'start', startSkill = null }) {
+export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths = 62, skillMode = 'start', startSkill = null, crisisPick = null, tick = null }) {
   const state = newGame({ founderName: 'روبوت', companyName: 'محاكاة', backgroundId: backgroundId || BACKGROUNDS[0].id, seedCode });
   if (skillMode === 'none') { state.prog.skills = []; state.prog.tools = []; }
   if (startSkill) state.prog.skills = [startSkill];
@@ -74,9 +74,11 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
     }
     for (const t of state.tasks) if (!t.assignee) t.assignee = state.employees[0] ? state.employees[0].id : 'founder';
     if (skillMode === 'shop') botShop(state);
+    if (tick) tick(state);
     const res = endMonth(state, rng);
     if (res.crisis && res.crisis.pending) {
-      const idx = Math.floor(rng.next() * res.crisis.choices.length);
+      let idx = Math.floor(rng.next() * res.crisis.choices.length);
+      if (crisisPick) { const f = crisisPick(res.crisis.id, res.crisis.choices.length); if (f != null) idx = f; }
       const r = resolveCrisisChoice(state, rng, res.crisis.id, idx);
       if (r) {
         const ev = CHAOS_EVENTS.find(e => e.id === res.crisis.id);

@@ -29,7 +29,7 @@ export const DARK_EVENTS = [
         if ((s.flags.darkFatigue || 0) >= 1 && s.health <= 45) { s.flags.darkEnding = 'death'; return { health: -100 }; }
         return { health: -28, mental: -8, cash: -4500 };
       } },
-    ], { when: (s) => due('dueRoad')(s) && !s.flags['done:dark-road'] }),
+    ], { chain: true, when: (s) => due('dueRoad')(s) && !s.flags['done:dark-road'] }),
 
   // ---- سلسلة 2: الفراغ الداخلي (بشارتان ثم مسار علاج إلزامي) ----
   E('dark-hollow', 17, 14, 'لم تعد تشعر بشيء حين يحدث الجيد',
@@ -45,7 +45,7 @@ export const DARK_EVENTS = [
       { label: 'قل الحقيقة واقبل مساعدته في ترتيب العلاج', tags: 'mental↑ cash↓ morale↑', result: 'بكيت أمامه خمس دقائق. بعدها رتّبتما أسبوعًا أخف وموعدًا طبيًا. هذه ليست نهاية الشركة، هذه بداية رجل ينجو.', apply: (s) => { done(s, 'dark-hollow-2'); s.flags.dueHollow2 = 0; s.flags.therapy = 1; return { mental: 16, cash: -800, morale: 3 }; } },
       { label: 'خذ إجازة أسبوعين فورًا وسلّمه القيادة', tags: 'mental↑ mrr↓ morale↑', result: 'سلّمته المفاتيح وهدأت. الشركة تدبّرت أمرها. وأنت تعلمت أن الغياب المنظم أرخص من الانهيار.', apply: (s) => { done(s, 'dark-hollow-2'); s.flags.dueHollow2 = 0; return { mental: 14, mrr: -150, morale: 3 }; } },
       { label: 'قل إنك بخير وأعد فتح اللابتوب', tags: 'mental↓↓ risk!', result: 'صدّقك احترامًا لك. وبعد أسبوعين لم يعد الأمر قابلًا للإخفاء: اتصلت أسرتك بالطبيب وطلبوا منك التوقف الفوري.', apply: (s) => { done(s, 'dark-hollow-2'); s.flags.dueHollow2 = 0; s.mental = Math.min(s.mental, 0); return { mental: -10 }; } },
-    ], { when: (s) => due('dueHollow2')(s) && !s.flags['done:dark-hollow-2'] }),
+    ], { chain: true, when: (s) => due('dueHollow2')(s) && !s.flags['done:dark-hollow-2'] }),
 
   // ---- سلسلة 3: المال المشبوه (عرض، طلب، تهديد) ----
   E('dark-shady-money', 20, 16, 'مستثمر بلا مكتب يعرض مالًا بلا أسئلة',
@@ -61,21 +61,21 @@ export const DARK_EVENTS = [
       { label: 'ارفض وأعد المال أو الحصة كاملة وبلّغ محاميك', tags: 'cash↓↓ reputation↑ mental↑', result: 'أعدت المبلغ من سيولتك وسجّلت كل شيء مع المحامي. كان ثمنًا موجعًا وليلة نوم عميقة.', apply: (s) => { done(s, 'dark-shady-call'); s.flags.dueShady2 = 0; s.flags.shady = 0; later(s, 'dueThreat', 2); return { cash: -30000, reputation: 4, mental: 6 }; } },
       { label: 'ماطل واكسب وقتًا', tags: 'mental↓ risk!', result: 'قلت «بعد التدقيق». ابتسم ابتسامة لا تصل إلى عينيه.', apply: (s) => { done(s, 'dark-shady-call'); s.flags.dueShady2 = 0; bump(s, 'shady'); later(s, 'dueThreat', 2); return { mental: -5 }; } },
       { label: 'نفّذ ما يطلب مرة واحدة فقط', tags: 'cash↑ reputation↓ mental↓ risk!', result: 'مرّرت الفواتير. وصار في يده ما يثبت أنك شريك.', apply: (s) => { done(s, 'dark-shady-call'); s.flags.dueShady2 = 0; bump(s, 'shady', 2); later(s, 'dueThreat', 2); return { cash: 8000, reputation: -4, mental: -7 }; } },
-    ], { when: (s) => due('dueShady2')(s) && !s.flags['done:dark-shady-call'] }),
+    ], { chain: true, when: (s) => due('dueShady2')(s) && !s.flags['done:dark-shady-call'] }),
   E('dark-threat', 25, 9, 'رسالة تذكر اسم أختك وعنوان أمك',
     'لا تهديد صريح في النص. فقط تفاصيل صغيرة جدًا عن عائلتك: مدرسة أختك، وبوابة بيت أمك، ثم عبارة هادئة: «العائلة تهمّنا جميعًا». يدك باردة وأنت تقرأ.',
     [
       { label: 'أبلغ الشرطة والمحامي واحمِ أهلك بترتيبات فورية', tags: 'cash↓ mental↑ reputation↑', result: 'نقلتَ أهلك أيامًا إلى مكان آمن وسلّمت الرسائل للجهات المختصة. الشركة تأذّت، لكن أهلك بخير. هذا الحساب الوحيد الذي يهم.', apply: (s) => { done(s, 'dark-threat'); s.flags.dueThreat = 0; s.flags.shady = 0; s.flags.reportedThreat = 1; return { cash: -7000, mental: -2, reputation: 3, morale: -2 }; } },
       { label: 'ادفع ما يطلبون هذه المرة', tags: 'cash↓↓ mental↓ risk!', result: 'دفعت. لم ينتهِ الأمر. الدفع الأول عنوان الدفع الثاني.', apply: (s) => { done(s, 'dark-threat'); s.flags.dueThreat = 0; later(s, 'dueThreatEnd', 2); bump(s, 'shady'); return { cash: -20000, mental: -8 }; } },
       { label: 'تجاهل، هذه مجرد حرب أعصاب', tags: 'mental↓ risk!', result: 'أغلقت الهاتف. بعد يومين وجدت على سيارة أخيك ورقة واحدة: صورة بيتكم.', apply: (s) => { done(s, 'dark-threat'); s.flags.dueThreat = 0; later(s, 'dueThreatEnd', 2); bump(s, 'shady'); return { mental: -9 }; } },
-    ], { when: (s) => due('dueThreat')(s) && !s.flags['done:dark-threat'] }),
+    ], { chain: true, when: (s) => due('dueThreat')(s) && !s.flags['done:dark-threat'] }),
   E('dark-threat-end', 27, 10, 'اللحظة التي تقرر فيها ما تحميه',
     'لم يعد الأمر عن المال. أهلك خائفون، وأمك لا تنام، وأحدهم يراقب. تحتاج قرارًا واحدًا يضع العائلة قبل الشركة.',
     [
       { label: 'سلّم كل الأدلة للجهات المختصة وانقل العائلة مؤقتًا', tags: 'cash↓ mental↑ reputation↑', result: 'تحركت الجهات المختصة. كان الأسبوع الأصعب في حياتك، لكنه انتهى بأهلك سالمين وبملف مغلق.', apply: (s) => { done(s, 'dark-threat-end'); s.flags.dueThreatEnd = 0; return { cash: -9000, mental: 4, reputation: 5 }; } },
       { label: 'أغلق الشركة طوعًا مقابل أمان عائلتك', tags: 'risk! mrr↓↓', result: 'وقّعت إغلاق الشركة في صباح بارد وغادرت المدينة مع أهلك. فعلتَ الصواب الوحيد الممكن، والوادي لا يضع هذا على لافتة النجاح.', apply: (s) => { done(s, 'dark-threat-end'); s.flags.dueThreatEnd = 0; s.flags.darkEnding = 'threat'; return {}; } },
       { label: 'قاتل بمفردك وأخفِ الأمر عن أسرتك', tags: 'mental↓↓ health↓ risk!', result: 'أخفيت. لكنهم رأوا أنك تخفي، وصاروا يخافون منك ومنهم. الصمت لم يحمِ أحدًا.', apply: (s) => { done(s, 'dark-threat-end'); s.flags.dueThreatEnd = 0; return { mental: -12, health: -6 }; } },
-    ], { when: (s) => due('dueThreatEnd')(s) && !s.flags['done:dark-threat-end'] }),
+    ], { chain: true, when: (s) => due('dueThreatEnd')(s) && !s.flags['done:dark-threat-end'] }),
 
   // ---- سلسلة 4: العائلة التي تؤجل ----
   E('dark-family-call', 18, 4, 'أمك تتصل للمرة الرابعة هذا الأسبوع',
@@ -91,7 +91,7 @@ export const DARK_EVENTS = [
       { label: 'اذهب الآن وفوّض الشركة لفريقك', tags: 'mental↑ morale↑ mrr↓', result: 'وصلت في الوقت. كنت حاضرًا في الغرفة. بعد ثلاثة أيام عاد أبوك إلى البيت، وأنت أول من حمل حقيبته. الشركة بخير، وأنت أيضًا.', apply: (s) => { done(s, 'dark-family-hospital'); s.flags.dueFamily2 = 0; s.flags.familyNeglect = 0; s.flags.familyPresent = 1; return { mental: 8, morale: 4, mrr: -200, cash: -800 }; } },
       { label: 'اذهب بعد حل الأزمة الحرجة فقط', tags: 'mental↓ health↓ mrr±', result: 'وصلت متأخرًا ست ساعات. لم تعد ولا تلك الست. عدت بعدها مدينًا لنفسك بأكثر مما ظننت.', apply: (s) => { done(s, 'dark-family-hospital'); s.flags.dueFamily2 = 0; if ((s.flags.familyNeglect || 0) >= 1) { s.flags.darkEnding = 'family'; return {}; } return { mental: -8, health: -4 }; } },
       { label: 'ابعث المال واستمر بالعمل، لا فائدة من حضورك', tags: 'mrr↑ mental↓↓ risk!', result: 'بقيت. أنهيت الإطلاق. وفي الصباح جاءتك رسالة قصيرة لن تقرأها كما تقرأ غيرها.', apply: (s) => { done(s, 'dark-family-hospital'); s.flags.dueFamily2 = 0; if ((s.flags.familyNeglect || 0) >= 1) { s.flags.darkEnding = 'family'; return {}; } return { mrr: 150, mental: -14, morale: -2 }; } },
-    ], { when: (s) => due('dueFamily2')(s) && !s.flags['done:dark-family-hospital'] }),
+    ], { chain: true, when: (s) => due('dueFamily2')(s) && !s.flags['done:dark-family-hospital'] }),
 
   // ---- بقية الجانب المظلم: الشركاء والفساد والابتزاز ----
   E('dark-partner-leak', 22, 3, 'شريك سابق يسرّب قاعدة عملائك لمنافس',
@@ -114,7 +114,7 @@ export const DARK_EVENTS = [
       { label: 'اعترف علنًا وسلّم نفسك للمحاسبة القانونية', tags: 'reputation↓ mental↑ cash↓', result: 'اعترفت قبل أن يفعلوا. أُغلق الباب على الابتزاز، وفُتح باب آخر لا يقل خطرًا: القانون. لكنك أصبحت رجلًا بلا سر يُباع.', apply: (s) => { done(s, 'dark-blackmail'); s.flags.dueBlackmail = 0; s.flags.corrupt = 0; s.flags.confessed = 1; return { reputation: -10, mental: 8, cash: -8000 }; } },
       { label: 'استشر محاميًا جنائيًا قبل أي رد', tags: 'cash↓ mental± reputation±', result: 'نصحك المحامي بتوثيق كل شيء وعدم الدفع. استغرق الأمر شهورًا، لكنه أنقذك من حفرة أعمق.', apply: (s) => { done(s, 'dark-blackmail'); s.flags.dueBlackmail = 0; s.flags.corrupt = 0; return { cash: -6000, mental: -3, reputation: -2 }; } },
       { label: 'ادفع الحصة الشهرية بصمت', tags: 'cash↓↓ mental↓↓ risk!', result: 'دفعت. ولا ينتهي هذا النوع من الأحاديث بالدفع.', apply: (s) => { done(s, 'dark-blackmail'); s.flags.dueBlackmail = 0; s.flags.blackmailPaid = 1; return { cash: -12000, mental: -9 }; } },
-    ], { when: (s) => due('dueBlackmail')(s) && !s.flags['done:dark-blackmail'] }),
+    ], { chain: true, when: (s) => due('dueBlackmail')(s) && !s.flags['done:dark-blackmail'] }),
   E('dark-overwork-collapse', 30, 3, 'زميل يسقط في الممر، وكلكم كنتم تعرفون',
     'مهندسك الأقرب نام في المكتب خمس ليالٍ. وقع مغشيًا عليه عند آلة القهوة. سيارة الإسعاف حملته، وهو بخير، لكن لا أحد في المكتب كان بخير حين رآه.',
     [

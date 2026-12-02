@@ -59,3 +59,7 @@
 - الدرج: صفوف مدمجة للفريق، وشرائح مكافآت في خارطة المنتج.
 
 - تكلفة رأس المال الخامل صارت 2.5% فوق 2M و4% فوق 2.5M و7% فوق 3.5M شهريًا بعد الشهر 30. وسيط نقد الناجين عند الشهر 60: من 4.32M إلى 3.49M، والبقاء 72% كما هو.
+
+## 2026-12-02 21:10 Dark chain follow-ups no longer get lost
+Finding: a forced-choice run (tools/chain-forced.mjs, 200 seeds per path) showed shady-call reached only 9 of 80 shady-money runs, because due follow-ups competed with about 100 other events. Fix: events tagged chain:true get a 45% priority roll when due (rollChaos). Result: shady-call 68/81, threat 60, threat-end 51, and the close-the-company ending fired 49 times on the forced path. Free-play rates barely change (random 13%, prudent 71% survival at month 60). Reversible: remove the chainPool block in rollChaos.
+Also: headless playRun accepts crisisPick and tick hooks for scripted runs.

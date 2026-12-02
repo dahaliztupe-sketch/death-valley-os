@@ -1246,6 +1246,11 @@ export function rollChaos(state, rng) {
   const storyPool = STORY_EVENTS.filter(e => eligible(state, e));
   let picked = null;
   if (storyPool.length && rng.chance(0.5)) picked = weightedPick(storyPool, state, rng);
+  // متابعات السلاسل المظلمة المستحقة: لا تضيع وسط الزحام، لكن بلا إغراق (45% عند الاستحقاق)
+  if (!picked) {
+    const chainPool = CHAOS_EVENTS.filter(e => e.chain && eligible(state, e));
+    if (chainPool.length && rng.chance(0.45)) picked = weightedPick(chainPool, state, rng);
+  }
   if (!picked) {
     const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);
     if (!rng.chance(baseChance)) return null;
