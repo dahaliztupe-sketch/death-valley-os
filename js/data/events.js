@@ -230,6 +230,56 @@ export const CHAOS_EVENTS = [
     ],
   },
   {
+    id: 'community-answer', weight: 2, minMonth: 5, bookTag: 'marketing',
+    headline: 'غريب يسأل علنًا عن مشكلة حللتها منذ شهور',
+    narrative: 'مطوّر لا تعرفه كتب في منتدى تقني عن نفس المشكلة التي قضيت فيها أسبوعًا كاملًا. إجابتك جاهزة في رأسك، وكتابتها بوضوح ستأخذ منك ساعات. لا أحد سيعرف إن تجاهلت.',
+    choices: [
+      {
+        label: 'اكتب شرحًا مفصلًا مجانيًا',
+        result: 'قضيت مساءً كاملًا تكتب الحل خطوة خطوة مع الكود. السؤال صعد، واسمك التقني بدأ يتردد في دوائر لم تكن تعرفها. لا مال في هذا، لكن شيئًا ما زُرع.',
+        apply: (state) => { state.flags.dueKarmaDoor = state.month + 8; return { cash: -300, reputation: 2, mental: 1 }; },
+      },
+      {
+        label: 'أجب بسطرين وتابع عملك',
+        result: 'أجاب سطران نصف السؤال. السائل شكرك واختفى. عقلك بقي حيث يجب: في شركتك.',
+        apply: (state) => ({ mental: 1 }),
+      },
+      {
+        label: 'تجاهل: الوقت مال',
+        result: 'أغلقت الصفحة. ربما أجابه غيرك، ربما لا. لا أحد يحاسبك على سؤال لم يُوجَّه إليك رسميًا.',
+        apply: (state) => ({ mental: -1 }),
+      },
+    ],
+  },
+  {
+    id: 'karma-door', weight: 6, minMonth: 8, bookTag: 'marketing',
+    chain: true,
+    when: (s) => s.flags.dueKarmaDoor && s.month >= s.flags.dueKarmaDoor && !s.flags['done:karma-door'],
+    headline: 'مدير منتج قرأ إجابتك القديمة',
+    narrative: 'رسالة رسمية في بريدك: مدير منتج في شركة كبيرة وصل إلى شرحك القديم في المنتدى أثناء بحثه عن حل. يقول إن فريقه جرّب ثلاث أدوات وفشلت، وإن إجابتك فهمت المشكلة أكثر منها كلها. يطلب مكالمة.',
+    choices: [
+      {
+        label: 'حوّل الاهتمام إلى عقد مؤسسي',
+        result: 'جاءت المكالمة وأنت جاهز بعرض وأسعار. التفاوض أخذ أسابيع، والعقد وُقّع. أول مال مؤسسي يدخل شركتك بسبب ساعة مجانية قضيتها في منتدى. الوادي يتذكر.',
+        apply: (state) => { state.flags['done:karma-door'] = 1; return { cash: 12000, reputation: 3, mental: 2 }; },
+      },
+      {
+        label: 'اطلب شراكة أعمق من عقد واحد',
+        result: 'طلبت أكثر مما عرض: مشروع مشترك واسما شركتك على النتيجة. المخاطرة كبيرة، والمقابل لو نجح أكبر. المفاوضات بدأت ولا أحد يعرف نهايتها.',
+        apply: (state, rng) => {
+          state.flags['done:karma-door'] = 1;
+          if (rng.chance(0.5)) return { cash: 20000, reputation: 4, mrr: Math.round(state.mrr * 0.08) };
+          return { mental: -4, reputation: 1 };
+        },
+      },
+      {
+        label: 'اعتذر: المنتج ليس جاهزًا لهذا الحجم',
+        result: 'قلتها بصدق: لا نستطيع خدمتكم بعد. أدهشته الصراحة. قال إنه سيعود حين تكبر، وصدّقته. اللا التي تقال في وقتها توفر سنين من الندم.',
+        apply: (state) => { state.flags['done:karma-door'] = 1; return { mental: 3, reputation: 2 }; },
+      },
+    ],
+  },
+  {
     id: 'poach-attempt', weight: 3, minMonth: 3, needsStaff: true, bookTag: 'team',
     headline: 'شركة كبرى تفتح حملة اصطياد للمواهب',
     buildChoices(state, rng, seen = 0) {

@@ -228,6 +228,7 @@ const CRISIS_CATS = [
 const CAT_OVERRIDE = {
   'open-dropout': 'people', 'open-corporate': 'money', 'open-rich-kid': 'money',
   'payment-gateway-down': 'money', 'key-client-delay': 'money',
+  'community-answer': 'product', 'karma-door': 'money',
   'camp-collide-1': 'money', 'camp-collide-2': 'people', 'camp-epilogue': 'people',
   'camp-salma-1': 'people', 'camp-salma-2': 'people', 'camp-amin-1': 'people', 'camp-amin-2': 'people',
   'camp-tariq-1': 'money', 'camp-tariq-2': 'money', 'camp-rania-1': 'product', 'camp-rania-2': 'product',
