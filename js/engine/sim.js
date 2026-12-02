@@ -8,6 +8,7 @@ import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { genCandidate, traitById } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
+import { carryMonthly } from '../data/carry.js';
 import { checkEndings, ACTS, actOf, HORIZON } from '../data/endings.js';
 import { clamp } from '../lib/dom.js';
 import { scheduleEcho, dueEchoes } from '../data/echoes.js';
@@ -109,6 +110,7 @@ export function endMonth(state, rng) {
   if (state.flags.costCut) state.flags.costCut -= 1;
   if (state.flags.fundingWinter) state.flags.fundingWinter -= 1;
   if (state.month > 12) state.health = clamp(state.health + 0.7, 0, 100), state.mental = clamp(state.mental + 0.5, 0, 100); // جسم اعتاد الإيقاع: تعافٍ بطيء بعد السنة الأولى
+  { const cf = carryMonthly(state); if (Object.keys(cf.deltas).length) applyDeltas(state, cf.deltas); log.push(...cf.lines); }
   state.flags.overworkBoost = 0;
   state.flags.resting = 0;
 

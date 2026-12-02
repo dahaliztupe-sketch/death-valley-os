@@ -65,7 +65,7 @@ export const DARK_EVENTS = [
   E('dark-threat', 25, 9, 'رسالة تذكر اسم أختك وعنوان أمك',
     'لا تهديد صريح في النص. فقط تفاصيل صغيرة جدًا عن عائلتك: مدرسة أختك، وبوابة بيت أمك، ثم عبارة هادئة: «العائلة تهمّنا جميعًا». يدك باردة وأنت تقرأ.',
     [
-      { label: 'أبلغ الشرطة والمحامي واحمِ أهلك بترتيبات فورية', tags: 'cash↓ mental↑ reputation↑', result: 'نقلتَ أهلك أيامًا إلى مكان آمن وسلّمت الرسائل للجهات المختصة. الشركة تأذّت، لكن أهلك بخير. هذا الحساب الوحيد الذي يهم.', apply: (s) => { done(s, 'dark-threat'); s.flags.dueThreat = 0; s.flags.shady = 0; return { cash: -7000, mental: -2, reputation: 3, morale: -2 }; } },
+      { label: 'أبلغ الشرطة والمحامي واحمِ أهلك بترتيبات فورية', tags: 'cash↓ mental↑ reputation↑', result: 'نقلتَ أهلك أيامًا إلى مكان آمن وسلّمت الرسائل للجهات المختصة. الشركة تأذّت، لكن أهلك بخير. هذا الحساب الوحيد الذي يهم.', apply: (s) => { done(s, 'dark-threat'); s.flags.dueThreat = 0; s.flags.shady = 0; s.flags.reportedThreat = 1; return { cash: -7000, mental: -2, reputation: 3, morale: -2 }; } },
       { label: 'ادفع ما يطلبون هذه المرة', tags: 'cash↓↓ mental↓ risk!', result: 'دفعت. لم ينتهِ الأمر. الدفع الأول عنوان الدفع الثاني.', apply: (s) => { done(s, 'dark-threat'); s.flags.dueThreat = 0; later(s, 'dueThreatEnd', 2); bump(s, 'shady'); return { cash: -20000, mental: -8 }; } },
       { label: 'تجاهل، هذه مجرد حرب أعصاب', tags: 'mental↓ risk!', result: 'أغلقت الهاتف. بعد يومين وجدت على سيارة أخيك ورقة واحدة: صورة بيتكم.', apply: (s) => { done(s, 'dark-threat'); s.flags.dueThreat = 0; later(s, 'dueThreatEnd', 2); bump(s, 'shady'); return { mental: -9 }; } },
     ], { when: (s) => due('dueThreat')(s) && !s.flags['done:dark-threat'] }),
@@ -81,14 +81,14 @@ export const DARK_EVENTS = [
   E('dark-family-call', 18, 4, 'أمك تتصل للمرة الرابعة هذا الأسبوع',
     'الاتصال الأول فاتك وكنت في عرض. الثاني تجاهلته. الثالث رددت عليه برسالة «بعدين». هذه المرة صوتها حذر: أبوك لم يعد يأكل جيدًا، والطبيب يريد فحصًا. قالت «ليس عاجلًا، لا تقلق». كل أمّ تقول ذلك حين يكون الأمر مهمًا.',
     [
-      { label: 'اترك كل شيء واذهب إليهم اليوم', tags: 'mental↑ morale± mrr↓', result: 'سافرت. وجدت أباك أضعف مما توقعت وأسرع في الابتسام حين رآك. رتّبتم الفحوص. هذه الأيام لا تُشترى بعدها.', apply: (s) => { done(s, 'dark-family-call'); return { mental: 6, mrr: -120, morale: -1, cash: -600 }; } },
-      { label: 'ابعث لهم المال واتصل كل يوم، وزرهم نهاية الأسبوع', tags: 'cash↓ mental± health↓', result: 'التزمت بالمكالمات. والزيارة جاءت في موعدها. لم تكن مثالية، لكنها كانت حاضرة.', apply: (s) => { done(s, 'dark-family-call'); return { cash: -900, mental: 2 }; } },
+      { label: 'اترك كل شيء واذهب إليهم اليوم', tags: 'mental↑ morale± mrr↓', result: 'سافرت. وجدت أباك أضعف مما توقعت وأسرع في الابتسام حين رآك. رتّبتم الفحوص. هذه الأيام لا تُشترى بعدها.', apply: (s) => { done(s, 'dark-family-call'); s.flags.familyPresent = 1; return { mental: 6, mrr: -120, morale: -1, cash: -600 }; } },
+      { label: 'ابعث لهم المال واتصل كل يوم، وزرهم نهاية الأسبوع', tags: 'cash↓ mental± health↓', result: 'التزمت بالمكالمات. والزيارة جاءت في موعدها. لم تكن مثالية، لكنها كانت حاضرة.', apply: (s) => { done(s, 'dark-family-call'); s.flags.familyPresent = 1; return { cash: -900, mental: 2 }; } },
       { label: 'قل لها: بعد الإطلاق، أعدك', tags: 'mrr↑ mental↓ risk!', result: 'قلت «بعد الإطلاق». وعدت إلى الشاشة وفي صدرك ثقل صغير لم تسمّه.', apply: (s) => { done(s, 'dark-family-call'); bump(s, 'familyNeglect'); later(s, 'dueFamily2', 3); return { mrr: 120, mental: -4 }; } },
     ], { when: once('dark-family-call', (s) => s.month >= 18) }),
   E('dark-family-hospital', 21, 9, 'مكالمة من المستشفى في منتصف الليل',
     'أخوك هذه المرة. صوته مكسور. الطبيب قال إن الحالة تدهورت وإن الأهل يطلبونك. بين يديك خدمة معطلة وعميل غاضب وإطلاق بعد غد. الشركة قادرة على الانتظار يومًا. لكن هل البقية قادرون؟',
     [
-      { label: 'اذهب الآن وفوّض الشركة لفريقك', tags: 'mental↑ morale↑ mrr↓', result: 'وصلت في الوقت. كنت حاضرًا في الغرفة. بعد ثلاثة أيام عاد أبوك إلى البيت، وأنت أول من حمل حقيبته. الشركة بخير، وأنت أيضًا.', apply: (s) => { done(s, 'dark-family-hospital'); s.flags.dueFamily2 = 0; s.flags.familyNeglect = 0; return { mental: 8, morale: 4, mrr: -200, cash: -800 }; } },
+      { label: 'اذهب الآن وفوّض الشركة لفريقك', tags: 'mental↑ morale↑ mrr↓', result: 'وصلت في الوقت. كنت حاضرًا في الغرفة. بعد ثلاثة أيام عاد أبوك إلى البيت، وأنت أول من حمل حقيبته. الشركة بخير، وأنت أيضًا.', apply: (s) => { done(s, 'dark-family-hospital'); s.flags.dueFamily2 = 0; s.flags.familyNeglect = 0; s.flags.familyPresent = 1; return { mental: 8, morale: 4, mrr: -200, cash: -800 }; } },
       { label: 'اذهب بعد حل الأزمة الحرجة فقط', tags: 'mental↓ health↓ mrr±', result: 'وصلت متأخرًا ست ساعات. لم تعد ولا تلك الست. عدت بعدها مدينًا لنفسك بأكثر مما ظننت.', apply: (s) => { done(s, 'dark-family-hospital'); s.flags.dueFamily2 = 0; if ((s.flags.familyNeglect || 0) >= 1) { s.flags.darkEnding = 'family'; return {}; } return { mental: -8, health: -4 }; } },
       { label: 'ابعث المال واستمر بالعمل، لا فائدة من حضورك', tags: 'mrr↑ mental↓↓ risk!', result: 'بقيت. أنهيت الإطلاق. وفي الصباح جاءتك رسالة قصيرة لن تقرأها كما تقرأ غيرها.', apply: (s) => { done(s, 'dark-family-hospital'); s.flags.dueFamily2 = 0; if ((s.flags.familyNeglect || 0) >= 1) { s.flags.darkEnding = 'family'; return {}; } return { mrr: 150, mental: -14, morale: -2 }; } },
     ], { when: (s) => due('dueFamily2')(s) && !s.flags['done:dark-family-hospital'] }),
@@ -111,7 +111,7 @@ export const DARK_EVENTS = [
   E('dark-blackmail', 28, 9, 'تسجيل صغير يُرسل لك بلا كلمة',
     'مقطع صوتي من اللقاء الذي دفعت فيه. المرسل لا يطلب شيئًا الآن. ثم تصل رسالة ثانية بعد ساعة: «نريد حصة شهرية، وإلا فللصحافة».',
     [
-      { label: 'اعترف علنًا وسلّم نفسك للمحاسبة القانونية', tags: 'reputation↓ mental↑ cash↓', result: 'اعترفت قبل أن يفعلوا. أُغلق الباب على الابتزاز، وفُتح باب آخر لا يقل خطرًا: القانون. لكنك أصبحت رجلًا بلا سر يُباع.', apply: (s) => { done(s, 'dark-blackmail'); s.flags.dueBlackmail = 0; s.flags.corrupt = 0; return { reputation: -10, mental: 8, cash: -8000 }; } },
+      { label: 'اعترف علنًا وسلّم نفسك للمحاسبة القانونية', tags: 'reputation↓ mental↑ cash↓', result: 'اعترفت قبل أن يفعلوا. أُغلق الباب على الابتزاز، وفُتح باب آخر لا يقل خطرًا: القانون. لكنك أصبحت رجلًا بلا سر يُباع.', apply: (s) => { done(s, 'dark-blackmail'); s.flags.dueBlackmail = 0; s.flags.corrupt = 0; s.flags.confessed = 1; return { reputation: -10, mental: 8, cash: -8000 }; } },
       { label: 'استشر محاميًا جنائيًا قبل أي رد', tags: 'cash↓ mental± reputation±', result: 'نصحك المحامي بتوثيق كل شيء وعدم الدفع. استغرق الأمر شهورًا، لكنه أنقذك من حفرة أعمق.', apply: (s) => { done(s, 'dark-blackmail'); s.flags.dueBlackmail = 0; s.flags.corrupt = 0; return { cash: -6000, mental: -3, reputation: -2 }; } },
       { label: 'ادفع الحصة الشهرية بصمت', tags: 'cash↓↓ mental↓↓ risk!', result: 'دفعت. ولا ينتهي هذا النوع من الأحاديث بالدفع.', apply: (s) => { done(s, 'dark-blackmail'); s.flags.dueBlackmail = 0; s.flags.blackmailPaid = 1; return { cash: -12000, mental: -9 }; } },
     ], { when: (s) => due('dueBlackmail')(s) && !s.flags['done:dark-blackmail'] }),
@@ -122,4 +122,30 @@ export const DARK_EVENTS = [
       { label: 'ادفع تكاليف علاجه وامنحه إجازة طويلة', tags: 'cash↓ morale↑', result: 'عاد بعد شهر أهدأ. والفريق سجّل في ذاكرته كيف تعاملت.', apply: (s) => { done(s, 'dark-overwork-collapse'); return { cash: -5000, morale: 7 }; } },
       { label: 'أرسل له أطيب الأماني وأكمل الإطلاق', tags: 'morale↓↓ reputation↓ mrr↑', result: 'أكملتم. أول من استقال بعد أسبوع كان أقرب أصدقائه. تعلمتم أن الإرهاق لا يُحسب في الجداول بل في الوجوه.', apply: (s) => { done(s, 'dark-overwork-collapse'); return { morale: -10, reputation: -3, mrr: 150 }; } },
     ], { when: once('dark-overwork-collapse', (s) => s.morale < 60 || s.health < 60) }),
+
+  // ---- ما بعد الظلام: أحداث تذكر ما اخترته سابقًا ----
+  E('dark-after-therapy', 30, 5, 'مؤسس شاب يكتب لك: «سمعتك تتكلم عن التعب»',
+    'رسالة من مؤسس في أول طريقه. قال إنه قرأ حديثًا قديمًا لك عن الإرهاق، وإنه لم يجد أحدًا يقول ذلك بصراحة. يسألك إن كنت تقبل أن تتحدث معه ساعة.',
+    [
+      { label: 'قابله وكن صادقًا بلا بطولات', tags: 'mental↑ reputation↑ mrr↓', result: 'ساعة تحولت إلى ثلاث. خرج وهو يكتب شيئًا في دفتره، وخرجت أنت أخف قليلًا. أن تحكي تجربتك يعني أنها لم تعد تملكك.', apply: (s) => { done(s, 'dark-after-therapy'); return { mental: 6, reputation: 4, mrr: -40 }; } },
+      { label: 'اعتذر بلطف، لست جاهزًا بعد', tags: 'mental±', result: 'قلت لا بلطف. لا بأس. بعض الجروح تحتاج وقتًا قبل أن تصير درسًا.', apply: (s) => { done(s, 'dark-after-therapy'); return { mental: 1 }; } },
+    ], { when: once('dark-after-therapy', (s) => s.flags.therapy) }),
+  E('dark-after-family', 26, 5, 'عشاء الجمعة الذي تحرص عليه الآن',
+    'صار لك موعد ثابت مع أهلك كل جمعة. الشركة تحاول أن تأخذه منك أحيانًا. اليوم عميل كبير يطلب اجتماعًا في الموعد نفسه.',
+    [
+      { label: 'ابقَ مع أهلك وانقل الاجتماع', tags: 'mental↑ mrr± morale↑', result: 'العميل تفهّم أكثر مما توقعت. وأمك لاحظت أنك لم تنظر إلى هاتفك مرة واحدة.', apply: (s) => { done(s, 'dark-after-family'); return { mental: 7, morale: 2, mrr: -30 }; } },
+      { label: 'احضر الاجتماع وتعوّضهم السبت', tags: 'mrr↑ mental↓', result: 'ربحت العقد. والسبت جاء وأنت متعب جدًا. الوعود تتراكم بهدوء.', apply: (s) => { done(s, 'dark-after-family'); return { mrr: 120, mental: -4 }; } },
+    ], { when: once('dark-after-family', (s) => s.flags.familyPresent) }),
+  E('dark-after-threat', 33, 5, 'بعد شهور: الملف أُغلق، والخوف لم يُغلق',
+    'الجهات المختصة أنهت التحقيق وأُدين شخصان. أهلك عادوا إلى بيتهم. لكنك ما زلت تنظر في المرآة الخلفية في كل طريق، وأختك تسأل: هل نحن آمنون الآن؟',
+    [
+      { label: 'استثمر في أمن رقمي وبدني معقول لأسرتك وللشركة', tags: 'cash↓ mental↑ reputation↑', result: 'أنفقت على الأقفال والنسخ الاحتياطية والتدريب. الأمان لا يعني الأمان المطلق، لكنه يعيد النوم.', apply: (s) => { done(s, 'dark-after-threat'); return { cash: -6000, mental: 7, reputation: 2 }; } },
+      { label: 'اكتفِ بما حدث وعد إلى عملك', tags: 'mental↓ mrr↑', result: 'عدت إلى العمل بسرعة. وفي الليل بقيت ترى الورقة التي وُضعت على السيارة.', apply: (s) => { done(s, 'dark-after-threat'); return { mental: -5, mrr: 80 }; } },
+    ], { when: once('dark-after-threat', (s) => s.flags.reportedThreat) }),
+  E('dark-after-confession', 34, 5, 'المحكمة تحدد جلسة، والصحافة تنتظر',
+    'اعترافك العلني فتح ملفًا. ينصحك المحامي بالصراحة والتعاون. الفريق قلق، والعملاء يسألون. وصحفي واحد على الأقل يريد القصة كاملة.',
+    [
+      { label: 'قدّم رواية صادقة وتحمّل المسؤولية كاملة', tags: 'reputation↑ cash↓ mental↑', result: 'قلت كل شيء. خرجت بغرامة وسمعة تتعافى ببطء. الصدق قدّم لك رصيدًا لا يُشترى.', apply: (s) => { done(s, 'dark-after-confession'); return { cash: -7000, reputation: 6, mental: 5 }; } },
+      { label: 'قلّل من دورك وانتظر أن تمرّ العاصفة', tags: 'reputation↓↓ mental↓', result: 'وجد الصحفي تناقضًا واحدًا. ثم بدأت القصة تكبر.', apply: (s) => { done(s, 'dark-after-confession'); return { reputation: -9, mental: -6 }; } },
+    ], { when: once('dark-after-confession', (s) => s.flags.confessed) }),
 ];

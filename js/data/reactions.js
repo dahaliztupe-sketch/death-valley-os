@@ -59,6 +59,10 @@ export const INTENT_TONES = {
 
 // نبرة خيارات الأزمات: crisisId -> [tone1, tone2]
 export const CRISIS_CHOICE_TONES = {
+  'dark-after-therapy': ['honor', 'cautious'],
+  'dark-after-family': ['honor', 'bold'],
+  'dark-after-threat': ['cautious', 'cheap'],
+  'dark-after-confession': ['honor', 'cheap'],
   'dark-sleepless': ['cautious', 'honor', 'harsh'],
   'dark-road': ['cautious', 'cautious', 'bold'],
   'dark-hollow': ['honor', 'honor', 'cheap'],
