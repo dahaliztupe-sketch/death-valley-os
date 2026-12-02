@@ -379,6 +379,29 @@ export const CHAOS_EVENTS = [
   {
     id: 'first-review', weight: 3, minMonth: 2, bookTag: 'product',
     headline: 'أول تقييم علني: نجمة واحدة وثلاثة أسطر',
+    variants: [
+      {
+        headline: 'نجمة واحدة أخرى، والصفحة لم تعد فارغة',
+        narrative: 'نجمة واحدة جديدة، لكنها لم تعد وحيدة في الصفحة: حولها تقييمات من أنقذتهم سابقًا. مع ذلك الشكوى محددة وصحيحة، وتستحق نظرة.',
+        choices: [
+          {
+            label: 'أصلح واعتذر كالعادة',
+            result: 'نفس الوصفة ونفس الأثر: الكاتب عدّل تقييمه، وزائر جديد قرأ الحوار كاملًا وكتب: هكذا تُدار شركة.',
+            apply: (state) => ({ cash: -200, reputation: 2, mental: -1 }),
+          },
+          {
+            label: 'اطلب من الراضين قول رأيهم',
+            result: 'لم ترد وحدك هذه المرة: رسالة قصيرة لعشرة عملاء راضين فارتفعت الصفحة بأصوات حقيقية. التقييم السيئ بقي، لكنه صار رأيًا بين آراء.',
+            apply: (state) => ({ reputation: 2, mental: 1 }),
+          },
+          {
+            label: 'تجاهله: الصفحة تتحدث عنا الآن',
+            result: 'تركت الأصوات الأخرى تغطيه. السوق لا يعاقب فورًا؛ يسجل فقط.',
+            apply: (state) => ({ reputation: -1, mental: -1 }),
+          },
+        ],
+      },
+    ],
     narrative: 'مستخدم لا تعرفه كتب أول تقييم لمنتجك: نجمة واحدة، وشكوى محددة من شيء صغير كسر تجربته في يومه الأول. التقييم وحيد هناك، يتصدر صفحتك كأنه لافتة.',
     choices: [
       {
@@ -401,6 +424,29 @@ export const CHAOS_EVENTS = [
   {
     id: 'refund-request', weight: 3, minMonth: 2, bookTag: 'finance',
     headline: 'أول طلب استرداد: عميل شهره الأول لم ينجح',
+    variants: [
+      {
+        headline: 'طلب استرداد آخر: السياسة على المحك',
+        narrative: 'طلب استرداد آخر. لم تعد سابقة: صارت سياسة. السؤال الآن هل القاعدة التي كتبتها في المرة الأولى تخدمك أم تستنزفك.',
+        choices: [
+          {
+            label: 'استردد وفق السياسة التي بنيتها',
+            result: 'رددت المبلغ بلا تردد هذه المرة؛ القاعدة التي كتبتها في البداية وفرت عليك جدلًا داخليًا كاملًا.',
+            apply: (state) => ({ cash: -250, reputation: 2, mental: 1 }),
+          },
+          {
+            label: 'حقق أولًا: أين انكسرت التوقعات؟',
+            result: 'سألت قبل أن تدفع: اتضح أن البيع وعد بما لا يفعله المنتج. استرددت، وصححت صفحة المبيعات في اليوم نفسه. الاسترداد الثاني علّمك أكثر من الأول.',
+            apply: (state) => ({ cash: -150, reputation: 1, pmf: 1 }),
+          },
+          {
+            label: 'اشدد الشروط بعد التجربتين',
+            result: 'قلت لا بثقة من كتب القاعدة ويعرف حدودها. خسرته عميلًا، وربحت وضوحًا يقرأه فريق المبيعات قبلك.',
+            apply: (state) => ({ reputation: -2, mental: -1 }),
+          },
+        ],
+      },
+    ],
     narrative: 'رسالة مهذبة من أول عميل دفع: المنتج لم يناسب فريقه، ويطلب استرداد ما دفع. المبلغ صغير، لكنها السابقة الأولى: ما تفعله الآن سيصبح قاعدتك غير المكتوبة.',
     choices: [
       {
@@ -1559,14 +1605,15 @@ export function rollChaos(state, rng) {
     let choices = built ? built.choices : picked.choices;
     let narrative = built ? built.narrative : picked.narrative;
     // نسخة التكرار: الأزمة الثانية من نفس النوع تتذكر اختيارك الأول
+    let headline = picked.headline;
     if (seen > 0 && picked.variants && picked.variants[Math.min(seen - 1, picked.variants.length - 1)]) {
       const v = picked.variants[Math.min(seen - 1, picked.variants.length - 1)];
-      if (!built) { choices = v.choices || choices; narrative = v.narrative || narrative; }
+      if (!built) { choices = v.choices || choices; narrative = v.narrative || narrative; headline = v.headline || headline; }
     }
     choices = filterGated(state, choices);
     if (choices && choices.length) {
       return {
-        id: picked.id, headline: picked.headline, narrative, dark: !!picked.dark,
+        id: picked.id, headline, narrative, dark: !!picked.dark,
         choices: choices.map(c => (c.tags ? { label: c.label, tags: c.tags } : { label: c.label })),
         pending: true,
       };
