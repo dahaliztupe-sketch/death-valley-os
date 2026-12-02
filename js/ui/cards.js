@@ -110,21 +110,30 @@ export function initCards(opts) {
 
 function toggleDrawer(on) { drawer.classList.toggle('open', on); drawer.setAttribute('aria-hidden', String(!on)); }
 
-function portrait(kind) {
+function founderFace(tone) {
+  const s = S();
+  let x = 'neutral';
+  if (tone === 'bad') x = (s.mental != null && s.mental < 25) ? 'broken' : 'stressed';
+  else if (tone === 'good') x = (s.mrr || 0) >= 5000 ? 'proud' : 'relieved';
+  else if ((s.mental != null && s.mental < 35) || (s.cash != null && s.cash < 3000)) x = 'determined';
+  return `<img src="assets/expr/founder-${x}.webp" alt="المؤسس" style="object-position:50% 12%" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
+}
+
+function portrait(kind, tone) {
   const s = S(), box = el('div', 'card-portrait');
   let html;
   if (kind === 'team' && s.employees && s.employees.length) {
     const e = [...s.employees].sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];
     html = portraitHTML(e.face || { seed: 1 }, e.stress || 20);
     box.dataset.who = e.name;
-  } else html = '<img src="assets/portraits/founder-flux.jpg" alt="المؤسس" style="object-position:50% 42%">';
+  } else html = founderFace(tone);
   box.innerHTML = html; return box;
 }
 
 function frame(kind, tone) {
   root.textContent = '';
   const card = el('div', `card tone-${tone || 'sys'}`);
-  card.append(portrait(kind));
+  card.append(portrait(kind, tone));
   const body = el('div', 'card-body'); card.append(body);
   root.append(card); card.classList.add('enter');
   return { card, body };

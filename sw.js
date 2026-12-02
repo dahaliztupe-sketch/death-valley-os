@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '7504184ec741';
+const VERSION = '88fb3c7ed2d1';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -211,7 +211,7 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match('index.html'))));
     return;
   }
-  if (url.pathname.includes('/assets/models/') || url.pathname.includes('/assets/tex/') || url.pathname.includes('/assets/portraits')) {
+  if (url.pathname.includes('/assets/models/') || url.pathname.includes('/assets/tex/') || url.pathname.includes('/assets/portraits') || url.pathname.includes('/assets/expr/')) {
     e.respondWith(caches.open(RUNTIME).then(c => c.match(req).then(m => m || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
     return;
   }
