@@ -9,7 +9,7 @@ export function makeClip(name, cls = 'clip') {
   const v = document.createElement('video');
   v.className = cls;
   v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
-  v.preload = 'metadata'; v.setAttribute('aria-hidden', 'true');
+  v.preload = 'metadata'; v.disableRemotePlayback = true; v.controls = false; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
   const s = document.createElement('source');
   s.src = new URL(`../../assets/video/shot-${name}.webm`, import.meta.url).href;
   s.type = 'video/webm';
