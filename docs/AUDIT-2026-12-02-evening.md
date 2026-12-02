@@ -15,3 +15,9 @@
 4. تصنيف شارات الأزمات بالكلمات المفتاحية وقد يخطئ التصنيف الدقيق.
 5. مقاطع Flow الثلاثة (فجر، حرب، مستثمر) تنتظر تجدد الرصيد.
 6. نصوص الأحداث الجديدة لم تُراجَع من قارئ عربي بشري.
+
+## Addendum: chain statistics (4000 headless runs, 2/3 random, 1/3 prudent)
+Opener frequencies: dark-hollow 129, dark-shady-money 70 (1.75%), dark-family-hospital 8, dark-road 7.
+Follow-ups: shady-call 3, blackmail 3, hollow-2 2, after-family 13, after-therapy 1. threat and threat-end: 0.
+Reason: follow-ups need an accepting choice, the sim picks crisis choices at random, and cash-crunched runs often end first.
+So the chain is rare by design and unproven end to end in the sim. Needs a human playtest. After shady-money, endings: walkout 38, survivor 13, clinic 12, burnout 7.
