@@ -60,16 +60,32 @@ export function showPostmortem(state, report, handlers) {
   const cloud = createCloud();
   const TRAGIC = ['death', 'family', 'threat']; // النهايات المأساوية لا تُنشر في الصدارة العامة (قرار 2 ديسمبر، على جهة العميل فقط)
   if (cloud.enabled && !TRAGIC.includes(report.endingType)) {
+    const esc = (v) => String(v).replace(/[<>&]/g, '');
+    // عرض موحّد للوحة: علامة للمراكز الثلاثة الأولى، وتمييز نتيجتك أنت ببصمة التشغيل، ورتبتك إن دخلت العشرة
+    const renderLB = async (ownFp) => {
+      const top = await cloud.topScores(10);
+      let box = card.querySelector('.pm-lb');
+      if (!box) { box = el('div', 'pm-section pm-lb'); card.insertBefore(box, card.querySelector('.pm-seed')); }
+      if (!top.length) { box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><p>لا نتائج بعد.</p>'; return; }
+      const medal = (i) => i < 3 ? `<span class="pm-medal pm-m${i + 1}" aria-hidden="true">${['١', '٢', '٣'][i]}</span> ` : '';
+      box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><ol>' + top.map((t, i) => {
+        const me = ownFp && t.fp === ownFp;
+        return `<li class="${me ? 'pm-me' : ''}">${medal(i)}${esc(t.name)}: ${fmtMoney(t.valuation)} • ${t.months} شهرًا${me ? ' <b class="pm-you">أنت</b>' : ''}</li>`;
+      }).join('') + '</ol>';
+      if (ownFp) {
+        const rank = top.findIndex(t => t.fp === ownFp);
+        box.appendChild(el('p', 'pm-rank', rank >= 0 ? `رتبتك الحالية: ${rank + 1} من ${top.length}` : 'نتيجتك خارج المراكز العشرة الأولى حاليًا.'));
+      }
+    };
+    mk('شاهد لوحة الصدارة', '', async () => { await renderLB(await runFingerprint(state)); });
     const lb = mk('أرسل نتيجتي للصدارة', 'btn-primary', async () => {
       const name = (window.prompt('الاسم الذي يظهر في اللوحة (حتى 20 حرفًا):', state.founder.name) || '').trim();
       if (!name) return;
       lb.textContent = 'جارٍ الإرسال...';
-      const r = await cloud.submitScore(scoreEntry(state, report.endingType || '', name, await runFingerprint(state)));
+      const fp = await runFingerprint(state);
+      const r = await cloud.submitScore(scoreEntry(state, report.endingType || '', name, fp));
       lb.textContent = r.ok ? 'أُرسلت' : (r.status === 403 ? 'لديك نتيجة أعلى محفوظة' : 'تعذر الإرسال');
-      const top = await cloud.topScores(10);
-      let box = card.querySelector('.pm-lb');
-      if (!box) { box = el('div', 'pm-section pm-lb'); card.insertBefore(box, card.querySelector('.pm-seed')); }
-      box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3>' + (top.length ? '<ol>' + top.map(t => `<li>${String(t.name).replace(/[<>&]/g, '')}: ${fmtMoney(t.valuation)} • ${t.months} شهرًا</li>`).join('') + '</ol>' : '<p>لا نتائج بعد.</p>');
+      await renderLB(fp);
     });
   }
   mk('انسخ سجل الجلسة (للاختبار)', '', () => { const t = exportLog(); if (navigator.clipboard) navigator.clipboard.writeText(t); });
