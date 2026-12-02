@@ -59,7 +59,7 @@ export const CAMPAIGN_EVENTS = [
       betrayed: 'سلمى ترسل رسالة قصيرة: تريد أن تعرف هل الشركة ما زالت تحفظ ما تقول.',
     },
     [
-      { label: 'ارفع راتبها وامنحها قيادة فريق', tags: 'cash↓ morale↑ pmf↑', result: 'اشتغل الفريق بروح أعلى. من يُقدَّر يُقدِّر.', apply: (s) => { const st = standing(s, 'salma'); set(s, 'salma', good(st) ? 'trusted' : 'trusted', 'camp-salma-2'); return { cash: -(good(st) ? 5000 : 11000), morale: good(st) ? 7 : 4, pmf: 2 }; } },
+      { label: 'ارفع راتبها وامنحها قيادة فريق', tags: 'cash↓ morale↑ pmf↑', result: 'اشتغل الفريق بروح أعلى. من يُقدَّر يُقدِّر.', apply: (s) => { const st = standing(s, 'salma'); set(s, 'salma', 'trusted', 'camp-salma-2'); return { cash: -(good(st) ? 5000 : 11000), morale: good(st) ? 7 : 4, pmf: 2 }; } },
       { label: 'وعدها بخطة واضحة وحافظ على الراتب', tags: 'morale± mental±', result: 'قبلت بنصف رضا. الوعد بلا تنفيذ دين مؤجل.', apply: (s) => { s.flags['done:camp-salma-2'] = 1; return { morale: standing(s, 'salma') === 'used' ? -4 : 1, mental: -1 }; } },
       { label: 'دعها ترحل بكرامة وابنِ بديلًا', tags: 'pmf↓ techDebt↑', result: 'رحلت بسلام وأخذت معها فهمًا لا يُكتب في وثيقة.', apply: (s) => { set(s, 'salma', standing(s, 'salma') === 'used' ? 'betrayed' : 'unmet', 'camp-salma-2'); return { pmf: -2, techDebt: 4, morale: -2 }; } },
     ]),
@@ -129,9 +129,10 @@ export const CAMPAIGN_EVENTS = [
       chain: true,
       when: once('camp-epilogue', (s) => ['salma', 'tariq', 'rania', 'amin'].some(w => standing(s, w) !== 'unmet')),
       buildChoices: (s) => {
-        const L = { trusted: 'وثق بك', used: 'شعر أنك استعملته', betrayed: 'لم تفِ له', saved: 'حميتَه ذات مرة', unmet: 'لم تعرفه جيدًا' };
-        const line = (w, n) => `${n}: ${L[standing(s, w)]}.`;
-        const narrative = 'تجلس وحدك في المكتب والأسماء تمرّ في بالك. ' + [line('salma', 'سلمى'), line('tariq', 'طارق'), line('rania', 'رانيا'), line('amin', 'أمين')].join(' ') + ' الوادي لا يحكم عليك، لكنه يتذكر.';
+        const LM = { trusted: 'وثق بك', used: 'شعر أنك استعملته', betrayed: 'لم تفِ له', saved: 'حميتَه ذات مرة', unmet: 'لم تعرفه جيدًا' };
+        const LF = { trusted: 'وثقت بك', used: 'شعرت أنك استعملتها', betrayed: 'لم تفِ لها', saved: 'حميتَها ذات مرة', unmet: 'لم تعرفها جيدًا' };
+        const line = (w, n, f) => `${n}: ${(f ? LF : LM)[standing(s, w)]}.`;
+        const narrative = 'تجلس وحدك في المكتب والأسماء تمرّ في بالك. ' + [line('salma', 'سلمى', true), line('tariq', 'طارق'), line('rania', 'رانيا', true), line('amin', 'أمين')].join(' ') + ' الوادي لا يحكم عليك، لكنه يتذكر.';
         return { narrative, choices: CAMPAIGN_EVENTS.find(e => e.id === 'camp-epilogue').choices };
       },
     }),
