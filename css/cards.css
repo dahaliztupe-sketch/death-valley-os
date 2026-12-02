@@ -96,3 +96,12 @@ body.card-mode .card-portrait img{object-position:50% 18%}
 .drawer .radar-panel{min-height:150px}
 .drawer .panel{border-radius:16px}
 .drawer .emp-card h3{font-size:16px}
+/* staff + market cards: compact rows inside drawer */
+.drawer .cards-grid{grid-template-columns:1fr;gap:8px}
+.drawer .emp-card{display:grid;grid-template-columns:64px 1fr;column-gap:12px;align-items:center;text-align:start;padding:10px 12px}
+.drawer .emp-card .face{grid-row:1/span 8;width:64px;height:64px;margin:0}
+.drawer .emp-card>*:not(.face){grid-column:2}
+.drawer .stat-row{margin-top:2px}
+.drawer .stat-bar{height:7px}
+.drawer .emp-actions{justify-content:flex-start;margin-top:6px}
+.drawer .mini-btn{min-height:36px;padding:0 14px;font-size:13px}
