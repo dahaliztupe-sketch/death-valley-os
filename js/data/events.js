@@ -280,6 +280,56 @@ export const CHAOS_EVENTS = [
     ],
   },
   {
+    id: 'shortcut-release', weight: 2, minMonth: 4, bookTag: 'product',
+    headline: 'عميلك الأكبر يريد الميزة قبل نهاية الأسبوع',
+    narrative: 'العميل الذي يدفع أكثر من غيره طلب ميزة جديدة وحدّد موعدًا: نهاية الأسبوع. مهندسك واضح: الطريق الصحيح ثلاثة أسابيع، والطريق الملتف يومان. الميزة نفسها في الحالتين، لكن تحت الملتف كود لاصق لن يراه أحد اليوم.',
+    choices: [
+      {
+        label: 'خذ الطريق الملتف وسلّم في الموعد',
+        result: 'سلّمت في الموعد والعميل دفع مبكرًا سعيدًا. في ملاحظات المهندس سطر واحد: هذا الجزء سينفجر يومًا ما. أرشفت الملاحظة وأغلقت المجلد.',
+        apply: (state) => { state.flags.dueDebtQuake = state.month + 7; return { cash: 1500, reputation: 1, mental: -1 }; },
+      },
+      {
+        label: 'اطلب ثلاثة أسابيع واشرح الثمن',
+        result: 'قلت للعميل إن الاستعجال يعني أعطالًا باسمه لاحقًا. تذمّر، ثم وقّع على الموعد الجديد. الجودة البطيئة أرخص من الاعتذار السريع.',
+        apply: (state) => ({ cash: -400, reputation: 1, mental: 1 }),
+      },
+      {
+        label: 'ارفض: هذا خارج النطاق',
+        result: 'قلت لا بوضوح. العميل بقي، لكنه سجّلها. حدودك صارت معروفة، وفاتورتك القادمة ستكون أصعب.',
+        apply: (state) => ({ cash: -800, reputation: -1, mental: 2 }),
+      },
+    ],
+  },
+  {
+    id: 'debt-quake', weight: 6, minMonth: 8, bookTag: 'product',
+    chain: true,
+    when: (s) => s.flags.dueDebtQuake && s.month >= s.flags.dueDebtQuake && !s.flags['done:debt-quake'],
+    headline: 'الكود اللاصق انفجر في ساعة الذروة',
+    narrative: 'نمو المستخدمين وصل أخيرًا إلى الجزء الذي بُني في يومين. الميزة التي أسعدت عميلك الكبير تسقط كل مساء ذروة، بريد الدعم يغرق، وأول سخرية علنية وصلت. المهندس لم يقل "قلت لك"، لكن عينيه قالتاها.',
+    choices: [
+      {
+        label: 'أعد بناءها صحيحة مهما كلّف',
+        result: 'أسبوعان من العمل المزدوج: إطفاء يومي وإعادة بناء ليلية. النسخة النظيفة صمدت في أول ذروة، والعميل القديم مدح الاستقرار في مكالمة. الدَّين سُدد، بفائدته.',
+        apply: (state) => { state.flags['done:debt-quake'] = 1; return { cash: -2500, reputation: 2, mental: -3 }; },
+      },
+      {
+        label: 'رقّع مرة أخرى تحت الضغط',
+        result: 'ترقيعة جديدة فوق القديمة. صمدت هذه الليلة، والمهندس أضاف سطرًا فوق سطره القديم في الملاحظات. الجبل تحتك أثقل الآن، ولا أحد يعرف موعده.',
+        apply: (state, rng) => {
+          state.flags.dueDebtQuake = state.month + 9;
+          if (rng.chance(0.55)) return { cash: -600, mental: -2 };
+          return { cash: -1800, reputation: -2, mental: -4 };
+        },
+      },
+      {
+        label: 'حوّل السقوط إلى قصة شفافية',
+        result: 'نشرت اعتذارًا يشرح ماذا حدث ولماذا وكيف أصلحتموه، بلا تجميل. السخرية تحولت إلى احترام حذر، وعميلان كتبا أن هذا سبب بقائهما. انقطاعك صار درسًا يُروى باسمك.',
+        apply: (state) => { state.flags['done:debt-quake'] = 1; return { cash: -800, reputation: 3, mental: 1 }; },
+      },
+    ],
+  },
+  {
     id: 'poach-attempt', weight: 3, minMonth: 3, needsStaff: true, bookTag: 'team',
     headline: 'شركة كبرى تفتح حملة اصطياد للمواهب',
     buildChoices(state, rng, seen = 0) {
