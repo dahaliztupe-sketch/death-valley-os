@@ -510,6 +510,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 /* لوحة الصدارة: تمييز المراكز الأولى ونتيجة اللاعب */
 .pm-lb li.pm-me { color: var(--neon); }
 .pm-lb .pm-you { color: var(--amber); }
-.pm-lb .pm-medal { display: inline-block; min-width: 1.1em; text-align: center; border: 1px solid var(--amber-dim); border-radius: 50%; font-size: 0.75em; color: var(--amber); margin-inline-end: 0.25rem; }
-.pm-lb .pm-m1 { border-color: #ffd76b; color: #ffd76b; }
+.pm-lb .pm-medal { font-size: 0.7em; margin-inline-end: 0.2rem; color: var(--text-dim); }
+.pm-lb .pm-m1 { color: #ffd76b; text-shadow: 0 0 6px rgba(255,215,107,0.7); }
+.pm-lb .pm-m2 { color: #c9d1d9; }
+.pm-lb .pm-m3 { color: #d08a4b; }
 .pm-lb .pm-rank { color: var(--neon); font-size: 0.85rem; }

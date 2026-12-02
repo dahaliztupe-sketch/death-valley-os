@@ -68,7 +68,7 @@ export function showPostmortem(state, report, handlers) {
       if (!box) { box = el('div', 'pm-section pm-lb'); card.insertBefore(box, card.querySelector('.pm-seed')); }
       if (top === null) { box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><p>تعذّر جلب اللوحة الآن. جرّب بعد قليل.</p>'; return; }
       if (!top.length) { box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><p>لا نتائج بعد. كن أول من يصمد.</p>'; return; }
-      const medal = (i) => i < 3 ? `<span class="pm-medal pm-m${i + 1}" aria-hidden="true">${['١', '٢', '٣'][i]}</span> ` : '';
+      const medal = (i) => i < 3 ? `<span class="pm-medal pm-m${i + 1}" aria-hidden="true">◆</span> ` : '';
       box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><ol>' + top.map((t, i) => {
         const me = ownFp && t.fp === ownFp;
         return `<li class="${me ? 'pm-me' : ''}">${medal(i)}${esc(t.name)}: ${fmtMoney(t.valuation)} • ${t.months} شهرًا${me ? ' <b class="pm-you">أنت</b>' : ''}</li>`;
