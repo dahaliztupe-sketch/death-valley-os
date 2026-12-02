@@ -265,7 +265,7 @@ for (const id of ['new-taxes', 'own-data-breach', 'key-client-threat', 'currency
 for (const id of ['new-taxes', 'own-data-breach', 'key-client-threat', 'currency-crash', 'final-storm']) {
   const ev = CHAOS_EVENTS.find(e => e.id === id);
   const g = ev.choices[ev.choices.length - 1].gate;
-  const lo = newGame({ name: 'ت', company: 'ش', backgroundId: Object.keys({}).length ? undefined : undefined });
+  const lo = newGame({ founderName: 'ت', companyName: 'ش', backgroundId: 'dropout', seedCode: 'GATE01' });
   lo.month = 10; lo.stats.tones = {};
   check(`${id}: gated hidden at 0`, gatedVisible(lo, ev.choices).length === ev.choices.length - 1);
   lo.stats.tones = { [g.tone]: g.min };
