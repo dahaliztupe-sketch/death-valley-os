@@ -1,3 +1,4 @@
+import { seedState, activateLegacy } from './legacy.js';
 // حالة اللعبة: الإنشاء، الحفظ المحلي، واللقطات الشهرية لزر «ماذا لو».
 
 import { createRng, randomSeed, seedToCode, codeToSeed, hashSeed } from '../lib/rng.js';
@@ -64,6 +65,7 @@ export function newGame({ founderName, companyName, backgroundId, seedCode, why 
     if (why === 'proof') state.mental = Math.min(100, state.mental + 2);
     if (why === 'problem') { state.pmf = Math.min(100, state.pmf + 3); state.mental = Math.min(100, state.mental + 1); }
   }
+  seedState(state);
   return state;
 }
 
@@ -124,6 +126,7 @@ export function saveGame(state) {
 }
 
 export function loadGame() {
+  activateLegacy();
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     return raw ? migrateState(JSON.parse(raw)) : null;

@@ -1,0 +1,13 @@
+import { activeLegacy, loadLegacy, commitRun, resetLegacy, seedState, LEGACY_KEY } from '../js/engine/legacy.js';
+const mem = {}; const st = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => { delete mem[k]; } };
+let ok = true; const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { ok = false; console.log('FAIL', m, a, b); } };
+eq(loadLegacy(st).runs, 0, 'fresh');
+const s1 = seedState({ flags: {} }, st); s1.flags.camp.salma = 'betrayed'; s1.flags.camp.tariq = 'used';
+commitRun(s1, 'walkout', st);
+const s2 = seedState({ flags: {} }, st);
+eq(activeLegacy().chars.salma, 'betrayed', 'carry salma'); eq(activeLegacy().runs, 1, 'runs'); eq(s2.flags.legacy, undefined, 'not in save'); eq(s2.flags.camp.salma, 'unmet', 'run state resets');
+st.setItem(LEGACY_KEY, '{"v":1,"runs":5000,"chars":{"salma":"evil","amin":"saved"},"last":"x"}');
+const l = loadLegacy(st); eq([l.runs, l.chars.salma, l.chars.amin], [99, 'unmet', 'saved'], 'sanitize');
+st.setItem(LEGACY_KEY, 'garbage'); eq(loadLegacy(st).runs, 0, 'corrupt');
+resetLegacy(st); eq(mem[LEGACY_KEY], undefined, 'reset');
+console.log(ok ? 'legacy OK' : 'legacy FAILED'); process.exit(ok ? 0 : 1);

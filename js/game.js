@@ -3,6 +3,7 @@
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
 import { restoreIfMissing } from './engine/storage.js';
 import { initAudio, sfx, startAmbient, setAmbientPhase, getCtx } from './lib/sfx.js';
+import { commitRun } from './engine/legacy.js';
 import { startMusic, toggleMusic, musicOn, setTension, setDark, setAct, stinger } from './lib/music.js';
 import {
   newGame, loadGame, saveGame, pushSnapshot, getSnapshot, clearSave,
@@ -358,6 +359,7 @@ async function handleDecision(text) {
 
   if (res.ending) {
     logEvent('ending', { type: res.ending.type, month: state.month });
+    try { commitRun(state, res.ending.type); } catch {}
     try { const t = res.ending.type; stinger(t === 'survivor' || t === 'acquired' ? 'ok' : (t === 'death' || t === 'family' || t === 'threat') ? 'dark' : 'sad'); } catch {}
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
     report.endingType = res.ending.type;
