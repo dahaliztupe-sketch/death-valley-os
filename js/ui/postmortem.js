@@ -37,7 +37,7 @@ export function showPostmortem(state, report, handlers) {
     ${report.reality ? `<div class="pm-section"><h3>وماذا عن الواقع؟</h3>${report.reality.map(l => `<p>${l}</p>`).join('')}<p class="pm-src">مصادر في الأرشيف: docs/SOURCES.md</p></div>` : ''}
     <div class="pm-seed">كود هذا العالم: ${report.seedCode} — أرسله لأصدقائك ليموتوا في نفس الظروف</div>`;
 
-  const clip = makeClip(report.victory ? 'dawn' : 'founder', 'pm-clip');
+  const clip = makeClip(report.victory ? 'dawn' : ({ bankruptcy: 'server', walkout: 'war' }[report.endingType] || 'founder'), 'pm-clip');
   if (clip) card.insertBefore(clip, card.firstChild);
 
   const actions = el('div', 'pm-actions');

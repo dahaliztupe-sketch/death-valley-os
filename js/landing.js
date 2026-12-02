@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   qs('#setup-modal').addEventListener('click', e => { if (e.target.id === 'setup-modal') closeModal(); });
 });
 
-{ const h = document.querySelector('.hero'); const c = makeClip('war', 'hero-clip'); if (h && c) h.insertBefore(c, h.firstChild); }
+{ const h = document.querySelector('.hero'); const c = makeClip(Math.random() < 0.5 ? 'war' : 'tent', 'hero-clip'); if (h && c) h.insertBefore(c, h.firstChild); }
 
 { const b = document.querySelector('#btn-daily'); if (b) b.addEventListener('click', () => {
   const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
