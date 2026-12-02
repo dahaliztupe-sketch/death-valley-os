@@ -84,3 +84,15 @@ body.card-mode .card-screen{min-height:0;padding-top:8px;align-items:flex-start}
 body.card-mode .card-body{padding:12px 14px 16px;gap:8px}
 body.card-mode .big-btn{min-height:50px;font-size:16px}
 body.card-mode .card-portrait img{object-position:50% 18%}
+/* ===== إعادة تصميم الدرج (لوحات الجوال) ===== */
+.drawer .tabs{position:sticky;top:0;z-index:4;background:linear-gradient(180deg,#04080a 80%,transparent);padding:4px 0 8px;margin:0 0 6px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.drawer .tabs::-webkit-scrollbar{display:none}
+.drawer .tab-btn{flex:0 0 auto;min-height:40px;padding:0 15px;font-size:13px;white-space:nowrap;border-radius:999px}
+.drawer .drawer-head{padding-bottom:4px}
+.drawer .gauges-panel{flex-direction:row;gap:4px;justify-content:space-between;padding:8px 4px}
+.drawer .gauge-box{flex:1;min-width:0}
+.drawer .gauge-box svg{max-width:96px}
+.drawer .gauge-title{font-size:11px;text-align:center}
+.drawer .radar-panel{min-height:150px}
+.drawer .panel{border-radius:16px}
+.drawer .emp-card h3{font-size:16px}
