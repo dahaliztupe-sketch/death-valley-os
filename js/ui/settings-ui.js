@@ -4,6 +4,7 @@ import { getSettings, setSetting, resetSettings, onSettings } from '../lib/setti
 import { setSfxVolume, setAmbientVolume, sfx } from '../lib/sfx.js';
 import { setMusicVolume } from '../lib/music.js';
 import { resetLegacy, activateLegacy } from '../engine/legacy.js';
+import { ACHIEVEMENTS, loadAch, resetAch } from '../engine/achievements.js';
 import { createAccounts } from '../engine/accounts.js';
 import { clearSave } from '../engine/state.js';
 
@@ -75,6 +76,8 @@ export function openSettings(getState) {
     };
     draw(); return sec;
   })();
+  const got = new Set(loadAch());
+  const ach = section('الإنجازات (' + got.size + '/' + ACHIEVEMENTS.length + ')', ...ACHIEVEMENTS.map((a) => el('p', 'set-note', (got.has(a.id) ? '🏅 ' : '🔒 ') + a.title + ': ' + a.desc)));
   const data = section('البيانات',
     actionBtn('صدّر حفظي (ملف)', () => {
       const raw = localStorage.getItem(SAVE_KEY); if (!raw) return say('لا يوجد حفظ لتصديره.');
@@ -92,7 +95,7 @@ export function openSettings(getState) {
       });
       const b = actionBtn('استورد حفظًا (ملف)', () => f.click()); b.append(f); return b;
     })(),
-    actionBtn('امسح ذاكرة الوادي', () => { if (!confirm('تمسح ما تتذكره الشخصيات من تشغيلاتك السابقة؟ لا يتأثر تشغيلك الحالي.')) return; resetLegacy(); activateLegacy(); say('تم مسح ذاكرة الوادي.'); }, true),
+    actionBtn('امسح ذاكرة الوادي', () => { if (!confirm('تمسح ما تتذكره الشخصيات من تشغيلاتك السابقة؟ لا يتأثر تشغيلك الحالي.')) return; resetLegacy(); resetAch(); activateLegacy(); say('تم مسح ذاكرة الوادي والإنجازات.'); }, true),
     actionBtn('ابدأ لعبة جديدة (يمسح التشغيل الحالي)', () => { if (!confirm('تمسح تشغيلك الحالي وتبدأ من جديد؟ لا رجعة في هذا.')) return; clearSave(); location.href = 'index.html'; }, true),
   );
   const diag = () => { const s = getState ? getState() : null; return ['Death Valley OS web', 'ua: ' + navigator.userAgent, 'screen: ' + innerWidth + 'x' + innerHeight + ' @' + (devicePixelRatio || 1), 'month: ' + (s ? s.month : '?'), 'settings: ' + JSON.stringify(getSettings()), 'time: ' + new Date().toISOString()].join('\n'); };
@@ -109,7 +112,7 @@ export function openSettings(getState) {
     section('الصوت', slider('الموسيقى', 'music'), slider('المؤثرات', 'sfx'), slider('الأجواء', 'ambient')),
     section('العرض', seg('حجم النص', 'text', [['m', 'عادي'], ['l', 'كبير'], ['xl', 'أكبر']]), seg('الحركة', 'motion', [['auto', 'حسب الجهاز'], ['reduce', 'مخفّضة']]), seg('تباين عالٍ', 'contrast', [[false, 'إيقاف'], [true, 'تشغيل']])),
     section('اللمس', seg('الاهتزاز', 'haptics', [[true, 'تشغيل'], [false, 'إيقاف']])),
-    account, data, help, about, el('div', 'set-foot'), status);
+    account, ach, data, help, about, el('div', 'set-foot'), status);
   dlg.lastChild.previousSibling.append(rst);
   back.append(dlg); document.body.append(back); close.focus();
 }
