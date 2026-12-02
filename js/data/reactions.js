@@ -65,6 +65,7 @@ export const CRISIS_CHOICE_TONES = {
   'shortcut-release': ['cheap', 'honor', 'bold'], 'debt-quake': ['honor', 'cheap', 'smart'],
   'first-review': ['honor', 'cautious', 'harsh'], 'refund-request': ['honor', 'smart', 'harsh'],
   'price-dilemma': ['smart', 'bold', 'cautious'],
+  'enterprise-questionnaire': ['honor', 'bold', 'cautious'], 'remote-drift': ['smart', 'cautious', 'harsh'],
   'camp-collide-1': ['honor', 'cheap', 'cautious'], 'camp-collide-2': ['honor', 'cautious', 'cheap'], 'camp-epilogue': ['honor', 'cautious', 'smart'],
   'camp-salma-1': ['honor', 'cheap', 'cautious'], 'camp-tariq-1': ['smart', 'bold', 'cautious'],
   'camp-rania-1': ['honor', 'smart', 'cautious'], 'camp-amin-1': ['cautious', 'honor', 'harsh'],
