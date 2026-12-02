@@ -104,19 +104,19 @@ export const CAMPAIGN_EVENTS = [
     ]),
   // ---------- الفصل 3: التقاء الطرق ----------
   E('camp-collide-1', 26, 6, 'صفقة طارق تحتاج صمت سلمى',
-    'طارق جاهز لجولة كبيرة، لكن بندًا فيها يعني تسريح الفريق الذي تقوده سلمى أو إسكات اعتراضها علنًا. كلاهما يعرف أن ما بينكما من ذاكرة سيُحسب هنا.',
+    'مستثمر اسمه طارق جاهز لجولة كبيرة، لكن بندًا فيها يعني تسريح فريق تقوده سلمى أو إسكات اعتراضها علنًا. ما بينك وبين كل منهما من ذاكرة سيُحسب هنا، وما لم يكن بينكما شيء بعد سيبدأ من هذا القرار.',
     [
       { label: 'فاوض على حماية الفريق ولو بمال أقل', tags: 'cash↓ morale↑ reputation↑', result: 'تأخر التمويل وتقلّص. سلمى عرفت وقالت كلمتين فقط: شكرًا. وطارق احترم الحدّ الذي وضعته.', apply: (s) => { set(s, 'salma', 'saved', 'camp-collide-1'); if (standing(s, 'tariq') !== 'unmet') set(s, 'tariq', good(standing(s, 'tariq')) ? 'trusted' : 'used', 'camp-collide-1'); return { cash: 20000, morale: 6, reputation: 3, pmf: 1 }; } },
       { label: 'اقبل الصفقة كاملة وسرّح الفريق بتعويض عادل', tags: 'cash↑↑ morale↓↓ risk!', result: 'وصل المال بسرعة، ورحل الفريق بتعويض محترم. سلمى لم تعلّق. وجه المكتب تغيّر.', apply: (s) => { set(s, 'salma', 'betrayed', 'camp-collide-1'); return { cash: 110000, morale: -10, reputation: -3, mental: -3 }; } },
       { label: 'ارفض الجولة وابقَ بما تملك', tags: 'cash± mental↑', result: 'رفضت. الطريق أبطأ لكنه طريقك. طارق قال إن بابه مفتوح، وهذه المرة صدّقته.', apply: (s) => { s.flags['done:camp-collide-1'] = 1; return { mental: 3, pmf: 2, morale: 3 }; } },
-    ], { when: once('camp-collide-1', (s) => standing(s, 'tariq') !== 'unmet' && standing(s, 'salma') !== 'unmet') }),
+    ], { when: once('camp-collide-1', (s) => (standing(s, 'tariq') !== 'unmet' || standing(s, 'salma') !== 'unmet')) }),
   E('camp-collide-2', 30, 6, 'مقال رانيا يلمس قصة أمين',
-    'رانيا تكتب عن الصداقة والمال في الشركات الصغيرة، وفي مسودتها قصة تشبه قصتك مع أمين. أرسلت لك الفقرة لتتأكد من الوقائع فقط. القرار لك: ماذا ستقول، ولمن أولًا.',
+    'رانيا، الصحفية، تكتب عن الصداقة والمال في الشركات الصغيرة، وفي مسودتها قصة تشبه قصتك مع صديقك أمين. أرسلت لك الفقرة لتتأكد من الوقائع فقط. القرار لك: ماذا ستقول، ولمن أولًا.',
     [
       { label: 'اتصل بأمين أولًا ثم أكّد الوقائع لرانيا', tags: 'mental↑ reputation↑', result: 'تحدثتما قبل النشر. القصة خرجت صادقة ومنصفة، وأمين شكرك لأنك لم تفاجئه.', apply: (s) => { set(s, 'amin', 'trusted', 'camp-collide-2'); set(s, 'rania', 'trusted', 'camp-collide-2'); return { mental: 3, reputation: 4 }; } },
       { label: 'أكّد الوقائع لرانيا بدقة دون إخبار أمين', tags: 'reputation↑ mental↓ risk!', result: 'خرجت القصة دقيقة. أمين قرأها من الصحيفة، وهذا ما أزعجه لا ما كُتب.', apply: (s) => { set(s, 'rania', 'trusted', 'camp-collide-2'); set(s, 'amin', 'betrayed', 'camp-collide-2'); return { reputation: 3, mental: -3 }; } },
       { label: 'اطلب حذف الفقرة', tags: 'reputation↓ mental±', result: 'حذفتها رانيا لكنها لاحظت ما طلبت. الصمت له ثمن أيضًا.', apply: (s) => { set(s, 'rania', 'used', 'camp-collide-2'); return { reputation: -2, mental: 1 }; } },
-    ], { when: once('camp-collide-2', (s) => standing(s, 'rania') !== 'unmet' && standing(s, 'amin') !== 'unmet') }),
+    ], { when: once('camp-collide-2', (s) => (standing(s, 'rania') !== 'unmet' || standing(s, 'amin') !== 'unmet')) }),
 
   // ---------- الفصل 4: الإرث ----------
   E('camp-epilogue', 46, 8, 'الوادي يتذكر',

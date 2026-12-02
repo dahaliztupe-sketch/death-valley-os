@@ -75,3 +75,8 @@ Added camp-collide-1 (tariq + salma), camp-collide-2 (rania + amin), camp-epilog
 
 ## 2026-12-02 21:45 Weight watch (A4)
 mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB to 1.8 MB, visually identical in a side-by-side frame check. webm primary clips untouched. assets/store (11 MB of store screenshots) is excluded from hosting by firebase.json already. Deployed asset weight is now about 66 MB (models 56 MB the bulk, loaded lazily by the 3D scene). Next lever if needed: 1k model textures to 512.
+
+## Audio waveform test, music gain, collision reachability, touch check
+- tools/audio-wave.mjs renders the generative music offline in headless Chrome and checks clipping, silence, DC offset, mood centroid. Found music at about -41 dBFS RMS; master gain 0.5 -> 0.75 (reversible, one constant in js/lib/music.js). Still needs a human ear.
+- Campaign collision cards now fire when EITHER character of the pair is known (neutral text). Per 200 runs of 60 months: 63 / 64 / epilogue 71 (was ~45 / 24). Prudent survival 69% (baseline 70-74), inside the 2-point noise band.
+- tools/touch-check.mjs (not in npm test, ~75s): at 320x640 and 390x844, long crisis cards have every choice uncovered, at least 44px tall, in view after scroll, and a real touch tap resolves the card.

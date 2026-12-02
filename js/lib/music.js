@@ -25,7 +25,7 @@ export function startMusic(audioCtx) {
   if (!on || timer || !audioCtx) return;
   ctx = audioCtx;
   master = ctx.createGain(); master.gain.value = 0.0001;
-  master.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 3);
+  master.gain.linearRampToValueAtTime(0.75, ctx.currentTime + 3);
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
   master.connect(lp).connect(ctx.destination);
   master._lp = lp;
