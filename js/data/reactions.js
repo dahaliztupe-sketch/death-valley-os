@@ -60,6 +60,7 @@ export const INTENT_TONES = {
 // نبرة خيارات الأزمات: crisisId -> [tone1, tone2]
 export const CRISIS_CHOICE_TONES = {
   'open-dropout': ['honor', 'cheap', 'smart'], 'open-corporate': ['bold', 'smart', 'honor'], 'open-rich-kid': ['cheap', 'honor', 'bold'],
+  'payment-gateway-down': ['smart', 'honor', 'honor', 'smart'], 'key-client-delay': ['cheap', 'cautious', 'bold', 'smart'],
   'camp-collide-1': ['honor', 'cheap', 'cautious'], 'camp-collide-2': ['honor', 'cautious', 'cheap'], 'camp-epilogue': ['honor', 'cautious', 'smart'],
   'camp-salma-1': ['honor', 'cheap', 'cautious'], 'camp-tariq-1': ['smart', 'bold', 'cautious'],
   'camp-rania-1': ['honor', 'smart', 'cautious'], 'camp-amin-1': ['cautious', 'honor', 'harsh'],
@@ -258,7 +259,7 @@ export const ECHO_LINES = {
   raise_prices: 'رفعت الأسعار مرة بعد مرة. من بقي يدفع لأنه يرى قيمة، ومن غادر لن يخبرك لماذا.',
   cut_costs: 'ثالث قصّ للتكاليف. المدرج أطول، والفريق يشعر. التقشف أداة وليس هوية.',
   sales_push: 'ثلاث دفعات مبيعات. الهاتف يصنع إيرادًا، لكنه يستهلكك. من سيبيع حين تتعب؟',
-  dirty_trick: 'العبة القذرة تتكرر. السوق صغير، والذاكرة فيه طويلة. الحظ هنا يعمل ضدك أكثر مما تظن.',
+  dirty_trick: 'اللعبة القذرة تتكرر. السوق صغير، والذاكرة فيه طويلة. الحظ هنا يعمل ضدك أكثر مما تظن.',
   expand: 'توسع بعد توسع. الأسواق تفتح، والانتباه ينقسم. هل لديك ما يكفي من السيولة لتتحمل ريح معاكسة؟',
   layoff: 'ثالث تسريح. من بقي يحسب موعده. الفريق الخائف لا يبني.',
   partnership: 'شراكة بعد شراكة. الكبار يفتحون أبوابًا ويأخذون حصتهم من القرار. راقب من يملك الخيط.',
