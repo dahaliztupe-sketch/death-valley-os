@@ -13,6 +13,10 @@ export function carryMonthly(s) {
   if (f.blackmailPaid && (f.blackmailMonths || 0) < 6) { f.blackmailMonths = (f.blackmailMonths || 0) + 1; add('cash', -1500); add('mental', -1.5); lines.push('حوالة الصمت الشهرية خرجت. لا أحد يسمّيها ابتزازًا في الدفاتر.'); }
   if (f.familyNeglect && !f['done:dark-family-hospital']) { add('mental', -0.6); lines.push(...L(s, 3, 'ما زلت تؤجل زيارة أهلك. الشعور لا يغيب، يغيّر شكله فقط.')); }
   if (f.darkFatigue && s.health < 50) { add('health', -0.6); lines.push(...L(s, 3, 'التعب صار مقيمًا. جسدك لم يعد يعتبر النوم حقًا مكتسبًا.')); }
+  // ثمار القرارات الصحيحة: تبقى أيضًا شهورًا
+  if (f.therapyDone) { add('mental', 0.4); lines.push(...L(s, 6, 'ما تعلمته في العلاج ما زال يعمل. تسمع نفسك قبل أن تنفجر.')); }
+  if (f['done:dark-family-hospital'] && (f.familyMonths || 0) < 12) { f.familyMonths = (f.familyMonths || 0) + 1; add('mental', 0.5); lines.push(...L(s, 4, 'عشاء الجمعة عند أهلك صار ثابتًا. هناك مكان واحد لا أحد يسألك فيه عن الأرقام.')); }
+  if (f.shady && f.blackmailPaid) { add('cash', -800); lines.push(...L(s, 5, 'الشبكة التي دخلتها لا تنسى. طلبات «خدمات صغيرة» تصل بلا توقيع.')); }
   // تكلفة رأس المال الخامل: بعد الشهر 30 المستثمرون يطالبون بنمو يبرر خزينة ضخمة (1% شهريًا فوق 2M)
   if (s.month > 30 && s.cash > 2_000_000) { add('cash', -Math.round((s.cash - 2_000_000) * (s.cash > 4_000_000 ? 0.04 : 0.025))); lines.push(...L(s, 6, 'مجلسك يسأل: لماذا كل هذا المال جالس؟ الخزينة الخاملة تُكلّف وعودًا بنمو أسرع.')); }
   return { deltas: d, lines };
