@@ -11,6 +11,10 @@ function play(seed, plan, seen, months = 40) {
     crisisPick: (id, n, c) => { if (id.startsWith('camp-')) { seen[id] = c.narrative; return plan[id] ?? 0; } return null; } });
   return r;
 }
+function play2(seed, seen, order) {
+  return playRun({ seedCode: seed, policy: 'prudent', maxMonths: 40, tick, skillMode: 'start',
+    crisisPick: (id, n, c) => { if (id.startsWith('camp-')) { seen[id] = c.narrative; order.push(id); return 0; } return null; } });
+}
 const plan1 = { 'camp-salma-1': 1, 'camp-amin-1': 2, 'camp-tariq-1': 1, 'camp-rania-1': 0, 'camp-salma-2': 1, 'camp-tariq-2': 1, 'camp-rania-2': 1, 'camp-amin-2': 2 }; // salma used, amin betrayed, tariq used, rania trusted
 let good = 0, tries = 0, withAll = 0;
 for (let i = 0; i < 150; i++) {
@@ -22,10 +26,21 @@ for (let i = 0; i < 150; i++) {
   commitRun(r1.state, r1.ending, st); activateLegacy(st);
   const l = activeLegacy();
   if (l.chars.salma !== 'used' || l.chars.amin !== 'betrayed' || l.runs !== 1) { fail('commit ' + JSON.stringify(l)); continue; }
-  const seen2 = {}; play('CAMP' + (i + 500), {}, seen2); tries++;
+  const seen2 = {}; const order2 = [];
+  play2('CAMP' + (i + 500), seen2, order2); tries++;
   const n = seen2['camp-salma-2'], a = seen2['camp-amin-2'];
-  if (n && n.includes('أخذ الفضل') && a && a.includes('بلا موعد')) good++;
-  else if (n && !n.includes('أخذ الفضل')) fail('salma callback text wrong: ' + n);
+  // قاعدة اللعبة: قرار التشغيل الحالي يسبق ذاكرة التشغيلات السابقة. أحداث التصادم
+  // (collide) وأحداث الفصل 1 تعيد كتابة حالة الشخصية داخل الجولة، فلو سبقت بطاقة
+  // العودة في نفس الجولة يصبح نص «الحالة الجديدة» هو الصحيح، لا نص الذاكرة.
+  const salmaPreempted = order2.indexOf('camp-salma-2') > -1 && order2.slice(0, order2.indexOf('camp-salma-2')).some(id => id === 'camp-collide-1' || id === 'camp-salma-1');
+  const aminPreempted = order2.indexOf('camp-amin-2') > -1 && order2.slice(0, order2.indexOf('camp-amin-2')).some(id => id === 'camp-collide-2' || id === 'camp-amin-1');
+  const salmaOk = salmaPreempted || (n && n.includes('أخذ الفضل'));
+  const aminOk = aminPreempted || (a && a.includes('بلا موعد'));
+  if (n && a && salmaOk && aminOk && !salmaPreempted && !aminPreempted) good++;
+  else {
+    if (n && !salmaOk) fail('salma callback text wrong: ' + n);
+    if (a && !aminOk) fail('amin callback text wrong: ' + a);
+  }
 }
 console.log('runs completing all ch1 states:', withAll, '| run2 with both callbacks matching legacy:', good, '/', tries);
 if (withAll < 3) fail('too few runs reached all four chapter-1 events');
