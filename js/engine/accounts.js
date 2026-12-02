@@ -1,8 +1,8 @@
-// حسابات اختيارية (بريد + كلمة مرور) فوق الدخول المجهول الحالي. مطفأة افتراضيًا خلف علم ACCOUNTS_ENABLED.
+// حسابات اختيارية (بريد + كلمة مرور) فوق الدخول المجهول الحالي. خلف علم ACCOUNTS_ENABLED.
 // لا تعمل فعليًا حتى يفعّل المستخدم مزوّد Email/Password في لوحة Firebase (خارج الكود، يحتاج موافقته).
 // الربط يحافظ على نفس uid، فلا تتغير قواعد Firestore ولا لوحة الصدارة. غير مُختبرة على الخلفية الحقيقية: الاختبار هنا بطلب مزيّف يتحقق من شكل الطلبات فقط.
 import { CLOUD_CONFIG } from '../cloud-config.js';
-export const ACCOUNTS_ENABLED = false;
+export const ACCOUNTS_ENABLED = true; // مفعّل بعد موافقة المستخدم (22:30) وتفعيل Email/Password في Firebase. اقلبه إلى false للتراجع.
 const AUTH_KEY = 'dvos_cloud_auth';
 const ACC_KEY = 'dvos_account_email';
 const API = 'https://identitytoolkit.googleapis.com/v1/accounts';
@@ -28,7 +28,7 @@ export function createAccounts({ config = CLOUD_CONFIG, enabled = ACCOUNTS_ENABL
       if (!ok()) return { ok: false, reason: 'disabled' };
       const a = cached(); if (!a || !a.token) return { ok: false, reason: 'no-session' };
       if (!/^\S+@\S+\.\S+$/.test(email) || String(password).length < 8) return { ok: false, reason: 'invalid-input' };
-      try { keep(await post('update', { idToken: a.token, email, password, returnSecureToken: true }), email); return { ok: true }; }
+      try { keep(await post('signUp', { idToken: a.token, email, password, returnSecureToken: true }), email); return { ok: true }; }
       catch (e) { return { ok: false, reason: String(e.message) }; }
     },
     // دخول على جهاز آخر: يعيد uid نفسه، فيتبعه الحفظ السحابي.
@@ -36,6 +36,11 @@ export function createAccounts({ config = CLOUD_CONFIG, enabled = ACCOUNTS_ENABL
       if (!ok()) return { ok: false, reason: 'disabled' };
       try { keep(await post('signInWithPassword', { email, password, returnSecureToken: true }), email); return { ok: true }; }
       catch (e) { return { ok: false, reason: String(e.message) }; }
+    },
+    async reset(email) {
+      if (!ok()) return { ok: false, reason: 'disabled' };
+      if (!/^\S+@\S+\.\S+$/.test(email)) return { ok: false, reason: 'invalid-input' };
+      try { await post('sendOobCode', { requestType: 'PASSWORD_RESET', email }); return { ok: true }; } catch (e) { return { ok: false, reason: String(e.message) }; }
     },
     signOut() { storage.removeItem(AUTH_KEY); storage.removeItem(ACC_KEY); },
   };

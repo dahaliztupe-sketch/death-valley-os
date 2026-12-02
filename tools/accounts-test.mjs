@@ -3,14 +3,15 @@ const store = new Map(); const storage = { getItem: k => store.get(k) ?? null, s
 const calls = []; const fetchFn = async (u, o) => { calls.push([u, JSON.parse(o.body)]); return { ok: true, json: async () => ({ localId: 'u1', idToken: 't2', expiresIn: '3600', refreshToken: 'r' }) }; };
 const cfg = { apiKey: 'K', projectId: 'p' };
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };
-assert(ACCOUNTS_ENABLED === false, 'flag is off by default');
-const off = createAccounts({ config: cfg, fetchFn, storage }); assert(!off.available() && (await off.signIn('a@b.co', '12345678')).reason === 'disabled' && calls.length === 0, 'disabled makes no network call');
+assert(typeof ACCOUNTS_ENABLED === 'boolean', 'flag exists');
+const off = createAccounts({ config: cfg, enabled: false, fetchFn, storage }); assert(!off.available() && (await off.signIn('a@b.co', '12345678')).reason === 'disabled' && calls.length === 0, 'disabled makes no network call');
 const on = createAccounts({ config: cfg, enabled: true, fetchFn, storage });
 assert((await on.link('a@b.co', '12345678')).reason === 'no-session', 'link needs an anonymous session');
 storage.setItem('dvos_cloud_auth', JSON.stringify({ uid: 'u1', token: 't1', exp: Date.now() + 1e6 }));
 assert((await on.link('bad', '12345678')).reason === 'invalid-input' && (await on.link('a@b.co', 'short')).reason === 'invalid-input', 'input validated');
 assert((await on.link('a@b.co', '12345678')).ok, 'link ok');
-assert(calls[0][0].includes('accounts:update?key=K') && calls[0][1].idToken === 't1' && calls[0][1].returnSecureToken === true, 'link request shape (keeps uid via idToken)');
+assert(calls[0][0].includes('accounts:signUp?key=K') && calls[0][1].idToken === 't1' && calls[0][1].returnSecureToken === true, 'link request shape (keeps uid via idToken)');
 assert((await on.signIn('a@b.co', '12345678')).ok && calls[1][0].includes('signInWithPassword'), 'sign-in request shape');
+assert((await on.reset('a@b.co')).ok && calls[2][0].includes('sendOobCode') && calls[2][1].requestType === 'PASSWORD_RESET', 'reset request shape');
 assert(on.email() === 'a@b.co', 'email remembered'); on.signOut(); assert(!on.email() && !storage.getItem('dvos_cloud_auth'), 'sign-out clears');
 console.log('accounts OK');

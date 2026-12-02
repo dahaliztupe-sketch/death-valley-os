@@ -177,3 +177,5 @@ html.hi-contrast .set-opt[aria-checked=true] { background: #fff !important; colo
 .set-opt:focus-visible, .set-btn:focus-visible, .set-row input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .set-note { margin: 0; font-size: 13px; line-height: 1.7; opacity: .9; }
 .set-status { min-height: 22px; margin: 6px 0 0; font-size: 13px; color: #ffe08a; }
+.set-input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid #3dffa0; background: #0a1c15; color: #d8fbe9; font: inherit; font-size: 16px; }
+html.hi-contrast .set-input { background: #000 !important; color: #fff !important; border-color: #fff !important; }

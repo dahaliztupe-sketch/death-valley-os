@@ -4,6 +4,7 @@ import { getSettings, setSetting, resetSettings, onSettings } from '../lib/setti
 import { setSfxVolume, setAmbientVolume, sfx } from '../lib/sfx.js';
 import { setMusicVolume } from '../lib/music.js';
 import { resetLegacy, activateLegacy } from '../engine/legacy.js';
+import { createAccounts } from '../engine/accounts.js';
 import { clearSave } from '../engine/state.js';
 
 const SAVE_KEY = 'dvos_save_v1';
@@ -50,6 +51,30 @@ export function openSettings(getState) {
   const status = el('p', 'set-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   const say = (t) => { status.textContent = t; };
 
+  const acct = createAccounts();
+  const account = (() => {
+    const sec = section('الحساب (اختياري)');
+    if (!acct.available()) { sec.append(el('p', 'set-note', 'الحساب غير متاح الآن. اللعبة تعمل بلا حساب.')); return sec; }
+    const draw = () => {
+      sec.querySelectorAll('.acc-body').forEach((n) => n.remove());
+      const box = el('div', 'acc-body'); box.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+      if (acct.email()) {
+        box.append(el('p', 'set-note', 'مرتبط بالبريد: \u2066' + acct.email() + '\u2069. تقدمك السحابي يتبعك على أي جهاز تدخل منه.'),
+          actionBtn('اخرج من الحساب', () => { acct.signOut(); say('خرجت. يبقى حفظك المحلي.'); draw(); }));
+      } else {
+        box.append(el('p', 'set-note', 'احفظ تقدمك السحابي بحساب كي لا يضيع عند مسح المتصفح أو تغيير الجهاز. كلمة المرور تذهب إلى Google/Firebase فقط ولا نخزنها.'));
+        const em = el('input', 'set-input'); em.type = 'email'; em.autocomplete = 'email'; em.placeholder = 'البريد'; em.setAttribute('aria-label', 'البريد الإلكتروني'); em.dir = 'ltr';
+        const pw = el('input', 'set-input'); pw.type = 'password'; pw.autocomplete = 'current-password'; pw.placeholder = 'كلمة المرور (8 أحرف أو أكثر)'; pw.setAttribute('aria-label', 'كلمة المرور'); pw.dir = 'ltr';
+        const msg = (r) => say(r.ok ? 'تم.' : ({ 'invalid-input': 'تحقق من البريد وأن كلمة المرور 8 أحرف أو أكثر.', 'no-session': 'لا توجد جلسة سحابية بعد. العب شهرًا ثم جرّب.', EMAIL_EXISTS: 'هذا البريد مسجل. استخدم «ادخل بحسابي».', INVALID_LOGIN_CREDENTIALS: 'بريد أو كلمة مرور غير صحيحة.' }[r.reason] || ('تعذر: ' + r.reason)));
+        box.append(em, pw,
+          actionBtn('اربط تقدمي بهذا الحساب (جديد)', async () => { say('...'); const r = await acct.link(em.value.trim(), pw.value); msg(r); if (r.ok) draw(); }),
+          actionBtn('ادخل بحسابي (جهاز آخر)', async () => { say('...'); const r = await acct.signIn(em.value.trim(), pw.value); msg(r); if (r.ok) draw(); }),
+          actionBtn('نسيت كلمة المرور', async () => { const r = await acct.reset(em.value.trim()); say(r.ok ? 'أُرسل رابط إعادة التعيين إن كان البريد مسجلًا.' : 'أدخل بريدًا صحيحًا أولًا.'); }));
+      }
+      sec.append(box);
+    };
+    draw(); return sec;
+  })();
   const data = section('البيانات',
     actionBtn('صدّر حفظي (ملف)', () => {
       const raw = localStorage.getItem(SAVE_KEY); if (!raw) return say('لا يوجد حفظ لتصديره.');
@@ -84,7 +109,7 @@ export function openSettings(getState) {
     section('الصوت', slider('الموسيقى', 'music'), slider('المؤثرات', 'sfx'), slider('الأجواء', 'ambient')),
     section('العرض', seg('حجم النص', 'text', [['m', 'عادي'], ['l', 'كبير'], ['xl', 'أكبر']]), seg('الحركة', 'motion', [['auto', 'حسب الجهاز'], ['reduce', 'مخفّضة']]), seg('تباين عالٍ', 'contrast', [[false, 'إيقاف'], [true, 'تشغيل']])),
     section('اللمس', seg('الاهتزاز', 'haptics', [[true, 'تشغيل'], [false, 'إيقاف']])),
-    data, help, about, el('div', 'set-foot'), status);
+    account, data, help, about, el('div', 'set-foot'), status);
   dlg.lastChild.previousSibling.append(rst);
   back.append(dlg); document.body.append(back); close.focus();
 }

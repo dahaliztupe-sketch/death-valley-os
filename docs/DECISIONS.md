@@ -85,3 +85,8 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - إعدادات اللاعب في js/lib/settings.js + js/ui/settings-ui.js (زر ⚙). كلها محلية. قابلة للعكس.
 - حسابات البريد خلف علم مطفأ (js/engine/accounts.js). السبب في docs/AUTH-DESIGN.md: رابط البريد محدود بـ5 رسائل يوميًا على Spark.
 - docs/GAP-LIST-GAME-FEATURES.md: قائمة الفجوات والمصادر.
+
+## حسابات البريد مفعّلة (2026-12-02 22:3x)
+- بإذن المستخدم (22:30): فُعّل Email/Password في Firebase (مشروع new-project-96549، Spark، دون لمس Google/Anonymous/القواعد). الربط عبر accounts:signUp مع idToken (accounts:update رُفض: يتطلب تحققًا من البريد). اختُبر حيًا بحساب تجريبي حُذف (tools/accounts-ui-live.mjs). مفتاح التراجع: ACCOUNTS_ENABLED في js/engine/accounts.js.
+- فحص عمى الألوان: tools/colorblind-check.mjs: كل رقاقات التأثير فيها سهم/رمز، ولقطات المحاكاة للمراجعة البشرية.
+- وضع الأداء: لا يُضاف مفتاح لأن وضع البطاقات يستخدم الصورة الثابتة أصلًا (لا 3D)؛ تقليل الحركة اليدوي يغطي الباقي.
