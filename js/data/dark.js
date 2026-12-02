@@ -54,7 +54,7 @@ export const DARK_EVENTS = [
       { label: 'ارفض واطلب مستشارًا قانونيًا يتحقق من الأمر', tags: 'cash↓ reputation↑', result: 'المستشار فحص اسم الشركة الوسيطة ووجد ثلاث شكاوى سابقة. شكرته وانتهى الأمر.', apply: (s) => { done(s, 'dark-shady-money'); return { cash: -700, reputation: 2, mental: 2 }; } },
       { label: 'ارفض ببساطة وابحث عن سيولة أخرى', tags: 'cash± mental↓', result: 'رفضت. لم يغضب. قال إن الباب يبقى مفتوحًا، وتلك الجملة بقيت في رأسك.', apply: (s) => { done(s, 'dark-shady-money'); bump(s, 'shadyKnows'); return { mental: -2 }; } },
       { label: 'خذ المال، الوقت ضيق والمخاطرة محسوبة', tags: 'cash↑ reputation↓ risk!', result: 'وصل التحويل في يومين. لم يُطلب منك شيء. حتى الآن.', apply: (s) => { done(s, 'dark-shady-money'); bump(s, 'shady'); later(s, 'dueShady2', 3); return { cash: 60000, reputation: -2, mental: -2 }; } },
-    ], { when: once('dark-shady-money', (s) => s.cash < 45000) }),
+    ], { when: once('dark-shady-money', (s) => s.cash < 120000) }),
   E('dark-shady-call', 23, 8, 'الصديق الجديد يطلب خدمة صغيرة',
     'يريد أن تمرّر شركتك فواتير «استشارات» لا وجود لها، أو أن تعطيه قاعدة بيانات عملائك «للتعاون». يقول إن الأمر شكلي. ونبرته لم تعد ودّية كما كانت.',
     [
