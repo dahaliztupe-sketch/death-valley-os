@@ -108,6 +108,7 @@ export function endMonth(state, rng) {
   if (!state.flags.costCut) state.techDebt = clamp(state.techDebt + 1, 0, 100);
   if (state.flags.costCut) state.flags.costCut -= 1;
   if (state.flags.fundingWinter) state.flags.fundingWinter -= 1;
+  if (state.month > 12) state.health = clamp(state.health + 0.7, 0, 100), state.mental = clamp(state.mental + 0.5, 0, 100); // جسم اعتاد الإيقاع: تعافٍ بطيء بعد السنة الأولى
   state.flags.overworkBoost = 0;
   state.flags.resting = 0;
 
