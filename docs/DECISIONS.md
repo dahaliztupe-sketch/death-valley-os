@@ -72,3 +72,6 @@ Cast: salma, tariq, rania, amin (fictional; portraits already in assets/portrait
 
 ## 2026-12-02 21:38 Campaign chapters 3 and 4
 Added camp-collide-1 (tariq + salma), camp-collide-2 (rania + amin), camp-epilogue (a closing card that names how each of the four remembers you). Campaign roll lowered to 16% per month after a measured survival dip at 22% (random 13% to 10%). At 16%: random 12%, prudent 74% at month 60. In 200 prudent 60-month runs: epilogue 30, collide-1 22, collide-2 15. Collisions need both characters known (this run or legacy), so they are rare by design.
+
+## 2026-12-02 21:45 Weight watch (A4)
+mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB to 1.8 MB, visually identical in a side-by-side frame check. webm primary clips untouched. assets/store (11 MB of store screenshots) is excluded from hosting by firebase.json already. Deployed asset weight is now about 64 MB (models 56 MB the bulk, loaded lazily by the 3D scene). Next lever if needed: 1k model textures to 512.
