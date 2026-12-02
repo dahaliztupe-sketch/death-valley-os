@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '60d45c0f4f4f';
+const VERSION = '2e5c34f57e50';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -26,6 +26,8 @@ const FILES = [
  "assets/fonts/v27-CSRk4ydQnPyaDxEXLFF6LZVLKrodrO0FFkCqIzAUWw.woff2",
  "assets/fonts/v27-CSRk4ydQnPyaDxEXLFF6LZVLKrodrOMFFkCqIzA.woff2",
  "assets/fonts/v27-CSRk4ydQnPyaDxEXLFF6LZVLKrodrOYFFkCqIzAUWw.woff2",
+ "assets/fonts/vazirmatn-arabic.woff2",
+ "assets/fonts/vazirmatn-latin.woff2",
  "assets/keyart.jpg",
  "content/content.json",
  "content/risk-model.json",
