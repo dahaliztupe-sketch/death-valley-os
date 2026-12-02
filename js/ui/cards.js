@@ -167,10 +167,10 @@ async function act(fn, why) {
 }
 
 const CRISIS_CATS = [
-  ['legal', '⚖', 'قانون وأمن', /audit|class-action|breach|lawsuit|regulat|threat|blackmail|corrupt|extort/],
-  ['people', '☗', 'ناس', /talent|culture|key-person|burnout|board|friend|family|succession|hollow|overwork|partner|death|therapy/],
-  ['money', '$', 'مال', /cash|fx|tax|ipo|fund|invest|acquir|activist|shady|liquid|crash|expansion|anchor|bleed/],
-  ['product', '◆', 'منتج', /product|competitor|clone|delivery|legacy|final-quarter|market/],
+  ['legal', '⚖', 'قانون وأمن', /audit|class-action|breach|lawsuit|regulat|threat|blackmail|corrupt|extort|legal|data-|leak|stolen|domain|api-abuse|chargeback|contract|outage|shutdown|storm|bug|dark-road|confession/],
+  ['people', '☗', 'ناس', /talent|culture|key-person|burnout|board|friend|family|cofounder|succession|hollow|overwork|partner|death|therapy|poach|hire|salary|noise|conflict|offsite|mood|intern|mentor|sleepless|angel|genius|home|karma|team|rival-hire/],
+  ['money', '$', 'مال', /cash|fx|tax|ipo|fund|invest|acquir|acqui|buyout|activist|shady|liquid|crash|expansion|anchor|bleed|loan|grant|bank|payroll|payment|price|pricing|bill|lease|referral|tender|buyer|salvage|license|churn|seasonal|gateway|freeze/],
+  ['product', '◆', 'منتج', /client|viral|product|competitor|clone|delivery|legacy|final-quarter|market|pivot|feature|beta|support|review|influencer|media|press|pr-|innovation|open-source|rival|customer|cloud|hosting|server|cereal|why|agents|simple|nos|rebuild|region|mention|bad-press|founder-media/],
 ];
 function crisisCat(id) { return CRISIS_CATS.find(c => c[3].test(id || '')); }
 
