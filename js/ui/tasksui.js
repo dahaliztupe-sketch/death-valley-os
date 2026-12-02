@@ -22,7 +22,7 @@ export function renderTasks(state, handlers) {
       <p class="task-desc">${task.desc} (يحتاج: ${roleName(task.role)})</p>
       <div class="task-progress"><div class="stat-fill" style="width:${pct}%"></div></div>
       <div class="task-foot">
-        <span class="task-reward">PMF +${task.rewards.pmf} · MRR +$${task.rewards.mrr} · دين ${task.rewards.debt >= 0 ? '+' : ''}${task.rewards.debt}</span>
+        <span class="task-reward"><b class="chip pmf">PMF +${task.rewards.pmf}</b><b class="chip mrr">MRR +$${task.rewards.mrr}</b><b class="chip debt">دين ${task.rewards.debt >= 0 ? '+' : ''}${task.rewards.debt}</b></span>
       </div>`;
     const foot = card.querySelector('.task-foot');
     const sel = el('select');

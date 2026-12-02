@@ -105,3 +105,16 @@ body.card-mode .card-portrait img{object-position:50% 18%}
 .drawer .stat-bar{height:7px}
 .drawer .emp-actions{justify-content:flex-start;margin-top:6px}
 .drawer .mini-btn{min-height:36px;padding:0 14px;font-size:13px}
+/* product map */
+.drawer .task-card{padding:12px 14px}
+.drawer .task-head{display:flex;flex-direction:column;gap:2px}
+.drawer .task-name{font-size:16px;font-weight:700}
+.drawer .task-type{font-size:12px;opacity:.7}
+.drawer .task-desc{font-size:13px;line-height:1.7;margin:6px 0}
+.drawer .task-progress{height:8px;border-radius:5px;background:#0a1410;overflow:hidden;margin:6px 0 8px}
+.drawer .task-foot{display:flex;flex-direction:column;gap:8px}
+.drawer .task-reward{display:flex;flex-wrap:wrap;gap:6px}
+.drawer .chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid #123324;color:var(--neon)}
+.drawer .chip.mrr{color:var(--blue)}
+.drawer .chip.debt{color:var(--amber)}
+.drawer .task-foot select{min-height:44px;width:100%;border-radius:10px;font-size:14px}
