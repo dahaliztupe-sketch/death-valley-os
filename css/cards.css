@@ -118,3 +118,9 @@ body.card-mode .card-portrait img{object-position:50% 18%}
 .drawer .chip.mrr{color:var(--blue)}
 .drawer .chip.debt{color:var(--amber)}
 .drawer .task-foot select{min-height:44px;width:100%;border-radius:10px;font-size:14px}
+/* crisis category accent */
+.card[data-cat=money] .card-kicker{background:#b8860b;color:#fff}
+.card[data-cat=people] .card-kicker{background:#6b3fa0;color:#fff}
+.card[data-cat=legal] .card-kicker{background:#1f6f8b;color:#fff}
+.card[data-cat=product] .card-kicker{background:#2e7d32;color:#fff}
+.card-dark[data-cat] .card-kicker{background:#5a1a22;color:#f0d6d8}

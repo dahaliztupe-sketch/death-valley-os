@@ -166,12 +166,23 @@ async function act(fn, why) {
   if (queue.length) showBeat(); else render();
 }
 
+const CRISIS_CATS = [
+  ['legal', '⚖', 'قانون وأمن', /audit|class-action|breach|lawsuit|regulat|threat|blackmail|corrupt|extort/],
+  ['people', '☗', 'ناس', /talent|culture|key-person|burnout|board|friend|family|succession|hollow|overwork|partner|death|therapy/],
+  ['money', '$', 'مال', /cash|fx|tax|ipo|fund|invest|acquir|activist|shady|liquid|crash|expansion|anchor|bleed/],
+  ['product', '◆', 'منتج', /product|competitor|clone|delivery|legacy|final-quarter|market/],
+];
+function crisisCat(id) { return CRISIS_CATS.find(c => c[3].test(id || '')); }
+
 function crisisCard() {
   const s = S(), pc = s.pendingCrisis;
   const { card, body } = frame('founder', 'bad');
   if (pc.dark) card.classList.add('card-dark');
   card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'أزمة: ' + pc.headline);
-  body.append(el('div', 'card-kicker', 'أزمة: قرر الآن'));
+  const cat = crisisCat(pc.id);
+  const kick = el('div', 'card-kicker', cat ? `${cat[1]} ${cat[2]} · أزمة: قرر الآن` : 'أزمة: قرر الآن');
+  if (cat) card.dataset.cat = cat[0];
+  body.append(kick);
   body.append(el('p', 'card-headline', pc.headline));
   if (pc.narrative) body.append(el('p', 'card-text', pc.narrative));
   last = pc.id;
