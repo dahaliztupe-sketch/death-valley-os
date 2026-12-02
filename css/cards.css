@@ -124,3 +124,6 @@ body.card-mode .card-portrait img{object-position:50% 18%}
 .card[data-cat=legal] .card-kicker{background:#1f6f8b;color:#fff}
 .card[data-cat=product] .card-kicker{background:#2e7d32;color:#fff}
 .card-dark[data-cat] .card-kicker{background:#5a1a22;color:#f0d6d8}
+/* keep the last option reachable above the floating bar */
+.layout{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (max-height:700px){.card-portrait{height:min(188px,20vh)}}
