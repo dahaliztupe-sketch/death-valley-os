@@ -13,6 +13,7 @@ function soften(deltas, mult) {
 
 import { STORY_EVENTS } from './stories.js';
 import { LATE_EVENTS } from './late.js';
+import { DARK_EVENTS } from './dark.js';
 
 export const CHAOS_EVENTS = [
   {
@@ -1208,6 +1209,7 @@ export const CHAOS_EVENTS = [
 ];
 CHAOS_EVENTS.push(...STORY_EVENTS);
 CHAOS_EVENTS.push(...LATE_EVENTS);
+CHAOS_EVENTS.push(...DARK_EVENTS);
 
 // معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
 let directorFn = null;
@@ -1271,7 +1273,7 @@ export function rollChaos(state, rng) {
     if (choices && choices.length) {
       return {
         id: picked.id, headline: picked.headline, narrative,
-        choices: choices.map(c => ({ label: c.label })),
+        choices: choices.map(c => (c.tags ? { label: c.label, tags: c.tags } : { label: c.label })),
         pending: true,
       };
     }

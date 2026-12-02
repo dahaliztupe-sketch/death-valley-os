@@ -59,6 +59,20 @@ export const INTENT_TONES = {
 
 // نبرة خيارات الأزمات: crisisId -> [tone1, tone2]
 export const CRISIS_CHOICE_TONES = {
+  'dark-sleepless': ['cautious', 'honor', 'harsh'],
+  'dark-road': ['cautious', 'cautious', 'bold'],
+  'dark-hollow': ['honor', 'honor', 'cheap'],
+  'dark-hollow-2': ['honor', 'cautious', 'cheap'],
+  'dark-shady-money': ['smart', 'cautious', 'bold'],
+  'dark-shady-call': ['honor', 'cheap', 'harsh'],
+  'dark-threat': ['honor', 'cheap', 'cheap'],
+  'dark-threat-end': ['honor', 'honor', 'cheap'],
+  'dark-family-call': ['honor', 'cautious', 'cheap'],
+  'dark-family-hospital': ['honor', 'cheap', 'cheap'],
+  'dark-partner-leak': ['honor', 'smart', 'harsh'],
+  'dark-corruption': ['honor', 'honor', 'cheap'],
+  'dark-blackmail': ['honor', 'smart', 'cheap'],
+  'dark-overwork-collapse': ['honor', 'honor', 'harsh'],
   'late-regulatory-audit': ['honor', 'cautious', 'bold'],
   'late-ipo-window': ['bold', 'cautious', 'smart'],
   'late-founder-succession': ['smart', 'honor', 'harsh'],

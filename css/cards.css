@@ -55,3 +55,5 @@ body.card-mode::before{content:"";position:fixed;inset:0;z-index:0;background:li
 body.card-mode .scene{display:none}
 body.card-mode #postmortem{background:linear-gradient(180deg,rgba(5,9,11,.82),rgba(5,9,11,.96)),url('../assets/art/flux/war-room.jpg') center/cover no-repeat fixed}
 .ftue-tip{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.6;color:#ffe9b0;background:#1a1408;border:1px dashed #8a6a1c;border-radius:12px;padding:8px 10px}.ftue-txt{flex:1}.ftue-skip{border:0;background:rgba(255,255,255,.1);color:#ffe9b0;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;min-height:36px;cursor:pointer}
+.crisis-opt{display:flex;flex-direction:column;gap:6px;width:100%}
+.crisis-opt .opt-tags{justify-content:center}

@@ -40,10 +40,11 @@ const TAGS = {
   dirty_trick: 'mrr↑ reputation↓ morale↓ mental↓', layoff: 'burn↓ morale↓', partnership: 'cash± pmf↑ mental↓',
   focus_retention: 'mrr↑ pmf↑ health↓', fundraise: 'cash↑ health↓ mental↓ reputation±',
 };
-function tagRow(k) {
+function tagRow(k, raw) {
   const row = el('span', 'opt-tags');
-  (TAGS[k] || '').split(' ').filter(Boolean).forEach(t => {
-    const f = FIELD[t.slice(0, -1)]; if (!f) return; const d = t.slice(-1);
+  (raw || TAGS[k] || '').split(' ').filter(Boolean).forEach(t => {
+    if (t === 'risk!') { row.append(el('span', 'tag bad', 'خطر جسيم')); return; }
+    const t2 = t.replace(/↓↓$/, '↓').replace(/↑↑$/, '↑'); t = t2; const f = FIELD[t.slice(0, -1)]; if (!f) return; const d = t.slice(-1);
     const good = d === '±' ? 'mix' : ((d === '↑') === (f[2] === 1)) ? 'good' : 'bad';
     const c = el('span', `tag ${good}`, `${f[0]} ${d === '±' ? '؟' : d}`); c.title = f[1];
     c.setAttribute('aria-label', `${f[1]} ${d === '↑' ? 'يرتفع' : d === '↓' ? 'ينخفض' : 'يختلف'}`);
@@ -176,7 +177,7 @@ function crisisCard() {
   pc.choices.forEach((c, i) => {
     const b = el('button', `big-btn ${i === 0 ? 'opt-a' : 'opt-b'}`, c.label); b.type = 'button';
     b.addEventListener('click', () => { sfx.click(); vib(25); act(() => api.pickCrisis(i)); });
-    row.append(b);
+    if (c.tags) { const w = el('div', 'crisis-opt'); w.append(b, tagRow(null, c.tags)); row.append(w); } else row.append(b);
   });
   body.append(row);
   if (pc.choices.length === 2) bindSwipe(card, pc.choices, (i) => act(() => api.pickCrisis(i)));
