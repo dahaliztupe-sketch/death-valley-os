@@ -85,7 +85,7 @@ export function buildPostmortem(state, ending, valuation) {
     endingTitle: ending.title,
     victory: !!ending.victory,
     narrative: ending.narrative,
-    months: state.month,
+    months: Math.max(0, state.month - 1), // الشهر يزيد قبل فحص النهاية: الأشهر المكتملة = month-1
     highestValuation: state.highestValuation,
     cashLeft: Math.max(0, Math.round(state.cash)),
     hired, fired,
