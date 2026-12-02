@@ -1272,7 +1272,7 @@ export function rollChaos(state, rng) {
     choices = filterGated(state, choices);
     if (choices && choices.length) {
       return {
-        id: picked.id, headline: picked.headline, narrative,
+        id: picked.id, headline: picked.headline, narrative, dark: !!picked.dark,
         choices: choices.map(c => (c.tags ? { label: c.label, tags: c.tags } : { label: c.label })),
         pending: true,
       };

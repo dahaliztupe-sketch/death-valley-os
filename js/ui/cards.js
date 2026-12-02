@@ -169,6 +169,7 @@ async function act(fn, why) {
 function crisisCard() {
   const s = S(), pc = s.pendingCrisis;
   const { card, body } = frame('founder', 'bad');
+  if (pc.dark) card.classList.add('card-dark');
   card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'أزمة: ' + pc.headline);
   body.append(el('div', 'card-kicker', 'أزمة: قرر الآن'));
   body.append(el('p', 'card-headline', pc.headline));

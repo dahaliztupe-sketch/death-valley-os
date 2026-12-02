@@ -58,7 +58,8 @@ export function showPostmortem(state, report, handlers) {
   const mkShareLabel = actions.lastChild;
   // لوحة الصدارة (اختيارية، تُرسل فقط بعد ضغطك): الاسم والتقييم والبذرة وبصمة القرارات. النتائج «غير موثقة».
   const cloud = createCloud();
-  if (cloud.enabled) {
+  const TRAGIC = ['death', 'family', 'threat']; // النهايات المأساوية لا تُنشر في الصدارة العامة (قرار 2 ديسمبر، على جهة العميل فقط)
+  if (cloud.enabled && !TRAGIC.includes(report.endingType)) {
     const lb = mk('أرسل نتيجتي للصدارة', 'btn-primary', async () => {
       const name = (window.prompt('الاسم الذي يظهر في اللوحة (حتى 20 حرفًا):', state.founder.name) || '').trim();
       if (!name) return;
