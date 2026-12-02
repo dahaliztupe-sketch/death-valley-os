@@ -55,3 +55,44 @@ export function pushTicker(items) {
 }
 
 const tickerMemory = [];
+
+// شرح تفاعلي: لمس أي عداد أو شريط يطبع سطرًا يشرحه في الطرفية (تعليم سياقي بدل جولة إجبارية).
+const STAT_HELP = {
+  '#hud-cash': 'السيولة: ما في جيبك بعد كل شيء. تصل صفرًا يعني إفلاسًا فوريًا.',
+  '#hud-mrr': 'الإيراد الشهري: ما يدخل كل شهر من الاشتراكات. ينمو بقراراتك ويخفف الحرق.',
+  '#hud-pmf': 'ملاءمة السوق: كم يحتاج السوق منتجك فعلًا. تحت 30% البيع شاق، وفوق 60% النمو يجرّك.',
+  '#hud-runway': 'شهور متبقية: كم شهرًا تصمد بهذا الحرق بلا دخل جديد. ∞ تعني أن دخلك يغطي مصروفك حاليًا.',
+  '#hud-month': 'الشهر: عمر شركتك. الهدف أن تنجو ستين شهرًا، أو تقتنص عرضًا يغيّر مصيرك قبلها.',
+};
+const VITAL_HELP = {
+  '#vital-health': 'صحة: جسدك رأس مالك الحقيقي. ينزل بالسهر والضغط، وانتهاؤه ينهي كل شيء.',
+  '#vital-mental': 'ذهن: صفاؤك النفسي. القرارات الصعبة تكلفه، وانهياره قد يوقف الشركة قبل الإفلاس.',
+  '#vital-loyalty': 'ولاء: ثقة فريقك. ينزل كثيرًا فيرحلون معًا، ولا شركة بلا فريق.',
+};
+
+let helpEl = null, helpTimer = 0;
+function showHudHelp(text) {
+  if (!helpEl) {
+    helpEl = document.createElement('div');
+    helpEl.className = 'ftue-tip hud-help';
+    const span = document.createElement('span'); span.className = 'ftue-txt';
+    const ok = document.createElement('button'); ok.className = 'ftue-skip'; ok.type = 'button'; ok.textContent = 'فهمت';
+    ok.addEventListener('click', () => hideHudHelp());
+    helpEl.append(span, ok);
+    document.body.append(helpEl);
+  }
+  helpEl.querySelector('.ftue-txt').textContent = text;
+  helpEl.classList.remove('hidden');
+  clearTimeout(helpTimer);
+  helpTimer = setTimeout(hideHudHelp, 7000);
+}
+function hideHudHelp() { if (helpEl) helpEl.classList.add('hidden'); clearTimeout(helpTimer); }
+
+export function initHudHelp() {
+  for (const [id, text] of Object.entries({ ...STAT_HELP, ...VITAL_HELP })) {
+    const box = qs(id);
+    if (!box) continue;
+    box.style.cursor = 'pointer';
+    box.addEventListener('click', () => showHudHelp(text));
+  }
+}

@@ -203,3 +203,5 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
   .ftue-tip{font-size:12px;line-height:1.45;padding:5px 8px;gap:6px}
   .ftue-skip{min-height:32px;padding:4px 10px;font-size:12px}
 }
+.hud-help{position:fixed;top:148px;left:12px;right:12px;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+@media (max-height:700px){.hud-help{top:112px}}
