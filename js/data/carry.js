@@ -13,5 +13,7 @@ export function carryMonthly(s) {
   if (f.blackmailPaid && (f.blackmailMonths || 0) < 6) { f.blackmailMonths = (f.blackmailMonths || 0) + 1; add('cash', -1500); add('mental', -1.5); lines.push('حوالة الصمت الشهرية خرجت. لا أحد يسمّيها ابتزازًا في الدفاتر.'); }
   if (f.familyNeglect && !f['done:dark-family-hospital']) { add('mental', -0.6); lines.push(...L(s, 3, 'ما زلت تؤجل زيارة أهلك. الشعور لا يغيب، يغيّر شكله فقط.')); }
   if (f.darkFatigue && s.health < 50) { add('health', -0.6); lines.push(...L(s, 3, 'التعب صار مقيمًا. جسدك لم يعد يعتبر النوم حقًا مكتسبًا.')); }
+  // تكلفة رأس المال الخامل: بعد الشهر 30 المستثمرون يطالبون بنمو يبرر خزينة ضخمة (1% شهريًا فوق 2M)
+  if (s.month > 30 && s.cash > 2_000_000) { add('cash', -Math.round((s.cash - 2_000_000) * 0.01)); lines.push(...L(s, 6, 'مجلسك يسأل: لماذا كل هذا المال جالس؟ الخزينة الخاملة تُكلّف وعودًا بنمو أسرع.')); }
   return { deltas: d, lines };
 }
