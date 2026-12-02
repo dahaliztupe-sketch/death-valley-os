@@ -11,7 +11,8 @@ storage.setItem('dvos_cloud_auth', JSON.stringify({ uid: 'u1', token: 't1', exp:
 assert((await on.link('bad', '12345678')).reason === 'invalid-input' && (await on.link('a@b.co', 'short')).reason === 'invalid-input', 'input validated');
 assert((await on.link('a@b.co', '12345678')).ok, 'link ok');
 assert(calls[0][0].includes('accounts:signUp?key=K') && calls[0][1].idToken === 't1' && calls[0][1].returnSecureToken === true, 'link request shape (keeps uid via idToken)');
-assert((await on.signIn('a@b.co', '12345678')).ok && calls[1][0].includes('signInWithPassword'), 'sign-in request shape');
-assert((await on.reset('a@b.co')).ok && calls[2][0].includes('sendOobCode') && calls[2][1].requestType === 'PASSWORD_RESET', 'reset request shape');
+assert(calls[1][0].includes('sendOobCode') && calls[1][1].requestType === 'VERIFY_EMAIL' && calls[1][1].idToken === 't2', 'verification email requested after link');
+assert((await on.signIn('a@b.co', '12345678')).ok && calls[2][0].includes('signInWithPassword'), 'sign-in request shape');
+assert((await on.reset('a@b.co')).ok && calls[3][0].includes('sendOobCode') && calls[3][1].requestType === 'PASSWORD_RESET', 'reset request shape');
 assert(on.email() === 'a@b.co', 'email remembered'); on.signOut(); assert(!on.email() && !storage.getItem('dvos_cloud_auth'), 'sign-out clears');
 console.log('accounts OK');

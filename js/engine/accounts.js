@@ -28,7 +28,11 @@ export function createAccounts({ config = CLOUD_CONFIG, enabled = ACCOUNTS_ENABL
       if (!ok()) return { ok: false, reason: 'disabled' };
       const a = cached(); if (!a || !a.token) return { ok: false, reason: 'no-session' };
       if (!/^\S+@\S+\.\S+$/.test(email) || String(password).length < 8) return { ok: false, reason: 'invalid-input' };
-      try { keep(await post('signUp', { idToken: a.token, email, password, returnSecureToken: true }), email); return { ok: true }; }
+      try {
+        const j = await post('signUp', { idToken: a.token, email, password, returnSecureToken: true }); keep(j, email);
+        post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: j.idToken }).catch(() => {}); // تحقق من ملكية البريد (حد 1000 يوميًا)، لا يمنع الربط
+        return { ok: true };
+      }
       catch (e) { return { ok: false, reason: String(e.message) }; }
     },
     // دخول على جهاز آخر: يعيد uid نفسه، فيتبعه الحفظ السحابي.
