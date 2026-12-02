@@ -66,7 +66,7 @@ export const CRISIS_CHOICE_TONES = {
   'late-market-crash': ['cautious', 'bold', 'harsh'],
   'late-culture-drift': ['honor', 'cheap', 'harsh'],
   'late-mega-acquirer': ['cautious', 'smart', 'bold'],
-  'late-legacy-choice': ['honor', 'honor', 'cheap'],
+  'late-legacy-choice': ['honor', 'smart', 'harsh'],
   'late-competitor-clone': ['honor', 'smart', 'bold'],
   'late-burnout-wave': ['honor', 'smart', 'harsh'],
   'currency-crash': ['bold', 'honor', 'cheap'],
