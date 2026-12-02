@@ -1,5 +1,5 @@
 # Plan: visual/audio polish (A) then extended story campaign (B)
-Approved by the user 2026-12-02 21:15 (options 2 and 3). Limits: no deploy without "ننشر", no spend, no new sign-ups, no Firestore rule changes, nothing posted in his name. Story stays non-graphic, with exits.
+Chosen by the user on WhatsApp 2026-12-02 21:15:33 ("2 و 3"), relayed by the parent agent. Limits: no deploy without "ننشر", no spend, no new sign-ups, no Firestore rule changes, nothing posted in his name. Story stays non-graphic, with exits.
 
 ## A. Polish (first)
 A1. Card motion: staggered option reveal, outcome flash by tone (good/bad), count-up on HUD deltas, tension vignette on crisis. Pure CSS/JS, 0 bytes of assets. Respect prefers-reduced-motion.

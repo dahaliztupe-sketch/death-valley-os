@@ -127,3 +127,24 @@ body.card-mode .card-portrait img{object-position:50% 18%}
 /* keep the last option reachable above the floating bar */
 .layout{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (max-height:700px){.card-portrait{height:min(188px,20vh)}}
+
+/* A1 motion polish: staggered reveal, tone pulse, slow portrait push-in. Zero asset weight. */
+.card.enter .card-body > * { animation: bodyIn .36s cubic-bezier(.2,.9,.3,1) both; }
+.card.enter .card-body > *:nth-child(1) { animation-delay: .06s; }
+.card.enter .card-body > *:nth-child(2) { animation-delay: .12s; }
+.card.enter .card-body > *:nth-child(3) { animation-delay: .18s; }
+.card.enter .card-body > *:nth-child(4) { animation-delay: .24s; }
+.card.enter .card-body > *:nth-child(n+5) { animation-delay: .30s; }
+@keyframes bodyIn { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.card.enter .card-portrait img { animation: pushIn 9s ease-out both; transform-origin: 50% 25%; }
+@keyframes pushIn { from { transform: scale(1); } to { transform: scale(1.07); } }
+.card.tone-bad.enter { animation: cardIn .28s cubic-bezier(.2,1.3,.4,1), badPulse 2.4s .4s ease-in-out 2; }
+.card.tone-good.enter { animation: cardIn .28s cubic-bezier(.2,1.3,.4,1), goodPulse 1.6s .3s ease-out 1; }
+@keyframes badPulse { 50% { box-shadow: 0 0 28px 2px var(--tone-g), 0 6px 0 var(--tone-d); } }
+@keyframes goodPulse { 40% { box-shadow: 0 0 34px 6px var(--tone-g), 0 6px 0 var(--tone-d); } }
+.card.card-dark.enter .card-portrait img { filter: contrast(1.1) saturate(.7) brightness(.85); }
+@media (prefers-reduced-motion: reduce) {
+  .card.enter .card-body > *, .card.enter .card-portrait img, .card.tone-bad.enter, .card.tone-good.enter { animation: none; }
+}
+.card.tone-bad.enter.shake { animation: cardIn .28s cubic-bezier(.2,1.3,.4,1), cardShake .4s .1s, badPulse 2.4s .6s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) { .card.tone-bad.enter.shake { animation: none; } }
