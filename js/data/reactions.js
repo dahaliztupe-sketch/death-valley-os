@@ -108,6 +108,8 @@ export const CRISIS_CHOICE_TONES = {
   'late-expansion-bleed': ['cautious', 'bold', 'smart'],
   'late-regulatory-audit': ['honor', 'cautious', 'bold'],
   'late-ipo-window': ['bold', 'cautious', 'smart'],
+  'late-growth-plateau': ['bold', 'cautious', 'smart'],
+  'late-supplier-shock': ['cautious', 'smart', 'bold'],
   'late-founder-succession': ['smart', 'honor', 'harsh'],
   'late-key-person-exit': ['honor', 'smart', 'harsh'],
   'late-market-crash': ['cautious', 'bold', 'harsh'],
