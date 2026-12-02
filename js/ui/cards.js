@@ -169,10 +169,20 @@ function showBeat() {
   body.append(el('p', 'card-text', b.text.replace(/^خبر عاجل:\s*/, '')));
   if (b.deltas) body.append(el('div', 'card-deltas', b.deltas));
   if (b.why) body.append(el('div', 'card-why', b.why));
-  if (b.impact && b.impact.length) {
-    const row = el('div', 'impact-row'); row.setAttribute('aria-label', 'أثر القرار والشهر');
-    for (const c of b.impact) { const chip = el('span', 'impact-chip ' + (c.worse ? 'worse' : 'better')); chip.textContent = `${c.lbl} ${c.up ? '▲' : '▼'} \u2066${c.txt}\u2069`; row.append(chip); }
+  for (const [title, chips] of (b.impactGroups || [])) {
+    if (!chips.length) continue;
+    const row = el('div', 'impact-row'); row.setAttribute('aria-label', title);
+    row.append(el('span', 'impact-title', title + ':'));
+    for (const c of chips) { const chip = el('span', 'impact-chip ' + (c.worse ? 'worse' : 'better')); chip.textContent = `${c.lbl} ${c.up ? '▲' : '▼'} \u2066${c.txt}\u2069`; row.append(chip); }
     body.append(row);
+  }
+  if (b.impactGroups && b.impactGroups.some(([, c]) => c.length)) {
+    let seen = false; try { seen = localStorage.getItem('dvos_tip_luck') === '1'; } catch {}
+    if (!seen) {
+      const tip = el('div', 'ftue-tip'); const done = () => { try { localStorage.setItem('dvos_tip_luck', '1'); } catch {} tip.remove(); };
+      tip.append(el('span', 'ftue-txt', 'الرقاقات تفصل ما فعله قرارك عمّا فعله الحظ. الحظ جزء من اللعبة ولن يغيب. المهارة أن تصمد أمامه: سيولة تكفي، لا تضع كل شيء على رهان، واقرأ الخطر قبل أن يصل.'));
+      const ok = el('button', 'ftue-skip', 'فهمت'); ok.type = 'button'; ok.addEventListener('click', done); tip.append(ok); body.append(tip);
+    }
   }
   const next = el('button', 'big-btn', queue.length ? 'التالي ◂' : 'تابع ◂'); next.type = 'button';
   next.addEventListener('click', () => { sfx.click(); vib(10); showBeat(); });
@@ -183,7 +193,7 @@ function showBeat() {
 
 // أثر القرار: فرق الأرقام قبل/بعد، بسهم ونص (لا لون وحده). يظهر على أول بطاقة من النتيجة (أثر القرار والشهر معًا).
 const IMPACT = [['cash', 'سيولة', 'm'], ['mrr', 'إيراد شهري', 'm'], ['pmf', 'ملاءمة', 'p'], ['health', 'صحة', 'p'], ['mental', 'ذهن', 'p'], ['loyalty', 'ولاء', 'p'], ['techDebt', 'دين تقني', 'd'], ['reputation', 'سمعة', 'p']];
-const snap = (st) => ({ cash: st.cash, mrr: st.mrr, pmf: st.pmf, health: st.health, mental: st.mental, loyalty: st.employees && st.employees.length ? avgLoyalty(st) : 0, techDebt: st.techDebt, reputation: st.reputation });
+export const snap = (st) => ({ cash: st.cash, mrr: st.mrr, pmf: st.pmf, health: st.health, mental: st.mental, loyalty: st.employees && st.employees.length ? avgLoyalty(st) : 0, techDebt: st.techDebt, reputation: st.reputation });
 export function impactOf(a, b) {
   const out = [];
   for (const [k, lbl, kind] of IMPACT) {
@@ -198,7 +208,12 @@ async function act(fn, why) {
   if (busy) return; busy = true; queue = [];
   let before = null; try { before = snap(S()); } catch {}
   try { await fn(); } finally { busy = false; }
-  try { if (before && queue.length) queue[0].impact = impactOf(before, snap(S())); } catch {}
+  try { if (before && queue.length) {
+    const after = snap(S()); const mid = api.midSnap && api.midSnap();
+    queue[0].impactGroups = mid
+      ? [['قرارك', impactOf(before, mid)], ['الحظ والأحداث (جزء من اللعبة)', impactOf(mid, after)]]
+      : [['الأثر', impactOf(before, after)]];
+  } } catch {}
   if (why && queue.length) queue[0].why = why;
   if (queue.length) showBeat(); else render();
 }

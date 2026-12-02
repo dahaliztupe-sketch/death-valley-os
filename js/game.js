@@ -17,7 +17,8 @@ import { bookForIntent } from './data/books.js';
 import { buildPostmortem } from './data/endings.js';
 import { updateHUD, pushTicker } from './ui/hud.js';
 import { renderGauges, renderRadar } from './ui/gauges.js';
-import { initCards, render as renderCards, sinkLine } from './ui/cards.js';
+import { initCards, render as renderCards, sinkLine, snap as snapImpact } from './ui/cards.js';
+let midSnap = null; // لقطة بعد أثر القرار وقبل أحداث الشهر: لفصل «قرارك» عن «الحظ» في الرقاقات (للقراءة فقط)
 import { setSink, initTerminal, print, printInstant, shakeTerminal, staticTransition, crisisFlash, showCrisisChoices } from './ui/terminal.js';
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/events.js';
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES } from './data/reactions.js';
@@ -280,11 +281,13 @@ async function handleDecision(text) {
     return;
   }
   printInstant(`> ${text}`, 'term-user');
+  midSnap = null;
 
   const { intent } = classify(text);
   const rng = rngFor(state);
   const outcome = OUTCOMES[intent].apply(state, rng);
   applyDecisionDeltas(state, outcome.deltas, { intent });
+  try { midSnap = snapImpact(state); } catch { midSnap = null; }
   state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
 
   if (outcome.severity === 'crisis' || outcome.severity === 'bad') shakeTerminal();
@@ -412,7 +415,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initTerminal(handleDecision);
   const classic = new URLSearchParams(location.search).has('classic');
-  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i) }); }
+  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i) }); }
 
   // تبويبات بانتقال تشويش تلفزيوني
   qsa('.tab-btn').forEach(btn => {

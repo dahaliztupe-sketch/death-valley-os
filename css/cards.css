@@ -183,3 +183,4 @@ html.hi-contrast .set-input { background: #000 !important; color: #fff !importan
 .impact-chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid #3dffa0; background: #0a1c15; color: #cffff0; }
 .impact-chip.worse { border-style: dashed; border-color: #ff8a6b; color: #ffd9cf; }
 html.hi-contrast .impact-chip { background: #000 !important; color: #fff !important; border-color: #fff !important; }
+.impact-title { font-size: 12px; opacity: .85; align-self: center; }
