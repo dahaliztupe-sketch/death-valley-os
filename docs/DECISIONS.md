@@ -66,3 +66,6 @@ Also: headless playRun accepts crisisPick and tick hooks for scripted runs.
 
 ## 2026-12-02 21:20 A1/A2 polish (plan: docs/PLAN-POLISH-AND-CAMPAIGN.md)
 Card motion in CSS only (staggered reveal, tone pulse, portrait push-in, reduced-motion safe). Music stays generative Web Audio (0 bytes): added dark mood (slower, darker, sparse), chapter layers (third voice from chapter 2, slightly faster), and ending stingers (ok / sad / dark). No CC0 audio file added: the generated score costs no weight and no license risk. Unverified by ear: only a smoke test (tools/audio-smoke.mjs) runs it against a fake AudioContext. Reversible per file.
+
+## 2026-12-02 21:33 Campaign B2/B3/B4 first slice
+Cast: salma, tariq, rania, amin (fictional; portraits already in assets/portraits). Chapter 1: 4 meeting cards. Chapter 2: 4 callback cards whose text and payoff depend on the run state first, then the legacy. Legacy is device-only (localStorage dvos_legacy_v1, 5 states + 2 counters), kept out of the save file and cloud sync, with a reset button in the drawer. Chapter 1 cards skip characters the legacy already knows. Pacing: 22% monthly roll when a campaign card is due. Survival cost measured: prudent 71% to 70%, random 13% to 12% at month 60. Tests are in npm test (legacy-test, campaign-test, audio-smoke). Chapters 3 and 4 are not written yet.

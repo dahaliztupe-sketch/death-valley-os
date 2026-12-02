@@ -13,6 +13,7 @@ function soften(deltas, mult) {
 
 import { STORY_EVENTS } from './stories.js';
 import { LATE_EVENTS } from './late.js';
+import { CAMPAIGN_EVENTS } from './campaign.js';
 import { DARK_EVENTS } from './dark.js';
 
 export const CHAOS_EVENTS = [
@@ -1209,6 +1210,7 @@ export const CHAOS_EVENTS = [
 ];
 CHAOS_EVENTS.push(...STORY_EVENTS);
 CHAOS_EVENTS.push(...LATE_EVENTS);
+CHAOS_EVENTS.push(...CAMPAIGN_EVENTS);
 CHAOS_EVENTS.push(...DARK_EVENTS);
 
 // معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
@@ -1250,6 +1252,11 @@ export function rollChaos(state, rng) {
   if (!picked) {
     const chainPool = CHAOS_EVENTS.filter(e => e.chain && eligible(state, e));
     if (chainPool.length && rng.chance(0.45)) picked = weightedPick(chainPool, state, rng);
+  }
+  // حملة «الوادي يتذكر»: ما يقارب بطاقة كل ثلاثة أشهر عند الاستحقاق (22%)، حتى لا تغرق وسط الأحداث الأخرى
+  if (!picked) {
+    const campPool = CHAOS_EVENTS.filter(e => e.camp && eligible(state, e));
+    if (campPool.length && rng.chance(0.22)) picked = weightedPick(campPool, state, rng);
   }
   if (!picked) {
     const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);

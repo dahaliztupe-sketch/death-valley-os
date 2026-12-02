@@ -78,7 +78,7 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
     const res = endMonth(state, rng);
     if (res.crisis && res.crisis.pending) {
       let idx = Math.floor(rng.next() * res.crisis.choices.length);
-      if (crisisPick) { const f = crisisPick(res.crisis.id, res.crisis.choices.length); if (f != null) idx = f; }
+      if (crisisPick) { const f = crisisPick(res.crisis.id, res.crisis.choices.length, res.crisis); if (f != null) idx = f; }
       const r = resolveCrisisChoice(state, rng, res.crisis.id, idx);
       if (r) {
         const ev = CHAOS_EVENTS.find(e => e.id === res.crisis.id);

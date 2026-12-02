@@ -1,3 +1,4 @@
+import { resetLegacy, activateLegacy } from '../engine/legacy.js';
 // شاشة البطاقات: قرار واحد لكل شاشة (على نسق Reigns)، سحب أو لمس، مع إحساس لمسي.
 import { el, qs, fmtMoney } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
@@ -98,6 +99,13 @@ export function initCards(opts) {
   const close = el('button', 'bar-btn', '✕ إغلاق'); close.type = 'button';
   close.addEventListener('click', () => { sfx.click(); toggleDrawer(false); });
   head.append(close);
+  const mem = el('button', 'bar-btn', 'امسح ذاكرة الوادي'); mem.type = 'button';
+  mem.title = 'يمسح ما تتذكره الشخصيات من تشغيلاتك السابقة (على هذا الجهاز فقط)';
+  mem.addEventListener('click', () => {
+    if (!confirm('تمسح ذاكرة الوادي؟ ستنسى سلمى وطارق ورانيا وأمين ما فعلته في تشغيلاتك السابقة. لن يتأثر تشغيلك الحالي ولا لوحة الصدارة.')) return;
+    sfx.click(); resetLegacy(); activateLegacy(); mem.textContent = 'تم المسح ✓';
+  });
+  head.append(mem);
   const tabs = qs('nav.tabs'); const body = el('div', 'drawer-body');
   drawer.append(head, tabs);
   for (const p of document.querySelectorAll('.tab-page')) body.append(p);
@@ -111,9 +119,10 @@ export function initCards(opts) {
 
 function toggleDrawer(on) { drawer.classList.toggle('open', on); drawer.setAttribute('aria-hidden', String(!on)); }
 
-let faceHint = null; // category of the current crisis card
+let faceHint = null, faceWho = null; // faceWho: حملة، وجه الشخصية الثابتة // category of the current crisis card
 function founderFace(tone) {
   const s = S();
+  if (faceWho) return `<img src="assets/portraits/${faceWho}.jpg" alt="" style="object-position:50% 20%" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
   let x = 'neutral';
   if (tone === 'bad' && faceHint === 'legal' && !(s.mental < 25)) x = 'determined';
   else if (tone === 'bad' && faceHint === 'product' && !(s.mental < 25)) x = 'neutral';
@@ -177,6 +186,8 @@ const CRISIS_CATS = [
 ];
 // explicit overrides where the first-match regex order misfiles an event
 const CAT_OVERRIDE = {
+  'camp-salma-1': 'people', 'camp-salma-2': 'people', 'camp-amin-1': 'people', 'camp-amin-2': 'people',
+  'camp-tariq-1': 'money', 'camp-tariq-2': 'money', 'camp-rania-1': 'product', 'camp-rania-2': 'product',
   'rival-leak': 'product', 'viral-bug': 'product', 'time-zone-bug': 'product', 'key-client-threat': 'product',
   'partner-integration': 'product', 'partner-exclusive': 'product', 'partner-trust': 'product',
   'dark-road': 'people', 'dark-partner-leak': 'product', 'final-storm': 'product', 'late-old-friend-lawsuit': 'people',
@@ -190,8 +201,9 @@ function crisisCard() {
   const s = S(), pc = s.pendingCrisis;
   const cat0 = crisisCat(pc.id);
   faceHint = pc.dark ? null : (cat0 && cat0[0]);
-  const { card, body } = frame(cat0 && cat0[0] === 'people' && !pc.dark && s.employees && s.employees.length ? 'team' : 'founder', 'bad');
-  faceHint = null;
+  { const m = /^camp-(salma|tariq|rania|amin)-/.exec(pc.id || ''); faceWho = m ? m[1] : null; }
+  const { card, body } = frame(!faceWho && cat0 && cat0[0] === 'people' && !pc.dark && s.employees && s.employees.length ? 'team' : 'founder', 'bad');
+  faceHint = null; faceWho = null;
   if (pc.dark) card.classList.add('card-dark');
   card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'أزمة: ' + pc.headline);
   const cat = crisisCat(pc.id);
