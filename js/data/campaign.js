@@ -126,6 +126,7 @@ export const CAMPAIGN_EVENTS = [
       { label: 'اترك الماضي خلفك وتابع العمل', tags: 'mental±', result: 'الشركة لا تتوقف. والوادي لا ينسى لكنه لا يطالب.', apply: (s) => { s.flags['done:camp-epilogue'] = 1; return { mental: 1 }; } },
       { label: 'خذ إجازة قصيرة مع من تحب', tags: 'mental↑↑ cash↓', result: 'ثلاثة أيام بلا هاتف. عدتَ أخف، وتعرف الآن ما الذي يستحق أن تحميه.', apply: (s) => { s.flags['done:camp-epilogue'] = 1; return { mental: 7, cash: -3000, health: 3 }; } },
     ], {
+      chain: true,
       when: once('camp-epilogue', (s) => ['salma', 'tariq', 'rania', 'amin'].some(w => standing(s, w) !== 'unmet')),
       buildChoices: (s) => {
         const L = { trusted: 'وثق بك', used: 'شعر أنك استعملته', betrayed: 'لم تفِ له', saved: 'حميتَه ذات مرة', unmet: 'لم تعرفه جيدًا' };
