@@ -1,7 +1,7 @@
 // الشريط العلوي وشريط الأخبار العاجلة.
 
 import { qs, fmtMoney, clamp } from '../lib/dom.js';
-import { computeRunway } from '../engine/state.js';
+import { computeRunway, avgLoyalty } from '../engine/state.js';
 import { monthGoal } from '../data/progress.js';
 
 const prev = {};
@@ -34,6 +34,12 @@ export function updateHUD(state) {
   const runwayText = runway === Infinity ? '∞' : runway < 1 ? '<1' : `${Math.floor(runway)}`;
   setStat('#hud-runway', runwayText, runway !== Infinity && runway < 2 ? 'danger' : runway < 4 ? 'warn' : '');
   setStat('#hud-month', String(state.month));
+  const vit = { health: state.health, mental: state.mental, loyalty: state.employees.length ? avgLoyalty(state) : 100 };
+  for (const [k, val] of Object.entries(vit)) {
+    const box = qs('#vital-' + k); if (!box) continue; const v = Math.round(clamp(val, 0, 100));
+    const bar = box.querySelector('.v-bar'); bar.setAttribute('aria-valuenow', v); bar.querySelector('i').style.width = v + '%';
+    box.classList.toggle('low', v < 30); box.classList.toggle('mid', v >= 30 && v < 55);
+  }
   const g = qs('#month-goal'); if (g) g.textContent = monthGoal(state);
 }
 
