@@ -23,6 +23,7 @@ export const SUGGESTIONS = [
   'شهر كامل مع العملاء الحاليين فقط',
   'اطلب جولة تمويل من المستثمرين',
   'توسع إلى سوق خليجي',
+  'انشر أداة داخلية مفتوحة المصدر',
 ];
 
 export const OUTCOMES = {
@@ -370,6 +371,26 @@ export const OUTCOMES = {
         narrative: 'شهران من العروض والسفر والـ «نعود إليك». لم يُغلق شيء. التمويل وظيفة بدوام كامل تسرق منك وظيفتك الحقيقية: بناء شركة تستحق التمويل.',
         severity: 'bad',
       };
+    },
+  },
+
+  open_source: {
+    bookTag: 'marketing',
+    apply(state, rng) {
+      const devSkill = state.founder.skills.dev || 0;
+      const teamDev = state.employees.filter(e => e.role === 'dev').length;
+      const strength = devSkill + teamDev * 4;
+      const good = strength >= 12;
+      const deltas = good
+        ? { reputation: rng.int(3, 5), pmf: 1, techDebt: -2, health: -rng.int(1, 3), mental: -1, morale: 2 }
+        : { health: -3, mental: -3, morale: -2, reputation: -1 };
+      const narrative = good
+        ? rng.pick([
+          'نظّفت الأداة الداخلية ونشرتها برخصة مفتوحة. في أسبوع واحد جمعت نجومًا أكثر من كل منشوراتك التسويقية، ومطورون بدأوا يسألون: هل توظفون؟ الهندسة التي تُرى تجلب من لا يجلبه الإعلان.',
+          'أخرجت الأداة من المستودع الخاص إلى العلن. أول طلب دمج من غريب وصل في اليوم الثالث، ومعه شيء لا يُشترى: اسم تقني يُحترم.',
+        ])
+        : 'نشرت أداة نصف جاهزة بلا توثيق يستحق القراءة؛ مرّ عليها المجتمع مرور الكرام. أسبوع هندسة تبخر، وفريقك تساءل بصمت عن الأولويات. المفتوح يحتاج شيئًا يستحق أن يُفتح.';
+      return { deltas, narrative, severity: good ? 'good' : 'bad' };
     },
   },
 

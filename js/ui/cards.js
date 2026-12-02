@@ -42,6 +42,7 @@ const TAGS = {
   cut_costs: 'burn↓ techDebt↑ reputation↓ morale↓', sales_push: 'mrr↑ pmf↑ reputation↑ health↓',
   dirty_trick: 'mrr↑ reputation↓ morale↓ mental↓', layoff: 'burn↓ morale↓', partnership: 'cash± pmf↑ mental↓',
   focus_retention: 'mrr↑ pmf↑ health↓', fundraise: 'cash↑ health↓ mental↓ reputation±',
+  open_source: 'reputation↑ pmf↑ health↓ mental↓',
 };
 function tagRow(k, raw) {
   const row = el('span', 'opt-tags');
@@ -67,6 +68,11 @@ function whyFor(k, s) {
   }
   if (k === 'marketing') return s.pmf < 35 ? `السبب: ملاءمة المنتج للسوق ${Math.round(s.pmf)}، وتحت 35 يتسرب الزوار.` : `السبب: ملاءمة المنتج ${Math.round(s.pmf)}، وفوق 35 يتحول الإعلان إلى عملاء.`;
   if (k === 'refactor') return s.techDebt > 50 ? `السبب: الدين التقني ${Math.round(s.techDebt)} فوق 50، فالسداد يعيد السرعة.` : `السبب: الدين التقني ${Math.round(s.techDebt)} ليس خطرًا بعد، فالأثر أقل.`;
+  if (k === 'open_source') {
+    const teamDev = (s.employees || []).filter(e => e.role === 'dev').length;
+    const strength = (s.founder.skills.dev || 0) + teamDev * 4;
+    return strength >= 12 ? `السبب: قوة الهندسة عندك ${strength} (فوق 12)، فالأداة ستستحق النشر.` : `السبب: النشر المفتوح يحتاج قوة هندسة فوق 12؛ عندك ${strength}، فالأداة ستخرج نصف جاهزة.`;
+  }
   if (k === 'pivot') return s.pmf < 30 ? `السبب: ملاءمة المنتج ${Math.round(s.pmf)} تحت 30، فالانعطاف يصحح الاتجاه.` : `السبب: ملاءمة المنتج ${Math.round(s.pmf)} فوق 30، فالانعطاف يهدم ما نجح.`;
   return '';
 }
