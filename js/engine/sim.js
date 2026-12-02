@@ -90,7 +90,7 @@ export function endMonth(state, rng) {
   if (state.flags.retentionFocus) { growth += 0.04; state.flags.retentionFocus -= 1; }
   if (state.flags.partnership) growth += 0.05;
   // تشبّع السوق: النمو يتباطأ كلما اقترب الإيراد من سقف السوق القابل للخدمة، والسقف يتّسع ببطء مع الزمن
-  if (growth > 0) growth *= Math.max(0, 1 - state.mrr / (250000 * (1 + state.month / 24)));
+  if (growth > 0) growth *= Math.max(0, 1 - state.mrr / (150000 * (1 + state.month / 30)));
   state.mrr = Math.max(0, Math.round(state.mrr * (1 + growth)));
 
   const burn = computeBurn(state);

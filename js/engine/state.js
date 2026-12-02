@@ -76,7 +76,9 @@ export function rngFor(state) {
 export function syncRng(state, rng) { state.rngState = rng.state(); }
 
 export function computeBurn(state) {
-  const salaries = state.employees.reduce((s, e) => s + e.salary, 0);
+  // تضخم الأجور في الفصول المتأخرة: سوق المواهب يشتد (حتى +40% عند الشهر 60)
+  const wageInfl = state.month > 24 ? 1 + Math.min(0.4, (state.month - 24) * 0.011) : 1;
+  const salaries = Math.round(state.employees.reduce((s, e) => s + e.salary, 0) * wageInfl);
   const users = Math.round(state.mrr / 12);
   let server = 150 + users * 2;
   if (state.techDebt > 70) server *= 2;
@@ -93,7 +95,9 @@ export function computeBurn(state) {
 }
 
 export function computeValuation(state) {
-  const base = state.mrr * 18 * (0.5 + state.pmf / 50);
+  // مضاعف التقييم يتقلص مع نضج السوق: 18× حتى الشهر 12 ثم يهبط حتى 11×
+  const multiple = 18 - Math.min(7, Math.max(0, state.month - 12) * 0.15);
+  const base = state.mrr * multiple * (0.5 + state.pmf / 50);
   const featuresBonus = state.features.length * 2500;
   const repBonus = Math.max(0, state.reputation) * 1000;
   let val = base + featuresBonus + repBonus;
