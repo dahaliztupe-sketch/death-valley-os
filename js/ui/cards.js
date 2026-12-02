@@ -172,11 +172,21 @@ const CRISIS_CATS = [
   ['money', '$', 'مال', /cash|fx|tax|ipo|fund|invest|acquir|acqui|buyout|activist|shady|liquid|crash|expansion|anchor|bleed|loan|grant|bank|payroll|payment|price|pricing|bill|lease|referral|tender|buyer|salvage|license|churn|seasonal|gateway|freeze/],
   ['product', '◆', 'منتج', /client|viral|product|competitor|clone|delivery|legacy|final-quarter|market|pivot|feature|beta|support|review|influencer|media|press|pr-|innovation|open-source|rival|customer|cloud|hosting|server|cereal|why|agents|simple|nos|rebuild|region|mention|bad-press|founder-media/],
 ];
-function crisisCat(id) { return CRISIS_CATS.find(c => c[3].test(id || '')); }
+// explicit overrides where the first-match regex order misfiles an event
+const CAT_OVERRIDE = {
+  'rival-leak': 'product', 'viral-bug': 'product', 'time-zone-bug': 'product', 'key-client-threat': 'product',
+  'partner-integration': 'product', 'partner-exclusive': 'product', 'partner-trust': 'product',
+  'dark-road': 'people', 'dark-partner-leak': 'product', 'final-storm': 'product', 'late-old-friend-lawsuit': 'people',
+};
+function crisisCat(id) {
+  const o = CAT_OVERRIDE[id];
+  return (o && CRISIS_CATS.find(c => c[0] === o)) || CRISIS_CATS.find(c => c[3].test(id || ''));
+}
 
 function crisisCard() {
   const s = S(), pc = s.pendingCrisis;
-  const { card, body } = frame('founder', 'bad');
+  const cat0 = crisisCat(pc.id);
+  const { card, body } = frame(cat0 && cat0[0] === 'people' && !pc.dark && s.employees && s.employees.length ? 'team' : 'founder', 'bad');
   if (pc.dark) card.classList.add('card-dark');
   card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'أزمة: ' + pc.headline);
   const cat = crisisCat(pc.id);
