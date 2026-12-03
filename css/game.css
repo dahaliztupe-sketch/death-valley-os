@@ -298,6 +298,11 @@
 .emp-archive[open] summary::before { content: '▾ '; }
 .emp-archive summary:hover { color: var(--neon); }
 .emp-archive div { font-size: 0.68rem; color: var(--text-dim); margin-top: 0.25rem; border-inline-start: 2px solid #0d2a1e; padding-inline-start: 0.5rem; }
+.rival-rel { font-size: 0.7rem; margin-top: 0.25rem; }
+.rival-rel.war { color: var(--red); }
+.rival-rel.cold { color: var(--amber); }
+.rival-rel.warm { color: var(--neon); }
+.rival-rel.neutral { color: var(--text-dim); }
 .trait-badge {
   display: inline-block; font-size: 0.68rem; margin-top: 0.25rem; padding: 0.1rem 0.55rem;
   border-radius: 12px; border: 1px solid var(--amber); color: var(--amber);

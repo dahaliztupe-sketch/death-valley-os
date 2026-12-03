@@ -139,9 +139,15 @@ function renderCompany() {
   const rivalsTitle = el('h2', 'section-title', 'المنافسون');
   host.appendChild(rivalsTitle);
   for (const r of state.rivals) {
+    const rel = r.relation || 0;
+    const [relCls, relLine] = r.declaredWar ? ['war', 'حرب معلنة بينكما']
+      : rel <= -30 ? ['cold', 'عداء مكتوم — يتحيّن الفرصة']
+      : rel >= 20 ? ['warm', 'علاقة طيبة — قد يقبل الهدنة أو الحديث']
+      : ['neutral', 'حياد حذر'];
     const c = el('div', 'panel task-card');
     c.innerHTML = `<div class="task-head"><span class="task-name">«${r.name}»</span><span class="task-type">PMF ${Math.round(r.pmf)}</span></div>
-      <p class="task-desc">آخر تحرك: ${r.lastMove}. نسخ منك: ${r.steals}.</p>`;
+      <p class="task-desc">آخر تحرك: ${r.lastMove}. نسخ منك: ${r.steals}.</p>
+      <div class="rival-rel ${relCls}">${relLine}</div>`;
     host.appendChild(c);
   }
   renderCodex(host, state);
