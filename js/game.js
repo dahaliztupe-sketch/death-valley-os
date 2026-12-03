@@ -361,7 +361,7 @@ async function handleDecision(text) {
     await print(`خبر عاجل: ${res.crisis.headline}`, 'term-news');
     await print(res.crisis.narrative, 'term-bad');
     if (res.crisis.pending) {
-      state.pendingCrisis = { id: res.crisis.id, headline: res.crisis.headline, narrative: res.crisis.narrative, choices: res.crisis.choices, dark: !!res.crisis.dark, ...(Array.isArray(res.crisis.actors) ? { actors: res.crisis.actors } : {}) };
+      state.pendingCrisis = { id: res.crisis.id, headline: res.crisis.headline, narrative: res.crisis.narrative, choices: res.crisis.choices, dark: !!res.crisis.dark, ...(Array.isArray(res.crisis.actors) ? { actors: res.crisis.actors } : {}), ...(res.crisis.rivalId ? { rivalId: res.crisis.rivalId } : {}) };
       saveGame(state);
       presentCrisisChoices();
     } else if (res.crisis.mitigatedBy) {

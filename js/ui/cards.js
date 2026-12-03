@@ -6,6 +6,7 @@ import { hapticsOn } from '../lib/settings.js';
 import { openSettings } from './settings-ui.js';
 import { computeRunway, avgLoyalty } from '../engine/state.js';
 import { portraitHTML } from '../data/employees.js';
+import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
 
 const OPTS = {
@@ -142,6 +143,7 @@ function toggleDrawer(on) { drawer.classList.toggle('open', on); drawer.setAttri
 
 let faceHint = null, faceWho = null; // faceWho: حملة، وجه الشخصية الثابتة // category of the current crisis card
 let faceActors = null; // faceActors: معرّفات موظفين هم أطراف الأزمة الحالية، تُعرض وجوههم بدل وجه المؤسس
+let faceRival = null; // faceRival: معرّف المنافس طرف الأزمة الحالية، يُعرض وجه مؤسسه بشارة شركته
 function founderFace(tone) {
   const s = S();
   if (faceWho === 'all') return '<div class="face-quad">' + ['salma', 'tariq', 'rania', 'amin'].map(w => `<img src="assets/portraits/${w}.jpg" alt="">`).join('') + '</div>';
@@ -158,6 +160,16 @@ function founderFace(tone) {
 function portrait(kind, tone) {
   const s = S(), box = el('div', 'card-portrait');
   let html;
+  if (faceRival) {
+    const rv = (s.rivals || []).find(r => r.id === faceRival);
+    if (rv) {
+      const idf = rivalIdentity(rv);
+      html = portraitHTML(idf.face, 15) + `<div class="rival-tag">${idf.founder ? idf.founder + ' · ' : ''}«${rv.name}»</div>`;
+      box.classList.add('portrait-rival');
+      box.dataset.who = idf.founder ? `${idf.founder}، مؤسس «${rv.name}»` : `مؤسس «${rv.name}»`;
+      box.innerHTML = html; return box;
+    }
+  }
   if (faceActors && faceActors.length) {
     const emps = faceActors.map(id => (s.employees || []).find(e => e.id === id)).filter(Boolean);
     if (emps.length === 1) {
@@ -278,8 +290,9 @@ function crisisCard() {
   faceHint = pc.dark ? null : (cat0 && cat0[0]);
   { const m = /^camp-(salma|tariq|rania|amin)-/.exec(pc.id || ''); faceWho = m ? m[1] : (pc.id === 'camp-epilogue' ? 'all' : null); }
   faceActors = !faceWho && !pc.dark && Array.isArray(pc.actors) ? pc.actors : null;
+  faceRival = !faceWho && !faceActors && !pc.dark && pc.rivalId ? pc.rivalId : null;
   const { card, body } = frame(!faceWho && cat0 && cat0[0] === 'people' && !pc.dark && s.employees && s.employees.length ? 'team' : 'founder', 'bad');
-  faceHint = null; faceWho = null; faceActors = null;
+  faceHint = null; faceWho = null; faceActors = null; faceRival = null;
   if (pc.dark) card.classList.add('card-dark');
   card.setAttribute('role', 'group'); card.setAttribute('aria-label', 'أزمة: ' + pc.headline);
   const cat = crisisCat(pc.id);

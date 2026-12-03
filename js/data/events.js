@@ -1762,6 +1762,7 @@ export function rollChaos(state, rng) {
       return {
         id: picked.id, headline, narrative, dark: !!picked.dark,
         ...(built && Array.isArray(built.actors) ? { actors: built.actors } : {}),
+        ...(built && built.rivalId ? { rivalId: built.rivalId } : {}),
         choices: choices.map(c => (c.tags ? { label: c.label, tags: c.tags } : { label: c.label })),
         pending: true,
       };

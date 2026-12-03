@@ -299,6 +299,32 @@ function actorSeed(code) {
   const etB = echoEv.buildChoices(et);
   const etR = etB.choices[0].apply(et);
   check('echo trap branch ambushes naive acceptance', etB.choices.length === 2 && etR.reputation === -4 && et.rivals[0].relation <= 20);
+  check('echo genuine branch tags the answering rival', egB.rivalId === eg.rivals[0].id);
+  check('echo trap branch tags the answering rival', etB.rivalId === et.rivals[0].id);
+  check('truce offer tags the offering rival', ttB.rivalId === tt.rivals[0].id);
+}
+
+// 5و3) هوية المنافسين: لكل منافس مؤسس باسم ووجه، والحفظات القديمة تشتق هوية حتمية
+{
+  const g = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RIDENT1' });
+  check('new rivals carry founder and face', g.rivals.every(r => r.founder && r.face && Number.isFinite(r.face.seed)));
+  check('rival founders are distinct fictional names', new Set(g.rivals.map(r => r.founder)).size === g.rivals.length);
+  const idN = rivalIdentity({ id: 'namou', name: 'نمو' });
+  check('legacy known rival derives fixed identity', idN.founder === 'جاد' && idN.face.seed === 6);
+  const idA = rivalIdentity({ id: 'entrant-22', name: 'وثبة' });
+  const idB = rivalIdentity({ id: 'entrant-22', name: 'وثبة' });
+  check('unknown rival identity is stable and non-empty', !!idA.founder && idA.founder === idB.founder && idA.face.seed === idB.face.seed);
+  // إفلاس منافس يولّد وافدًا جديدًا بهوية مؤسس كاملة
+  const bk = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RIDENT2' });
+  bk.rivals[0].cash = 0;
+  rivalsTurn(bk, rngFor(bk));
+  const entrant = bk.rivals.find(r => String(r.id).startsWith('entrant-'));
+  check('bankrupt rival is replaced by an entrant with founder identity', !!entrant && !!entrant.founder && !!entrant.face && Number.isFinite(entrant.face.seed));
+  const truceEv2 = CHAOS_EVENTS.find(e => e.id === 'late-rival-truce');
+  const tt9 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RIDENT3' });
+  tt9.rivals[0].relation = 30;
+  const tt9B = truceEv2.buildChoices(tt9);
+  check('truce narrative names the founder', tt9B.narrative.includes(rivalIdentity(tt9.rivals[0]).founder) && tt9B.rivalId === tt9.rivals[0].id);
 }
 
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار
@@ -328,7 +354,7 @@ const noMit = mitigateWithBooks(mst, 'marketing', { cash: -1000 });
 check('no mitigation without matching book', noMit.bookId === null && noMit.deltas.cash === -1000);
 
 // 5ز) المنافس يفلس ويخرج، ووافد جديد يدخل
-import { rivalsTurn } from '../js/data/rivals.js';
+import { rivalsTurn, rivalIdentity } from '../js/data/rivals.js';
 const rst = newGame({ founderName: 'ر', companyName: 'ف', backgroundId: 'corporate', seedCode: 'RIVAL01' });
 rst.rivals[0].cash = -100;
 const before = rst.rivals.length;

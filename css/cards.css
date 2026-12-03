@@ -14,6 +14,9 @@ body.card-mode .game { height: 100dvh; }
 .card-portrait { height: 188px; background: #05090b; border-bottom: 3px solid var(--tone); position: relative; overflow: hidden; }
 .card-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.05); }
 .card-portrait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, #0f1a1d); }
+/* بورتريه مؤسس المنافس: إطار كهرماني مائل للحمرة وشارة باسمه واسم شركته لتمييزه عن الموظفين */
+.card-portrait.portrait-rival img { filter: contrast(1.06) saturate(1.05) hue-rotate(-8deg); }
+.card-portrait .rival-tag { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2; font-size: 12px; font-weight: 800; color: #2b1400; background: linear-gradient(180deg, #ffd28a, #f0a22a); padding: 4px 12px; border-radius: 999px; box-shadow: 0 3px 0 #7a4a08, 0 0 14px rgba(255,190,70,.4); }
 .card-body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .card-kicker { align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: #061014; background: var(--tone); padding: 3px 10px; border-radius: 999px; }
 .card-headline { margin: 0; font-size: 21px; line-height: 1.5; font-weight: 800; color: #f4fff9; }

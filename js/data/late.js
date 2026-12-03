@@ -1,5 +1,6 @@
 // أحداث الفصول المتأخرة (الأشهر 25-60). تصميم قابل للعكس: يُستبعد الملف كله بضبط HORIZON=24.
 import { pairKey, FOUNDER_ID, founderRelation, MEMORY_LINES, tagOf } from '../engine/relations.js';
+import { rivalIdentity } from './rivals.js';
 const pct = (n, p) => Math.round(n * p);
 const E = (id, minMonth, weight, headline, narrative, choices, extra = {}) => ({ id, minMonth, weight, headline, narrative, choices, ...extra });
 
@@ -287,8 +288,10 @@ export const LATE_EVENTS = [
     buildChoices: (s) => {
       const warm = [...(s.rivals || [])].filter(r => (r.relation || 0) >= 20).sort((a, b) => (b.relation || 0) - (a.relation || 0))[0];
       if (!warm) return null;
+      const fnd = rivalIdentity(warm).founder;
       return {
-        narrative: `رسالة مباشرة من مؤسس «${warm.name}»: حرب الرواتب بيننا تحرق الطرفين. اقتراح: لا اصطياد متبادل لسنة كاملة. هو يعرف أنك تعرف أن كلمته وحدها لا تكفي، ومع ذلك عرض — فالعلاقة الطيبة بينكما لم تعد سرًا في السوق.`,
+        rivalId: warm.id,
+        narrative: `رسالة مباشرة من ${fnd ? `${fnd}، مؤسس «${warm.name}»` : `مؤسس «${warm.name}»`}: حرب الرواتب بيننا تحرق الطرفين. اقتراح: لا اصطياد متبادل لسنة كاملة. هو يعرف أنك تعرف أن كلمته وحدها لا تكفي، ومع ذلك عرض — فالعلاقة الطيبة بينكما لم تعد سرًا في السوق.`,
         choices: [
           { label: 'اقبل الهدنة وثبّتها باتفاق مكتوب', result: `وقّعتما ورقة قصيرة واضحة. فريقك تنفس: لا رسائل اصطياد في صناديقهم هذا العام. و«${warm.name}» صار يُذكر اسمها عندك بلا توتر.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.min(100, (r.relation || 0) + 15); r.truceMonths = 12; } return { morale: 3, reputation: 2 }; } },
           { label: 'اشكره وأبقِ المسافة', result: 'قلت إنك تقدّر العرض وتفضّل أن تبقى الأمور كما هي. لم يُساءل، لكن الباب الذي فتحه ظل مواربًا.', apply: () => ({ reputation: 1, mental: -1 }) },
