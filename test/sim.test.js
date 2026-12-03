@@ -238,6 +238,12 @@ function actorSeed(code) {
   const t3 = CHAOS_EVENTS.find(e => e.id === 'arc-tender-3');
   const s1 = CHAOS_EVENTS.find(e => e.id === 'arc-simple-1');
   check('story events declare their parties', g1.actorTags.join() === 'first' && g2.actorTags.join() === 'first,last' && t3.withFounder === true && s1.withFounder === true);
+  // 5خ3) أحداث الفصول المتأخرة تعلن أطرافها أيضًا، والمظلمة تبقى بلا وجوه موظفين (قرار تصميمي)
+  const lateIds = ['late-key-person-exit', 'late-culture-drift', 'late-burnout-wave', 'late-talent-war', 'late-benefits-revolt', 'late-founder-succession', 'late-generation-gap'];
+  const lateTagged = lateIds.map(id => CHAOS_EVENTS.find(e => e.id === id));
+  check('seven late events declare their parties', lateTagged.every(e => e && Array.isArray(e.actorTags) && e.actorTags.length));
+  check('generation gap casts the veteran against the newcomer', lateTagged[6].actorTags.join() === 'early,newest' && resolveActorIds(rs, lateTagged[6].actorTags).length === 2);
+  check('dark events keep their founder-only cards', CHAOS_EVENTS.filter(e => e.dark).every(e => !e.actorTags));
   let sawG2 = false, sawT3 = false;
   for (let i = 0; i < 400 && !(sawG2 && sawT3); i++) {
     const st2 = actorSeed('ACT2' + String(i).padStart(3, '0'));
