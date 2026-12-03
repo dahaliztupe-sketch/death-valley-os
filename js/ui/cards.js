@@ -16,6 +16,7 @@ const OPTS = {
   dirty_trick: ['العبها قذرة', 8, '🃏'], rest: ['أسبوع راحة', 9, '🛌'],
   layoff: ['سرّح أضعف حلقة', 10, '🪓'], partnership: ['اعقد شراكة كبرى', 11, '🤝'],
   focus_retention: ['ركّز على العملاء الحاليين', 12, '🫶'], fundraise: ['اطلب جولة تمويل', 13, '🏦'],
+  rival_talk: ['كلّم المنافس على قهوة', 16, '☕'],
 };
 
 function scoreOpts(s) {
@@ -26,6 +27,7 @@ function scoreOpts(s) {
     launch_feature: s.pmf < 50 ? 35 : 15, marketing: s.cash > 8000 ? 20 : 0, focus_retention: s.mrr > 3000 ? 25 : 5,
     raise_prices: s.mrr > 1500 ? 15 : 5, partnership: 10, pivot: s.pmf < 25 ? 30 : 0, overwork: 8, dirty_trick: 6,
     layoff: emp > 2 && rw < 3 ? 30 : 0,
+    rival_talk: (s.rivals || []).some(r => (r.relation || 0) >= 15) ? 25 : ((s.rivals || []).length ? 4 : 0),
   };
   const keys = Object.keys(sc), k = s.month || 1;
   return keys.map((x, i) => [x, sc[x] + ((i * 7 + k * 13) % 11)]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
@@ -42,7 +44,7 @@ const TAGS = {
   cut_costs: 'burn↓ techDebt↑ reputation↓ morale↓', sales_push: 'mrr↑ pmf↑ reputation↑ health↓',
   dirty_trick: 'mrr↑ reputation↓ morale↓ mental↓', layoff: 'burn↓ morale↓', partnership: 'cash± pmf↑ mental↓',
   focus_retention: 'mrr↑ pmf↑ health↓', fundraise: 'cash↑ health↓ mental↓ reputation±',
-  open_source: 'reputation↑ pmf↑ health↓ mental↓',
+  open_source: 'reputation↑ pmf↑ health↓ mental↓', rival_talk: 'reputation↑ mental↑',
 };
 function tagRow(k, raw) {
   const row = el('span', 'opt-tags');
@@ -74,6 +76,15 @@ function whyFor(k, s) {
     return strength >= 12 ? `السبب: قوة الهندسة عندك ${strength} (فوق 12)، فالأداة ستستحق النشر.` : `السبب: النشر المفتوح يحتاج قوة هندسة فوق 12؛ عندك ${strength}، فالأداة ستخرج نصف جاهزة.`;
   }
   if (k === 'pivot') return s.pmf < 30 ? `السبب: ملاءمة المنتج ${Math.round(s.pmf)} تحت 30، فالانعطاف يصحح الاتجاه.` : `السبب: ملاءمة المنتج ${Math.round(s.pmf)} فوق 30، فالانعطاف يهدم ما نجح.`;
+  if (k === 'rival_talk') {
+    const rs = s.rivals || [];
+    if (!rs.length) return 'السبب: لا منافسين في الساحة الآن، فالمكالمة بلا متلقٍّ.';
+    const w = [...rs].sort((a, b) => (b.relation || 0) - (a.relation || 0))[0];
+    const rel = w.relation || 0;
+    if (rel <= -50) return `السبب: العلاقة بـ«${w.name}» عند ${rel} (حرب معلنة)، فالرد سيكون باردًا.`;
+    if (rel < 15) return `السبب: العلاقة بـ«${w.name}» عند ${rel}؛ تحت 15 تكون القهوة خطوة أولى حذرة.`;
+    return `السبب: العلاقة بـ«${w.name}» عند ${rel}؛ الدفء يحوّل القهوة إلى معرفة وسمعة.`;
+  }
   return '';
 }
 

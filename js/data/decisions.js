@@ -25,6 +25,7 @@ export const SUGGESTIONS = [
   'اطلب جولة تمويل من المستثمرين',
   'توسع إلى سوق خليجي',
   'انشر أداة داخلية مفتوحة المصدر',
+  'كلّم منافسًا على قهوة',
 ];
 
 export const OUTCOMES = {
@@ -312,6 +313,51 @@ export const OUTCOMES = {
       return {
         deltas: { cash: upfront, mrr: -mrrCut, reputation: 5, pmf: 2 },
         narrative: `شراكة توزيع مع شركة راسخة: دفعة مقدمة $${upfront} وقناة عملاء جاهزة، مقابل عمولة تأكل ~$${mrrCut}/شهر من إيرادك واسمك يظهر بجانب اسمهم بخط أصغر. بعت جزءًا من المستقبل لشراء الحاضر؛ حساب صحيح أحيانًا، وندم مؤجل أحيانًا.`,
+        severity: 'good',
+      };
+    },
+  },
+
+  rival_talk: {
+    apply(state, rng) {
+      const rivals = state.rivals || [];
+      if (!rivals.length) {
+        return {
+          deltas: {},
+          narrative: 'بحثت عن منافس تكلمه فوجدت الساحة فارغة؛ من كانوا هنا أفلسوا أو غادروا. الوحدة في السوق راحة، لكنها أيضًا علامة سؤال.',
+          severity: 'bad',
+        };
+      }
+      const warm = [...rivals].sort((a, b) => (b.relation || 0) - (a.relation || 0))[0];
+      const rel = warm.relation || 0;
+      if (rel <= -50) {
+        warm.relation = Math.min(100, rel + 4);
+        return {
+          deltas: { mental: -2 },
+          narrative: `اتصلت بمؤسس «${warm.name}» بعد كل ما بينكما. سمعك ثلاثين ثانية ثم قال جملة واحدة وأغلق الخط. العداء لم يزدد، وأنت خرجت بمعلومة لم تكن تملكها: أين يقف الطرف الآخر بدقة. بعض الأبواب تحتاج أكثر من طرقة، وبعضها يحتاج اعتذارًا قبل الطرق.`,
+          severity: 'bad',
+        };
+      }
+      if (rel < 15) {
+        warm.relation = Math.min(100, rel + rng.int(8, 13));
+        return {
+          deltas: { mental: -1, reputation: 1 },
+          narrative: `قهوة حذرة مع مؤسس «${warm.name}»: حديث عن السوق بلا أرقام، وعن كل شيء بلا عمق. خرجتما بلا اتفاق، لكنكما خرجتما بأسماء حقيقية بدل أسماء الحرب. الخطوة الأولى لا تُقاس بما حققت، بل بأنها حدثت أصلًا.`,
+          severity: 'good',
+        };
+      }
+      if (rel < 35) {
+        warm.relation = Math.min(100, rel + rng.int(10, 16));
+        return {
+          deltas: { reputation: 2, mental: 1 },
+          narrative: `جلست مع مؤسس «${warm.name}» ساعة كاملة هذه المرة. تبادلتما شكاوى العملاء وضحكتما على الأخطاء نفسها التي وقعتما فيها منفردين. السوق يلاحظ منافسَين يجلسان معًا دون محامين، والملاحظة وحدها رأس مال.`,
+          severity: 'good',
+        };
+      }
+      warm.relation = Math.min(100, rel + rng.int(5, 9));
+      return {
+        deltas: { morale: 2, reputation: 2, pmf: 1 },
+        narrative: `حديث المنافسين القدامى: مؤسس «${warm.name}» فتح لك دفتر ملاحظاته عن السوق — ما جرّبه وفشل، وما سمعه عن حركة العملاء هذه الأيام. عدت بفكرة واحدة تصلح لمنتجك، وفريقك رأى أن قائده يكسب احترام حتى خصومه.`,
         severity: 'good',
       };
     },

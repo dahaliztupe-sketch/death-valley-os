@@ -215,6 +215,24 @@ function actorSeed(code) {
   check('living events always carry actors', staticNoActors);
 }
 
+// 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار
+{
+  const rt1 = newGame({ founderName: 'و', companyName: 'م', backgroundId: 'corporate', seedCode: 'RTALK01' });
+  rt1.rivals[0].relation = 25;
+  const rel0 = rt1.rivals[0].relation;
+  const ro1 = OUTCOMES.rival_talk.apply(rt1, rngFor(rt1));
+  check('rival talk warms warm rival', rt1.rivals[0].relation > rel0 && !!ro1.narrative && ro1.severity === 'good');
+  const rt2 = newGame({ founderName: 'و', companyName: 'م', backgroundId: 'corporate', seedCode: 'RTALK02' });
+  rt2.rivals.forEach(r => { r.relation = -80; });
+  const ro2 = OUTCOMES.rival_talk.apply(rt2, rngFor(rt2));
+  check('declared-war rival refuses coldly, no crash', !!ro2 && ro2.severity === 'bad' && Number.isFinite(rt2.cash) && rt2.rivals.every(r => r.relation < 0));
+  const rt3 = newGame({ founderName: 'و', companyName: 'م', backgroundId: 'corporate', seedCode: 'RTALK03' });
+  rt3.rivals = [];
+  const ro3 = OUTCOMES.rival_talk.apply(rt3, rngFor(rt3));
+  check('rival talk handles empty market', !!ro3 && ro3.severity === 'bad');
+  check('suggestion text classifies to rival_talk', classify('كلّم منافسًا على قهوة').intent === 'rival_talk');
+}
+
 // 5و) الكتب تخفف الأزمات
 const mst = newGame({ founderName: 'م', companyName: 'ن', backgroundId: 'corporate', seedCode: 'MITIG01' });
 mst.booksCollected.push('psychology-money');
