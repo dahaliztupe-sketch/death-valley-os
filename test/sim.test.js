@@ -204,6 +204,15 @@ function actorSeed(code) {
   const pst = actorSeed('ACTPCH');
   const pBuilt = CHAOS_EVENTS.find(e => e.id === 'poach-attempt').buildChoices(pst, rngFor(pst), 0);
   check('poach carries its target', Array.isArray(pBuilt.actors) && pBuilt.actors[0] === pst.flags.poachTarget);
+  const sst = actorSeed('ACTSIDE');
+  const sBuilt = CHAOS_EVENTS.find(e => e.id === 'living-side-project').buildChoices(sst, rngFor(sst));
+  check('side-project carries the builder', Array.isArray(sBuilt.actors) && sBuilt.actors.length === 1 && sst.employees.some(e => e.id === sBuilt.actors[0]) && sBuilt.choices.length === 3);
+  const mst3 = actorSeed('ACTMENT');
+  const mtBuilt = CHAOS_EVENTS.find(e => e.id === 'living-mentor-ask').buildChoices(mst3, rngFor(mst3));
+  check('mentor-ask carries junior and senior', Array.isArray(mtBuilt.actors) && mtBuilt.actors.length === 2 && mtBuilt.actors.every(id => mst3.employees.some(e => e.id === id)) && mtBuilt.choices.length === 3);
+  const est = actorSeed('ACTEXIT');
+  const eBuilt = CHAOS_EVENTS.find(e => e.id === 'living-exit-whisper').buildChoices(est, rngFor(est));
+  check('exit-whisper carries the drifting employee', Array.isArray(eBuilt.actors) && eBuilt.actors.length === 1 && est.employees.some(e => e.id === eBuilt.actors[0]) && eBuilt.choices.length === 3);
   let withActors = 0, staticNoActors = true;
   for (let i = 0; i < 200 && withActors < 3; i++) {
     const rst2 = actorSeed('ACTR' + String(i).padStart(3, '0'));

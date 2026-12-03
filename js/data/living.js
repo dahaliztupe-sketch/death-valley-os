@@ -93,4 +93,70 @@ export const LIVING_EVENTS = [
       };
     },
   },
+  {
+    id: 'living-side-project', weight: 2, minMonth: 12, needsStaff: true,
+    headline: 'أحدهم يبني شيئًا بعد الدوام',
+    when: (s) => (s.employees || []).some(e => hasMem(e, 'big-win') || (e.skill || 0) >= 7),
+    buildChoices(state) {
+      const emps = state.employees || [];
+      const emp = emps.filter(e => hasMem(e, 'big-win')).sort((a, b) => (b.skill || 0) - (a.skill || 0))[0]
+        || [...emps].sort((a, b) => (b.skill || 0) - (a.skill || 0))[0];
+      if (!emp) return null;
+      const k = pairKey(emp.id, FOUNDER_ID);
+      const bump = (st, d) => { st.relations = st.relations || {}; st.relations[k] = Math.max(-100, Math.min(100, (st.relations[k] || 0) + d)); };
+      return {
+        narrative: `لاحظت أن ${emp.name} يغلق نافذة كلما اقتربت من شاشته. لم تسأل، لكن الشائعة وصلتك: يبني أداة صغيرة بعد الدوام، شيء يخص سوقكم نفسه. ليس سرًا يُخفى بعناية؛ هو اختبار صامت: هل تكون هذه الشركة مكانًا يكبر فيه أم مكانًا يكبر خارجه؟`,
+        actors: [emp.id],
+        choices: [
+          { label: 'دعه يبنيها وقل له ذلك علنًا', result: `قلت أمام الفريق إن ${emp.name} يبني شيئًا خاصًا به وإن هذا لا يزعجك ما دام شغله هنا باقيًا شغلًا يفتخر به. ارتخت ملامحه. بعد أسبوع عرض عليك الأداة قبل أحد: ليست منافسة، بل إضافة صغيرة كان منتجك ينقصها.`, apply: (st) => { bump(st, 8); return { morale: 2, pmf: 1 }; } },
+          { label: 'تبنَّها تجربة رسمية بـ20% من وقته', result: `حولت الهمس إلى مشروع باسم مؤقت وميزانية رمزية. ${emp.name} عمل عليها بحماس من يبني شركته، لكن داخل شركتك. التجربة قد تفشل، وقد تكون النسخة القادمة من منتجك؛ في الحالتين تعلّمت بأرخص ثمن ممكن.`, apply: (st) => { bump(st, 5); return { cash: -800, pmf: 2, techDebt: 1 }; } },
+          { label: 'أغلق الموضوع: العقد عقد كامل', result: `قلتها واضحة: من يعمل هنا يعمل هنا فقط. أغلق ${emp.name} النافذة ولم يفتحها مجددًا، لا بعد الدوام ولا في رأسه. المشروع مات في مهده، ومعه جزء من الشيء الذي جعله يستحق التوظيف أصلًا.`, apply: (st) => { bump(st, -10); return { morale: -2, pmf: -1 }; } },
+        ],
+      };
+    },
+  },
+  {
+    id: 'living-mentor-ask', weight: 2, minMonth: 12, needsStaff: true,
+    headline: 'الأحدث في الفريق يطلب مرشدًا',
+    when: (s) => (s.employees || []).length >= 2,
+    buildChoices(state) {
+      const emps = state.employees || [];
+      if (emps.length < 2) return null;
+      const senior = [...emps].sort((a, b) => founderRelation(state, b) - founderRelation(state, a))[0];
+      const junior = [...emps].filter(e => e.id !== senior.id).sort((a, b) => (a.months || 0) - (b.months || 0))[0];
+      if (!senior || !junior) return null;
+      const jk = pairKey(junior.id, FOUNDER_ID), pk = pairKey(junior.id, senior.id);
+      const bump = (st, key, d) => { st.relations = st.relations || {}; st.relations[key] = Math.max(-100, Math.min(100, (st.relations[key] || 0) + d)); };
+      return {
+        narrative: `طرق ${junior.name} باب مكتبك بسؤال لم يتدرب عليه: «هل يمكن أن يكون ${senior.name} مرشدي؟ أسألك أولًا لأني لا أريد أن أضعه في حرج». سؤال صغير في ظاهره، وفي باطنه يقرر هل تصبح شركتك مكانًا تنقل فيه الخبرة يدًا بيد، أم مكانًا يتعلم فيه كل وحده ويرحل بما تعلم.`,
+        actors: [junior.id, senior.id],
+        choices: [
+          { label: 'شجّعها بلا رسميات ولا أوراق', result: `قلت ل${junior.name} أن السؤال نفسه علامة نضج، وقلت ل${senior.name} إن اختياره له شرف. بلا برنامج ولا مكافآت: قهوة أسبوعية بينهما صارت عادة، والأسئلة التي كانت تضيع في الخوف صارت تُسأل.`, apply: (st) => { bump(st, pk, 8); bump(st, jk, 5); return { morale: 1 }; } },
+          { label: 'رسمّها: برنامج إرشاد بمكافأة رمزية', result: `كتبت صفحة واحدة: ساعتان أسبوعيًا، أهداف واضحة، ومكافأة صغيرة للمرشد. ${senior.name} شعر أن وقته مُقدَّر بصدق، و${junior.name} بدأ يكبر بسرعة تفاجئك. الترتيب الصغير حوّل نية طيبة إلى مؤسسة.`, apply: (st) => { bump(st, pk, 6); bump(st, jk, 6); junior.skill = Math.min(9, (junior.skill || 1) + 1); return { cash: -600, morale: 2 }; } },
+          { label: 'كلهم يتعلمون وحدهم هنا', result: `قلت إن الشركة الناشئة ليست مدرسة وإن من يريد النمو يفتح التوثيق. أغلق ${junior.name} الباب كما طرقه، وتوقف عن طرح الأسئلة التي لا يعرف ثمنها. ${senior.name} سمع بالقصة وسجلها في دفتر الحسابات الصامت.`, apply: (st) => { bump(st, jk, -8); bump(st, pk, -3); return { morale: -2 }; } },
+        ],
+      };
+    },
+  },
+  {
+    id: 'living-exit-whisper', weight: 1, minMonth: 16, needsStaff: true,
+    headline: 'همسة: أحدهم يقابل شركات أخرى',
+    when: (s) => (s.employees || []).some(e => founderRelation(s, e) <= 15),
+    buildChoices(state) {
+      const emps = state.employees || [];
+      const emp = [...emps].sort((a, b) => founderRelation(state, a) - founderRelation(state, b))[0];
+      if (!emp || founderRelation(state, emp) > 15) return null;
+      const k = pairKey(emp.id, FOUNDER_ID);
+      const bump = (st, d) => { st.relations = st.relations || {}; st.relations[k] = Math.max(-100, Math.min(100, (st.relations[k] || 0) + d)); };
+      return {
+        narrative: `وصلتك الهمسة من صديق مشترك: ${emp.name} حدّث ملفه وقابل شركة أخرى مرتين. لم يقل لك شيئًا. أنت تعرف أن الولاء هنا لم يُبنَ كما يجب، وهو يعرف أنك لو كنت مكانه لفكرت مثله. السؤال ليس هل يرحل؛ السؤال هل تفعل شيئًا قبل أن يصلك الخبر رسميًا.`,
+        actors: [emp.id],
+        choices: [
+          { label: 'واجهه بصدق: اسأله ما الذي فقده هنا', result: `جلستما ساعة كاملة. قلت إنك سمعت ولم تأتِ لتعاتب بل لتفهم. تكلم عن وعدٍ قديم لم يتحقق ودور صار أضيق منه. لم تَعِد بشيء لا تستطيعه، لكنك غيّرت ما يمكن تغييره هذا الشهر. بقي، والحديث فعل ما لم تفعله زيادة راتب.`, apply: (st) => { bump(st, 14); emp.loyalty = Math.min(100, (emp.loyalty || 50) + 10); return { mental: -1 }; } },
+          { label: 'جهّز بديلًا بهدوء ولا تواجهه', result: `بدأت تدوين ما يعرفه وحده وتوسيع مهام من حوله بلا إعلان. إن بقي كسبت فريقًا أوسع، وإن رحل لن يكون الرحيل زلزالًا. لكن ${emp.name} لاحظ التحركات الصغيرة، وفهم أنك تعرف، وصار بينكما صمتٌ يعرف كلٌّ منكما سببه.`, apply: (st) => { bump(st, -2); return { mental: -1, morale: 1 }; } },
+          { label: 'سرّحه اليوم قبل أن يستقيل على مزاجه', result: `أنهيت العقد قبل أن ينهيه هو. برّرتها لنفسك: لا مكان لنصف قلب في فريق صغير. الفريق سمع الخبر صامتًا، وكل واحد فيهم سأل نفسه السؤال نفسه: هل يُطرد من يبحث عن مستقبله هنا؟`, apply: (st) => { st.employees = st.employees.filter(x => x.id !== emp.id); return { morale: -3, reputation: -1 }; } },
+        ],
+      };
+    },
+  },
 ];
