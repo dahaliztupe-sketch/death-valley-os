@@ -109,6 +109,8 @@ export const CRISIS_CHOICE_TONES = {
   'late-algorithm-shift': ['honor', 'smart', 'cheap'],
   'late-algorithm-reckoning': ['honor', 'cautious', 'bold'],
   'late-consolidation-farewell': ['bold', 'cautious', 'cheap'],
+  'late-wage-squeeze-echo': ['honor', 'cautious', 'harsh'],
+  'late-giant-silence': ['smart', 'cautious', 'cheap'],
   'living-board-growth': ['honor', 'smart', 'bold'],
   'living-investor-metrics': ['honor', 'smart', 'cheap'],
   'living-bridge-offer': ['cautious', 'smart', 'cheap'],
