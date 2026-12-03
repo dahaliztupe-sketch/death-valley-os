@@ -5,7 +5,8 @@ import { migrateState } from './migrations.js';
 const cloud = createCloud();
 const KEY = 'dvos_cloud_sync';
 export const cloudAvailable = () => cloud.enabled;
-export function syncOn() { try { return cloud.enabled && localStorage.getItem(KEY) !== '0'; } catch { return false; } }
+// افتراضيًا: متوقف. لا يخرج شيء من الجهاز حتى يفعّله اللاعب بنفسه (زر في لوحة الشركة).
+export function syncOn() { try { return cloud.enabled && localStorage.getItem(KEY) === '1'; } catch { return false; } }
 export function setSync(on) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* تجاهل */ } }
 
 let lastMonth = -1;
