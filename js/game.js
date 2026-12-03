@@ -34,6 +34,7 @@ import { showPostmortem } from './ui/postmortem.js';
 import { logEvent } from './lib/sessionlog.js';
 import { loadRiskModel } from './engine/director.js';
 import { installStyleDirector } from './engine/style.js';
+import { onHire, onFireWitness } from './engine/relations.js';
 import { REAL_TICKER, realityComparison } from './data/realdata.js';
 import { closestFounder } from './data/progress.js';
 
@@ -193,6 +194,7 @@ const handlers = {
     state.cash -= 0; // أول راتب يُخصم في حسم الشهر
     state.candidates = state.candidates.filter(c => c.id !== cand.id);
     state.employees.push({ ...cand });
+    onHire(state, state.employees[state.employees.length - 1]);
     state.stats.hired += 1;
     printInstant(`انضم ${cand.name} (${cand.role === 'dev' ? 'مطور' : ''}) إلى الشركة براتب ${fmtMoney(cand.salary)}/شهر.`, 'term-good');
     sfx.deal();
@@ -206,6 +208,7 @@ const handlers = {
     state.cash -= emp.salary;
     state.employees = state.employees.filter(e => e.id !== emp.id);
     for (const e of state.employees) e.loyalty = clamp(e.loyalty - 6, 0, 100);
+    onFireWitness(state);
     state.stats.fired += 1;
     printInstant(`طردت ${emp.name} بتعويض شهر. الفريق شاهد وسجّل.`, 'term-bad');
     persistAndRender();

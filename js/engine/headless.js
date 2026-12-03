@@ -6,6 +6,7 @@ import { endMonth, applyDecisionDeltas } from './sim.js';
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { SKILLS, TOOLS, canBuy, buy } from '../data/skills.js';
 import { BACKGROUNDS } from '../data/backgrounds.js';
+import { onHire } from './relations.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -71,6 +72,7 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
     state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
     if (state.cash > 8000 && state.candidates[0] && state.employees.length < 4 && state.cash > state.candidates[0].salary * 5) {
       state.employees.push({ ...state.candidates[0] }); state.candidates.shift();
+      onHire(state, state.employees[state.employees.length - 1]);
     }
     for (const t of state.tasks) if (!t.assignee) t.assignee = state.employees[0] ? state.employees[0].id : 'founder';
     if (skillMode === 'shop') botShop(state);

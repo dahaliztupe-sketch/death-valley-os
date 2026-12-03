@@ -1775,6 +1775,7 @@ export function rollChaos(state, rng) {
 // يعيد { deltas, bookId }
 import { BOOKS } from './books.js';
 import { CRISIS_CHOICE_TONES } from './reactions.js';
+import { witnessCrisis } from '../engine/relations.js';
 export function mitigateWithBooks(state, bookTag, deltas) {
   if (!bookTag) return { deltas, bookId: null };
   const owned = new Set(state.booksCollected || []);
@@ -1809,6 +1810,7 @@ export function resolveCrisisChoice(state, rng, crisisId, choiceIdx) {
     state.stats.tones = state.stats.tones || {};
     state.stats.tones[tone] = (state.stats.tones[tone] || 0) + 1;
   }
+  if (tone) witnessCrisis(state, tone);
   const deltas = pick.apply(state, rng) || {};
   return { deltas, result: pick.result };
 }

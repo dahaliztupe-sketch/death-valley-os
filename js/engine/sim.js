@@ -14,6 +14,7 @@ import { clamp } from '../lib/dom.js';
 import { scheduleEcho, dueEchoes } from '../data/echoes.js';
 import { modifyDeltas, monthlyPassives, addXp, levelOf } from '../data/skills.js';
 import { INTENT_TONES } from '../data/reactions.js';
+import { relationsMonthly, memoryDrift, onQuitEcho, remember } from './relations.js';
 
 function applyDeltas(state, deltas) {
   if (deltas.cash) state.cash += deltas.cash;
@@ -62,6 +63,7 @@ export function endMonth(state, rng) {
       const trait = traitById(emp.trait);
       speedMult = trait ? trait.speedMult : 1;
       emp.stress = clamp(emp.stress + task.difficulty * 3, 0, 100);
+      if (emp.stress > 85) remember(emp, 'overworked');
     }
     task.progress += taskMonthlyGain(skill, speedMult, state.techDebt);
     if (task.progress >= task.need) completed.push(task);
@@ -146,19 +148,24 @@ export function endMonth(state, rng) {
 
     const runway = burn - state.mrr > 0 ? state.cash / (burn - state.mrr) : 99;
     if (trait === 'mercenary' && runway < 2 && rng.chance(0.5)) {
+      onQuitEcho(state, emp, log, 'المرتزق');
       state.employees = state.employees.filter(e => e.id !== emp.id);
       log.push(`المرتزق ${emp.name} استقال فجأة: شم رائحة الغرق قبل إعلانه.`);
       continue;
     }
-    if (emp.stress > 85 && rng.chance(0.35)) {
+    if (emp.stress > 85 && rng.chance(0.4)) {
+      onQuitEcho(state, emp, log);
       state.employees = state.employees.filter(e => e.id !== emp.id);
       log.push(`${emp.name} انفجر توترًا واستقال برسالة من سطرين.`);
       continue;
     }
     // تعافٍ بطيء وانجراف الولاء نحو الوسط
     emp.stress = clamp(emp.stress - 4, 0, 100);
-    emp.loyalty = clamp(emp.loyalty + (emp.loyalty < 50 ? 1.15 : -0.5) + (emp.months > 12 ? 0.8 : 0) + loyaltyDriftUp, 0, 100);
+    emp.loyalty = clamp(emp.loyalty + (emp.loyalty < 50 ? 1.15 : -0.5) + (emp.months > 12 ? 0.8 : 0) + loyaltyDriftUp + memoryDrift(emp), 0, 100);
   }
+
+  // 4a-bis) العالم الحي: علاقات الفريق تنجرف بتوافق السمات وتثقل التوتر
+  relationsMonthly(state, rng, log);
 
   // 4b) العواقب المؤجلة: جدول قرار هذا الشهر ثم أعد المستحق
   scheduleEcho(state);

@@ -5,6 +5,7 @@ import { portraitHTML, chatLines, roleName, traitById, ROLES, FOUNDER_PORTRAIT }
 import { sfx } from '../lib/sfx.js';
 import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
 import { styleProfile } from '../engine/style.js';
+import { memoryLine, relationshipLine } from '../engine/relations.js';
 
 function statBar(label, value) {
   const cls = value < 30 ? 'low' : value < 55 ? 'mid' : '';
@@ -58,7 +59,9 @@ export function renderTeam(state, handlers) {
       ${statBar('ولاء', emp.loyalty)}
       ${statBar('توتر', emp.stress)}
       ${statBar('غرور', emp.ego)}
-      <div class="emp-salary">${fmtMoney(emp.salary)}/شهر</div>`;
+      <div class="emp-salary">${fmtMoney(emp.salary)}/شهر</div>
+      ${memoryLine(emp) ? `<div class="emp-memory">${memoryLine(emp)}</div>` : ''}
+      ${relationshipLine(state, emp) ? `<div class="emp-relation">${relationshipLine(state, emp)}</div>` : ''}`;
     const actions = el('div', 'emp-actions');
     const chat = el('button', 'mini-btn', 'محادثة 1:1');
     chat.addEventListener('click', () => { sfx.click(); handlers.onChat(emp); });

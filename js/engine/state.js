@@ -50,6 +50,7 @@ export function newGame({ founderName, companyName, backgroundId, seedCode, why 
     booksCollected: [],
     rivals: initRivals(rng),
     decisionsLog: [],
+    relations: {},
     highestValuation: 0,
     marketingBoost: 0,
     flags: {},
