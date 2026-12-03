@@ -509,6 +509,40 @@ function actorSeed(code) {
   check('polite refusal closes the return without a rehire', p4.employees.length === empBefore4 && p4.defectors[0].returned === 2 && p4res.reputation === 1 && !retEv.when(p4));
 }
 
+// 5د4) ضغط المستثمرين والمجلس: أربعة أحداث ممولة فقط، بذاكرة مؤسس ونبرات
+{
+  const bg = CHAOS_EVENTS.find(e => e.id === 'living-board-growth');
+  const im = CHAOS_EVENTS.find(e => e.id === 'living-investor-metrics');
+  const bo = CHAOS_EVENTS.find(e => e.id === 'living-bridge-offer');
+  const bh = CHAOS_EVENTS.find(e => e.id === 'living-board-hire');
+  const mk = (code, over) => { const st = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: code }); st.employees.push(genCandidate(rngFor(st), 1, 1), genCandidate(rngFor(st), 2, 2)); Object.assign(st, over || {}); return st; };
+  const unf = mk('BRD0001');
+  check('board events need the funded flag', !bg.when(unf) && !im.when(unf) && !bh.when(unf));
+  const f1 = mk('BRD0002', { flags: { funded: 1 } });
+  check('board-growth builds 3 choices with a stressed actor tag', f1.flags.funded && bg.when(f1) && bg.buildChoices(f1).choices.length === 3 && bg.actorTags[0] === 'stress');
+  const r1 = bg.buildChoices(f1).choices[0].apply(f1);
+  check('refusing blitzscale leaves a founder memory', r1.morale === 1 && r1.reputation === -1 && (f1.founder.memory || []).some(e => tagOf(e) === 'resisted-blitzscale'));
+  const f2 = mk('BRD0003', { flags: { funded: 1 } });
+  const r2a = im.buildChoices(f2).choices[0].apply(f2);
+  check('showing the ugly number pays reputation', r2a.reputation === 2 && (f2.founder.memory || []).some(e => tagOf(e) === 'showed-ugly-number'));
+  const f3 = mk('BRD0004', { flags: { funded: 1 } });
+  const r3a = im.buildChoices(f3).choices[2].apply(f3);
+  check('painting the report leaves a mark', r3a.mental === -3 && (f3.founder.memory || []).some(e => tagOf(e) === 'painted-numbers'));
+  const rich = mk('BRD0005', { flags: { funded: 1 }, cash: 900000, mrr: 50000 });
+  check('bridge offer waits for a tight runway', !bo.when(rich));
+  const tight = mk('BRD0006', { flags: { funded: 1 }, cash: 3000, mrr: 100 });
+  check('bridge offer fires when the runway is short', bo.when(tight) && bo.buildChoices(tight).choices.length === 3);
+  const r4 = bo.buildChoices(tight).choices[2].apply(tight);
+  check('taking the bridge returns its price', r4.cash === 8000 && r4.reputation === -3);
+  const f5 = mk('BRD0007', { flags: { funded: 1 } });
+  check('board-hire carries the veteran actor', bh.actorTags[0] === 'early' && bh.when(f5));
+  const r5 = bh.buildChoices(f5).choices[0].apply(f5);
+  check('refusing the parachute hire is remembered', r5.reputation === -2 && r5.morale === 2 && (f5.founder.memory || []).some(e => tagOf(e) === 'kept-hiring-keys'));
+  const solo = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'BRD0008' });
+  solo.flags.funded = 1; solo.employees = [genCandidate(rngFor(solo), 1, 1)];
+  check('board-hire waits for a real team', !bh.when(solo));
+}
+
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار
 {
   const rt1 = newGame({ founderName: 'و', companyName: 'م', backgroundId: 'corporate', seedCode: 'RTALK01' });
