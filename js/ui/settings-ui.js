@@ -6,6 +6,7 @@ import { setMusicVolume } from '../lib/music.js';
 import { resetLegacy, activateLegacy } from '../engine/legacy.js';
 import { ACHIEVEMENTS, loadAch, resetAch } from '../engine/achievements.js';
 import { createAccounts } from '../engine/accounts.js';
+import { createCloud } from '../engine/cloud.js';
 import { clearSave } from '../engine/state.js';
 import { renderScene } from './scene.js';
 
@@ -125,6 +126,13 @@ export function openSettings(getState) {
       const b = actionBtn('استورد حفظًا (ملف)', () => f.click()); b.append(f); return b;
     })(),
     actionBtn('امسح ذاكرة الوادي', () => { if (!confirm('تمسح ما تتذكره الشخصيات من تشغيلاتك السابقة؟ لا يتأثر تشغيلك الحالي.')) return; resetLegacy(); resetAch(); activateLegacy(); say('تم مسح ذاكرة الوادي والإنجازات.'); }, true),
+    actionBtn('احذف نسختي السحابية', async () => {
+      if (!confirm('تحذف نسخة حفظك من السحابة؟ حفظك على هذا الجهاز لا يتأثر.')) return;
+      const c = createCloud();
+      if (!c.enabled) return say('الحفظ السحابي غير مفعّل، فلا شيء للحذف.');
+      const r = await c.deleteSlot();
+      say(r.ok ? 'حُذفت نسختك السحابية. إدخال لوحة الصدارة (إن وُجد) لا يُحذف من هنا.' : 'تعذر الحذف الآن (لا اتصال؟). جرّب لاحقًا.');
+    }),
     actionBtn('ابدأ لعبة جديدة (يمسح التشغيل الحالي)', () => { if (!confirm('تمسح تشغيلك الحالي وتبدأ من جديد؟ لا رجعة في هذا.')) return; clearSave(); location.href = 'index.html'; }, true),
   );
   const diag = () => { const s = getState ? getState() : null; return ['Death Valley OS web', 'ua: ' + navigator.userAgent, 'screen: ' + innerWidth + 'x' + innerHeight + ' @' + (devicePixelRatio || 1), 'month: ' + (s ? s.month : '?'), 'settings: ' + JSON.stringify(getSettings()), 'time: ' + new Date().toISOString()].join('\n'); };
