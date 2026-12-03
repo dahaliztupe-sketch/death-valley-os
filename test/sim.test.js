@@ -114,6 +114,10 @@ for (const ev of choiceEvents) {
     const st = newGame({ founderName: 'خ', companyName: 'د', backgroundId: 'corporate', seedCode: 'CHOICE1' });
     st.month = 8; st.mrr = 2000; st.techDebt = 70; st.reputation = 50;
     st.employees.push(genCandidate(rngFor(st), 1, 1));
+    // أهلية أحداث العالم الحي المبنية: منافس دافئ العلاقة، رابط مؤسس قوي، وذاكرة موظف ممتلئة
+    const emp0 = st.employees[0];
+    if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win']; }
+    if (st.rivals && st.rivals[0]) st.rivals[0].relation = 30;
     const rng = rngFor(st);
     // هيئ الهدف للاحداث المبنية (poach يحتاج flags جاهزة عبر buildChoices أولًا)
     if (ev.buildChoices) ev.buildChoices(st, rng);

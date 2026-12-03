@@ -1,4 +1,5 @@
 // أحداث الفصول المتأخرة (الأشهر 25-60). تصميم قابل للعكس: يُستبعد الملف كله بضبط HORIZON=24.
+import { pairKey, FOUNDER_ID, founderRelation, MEMORY_LINES } from '../engine/relations.js';
 const pct = (n, p) => Math.round(n * p);
 const E = (id, minMonth, weight, headline, narrative, choices, extra = {}) => ({ id, minMonth, weight, headline, narrative, choices, ...extra });
 
@@ -278,4 +279,56 @@ export const LATE_EVENTS = [
       { label: 'امنح القدامى سلطة المعايير النهائية', result: 'استقرت الجودة وغادر اثنان من أمهر الجدد. النظام بلا تجديد هو موت مؤجل أيضًا.', apply: () => ({ morale: -3, pmf: 2, techDebt: -1 }) },
       { label: 'فكك الفرق إلى خلايا مستقلة صغيرة', result: 'إعادة هيكلة مكلفة. كل خلية تملك مصيرها، والمعارك صارت داخل الخلايا لا بينها.', apply: () => ({ cash: -8000, pmf: 3, techDebt: -3 }) },
     ]),
+  // ---- أحداث العالم الحي: تُفتح بها شبكة العلاقات والذاكرة (البند 3، دفعة المحتوى) ----
+  E('late-rival-truce', 30, 4, 'منافس يعرض هدنة اصطياد',
+    '', // يُبنى السرد ديناميكيًا باسم المنافس الأدفأ
+    null, {
+    when: (s) => (s.rivals || []).some(r => (r.relation || 0) >= 20),
+    buildChoices: (s) => {
+      const warm = [...(s.rivals || [])].filter(r => (r.relation || 0) >= 20).sort((a, b) => (b.relation || 0) - (a.relation || 0))[0];
+      if (!warm) return null;
+      return {
+        narrative: `رسالة مباشرة من مؤسس «${warm.name}»: حرب الرواتب بيننا تحرق الطرفين. اقتراح: لا اصطياد متبادل لسنة كاملة. هو يعرف أنك تعرف أن كلمته وحدها لا تكفي، ومع ذلك عرض — فالعلاقة الطيبة بينكما لم تعد سرًا في السوق.`,
+        choices: [
+          { label: 'اقبل الهدنة وثبّتها باتفاق مكتوب', result: `وقّعتما ورقة قصيرة واضحة. فريقك تنفس: لا رسائل اصطياد في صناديقهم هذا العام. و«${warm.name}» صار يُذكر اسمها عندك بلا توتر.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) r.relation = Math.min(100, (r.relation || 0) + 15); return { morale: 3, reputation: 2 }; } },
+          { label: 'اشكره وأبقِ المسافة', result: 'قلت إنك تقدّر العرض وتفضّل أن تبقى الأمور كما هي. لم يُساءل، لكن الباب الذي فتحه ظل مواربًا.', apply: () => ({ reputation: 1, mental: -1 }) },
+          { label: 'وقّع ثم اصطد منه أول فرصة', result: `وقّعت بابتسامة واصطدت مهندسه الأفضل بعد شهرين. عرف. كل السوق عرف. «${warm.name}» لم تكتب لك مجددًا، ومن سمع بالقصة كتب عنك في دفتره سطرًا واحدًا.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) r.relation = Math.max(-100, (r.relation || 0) - 50); return { pmf: 2, morale: -3, reputation: -4, mental: -2 }; } },
+        ],
+      };
+    } }),
+  E('late-trust-tested', 34, 4, 'من يثق بك يكتشف أنك أخفيت رقمًا',
+    '',
+    null, {
+    needsStaff: true,
+    when: (s) => (s.employees || []).some(e => founderRelation(s, e) >= 40),
+    buildChoices: (s) => {
+      const emp = [...(s.employees || [])].sort((a, b) => founderRelation(s, b) - founderRelation(s, a))[0];
+      if (!emp || founderRelation(s, emp) < 40) return null;
+      return {
+        narrative: `${emp.name} — أكثر من يثق بك في الفريق — وقف عند مكتبك بهدوء غير معتاد: رقم عرضته في الاجتماع الأخير لم يطابق ما في لوحة المتابعة. لم يتهمك بشيء. فقط سأل: «أيهما الصحيح؟»، وانتظر. الفريق كله سيعرف جوابك من وجهه غدًا.`,
+        choices: [
+          { label: 'اعترف وافتح الأرقام كلها أمام الفريق', result: `قلت الحقيقة كاملة: الرقمان صحيحان، وأنت قدّمت المتفائل منهما لأنك خفت على المعنويات. سكت الجميع لحظة، ثم قال ${emp.name}: «المتشائم كان يكفي. نحن معك.» الثقة التي خفت أن تكسرها بالصدفة كبرت بالاعتراف.`, apply: (st) => { const k = pairKey(emp.id, FOUNDER_ID); st.relations = st.relations || {}; st.relations[k] = Math.min(100, (st.relations[k] || 0) + 12); return { morale: 4, mental: -2, reputation: 1 }; } },
+          { label: 'برّر بالسياق وامضِ بلا اعتذار', result: `شرحت الفرق ببراعة، والفرق حقيقي فعلًا. لكن ${emp.name} خرج من مكتبك وفي عينيه حساب جديد لم يكن هناك: كم مرة أخرى «برّرت»؟`, apply: (st) => { const k = pairKey(emp.id, FOUNDER_ID); st.relations = st.relations || {}; st.relations[k] = Math.max(-100, (st.relations[k] || 0) - 4); return { morale: -1 }; } },
+          { label: 'أغلق الموضوع بقرار إداري صارم', result: `قلت إن الأرقام شأن إداري والاجتماعات للتنفيذ. انتهى النقاش في الحال، وانتهى معه شيء آخر لم يُعلن عنه. ${emp.name} عاد لمكتبه وبدأ يحدّث سيرته في المساء.`, apply: (st) => { const k = pairKey(emp.id, FOUNDER_ID); st.relations = st.relations || {}; st.relations[k] = Math.max(-100, (st.relations[k] || 0) - 18); return { morale: -3, pmf: 1 }; } },
+        ],
+      };
+    } }),
+  E('late-veteran-founder', 42, 4, 'أقدم من بقي معك يريد أن يؤسس شركته',
+    '',
+    null, {
+    needsStaff: true,
+    when: (s) => (s.employees || []).some(e => Array.isArray(e.memory) && e.memory.length >= 3),
+    buildChoices: (s) => {
+      const emp = [...(s.employees || [])].filter(e => Array.isArray(e.memory) && e.memory.length >= 3).sort((a, b) => b.memory.length - a.memory.length)[0];
+      if (!emp) return null;
+      const oldest = MEMORY_LINES[emp.memory[0]] || 'يحمل من الذكريات ما يملأ دفترًا';
+      return {
+        narrative: `${emp.name} جلس أمامك بملف لا يشبه استقالة: خطة عمل. ${oldest} — ومن يحمل هذا القدر من ذاكرة المكان لا يرحل لأنه تعب، بل لأنه تعلّم. يقول إنك علّمته أن الأحلام تُبنى، وهو يريد أن يبني حلمه. السوق صغير: قد يصير شريكك، أو منافسك القادم.`,
+        choices: [
+          { label: 'باركه وكن أول مستثمر صغير فيه', result: `كتبت شيكًا متواضعًا وعبارة واحدة في الورقة: «تعلّمت هنا أن الوادي يتذكر». غادر ${emp.name} بقلبه، وخرج الخبر جميلًا: شركتك تخرّج مؤسسين لا أعداء.`, apply: (st) => { st.employees = st.employees.filter(x => x.id !== emp.id); return { cash: -4000, reputation: 3, morale: 2, mental: 2 }; } },
+          { label: 'قدّم عرضًا مضادًا بالمال والملكية', result: `سمع العرض كله بصمت، ثم أغلق الملف. بقي. تعرف أنك أخّرت حلمه لا أنك ألغيته، وهو يعرف أنك تعرف.`, apply: (st) => { const k = pairKey(emp.id, FOUNDER_ID); st.relations = st.relations || {}; st.relations[k] = Math.min(100, (st.relations[k] || 0) + 8); return { cash: -9000, morale: 1 }; } },
+          { label: 'دعه يرحل اليوم بلا حفل وداع', result: `حزم أغراضه في صندوق واحد ومشى. الفريق تظاهر بالانشغال. بعد شهر سمعت أن شركته الجديدة وقّعت أول عميل — وكان عميلًا يعرفك.`, apply: (st) => { st.employees = st.employees.filter(x => x.id !== emp.id); return { morale: -2, pmf: -1 }; } },
+        ],
+      };
+    } }),
 ];
