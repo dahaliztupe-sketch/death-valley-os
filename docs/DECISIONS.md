@@ -639,3 +639,27 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - التحقق: 390 و320 و(reduce-motion): المشهد يعمل، صفر أخطاء JS، `scrollWidth == clientWidth`، الشاشة تقرأ «DEATH VALLEY OS / RUN 07 // ALIVE». اللقطات: dl-390.png، dl-320.png، dl-390-rm.png.
 - لم يُتحقق بعد: النشر الفعلي على Firebase Hosting ولا فهرسة جوجل (تحتاج النشر ثم Search Console).
 - عكس القرار: git revert للالتزام (تعود الصفحة السابقة وملفات SEO تختفي).
+
+## 2026-12-03 — (جاهزية-29 إلى 32) النشر صار بلا أي مفتاح: Workload Identity Federation وتشغيل يدوي فقط
+- القرار: لا مفتاح حساب خدمة في المستودع ولا في أي مكان. المصادقة عبر GitHub OIDC إلى Workload Identity Pool.
+- المُنشأ في مشروع new-project-96549: pool باسم `github-pool`، مزوّد OIDC باسم `github-actions` من المصدر `https://token.actions.githubusercontent.com`، بخرائط `google.subject=assertion.sub` و`attribute.repository=assertion.repository` و`attribute.ref=assertion.ref`، وبشرط يقيّد المستودع `dahaliztupe-sketch/death-valley-os` والفرع `refs/heads/main` فقط.
+- الربط: `hosting-deploy@new-project-96549.iam.gserviceaccount.com` بدور `roles/iam.workloadIdentityUser` لمجموعة `principalSet` على `attribute.repository` — لا أدوار أخرى، ولا فوترة.
+- `deploy.yml`: تشغيل يدوي فقط (`workflow_dispatch`)، `permissions: id-token: write`، مصادقة `google-github-actions/auth@v2`، ثم `firebase deploy --only hosting`. أُزيل تشغيله عند الدفع إلى main: كل نشر إنتاجي يحتاج موافقة صريحة من صاحب المشروع.
+- عيب أُصلح في الطريق: فحص الوركفلو كان يطلب `download.html` وهو ملف لم يبقَ بعد أن صار جذر الموقع صفحة التحميل، فكان سيفشل عند أول تشغيل.
+- محاولة فاشلة موثّقة: ربط الموقعين بأهداف (`target`) في `firebase.json` أفشل النشر برسالة «Hosting target main is linked to multiple sites». الحل: إعداد النطاق القديم في ملف مستقل `firebase.legacy.json` وخطوتا نشر منفصلتان.
+- التحقق: تشغيلان ناجحان من واجهة Actions (#7 و#9)، والموقع الحيّ يعرض صفحة التحميل ببطاقة APK، وصفر مفاتيح في الحساب بعد كل دفعة.
+- عكس القرار: حذف الـ pool والمزوّد من Google Cloud Console، ثم `git revert` للالتزام (يعود النشر اليدوي من Cloud Shell أو بمفتاح).
+
+## 2026-12-03 — (جاهزية-33 و34) النجمة المزدوجة لا تعمل كمصدر تحويل في Firebase Hosting
+- الملاحظة: `new-project-96549.web.app` كان يعرض صفحة تحويل صغيرة (meta refresh + canonical) بدل 301، وأي مسار آخر يرجع 404، رغم نجاح النشر.
+- التشخيص: قاعدة `"source": "/**"` لا تُطابِق في `redirects`. الدليل: قاعدة مسار محدد (`/game.html`) نجحت فورًا في نفس الملف والنفس النشر، بينما `/**` بقيت 404. مُتحقَّق بأوامر `curl -I` على الموقع الحيّ.
+- الحل: قواعد 301 صريحة لكل مسار معروف في `firebase.legacy.json` (`/`، `/start.html`، `/game.html`، `/index.html`). أي صفحة جديدة تحتاج سطرها الخاص.
+- التحقق: `curl -I` يُرجع 301 مع `location` الصحيح للمسارات الأربعة.
+- عكس القرار: `git revert` للالتزام (تعود صفحة التحويل الصغيرة).
+
+## 2026-12-03 — (جاهزية-35) رابط APK دائم إلى أحدث إصدار بدل تثبيت إصدار واحد
+- المشكلة: الصفحة كانت تشير إلى `apk-2` وبصمة sha256 مكتوبة باليد، بينما كل دفعة إلى main تُنشئ إصدارًا جديدًا تلقائيًا (وصلت إلى `apk-4`). أي أن الصفحة كانت ستقدّم نسخة أقدم من الكود، والبصمة تصبح خاطئة عند أول بناء جديد.
+- الحل: الرابط `releases/latest/download/app-debug.apk` (يتحول دائمًا إلى أحدث إصدار)، وحُذفت البصمة المكتوبة باليد واستُبدلت بإشارة إلى صفحة الإصدارات حيث تُنشر بصمة كل إصدار. الحجم صار «نحو 70 ميجابايت».
+- السبب: ملف APK يُبنى من `npm run build:web` أي أنه يحمل الموقع الحالي داخله؛ تثبيت رابط قديم يعني تسليم لعبة أقدم من الموقع.
+- التحقق: `curl -IL` يُرجع 302 إلى `apk-4` ثم 200 بحجم 73,267,895 بايت، والصفحة الحيّة على 390 بكسل تعرض البطاقة الجديدة بلا فيض.
+- عكس القرار: `git revert` للالتزام (يعود الرابط المثبّت والبصمة المكتوبة).
