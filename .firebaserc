@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "new-project-96549"
+  },
+  "targets": {
+    "new-project-96549": {
+      "hosting": {
+        "main": "death-valley-os",
+        "legacy": "new-project-96549"
+      }
+    }
+  }
+}

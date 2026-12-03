@@ -1,7 +1,6 @@
 {
   "hosting": [
     {
-      "site": "death-valley-os",
       "public": ".",
       "ignore": [
         "firebase.json",
@@ -44,10 +43,10 @@
           "destination": "/",
           "type": 301
         }
-      ]
+      ],
+      "target": "main"
     },
     {
-      "site": "new-project-96549",
       "public": "redirect",
       "ignore": [
         "**/.*"
@@ -58,7 +57,8 @@
           "destination": "https://death-valley-os.web.app/:splat",
           "type": 301
         }
-      ]
+      ],
+      "target": "legacy"
     }
   ]
 }
