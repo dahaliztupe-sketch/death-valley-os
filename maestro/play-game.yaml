@@ -5,11 +5,19 @@ appId: com.dahaliztupe.deathvalleyos
 - launchApp:
     clearState: true
 
-# مدخل التطبيق: نافذة التأسيس لا صفحة تحميل ولا شاشة سوداء
+# مدخل التطبيق: صفحة الغلاف أولًا (لا صفحة تحميل ولا شاشة سوداء)
+- extendedWaitUntil:
+    visible:
+      text: "أسّس شركتك"
+    timeout: 60000
+- takeScreenshot: 00-entry-landing
+- tapOn: "أسّس شركتك"
+
+# نافذة التأسيس بعد زر الغلاف
 - extendedWaitUntil:
     visible:
       text: "تأسيس شركة"
-    timeout: 20000
+    timeout: 30000
 - takeScreenshot: 01-entry-setup
 
 - tapOn: "مثال: أحمد"
