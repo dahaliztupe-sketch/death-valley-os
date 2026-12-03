@@ -38,5 +38,8 @@ jobs:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.SERVICE_ACCOUNT }}
 
-      - name: نشر الموقع
-        run: npx --yes firebase-tools@15 deploy --only hosting --project "$PROJECT_ID" --non-interactive
+      - name: نشر الموقع الرئيسي
+        run: npx --yes firebase-tools@15 deploy --only hosting --config firebase.json --project "$PROJECT_ID" --non-interactive
+
+      - name: نشر تحويل النطاق القديم
+        run: npx --yes firebase-tools@15 deploy --only hosting --config firebase.legacy.json --project "$PROJECT_ID" --non-interactive

@@ -1,0 +1,16 @@
+{
+  "hosting": {
+    "site": "new-project-96549",
+    "public": "redirect",
+    "ignore": [
+      "**/.*"
+    ],
+    "redirects": [
+      {
+        "source": "/**",
+        "destination": "https://death-valley-os.web.app/:splat",
+        "type": 301
+      }
+    ]
+  }
+}
