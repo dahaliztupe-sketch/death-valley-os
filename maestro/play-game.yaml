@@ -11,6 +11,11 @@ appId: com.dahaliztupe.deathvalleyos
       text: "أسّس شركتك"
     timeout: 60000
 - takeScreenshot: 00-entry-landing
+# زر الغلاف تحت الطيّة على الشاشات الصغيرة — مرّر حتى يظهر كاملًا
+- scrollUntilVisible:
+    element:
+      text: "أسّس شركتك"
+    direction: DOWN
 - tapOn: "أسّس شركتك"
 
 # نافذة التأسيس بعد زر الغلاف
@@ -25,6 +30,11 @@ appId: com.dahaliztupe.deathvalleyos
 - tapOn: "مثال: نقطة"
 - inputText: "نقطة"
 - takeScreenshot: 02-setup-filled
+# زر الإقلاع قد يكون تحت طيّة النافذة الداخلية على الشاشات الصغيرة
+- scrollUntilVisible:
+    element:
+      text: "ابدأ في المرآب"
+    direction: DOWN
 - tapOn: "ابدأ في المرآب"
 
 # بطاقة الترحيب بعد الإقلاع — الشاشة السوداء تفشل هنا
