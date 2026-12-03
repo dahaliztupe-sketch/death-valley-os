@@ -5,7 +5,7 @@ import { sfx } from '../lib/sfx.js';
 import { hapticsOn } from '../lib/settings.js';
 import { openSettings } from './settings-ui.js';
 import { computeRunway, avgLoyalty } from '../engine/state.js';
-import { portraitHTML } from '../data/employees.js';
+import { portraitHTML, PORTRAIT_POS } from '../data/employees.js';
 import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
 
@@ -149,14 +149,14 @@ let faceWithFounder = false; // faceWithFounder: طرف واحد يقف مع ا�
 function founderFace(tone) {
   const s = S();
   if (faceWho === 'all') return '<div class="face-quad">' + ['salma', 'tariq', 'rania', 'amin'].map(w => `<img src="assets/portraits/${w}.jpg" alt="">`).join('') + '</div>';
-  if (faceWho) return `<img src="assets/portraits/${faceWho}.jpg" alt="" style="object-position:50% 20%" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
+  if (faceWho) return `<img src="assets/portraits/${faceWho}.jpg" alt="" style="object-position:${PORTRAIT_POS[faceWho] || '50% 25%'}" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
   let x = 'neutral';
   if (tone === 'bad' && faceHint === 'legal' && !(s.mental < 25)) x = 'determined';
   else if (tone === 'bad' && faceHint === 'product' && !(s.mental < 25)) x = 'neutral';
   else if (tone === 'bad') x = (s.mental != null && s.mental < 25) ? 'broken' : 'stressed';
   else if (tone === 'good') x = (s.mrr || 0) >= 5000 ? 'proud' : 'relieved';
   else if ((s.mental != null && s.mental < 35) || (s.cash != null && s.cash < 3000)) x = 'determined';
-  return `<img src="assets/expr/founder-${x}.webp" alt="المؤسس" style="object-position:50% 12%" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
+  return `<img src="assets/expr/founder-${x}.webp" alt="المؤسس" style="object-position:50% 42%" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
 }
 
 function portrait(kind, tone) {

@@ -103,6 +103,8 @@ const PORTRAITS = {
   female: [['fatima', '30% 26%'], ['salma', '45% 28%'], ['dina', '50% 32%'], ['farah', '50% 30%'], ['rania', '50% 30%'], ['team:emp-2', '50% 20%'], ['team:emp-5', '50% 22%']],
   hijab: [['leen', '45% 22%'], ['nour', '45% 22%'], ['mona', '50% 32%'], ['asma', '50% 30%'], ['team:emp-0', '45% 20%']],
 };
+// خريطة slug→موضع الاقتصاص المضبوط يدويًا، تستخدمها بطاقات الأزمات أيضًا بدل موضع عام كان يقطع الأذقان.
+export const PORTRAIT_POS = Object.fromEntries([...PORTRAITS.male, ...PORTRAITS.female, ...PORTRAITS.hijab]);
 // بورتريه المؤسس: شخصية من الخلف أمام شاشات CRT في جراج ليلي (بلا ملامح، محايد النوع).
 export const FOUNDER_PORTRAIT = { slug: 'founder', pos: '50% 40%' };
 
