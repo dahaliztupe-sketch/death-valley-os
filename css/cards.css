@@ -162,6 +162,12 @@ body.card-mode .card-portrait img{object-position:50% 18%}
 .face-quad { display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; }
 .face-quad img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35) contrast(1.05) brightness(.9); border-inline-start: 1px solid rgba(0,0,0,.5); }
 .card.enter .card-portrait .face-quad img { animation: none; }
+/* أطراف الأزمة: وجهان جنبًا إلى جنب حين يكون الخلاف بين اثنين */
+.face-pair { display: grid; grid-template-columns: repeat(2, 1fr); height: 100%; }
+.face-pair .face-cell { position: relative; overflow: hidden; height: 100%; }
+.face-pair .face-cell img { width: 100%; height: 100%; object-fit: cover; border-inline-start: 1px solid rgba(0,0,0,.5); }
+.face-pair .face-cell::after { content: attr(title); position: absolute; inset-inline: 0; bottom: 0; font-size: 11px; line-height: 1.6; text-align: center; color: #e8e4da; background: linear-gradient(transparent, rgba(0,0,0,.75)); padding-top: 14px; }
+.card.enter .card-portrait .face-pair img { animation: none; }
 
 /* ---- الإعدادات ---- */
 html.text-l .card-screen, html.text-l .drawer, html.text-l .set-dlg { zoom: 1.12; }

@@ -598,6 +598,7 @@ export const CHAOS_EVENTS = [
         const t = targets.length ? rng.pick(targets) : rng.pick(state.employees);
         return {
           narrative: `حملة اصطياد جديدة، وهذه المرة ${t.name} يعرف قيمته السوقية بدقة ويعرف أنك تعرف. المال وحده لن يحسمها؛ الرسالة وصلتك قبل أن تصله: «اعرض عليه ما لا يُرفض».`,
+          actors: [t.id],
           choices: [
             {
               label: 'عرض مضاد + ترقية معلنة',
@@ -624,6 +625,7 @@ export const CHAOS_EVENTS = [
       const keep = !!state.flags.poachKeep;
       return {
         narrative: `عملاق تقني دخل السوق برواتب ثلاثة أضعاف، ورسالة لينكدإن وصلت ${t.name} قبل أن تصلك أنت أخبار الحملة. عرضوا عليه $${Math.round(t.salary * 2.2)} شهريًا. الولاء يُختبر اليوم بالأرقام. ماذا تفعل؟`,
+        actors: [t.id],
         choices: [
           {
             label: `عرض مضاد: ارفع راتبه 30%`,
@@ -1759,6 +1761,7 @@ export function rollChaos(state, rng) {
     if (choices && choices.length) {
       return {
         id: picked.id, headline, narrative, dark: !!picked.dark,
+        ...(built && Array.isArray(built.actors) ? { actors: built.actors } : {}),
         choices: choices.map(c => (c.tags ? { label: c.label, tags: c.tags } : { label: c.label })),
         pending: true,
       };

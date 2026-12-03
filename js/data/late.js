@@ -306,6 +306,7 @@ export const LATE_EVENTS = [
       if (!emp || founderRelation(s, emp) < 40) return null;
       return {
         narrative: `${emp.name} — أكثر من يثق بك في الفريق — وقف عند مكتبك بهدوء غير معتاد: رقم عرضته في الاجتماع الأخير لم يطابق ما في لوحة المتابعة. لم يتهمك بشيء. فقط سأل: «أيهما الصحيح؟»، وانتظر. الفريق كله سيعرف جوابك من وجهه غدًا.`,
+        actors: [emp.id],
         choices: [
           { label: 'اعترف وافتح الأرقام كلها أمام الفريق', result: `قلت الحقيقة كاملة: الرقمان صحيحان، وأنت قدّمت المتفائل منهما لأنك خفت على المعنويات. سكت الجميع لحظة، ثم قال ${emp.name}: «المتشائم كان يكفي. نحن معك.» الثقة التي خفت أن تكسرها بالصدفة كبرت بالاعتراف.`, apply: (st) => { const k = pairKey(emp.id, FOUNDER_ID); st.relations = st.relations || {}; st.relations[k] = Math.min(100, (st.relations[k] || 0) + 12); return { morale: 4, mental: -2, reputation: 1 }; } },
           { label: 'برّر بالسياق وامضِ بلا اعتذار', result: `شرحت الفرق ببراعة، والفرق حقيقي فعلًا. لكن ${emp.name} خرج من مكتبك وفي عينيه حساب جديد لم يكن هناك: كم مرة أخرى «برّرت»؟`, apply: (st) => { const k = pairKey(emp.id, FOUNDER_ID); st.relations = st.relations || {}; st.relations[k] = Math.max(-100, (st.relations[k] || 0) - 4); return { morale: -1 }; } },
@@ -324,6 +325,7 @@ export const LATE_EVENTS = [
       const oldest = MEMORY_LINES[tagOf(emp.memory[0])] || 'يحمل من الذكريات ما يملأ دفترًا';
       return {
         narrative: `${emp.name} جلس أمامك بملف لا يشبه استقالة: خطة عمل. ${oldest} — ومن يحمل هذا القدر من ذاكرة المكان لا يرحل لأنه تعب، بل لأنه تعلّم. يقول إنك علّمته أن الأحلام تُبنى، وهو يريد أن يبني حلمه. السوق صغير: قد يصير شريكك، أو منافسك القادم.`,
+        actors: [emp.id],
         choices: [
           { label: 'باركه وكن أول مستثمر صغير فيه', result: `كتبت شيكًا متواضعًا وعبارة واحدة في الورقة: «تعلّمت هنا أن الوادي يتذكر». غادر ${emp.name} بقلبه، وخرج الخبر جميلًا: شركتك تخرّج مؤسسين لا أعداء.`, apply: (st) => { st.employees = st.employees.filter(x => x.id !== emp.id); return { cash: -4000, reputation: 3, morale: 2, mental: 2 }; } },
           { label: 'قدّم عرضًا مضادًا بالمال والملكية', result: `سمع العرض كله بصمت، ثم أغلق الملف. بقي. تعرف أنك أخّرت حلمه لا أنك ألغيته، وهو يعرف أنك تعرف.`, apply: (st) => { const k = pairKey(emp.id, FOUNDER_ID); st.relations = st.relations || {}; st.relations[k] = Math.min(100, (st.relations[k] || 0) + 8); return { cash: -9000, morale: 1 }; } },

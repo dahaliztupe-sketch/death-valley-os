@@ -170,6 +170,51 @@ for (const ev of choiceEvents) {
   }
 }
 
+// 5ط) أطراف الأزمة (actors): الأحداث الديناميكية ترفق أطرافها لتعرض بطاقة الأزمة وجوههم
+function actorSeed(code) {
+  const st = newGame({ founderName: 'ط', companyName: 'ر', backgroundId: 'corporate', seedCode: code });
+  st.month = 15; st.mrr = 3000;
+  st.employees.push(genCandidate(rngFor(st), 1, 1));
+  st.employees.push(genCandidate(rngFor(st), 2, 2));
+  const [e0, e1] = st.employees;
+  st.relations = st.relations || {};
+  st.relations[[e0.id, e1.id].sort().join('|')] = -30;
+  st.relations[[e0.id, 'founder'].sort().join('|')] = 60;
+  e0.memory = ['hired-early', 'overworked', 'big-win'];
+  e0.months = 12;
+  if (st.founder) st.founder.memory = [{ t: 'led-honor', m: 6 }];
+  return st;
+}
+{
+  const fst = actorSeed('ACTFEUD');
+  const fBuilt = CHAOS_EVENTS.find(e => e.id === 'living-feud').buildChoices(fst, rngFor(fst));
+  check('feud crisis carries both feuding actors', Array.isArray(fBuilt.actors) && fBuilt.actors.length === 2 && fBuilt.actors.every(id => fst.employees.some(e => e.id === id)));
+  const ast = actorSeed('ACTANN');
+  const aBuilt = CHAOS_EVENTS.find(e => e.id === 'living-anniversary').buildChoices(ast, rngFor(ast));
+  check('anniversary crisis carries the veteran actor', Array.isArray(aBuilt.actors) && aBuilt.actors.length === 1 && ast.employees.some(e => e.id === aBuilt.actors[0]));
+  const mst2 = actorSeed('ACTMIR');
+  const mBuilt = CHAOS_EVENTS.find(e => e.id === 'living-mirror').buildChoices(mst2, rngFor(mst2));
+  check('mirror crisis carries senior and junior', Array.isArray(mBuilt.actors) && mBuilt.actors.length === 2 && mBuilt.actors.every(id => mst2.employees.some(e => e.id === id)));
+  const tst = actorSeed('ACTTRU');
+  const tBuilt = CHAOS_EVENTS.find(e => e.id === 'late-trust-tested').buildChoices(tst);
+  check('trust-tested carries the trusting employee', Array.isArray(tBuilt.actors) && tBuilt.actors.length === 1 && tst.employees.some(e => e.id === tBuilt.actors[0]));
+  const vst = actorSeed('ACTVET');
+  const vBuilt = CHAOS_EVENTS.find(e => e.id === 'late-veteran-founder').buildChoices(vst);
+  check('veteran-founder carries the veteran', Array.isArray(vBuilt.actors) && vBuilt.actors.length === 1 && vst.employees.some(e => e.id === vBuilt.actors[0]));
+  const pst = actorSeed('ACTPCH');
+  const pBuilt = CHAOS_EVENTS.find(e => e.id === 'poach-attempt').buildChoices(pst, rngFor(pst), 0);
+  check('poach carries its target', Array.isArray(pBuilt.actors) && pBuilt.actors[0] === pst.flags.poachTarget);
+  let withActors = 0, staticNoActors = true;
+  for (let i = 0; i < 200 && withActors < 3; i++) {
+    const rst2 = actorSeed('ACTR' + String(i).padStart(3, '0'));
+    const cr = rollChaos(rst2, rngFor(rst2));
+    if (cr && cr.pending && Array.isArray(cr.actors)) withActors++;
+    if (cr && cr.pending && !cr.actors && cr.id.startsWith('living-')) staticNoActors = false;
+  }
+  check('rollChaos propagates actors to pending crisis', withActors >= 1);
+  check('living events always carry actors', staticNoActors);
+}
+
 // 5و) الكتب تخفف الأزمات
 const mst = newGame({ founderName: 'م', companyName: 'ن', backgroundId: 'corporate', seedCode: 'MITIG01' });
 mst.booksCollected.push('psychology-money');
