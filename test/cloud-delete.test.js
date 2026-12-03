@@ -17,4 +17,12 @@ status = 404; r = await on.deleteSlot(); t(r.ok, '404 counts as ok');
 status = 500; r = await on.deleteSlot(); t(!r.ok, '500 is not ok');
 const boom = createCloud({ config: { apiKey: 'k', projectId: 'p' }, fetchFn: async () => { throw new Error('net'); }, storage: { getItem: () => null, setItem() {} } });
 r = await boom.deleteSlot(); t(!r.ok, 'network error handled');
+// حذف إدخال لوحة الصدارة: DELETE leaderboard/uid، و404 نجاح، والفشل بلا استثناء
+t((await off.deleteScore()).ok === false, 'deleteScore disabled returns not ok');
+calls = []; status = 200;
+r = await on.deleteScore();
+t(r.ok && calls.some(([m, u]) => m === 'DELETE' && u.endsWith('/leaderboard/u1')), 'DELETE leaderboard/uid');
+status = 404; r = await on.deleteScore(); t(r.ok, 'deleteScore 404 counts as ok');
+status = 403; r = await on.deleteScore(); t(!r.ok, 'deleteScore 403 is not ok');
+r = await boom.deleteScore(); t(!r.ok, 'deleteScore network error handled');
 if (fails) process.exit(1); console.log('cloud-delete OK');

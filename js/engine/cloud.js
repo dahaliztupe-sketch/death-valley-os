@@ -77,12 +77,20 @@ export function createCloud({ config = CLOUD_CONFIG, fetchFn = (...a) => fetch(.
       } catch (e) { return { ok: false, reason: String(e.message || e) }; }
     },
     // حذف نسخة الحفظ السحابية (قواعد Firestore تسمح بحذف مستند uid نفسه). 404 = لا شيء للحذف = نجاح.
-    // ملاحظة: مستند لوحة الصدارة لا تسمح القواعد الحالية بحذفه (delete: false)، فلا يُحذف من هنا.
     async deleteSlot() {
       if (!enabled) return { ok: false, reason: 'disabled' };
       try {
         const a = await ensureAuth();
         const r = await fetchFn(`${base}/saves/${a.uid}`, { method: 'DELETE', headers: hdr(a) });
+        return { ok: r.ok || r.status === 404, status: r.status };
+      } catch (e) { return { ok: false, reason: String(e.message || e) }; }
+    },
+    // حذف إدخال لوحة الصدارة الخاص بهذا الجهاز: القواعد تسمح للمالك بحذف مستنده هو فقط. 404 = لا شيء للحذف = نجاح.
+    async deleteScore() {
+      if (!enabled) return { ok: false, reason: 'disabled' };
+      try {
+        const a = await ensureAuth();
+        const r = await fetchFn(`${base}/leaderboard/${a.uid}`, { method: 'DELETE', headers: hdr(a) });
         return { ok: r.ok || r.status === 404, status: r.status };
       } catch (e) { return { ok: false, reason: String(e.message || e) }; }
     },
