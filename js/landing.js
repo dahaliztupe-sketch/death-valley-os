@@ -58,6 +58,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   await restoreIfMissing();
   if (hasSave()) qs('#btn-continue').classList.remove('hidden');
   renderBgPicker();
+  // الرابط الرئيسي يدخل اللعبة مباشرة: العائد يكمل من غرفة القيادة، والزائر الجديد يرى نافذة التأسيس فورًا.
+  if (hasSave()) { window.location.replace('game.html'); return; }
+  openModal();
   qs('#btn-new').addEventListener('click', () => { sfx.click(); openModal(); });
   qs('#btn-continue').addEventListener('click', () => { sfx.click(); window.location.href = 'game.html'; });
   qs('#btn-cancel').addEventListener('click', () => { sfx.click(); closeModal(); });

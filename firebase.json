@@ -1,39 +1,57 @@
 {
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "firestore.rules",
-      "**/.*",
-      "**/node_modules/**",
-      "docs/**",
-      "test/**",
-      "README.md",
-      "package.json",
-      "tools/**",
-      "assets/brand/feature-graphic-*",
-      "assets/brand/splash-*",
-      "assets/store/**",
-      "CHANGELOG.md",
-      ".brand-tmp-*",
-      "www/**",
-      "proto/**",
-      "android/**",
-      "capacitor.config.json",
-      "package-lock.json",
-      ".editorconfig",
-      ".gitignore"
-    ],
-    "headers": [
-      {
-        "source": "/sw.js",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      }
-    ]
-  }
+  "hosting": [
+    {
+      "site": "death-valley-os",
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        "firestore.rules",
+        "**/.*",
+        "**/node_modules/**",
+        "docs/**",
+        "test/**",
+        "README.md",
+        "package.json",
+        "tools/**",
+        "assets/brand/feature-graphic-*",
+        "assets/brand/splash-*",
+        "assets/store/**",
+        "CHANGELOG.md",
+        ".brand-tmp-*",
+        "www/**",
+        "proto/**",
+        "android/**",
+        "redirect/**",
+        "capacitor.config.json",
+        "package-lock.json",
+        ".editorconfig",
+        ".gitignore"
+      ],
+      "headers": [
+        {
+          "source": "/sw.js",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "site": "new-project-96549",
+      "public": "redirect",
+      "ignore": [
+        "**/.*"
+      ],
+      "redirects": [
+        {
+          "source": "/**",
+          "destination": "https://death-valley-os.web.app/:splat",
+          "type": 301
+        }
+      ]
+    }
+  ]
 }
