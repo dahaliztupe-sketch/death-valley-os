@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /docs/
+Disallow: /test/
+Disallow: /tools/
+
+Sitemap: https://new-project-96549.web.app/sitemap.xml
