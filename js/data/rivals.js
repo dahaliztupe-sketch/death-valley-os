@@ -59,6 +59,11 @@ export function rivalsTurn(state, rng) {
     }
     if (state.flags.allianceMonths === 0) ticker.push('تحالف المنافسين تفكك؛ كل منهم عاد لحساباته الخاصة.');
   }
+  // درع العائد يُحسب مرة في الشهر: ورشته تخفت مع الوقت
+  if ((state.flags.poachShieldMonths || 0) > 0) {
+    state.flags.poachShieldMonths -= 1;
+    if (state.flags.poachShieldMonths === 0) ticker.push('أثر ورشة العائد يخفت؛ الفريق نسي التفاصيل وعروض الاصطياد عادت تقرأ كما كانت.');
+  }
   for (const r of [...state.rivals]) {
     // هوية المؤسس المنافس: تُسمّيه الأسطر وتضبط تصريف الأفعال مع نوعه
     const rid = rivalIdentity(r); const f = rid.founder; const fem = !!(rid.face && rid.face.female);
@@ -125,8 +130,10 @@ export function rivalsTurn(state, rng) {
         ticker.push(`حرب أسعار: ${f ? `${f} ${fem ? 'تستهدف' : 'يستهدف'} عملاءك بعروض أرخص` : `«${r.name}» تستهدف عملاءك بعروض أرخص`}.`);
       } else if (state.employees.length && rng.chance(0.3)) {
         const target = rng.pick(state.employees);
-        target.loyalty = Math.max(0, target.loyalty - 8);
-        if (target.loyalty <= 8) {
+        // درع العائد: فريق تعلّم نص العرض مسبقًا يخسر ولاءً أقل ولا يُصطاد
+        const shielded = (state.flags.poachShieldMonths || 0) > 0;
+        target.loyalty = Math.max(0, target.loyalty - (shielded ? 3 : 8));
+        if (target.loyalty <= 8 && !shielded) {
           // الاصطياد ينجح: الموظف المهزوز يعبر إلى المنافس ويُسجَّل لقوس مواجهة لاحق
           state.employees = state.employees.filter(e => e.id !== target.id);
           state.defectors = (Array.isArray(state.defectors) ? state.defectors : []).concat({ id: target.id, name: target.name, face: target.face, role: target.role, female: !!(target.face && target.face.female), salary: target.salary, skill: target.skill, trait: target.trait, rivalId: r.id, month: state.month, faced: 0 }).slice(-5);
@@ -137,6 +144,8 @@ export function rivalsTurn(state, rng) {
           onQuitEcho(state, target, ticker);
           const tfem = !!(target.face && target.face.female);
           ticker.push(`${target.name} ${tfem ? 'وافقت على عرض' : 'وافق على عرض'} ${f || `«${r.name}»`}: ${tfem ? 'خرجت' : 'خرج'} من مكتبك اليوم، ${tfem ? 'وتدخل' : 'ويدخل'} مكتب «${r.name}» غدًا.`);
+        } else if (shielded) {
+          ticker.push(`${f ? `${f} ${fem ? 'حاولت' : 'حاول'} اصطياد ${target.name}` : `«${r.name}» حاولت اصطياد ${target.name}`}، لكن الفريق عرف نص العرض من ورشة العائد وردّه بهدوء.`);
         } else {
           ticker.push(`${f ? `${f} ${fem ? 'تحاول' : 'يحاول'} اصطياد ${target.name} من فريقك` : `«${r.name}» تحاول اصطياد ${target.name} من فريقك`}.`);
         }

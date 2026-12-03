@@ -158,7 +158,7 @@ for (const ev of choiceEvents) {
     st.employees.push(genCandidate(rngFor(st), 2, 2));
     // أهلية أحداث العالم الحي المبنية: منافس دافئ العلاقة، رابط مؤسس قوي، ذاكرة موظف ممتلئة، زوج متخاصم، وذاكرة مؤسس قيادية
     const emp0 = st.employees[0];
-    if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win']; }
+    if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win', 'returned-defector']; }
     if (emp0 && st.employees[1]) st.relations[[emp0.id, st.employees[1].id].sort().join('|')] = -30;
     if (st.founder) st.founder.memory = [{ t: 'led-honor', m: 6 }];
     if (st.rivals && st.rivals[0]) { st.rivals[0].relation = 40; st.rivals[0].betrayed = st.month; st.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: st.rivals[0].id, month: st.month - 4, faced: 0 }, { id: 'e10', name: 'سامر', face: { seed: 3 }, role: 'eng', salary: 2000, skill: 6, trait: 'team-glue', rivalId: st.rivals[0].id, month: st.month - 9, faced: 1 }]; } // دفء وغدر ومنشق جاهز للأحداث المبنية (جديد لم يُواجَه + قديم واجهته)
@@ -507,6 +507,45 @@ function actorSeed(code) {
   const empBefore4 = p4.employees.length;
   const p4res = p4B.choices[1].apply(p4);
   check('polite refusal closes the return without a rehire', p4.employees.length === empBefore4 && p4.defectors[0].returned === 2 && p4res.reputation === 1 && !retEv.when(p4));
+}
+
+// 5ط3) نهاية قوس المنشق: ورشة العائد تدرّع الفريق، والمنافس يبيع بدفترك
+{
+  const shEv = CHAOS_EVENTS.find(e => e.id === 'living-defector-shield');
+  const pbEv = CHAOS_EVENTS.find(e => e.id === 'living-rival-playbook');
+  const s1 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'SHLD001' });
+  s1.employees = [genCandidate(rngFor(s1), 1, 1)];
+  check('shield event waits for a returned defector', !shEv.when(s1));
+  s1.employees[0].memory = [{ t: 'returned-defector', m: s1.month - 1 }];
+  const s1B = shEv.buildChoices(s1);
+  check('shield event builds around the returnee', s1B && s1B.actors[0].id === s1.employees[0].id && s1B.choices.length === 3 && s1B.narrative.includes(s1.employees[0].name));
+  const loy0 = s1.employees[0].loyalty;
+  shEv.buildChoices(s1).choices[0].apply(s1);
+  check('thanking the returnee arms a 6-month shield', s1.flags.poachShieldMonths === 6 && s1.employees[0].loyalty === Math.min(100, loy0 + 10));
+  check('an armed shield keeps the event from refiring', !shEv.when(s1));
+  const rigged = { chance: (p) => p <= 0.3, int: () => 0, pick: (arr) => arr[0], next: () => 0.5 };
+  const s2 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'SHLD002' });
+  s2.mrr = 0; s2.rivals = [{ id: 'namou', name: 'نمو', aggression: 0.5, cash: 50000, pmf: 50, lastMove: '', steals: 0, relation: 0, founder: 'جاد', face: { seed: 6 } }];
+  s2.employees = [genCandidate(rngFor(s2), 1, 1)]; s2.employees[0].loyalty = 12;
+  s2.flags.poachShieldMonths = 3;
+  const s2Tk = rivalsTurn(s2, rigged);
+  check('shielded team sheds a poach attempt that would have succeeded', s2.employees.length === 1 && s2.employees[0].loyalty === 9 && !s2.defectors && s2.flags.poachShieldMonths === 2 && s2Tk.some(t => t.includes('ورشة العائد')));
+  const s3 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'SHLD003' });
+  s3.flags.poachShieldMonths = 1;
+  const s3Tk = rivalsTurn(s3, rngFor(s3));
+  check('the shield fades with a notice when it expires', s3.flags.poachShieldMonths === 0 && s3Tk.some(t => t.includes('أثر ورشة العائد')));
+  const p5 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'PLBK001' });
+  check('playbook needs a defector at a live rival', !pbEv.when(p5));
+  p5.pmf = 50;
+  p5.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: p5.rivals[0].id, month: p5.month - 3, faced: 0 }];
+  const p5B = pbEv.buildChoices(p5);
+  check('playbook builds with rival and defector identity', p5B && p5B.rivalId === p5.rivals[0].id && p5B.defector.name === 'ليان' && p5B.choices.length === 3 && p5B.narrative.includes('ليان'));
+  const rel0 = p5.rivals[0].relation || 0; const rpmf0 = p5.rivals[0].pmf;
+  const p5res = p5B.choices[2].apply(p5);
+  check('leaking to press costs both sides', p5res.reputation === -3 && (p5.rivals[0].relation || 0) === rel0 - 15 && p5.rivals[0].pmf === rpmf0 - 2);
+  const p6 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'PLBK002' });
+  p6.pmf = 50; p6.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: 'gone-rival', month: p6.month - 3, faced: 0 }];
+  check('playbook dies with a bankrupt rival', !pbEv.when(p6));
 }
 
 // 5د4) ضغط المستثمرين والمجلس: أربعة أحداث ممولة فقط، بذاكرة مؤسس ونبرات

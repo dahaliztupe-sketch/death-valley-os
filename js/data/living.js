@@ -282,6 +282,48 @@ export const LIVING_EVENTS = [
     },
   },
   {
+    id: 'living-defector-shield', weight: 2, minMonth: 13, needsStaff: true,
+    headline: 'العائد يفتح دفتر الاصطياد',
+    when: (s) => (s.employees || []).some(e => hasMem(e, 'returned-defector')) && !((s.flags || {}).poachShieldMonths > 0),
+    buildChoices(state) {
+      const emp = (state.employees || []).filter(e => hasMem(e, 'returned-defector'))[0];
+      if (!emp) return null;
+      const efem = !!(emp.face && emp.face.female);
+      const empNow = (st) => (st.employees || []).find(x => x.id === emp.id);
+      return {
+        actors: [{ id: emp.id }],
+        narrative: `طلب ${emp.name} ساعة مع الفريق كله، بلا حضورك. ${efem ? 'روت' : 'روى'} لهم من الداخل كيف تُصاغ عروض الاصطياد: راتب مضخم في السنة الأولى، منصب بلا صلاحيات، ثم تهميش بطيء حتى تستقيل وحدك. خرج الفريق من الاجتماع وقد صار العرض القادم من أي منافس مقروءًا قبل أن يصل.`,
+        choices: [
+          { label: 'اشكره أمام الجميع على شجاعته', result: `قلتها في اجتماع الفريق: من عاد ليحذّركم من طريق مشى فيه بنفسه يستحق التقدير لا الحذر. ${efem ? 'ابتسمت' : 'ابتسم'} للمرة الأولى منذ عودته بلا اعتذار في عينيه. درسه سيحمي الفريق شهورًا.`, apply: (st) => { st.flags.poachShieldMonths = 6; const e = empNow(st); if (e) e.loyalty = Math.min(100, e.loyalty + 10); return { morale: 2 }; } },
+          { label: 'حوّل كلامه إلى دليل مكتوب لكل موظف جديد', result: `دفعت ثمن أسبوع عمل كي يكتب ${emp.name} ما قاله: صفحات قليلة بلا أسماء، تُقرأ في اليوم الأول لكل منضم. الورق أثقل من الكلمة؛ حتى لو خرج ${efem ? 'هي' : 'هو'} يومًا، سيبقى الدليل يحمي من لم يسمعه.`, apply: (st) => { st.flags.poachShieldMonths = 9; return { cash: -800, morale: 1 }; } },
+          { label: 'لا تصنع منه قدوة؛ الولاء يُشترى بالرواتب لا القصص', result: `تركت الورشة تمضي لكنك لم تصفق لها. رسالتك للفريق كانت واضحة: من غادر مرة يبقى في نظرك غادرًا. الفريق تعلّم نصف الدرس، وتعلّم ${emp.name} الدرس الآخر: بعض الجروح لا يداويها الاعتذار ولا الوقت.`, apply: (st) => { st.flags.poachShieldMonths = 3; const e = empNow(st); if (e) e.loyalty = Math.max(0, e.loyalty - 10); return { morale: -1 }; } },
+        ],
+      };
+    },
+  },
+  {
+    id: 'living-rival-playbook', weight: 2, minMonth: 10,
+    headline: 'المنافس يبيع بكلماتك',
+    when: (s) => (s.defectors || []).some(d => (s.rivals || []).some(r => r.id === d.rivalId)) && s.pmf > 40,
+    buildChoices(state) {
+      const d = (state.defectors || []).filter(x => (state.rivals || []).some(r => r.id === x.rivalId)).sort((a, b) => b.month - a.month)[0];
+      if (!d) return null;
+      const rv = (state.rivals || []).find(r => r.id === d.rivalId);
+      if (!rv) return null;
+      const dfem = !!(d.face && d.face.female);
+      return {
+        rivalId: rv.id,
+        defector: { name: d.name, face: d.face },
+        narrative: `أطلقت «${rv.name}» حملتها الجديدة، والسوق كله رأى ما رأيتَه أنت: عرضهم يبيع بالتسلسل نفسه الذي علّمتَ به السوق أن تسمعك، حتى الأمثلة. ${d.name} لم ${dfem ? 'تسرق' : 'يسرق'} كودًا؛ ${dfem ? 'أخذت' : 'أخذ'} مع${dfem ? 'ها' : 'ه'} شيئًا أثمن: دفتر حكايتك.`,
+        choices: [
+          { label: 'أصدر الجيل التالي واجعل نسختهم أثرًا', result: `أحرقت خارطة الطريق القديمة وكتبت واحدة أقصر وأقسى: الشيء الذي يجعل نسختهم قديمة قبل أن تكتمل. ثلاثة أسابيع من العمل المضغوط كلفتك مالًا وديونًا تقنية، لكنها أعادت السوق إلى سؤاله الصحيح: ماذا عندك أنت لا عندهم.`, apply: (st) => { return { cash: -3000, techDebt: 4, pmf: 3, morale: 1 }; } },
+          { label: 'بِع الفئة لا الميزة: غيّر الحكاية', result: `لم تطارد النسخة ميزة بميزة؛ كتبت عن الفئة نفسها: لماذا وُجد هذا النوع من الأدوات، ومن يفهم مستخدميه حقًا. المقارنة صارت بين مؤسس يعيش المشكلة وشركة تنسخ واجهتها، وهي مقارنة لا تستطيع «${rv.name}» الفوز بها.`, apply: (st) => { return { cash: -1500, reputation: 2, pmf: 1 }; } },
+          { label: 'سرّب للصحافة من أين أتوا بالفكرة', result: `قصة التسريب انتشرت يومين ثم ماتت، وما بقي هو الانطباع: مؤسس يشتكي بدل أن يبني. «${rv.name}» خسرت قليلًا من بريقها، وأنت خسرت أكثر: ثقة صحفيين كانوا يقرؤونك بإعجاب.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === rv.id); if (r) { r.relation = Math.max(-100, (r.relation || 0) - 15); r.pmf = Math.max(0, r.pmf - 2); } return { reputation: -3, mental: -1 }; } },
+        ],
+      };
+    },
+  },
+  {
     id: 'living-board-growth', weight: 2, minMonth: 8, needsStaff: true,
     headline: 'المجلس يريد نموًا لا أرباحًا',
     actorTags: ['stress'],
