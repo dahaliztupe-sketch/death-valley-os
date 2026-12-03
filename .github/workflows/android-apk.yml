@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: '20'
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -72,7 +72,7 @@ jobs:
       - name: نشر الأصل على Release
         uses: softprops/action-gh-release@v2
         with:
-          tag: apk-${{ github.run_number }}
+          tag_name: apk-${{ github.run_number }}
           name: 'Death Valley OS — APK (debug) build ${{ github.run_number }}'
           body: |
             نسخة أندرويد مبنية تلقائيًا من الكود في هذا المستودع.
