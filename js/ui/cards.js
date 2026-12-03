@@ -383,10 +383,11 @@ function decisionCard() {
   body.append(el('p', 'card-sub', `${fmtMoney(s.cash)} في الخزينة. ${rwt}.`));
   ftueTip(body, s);
   const list = el('div', 'opt-list');
-  scoreOpts(s).slice(0, 3).forEach((k, i) => list.append(optBtn(k, i)));
+  const shown = scoreOpts(s).slice(0, 3);
+  shown.forEach((k, i) => list.append(optBtn(k, i)));
   body.append(list);
   const more = el('button', 'ghost-btn', 'قرارات أخرى أو اكتب قرارك ▾'); more.type = 'button';
-  more.addEventListener('click', (ev) => { sfx.click(); showMore(body, more, ev.detail === 0); });
+  more.addEventListener('click', (ev) => { sfx.click(); showMore(body, more, ev.detail === 0, shown); });
   body.append(more);
 }
 
@@ -411,10 +412,10 @@ function optBtn(k, i) {
   return b;
 }
 
-function showMore(body, btn, fromKeyboard) {
+function showMore(body, btn, fromKeyboard, shown = []) {
   btn.remove();
   const sheet = el('div', 'more-sheet');
-  Object.keys(OPTS).forEach((k, i) => sheet.append(optBtn(k, i)));
+  Object.keys(OPTS).filter(k => !shown.includes(k)).forEach((k, i) => sheet.append(optBtn(k, i)));
   const row = el('div', 'free-row'); const inp = el('input', 'free-input'); inp.placeholder = 'أو اكتب قرارك بجملة'; inp.maxLength = 200;
   const go = el('button', 'big-btn', 'نفّذ'); go.type = 'button';
   const run = () => { const t = inp.value.trim(); if (t) act(() => api.submit(t)); };

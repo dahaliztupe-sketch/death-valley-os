@@ -1,8 +1,8 @@
 /* هوية البطاقات: خلفية سوداء مزرقة، أخضر فوسفوري للنظام، كهرماني للاختيار، أحمر للأزمة. حواف سميكة وظل صلب. */
 body.card-mode .layout { display: block; padding: 0; max-width: 560px; margin: 0 auto; }
-body.card-mode .game { height: 100dvh; }
-.card-screen { display: flex; align-items: center; justify-content: center; padding: 10px 12px 84px; min-height: calc(100dvh - 190px); position: relative; z-index: 2; }
-.card { position: relative; width: 100%; max-width: 440px; border-radius: 22px; background: linear-gradient(180deg, #0f1a1d, #091013); border: 3px solid var(--tone, #3dffa0); box-shadow: 0 6px 0 var(--tone-d, #12804f), 0 0 28px var(--tone-g, rgba(61,255,160,.35)); overflow: hidden; touch-action: pan-y; user-select: none; transition: transform .18s ease; }
+body.card-mode .game { height: 100vh; height: 100dvh; }
+.card-screen { height: 100%; display: flex; flex-direction: column; padding: 10px 12px 96px; padding: 10px 12px calc(96px + env(safe-area-inset-bottom)); min-height: calc(100vh - 190px); min-height: calc(100dvh - 190px); position: relative; z-index: 2; overflow-y: auto; }
+.card { margin: auto; flex-shrink: 0; position: relative; width: 100%; max-width: 440px; border-radius: 22px; background: linear-gradient(180deg, #0f1a1d, #091013); border: 3px solid var(--tone, #3dffa0); box-shadow: 0 6px 0 var(--tone-d, #12804f), 0 0 28px var(--tone-g, rgba(61,255,160,.35)); overflow: hidden; touch-action: pan-y; user-select: none; transition: transform .18s ease; }
 .card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
 .card.tone-sys { --tone: #3dffa0; --tone-d: #12804f; --tone-g: rgba(61,255,160,.30); }
 .card.tone-good { --tone: #7dffb2; --tone-d: #1f9a5a; --tone-g: rgba(125,255,178,.35); }
