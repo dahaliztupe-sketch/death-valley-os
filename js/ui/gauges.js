@@ -67,7 +67,9 @@ export function renderRadar(state) {
   let blips = '';
   state.rivals.forEach((r, i) => {
     const [x, y] = positions[i % positions.length];
-    blips += `<div class="radar-blip" style="left:${x}%;top:${y}%" title="منافس: ${r.name} — PMF ${Math.round(r.pmf)}"></div>`;
+    const rel = r.relation || 0;
+    const relLabel = r.declaredWar ? ' — حرب معلنة' : rel <= -30 ? ' — عداء مكتوم' : rel >= 20 ? ' — علاقة طيبة' : '';
+    blips += `<div class="radar-blip" style="left:${x}%;top:${y}%" title="منافس: ${r.name} — PMF ${Math.round(r.pmf)}${relLabel}"></div>`;
   });
   const [ix, iy] = positions[3];
   blips += `<div class="radar-blip investor" style="left:${ix}%;top:${iy}%" title="مستثمرون يراقبون السوق"></div>`;

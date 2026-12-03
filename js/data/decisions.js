@@ -211,6 +211,7 @@ export const OUTCOMES = {
       state.flags.dirtySeed = (state.flags.dirtySeed || 0) + 1;
       const caught = rng.chance(0.45);
       if (caught) {
+        for (const rv of state.rivals) rv.relation = Math.max(-100, (rv.relation || 0) - 10);
         return {
           deltas: { reputation: -15, mental: -8, morale: -10 },
           narrative: 'لعبتها قذرة وانكشفت. لقطة شاشة واحدة وصلت للمجموعات المغلقة، واسم شركتك صار نكتة الأسبوع. السمعة تُبنى سنوات وتُحرق بتغريدة. سجلت هذه البذرة، وستنبت في أسوأ توقيت ممكن.',
@@ -218,7 +219,7 @@ export const OUTCOMES = {
         };
       }
       const r = state.rivals.length ? rng.pick(state.rivals) : null;
-      if (r) { r.pmf = Math.max(0, r.pmf - 5); r.cash -= 4000; r.retaliate = 2; }
+      if (r) { r.pmf = Math.max(0, r.pmf - 5); r.cash -= 4000; r.retaliate = 2; r.relation = Math.max(-100, (r.relation || 0) - 30); }
       return {
         deltas: { reputation: -4, mental: -5, mrr: rng.int(150, 400) },
         narrative: `نجحت المناورة ولم يعرف أحد. منافسك تعثر قليلًا وأنت كسبت قليلًا. لكنك تعرف، والذي يعرف يتغير. هذه بذرة دفنتها في أرض شركتك، والبذور في هذا الوادي تنبت دائمًا.`,
@@ -302,6 +303,8 @@ export const OUTCOMES = {
       const upfront = rng.int(1500, 3000);
       const mrrCut = Math.round(state.mrr * 0.1);
       state.flags.partnership = 1;
+      const rv = state.rivals.length ? state.rivals[state.month % state.rivals.length] : null;
+      if (rv) rv.relation = Math.min(100, (rv.relation || 0) + 30);
       return {
         deltas: { cash: upfront, mrr: -mrrCut, reputation: 5, pmf: 2 },
         narrative: `شراكة توزيع مع شركة راسخة: دفعة مقدمة $${upfront} وقناة عملاء جاهزة، مقابل عمولة تأكل ~$${mrrCut}/شهر من إيرادك واسمك يظهر بجانب اسمهم بخط أصغر. بعت جزءًا من المستقبل لشراء الحاضر؛ حساب صحيح أحيانًا، وندم مؤجل أحيانًا.`,

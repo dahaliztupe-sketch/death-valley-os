@@ -2,9 +2,9 @@
 
 export function initRivals(rng) {
   return [
-    { id: 'namou', name: 'نمو', aggression: 0.7, cash: 80000, pmf: 45, lastMove: 'توسعت في السوق الخليجي', steals: 0 },
-    { id: 'qafza', name: 'قفزة', aggression: 0.5, cash: 45000, pmf: 35, lastMove: 'أطلقت عروض أسعار مجانية', steals: 0 },
-    { id: 'madar', name: 'مدار', aggression: 0.9, cash: 120000, pmf: 55, lastMove: 'عيّنت مدير منتجات من عملاق تقني', steals: 0 },
+    { id: 'namou', name: 'نمو', aggression: 0.7, cash: 80000, pmf: 45, lastMove: 'توسعت في السوق الخليجي', steals: 0, relation: 0 },
+    { id: 'qafza', name: 'قفزة', aggression: 0.5, cash: 45000, pmf: 35, lastMove: 'أطلقت عروض أسعار مجانية', steals: 0, relation: 0 },
+    { id: 'madar', name: 'مدار', aggression: 0.9, cash: 120000, pmf: 55, lastMove: 'عيّنت مدير منتجات من عملاق تقني', steals: 0, relation: 0 },
   ];
 }
 
@@ -45,7 +45,7 @@ export function rivalsTurn(state, rng) {
       ticker.push(`«${r.name}» أعلنت إفلاسها. عملاؤها يبحثون عن بديل، وبعضهم قرأ اسمك.`);
       // وافد جديد جائع يدخل السوق بعد شهر
       const name = rng.pick(NEW_ENTRANTS.filter(n => !state.rivals.some(x => x.name === n)));
-      state.rivals.push({ id: `entrant-${state.month}`, name, aggression: 0.8, cash: 25000, pmf: 25, lastMove: 'دخلت السوق بجولة ملاكية', steals: 0, hungry: 2 });
+      state.rivals.push({ id: `entrant-${state.month}`, name, aggression: 0.8, cash: 25000, pmf: 25, lastMove: 'دخلت السوق بجولة ملاكية', steals: 0, hungry: 2, relation: 0 });
       continue;
     }
     // الثأر: منافس ضربته بحيلة قذرة يرد أعنف لشهرين
@@ -58,6 +58,23 @@ export function rivalsTurn(state, rng) {
         ticker.push(`«${r.name}» ترد على حملتك القذرة: عروض مجانية لعملائك وحديث سيئ عنك في المجالس المغلقة.`);
         continue;
       }
+    }
+    // علاقة الشركة بالمنافس تنجرف نحو الحياد ببطء: الضغائن تبرد والسوق ينشغل (حتمي بلا سحب عشوائي)
+    r.relation = r.relation || 0;
+    r.relation = r.relation > 0 ? Math.max(0, r.relation - 2) : Math.min(0, r.relation + 2);
+    // حرب معلنة: عداء عميق يثبت العدائية على أقصاها حتى تبرد العلاقة
+    if (r.relation <= -50 && !r.declaredWar) {
+      r.declaredWar = true;
+      ticker.push(`«${r.name}» أعلنتها حربًا مفتوحة عليك: لم يعد الأمر سوقًا، صار شخصيًا.`);
+    }
+    if (r.declaredWar) {
+      r.aggression = Math.max(r.aggression, 0.9);
+      if (r.relation > -30) { r.declaredWar = false; ticker.push(`«${r.name}» هدأت جبهتها؛ الحرب المعلنة انتهت بهدوء.`); }
+    }
+    // علاقة طيبة تثمر: اسمك الطيب لديهم يجلب احترام السوق كل أربعة أشهر
+    if (r.relation >= 20 && state.month % 4 === 0) {
+      state.reputation = Math.min(100, (state.reputation || 0) + 2);
+      ticker.push(`علاقتك الطيبة بـ«${r.name}» تثمر: الناس تحب منافسين يحترمون بعضهم، وسمعتك تكبر.`);
     }
     // الوافد الجائع يهاجم بلا حساب
     if (r.hungry > 0) { r.hungry -= 1; r.aggression = 0.9; }

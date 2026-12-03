@@ -13,6 +13,44 @@ export const MEMORY_LINES = {
   'saw-firing': 'شاهد زميلًا يُطرد ويسأل متى يأتي دوره.',
 };
 
+// المؤسس كيان علاقات مستقل (النسخة الثانية من البند 3): له ذاكرة وعلاقة مع كل موظف
+export const FOUNDER_ID = 'founder';
+export const FOUNDER_MEMORY_LINES = {
+  'first-hire': 'أول من آمن بك وظيفة: وقّعت عقده وأنت لا تملك بعد ما يثبت أنك تدفع.',
+  'first-firing': 'أول طرد: تعلمت أن للسلطة طعم معدن لا يُنسى.',
+  'led-honor': 'في العاصفة وقفت مع الناس — والناس لا تنسى من وقف معها.',
+  'led-harsh': 'حسمت بقسوة حين رأيتها لازمة — والقسوة تُحفظ ولو كانت صائبة.',
+  'near-death': 'رأيت الهاوية: شهر واحد بينك وبين الصفر، ونجوت.',
+};
+export function rememberFounder(state, tag) {
+  if (!FOUNDER_MEMORY_LINES[tag]) return;
+  const f = state.founder = state.founder || {};
+  f.memory = Array.isArray(f.memory) ? f.memory : [];
+  if (!f.memory.includes(tag)) f.memory.push(tag);
+  if (f.memory.length > MEM_CAP) f.memory = f.memory.slice(-MEM_CAP);
+}
+export function founderMemoryLine(state) {
+  const m = (state.founder && Array.isArray(state.founder.memory)) ? state.founder.memory : [];
+  const last = m[m.length - 1];
+  return last ? FOUNDER_MEMORY_LINES[last] : null;
+}
+export function founderRelation(state, emp) { return relationOf(state, emp, { id: FOUNDER_ID }); }
+// سلوك المؤسس يتحرك في علاقته بكل موظف: الكرامة تقرّب والقسوة والطرد يباعدان
+function bumpFounderRelations(state, d) {
+  state.relations = state.relations || {};
+  for (const e of state.employees) {
+    const k = pairKey(e.id, FOUNDER_ID);
+    state.relations[k] = Math.max(-100, Math.min(100, (state.relations[k] || 0) + d));
+  }
+}
+// سطر علاقة الموظف بالمؤسس لبطاقته
+export function founderLine(state, emp) {
+  const r = founderRelation(state, emp);
+  if (r >= 40) return 'يثق بك قائدًا: سيمشي معك في الوحل قبل أن يسأل إلى أين.';
+  if (r <= -40) return 'يحترمك أو يخافك، لكنه لا يثق بك: عينه على باب الخروج.';
+  return null;
+}
+
 export function remember(emp, tag) {
   if (!MEMORY_LINES[tag]) return;
   emp.memory = Array.isArray(emp.memory) ? emp.memory : [];
@@ -74,8 +112,16 @@ export function relationsMonthly(state, rng, log) {
       }
     }
   }
-  // تنظيف علاقات من غادروا
-  const ids = new Set(emps.map(e => e.id));
+  // علاقة كل موظف بالمؤسس: ثقة تمنح ولاءً وفتور يستنزفه. حتمي بلا سحب عشوائي.
+  for (const e of emps) {
+    const fr = founderRelation(state, e);
+    if (fr >= 40) e.loyalty = Math.min(100, e.loyalty + 0.5);
+    if (fr <= -40) { e.loyalty = Math.max(0, e.loyalty - 0.5); e.stress = Math.min(100, e.stress + 2); }
+  }
+  // المؤسس يرى الهاوية ويتذكرها
+  if (state.cash < (state.burn || 0) && state.month > 1) rememberFounder(state, 'near-death');
+  // تنظيف علاقات من غادروا (المؤسس يبقى دائمًا)
+  const ids = new Set(emps.map(e => e.id)); ids.add(FOUNDER_ID);
   for (const k of Object.keys(state.relations)) {
     const [a, b] = k.split('|');
     if (!ids.has(a) || !ids.has(b)) delete state.relations[k];
@@ -97,17 +143,29 @@ export function onQuitEcho(state, leaver, log, reason) {
 export function onHire(state, emp) {
   emp.memory = Array.isArray(emp.memory) ? emp.memory : [];
   if (state.month <= 6) remember(emp, 'hired-early');
+  if (state.employees.length === 1) rememberFounder(state, 'first-hire');
+  bumpFounderRelations(state, 2);
 }
 
 // من بقي يشاهد الطرد ويسجّل
 export function onFireWitness(state) {
   for (const e of state.employees) remember(e, 'saw-firing');
+  rememberFounder(state, 'first-firing');
+  bumpFounderRelations(state, -4);
 }
 
 // الأزمات المحسومة تشكّل ذاكرة الفريق عن قائده
 export function witnessCrisis(state, tone) {
-  if (tone === 'honor') for (const e of state.employees) remember(e, 'saved-in-crisis');
-  if (tone === 'harsh') for (const e of state.employees) remember(e, 'harsh-boss');
+  if (tone === 'honor') {
+    for (const e of state.employees) remember(e, 'saved-in-crisis');
+    rememberFounder(state, 'led-honor');
+    bumpFounderRelations(state, 6);
+  }
+  if (tone === 'harsh') {
+    for (const e of state.employees) remember(e, 'harsh-boss');
+    rememberFounder(state, 'led-harsh');
+    bumpFounderRelations(state, -6);
+  }
 }
 
 // سطر العلاقة الأبرز لبطاقة الموظف
