@@ -113,6 +113,7 @@ export const CRISIS_CHOICE_TONES = {
   'late-giant-silence': ['smart', 'cautious', 'cheap'],
   'late-press-knock': ['honor', 'cautious', 'smart'],
   'late-inflated-reckoning': ['honor', 'bold', 'cheap'],
+  'late-drawer-file': ['honor', 'smart', 'harsh'],
   'living-board-growth': ['honor', 'smart', 'bold'],
   'living-investor-metrics': ['honor', 'smart', 'cheap'],
   'living-bridge-offer': ['cautious', 'smart', 'cheap'],
