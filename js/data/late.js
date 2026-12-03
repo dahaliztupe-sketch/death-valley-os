@@ -295,7 +295,7 @@ export const LATE_EVENTS = [
         choices: [
           { label: 'اقبل الهدنة وثبّتها باتفاق مكتوب', result: `وقّعتما ورقة قصيرة واضحة. فريقك تنفس: لا رسائل اصطياد في صناديقهم هذا العام. و«${warm.name}» صار يُذكر اسمها عندك بلا توتر.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.min(100, (r.relation || 0) + 15); r.truceMonths = 12; } return { morale: 3, reputation: 2 }; } },
           { label: 'اشكره وأبقِ المسافة', result: 'قلت إنك تقدّر العرض وتفضّل أن تبقى الأمور كما هي. لم يُساءل، لكن الباب الذي فتحه ظل مواربًا.', apply: () => ({ reputation: 1, mental: -1 }) },
-          { label: 'وقّع ثم اصطد منه أول فرصة', result: `وقّعت بابتسامة واصطدت مهندسه الأفضل بعد شهرين. عرف. كل السوق عرف. «${warm.name}» لم تكتب لك مجددًا، ومن سمع بالقصة كتب عنك في دفتره سطرًا واحدًا.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.max(-100, (r.relation || 0) - 50); r.truceMonths = 0; r.retaliate = 2; } return { pmf: 2, morale: -3, reputation: -4, mental: -2 }; } },
+          { label: 'وقّع ثم اصطد منه أول فرصة', result: `وقّعت بابتسامة واصطدت مهندسه الأفضل بعد شهرين. عرف. كل السوق عرف. «${warm.name}» لم تكتب لك مجددًا، ومن سمع بالقصة كتب عنك في دفتره سطرًا واحدًا.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.max(-100, (r.relation || 0) - 50); r.truceMonths = 0; r.retaliate = 2; r.betrayed = st.month; } return { pmf: 2, morale: -3, reputation: -4, mental: -2 }; } },
         ],
       };
     } }),

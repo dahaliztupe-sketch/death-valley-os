@@ -216,7 +216,7 @@ export const OUTCOMES = {
       state.flags.dirtySeed = (state.flags.dirtySeed || 0) + 1;
       const caught = rng.chance(0.45);
       if (caught) {
-        for (const rv of state.rivals) { rv.relation = Math.max(-100, (rv.relation || 0) - 10); if (rv.truceMonths) rv.truceMonths = 0; }
+        for (const rv of state.rivals) { rv.relation = Math.max(-100, (rv.relation || 0) - 10); if (rv.truceMonths) { rv.truceMonths = 0; rv.betrayed = state.month; } }
         return {
           deltas: { reputation: -15, mental: -8, morale: -10 },
           narrative: 'لعبتها قذرة وانكشفت. لقطة شاشة واحدة وصلت للمجموعات المغلقة، واسم شركتك صار نكتة الأسبوع. السمعة تُبنى سنوات وتُحرق بتغريدة. سجلت هذه البذرة، وستنبت في أسوأ توقيت ممكن.',
@@ -224,7 +224,7 @@ export const OUTCOMES = {
         };
       }
       const r = state.rivals.length ? rng.pick(state.rivals) : null;
-      if (r) { r.pmf = Math.max(0, r.pmf - 5); r.cash -= 4000; r.retaliate = 2; r.relation = Math.max(-100, (r.relation || 0) - 30); if (r.truceMonths) r.truceMonths = 0; } // الهدنة المكتوبة لا تنجو من حيلة قذرة ناجحة
+      if (r) { r.pmf = Math.max(0, r.pmf - 5); r.cash -= 4000; r.retaliate = 2; r.relation = Math.max(-100, (r.relation || 0) - 30); if (r.truceMonths) { r.truceMonths = 0; r.betrayed = state.month; } } // الهدنة المكتوبة لا تنجو من حيلة قذرة ناجحة، وصاحبها يواجهك
       return {
         deltas: { reputation: -4, mental: -5, mrr: rng.int(150, 400) },
         narrative: `نجحت المناورة ولم يعرف أحد. منافسك تعثر قليلًا وأنت كسبت قليلًا. لكنك تعرف، والذي يعرف يتغير. هذه بذرة دفنتها في أرض شركتك، والبذور في هذا الوادي تنبت دائمًا.`,

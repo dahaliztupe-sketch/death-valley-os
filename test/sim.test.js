@@ -161,7 +161,7 @@ for (const ev of choiceEvents) {
     if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win']; }
     if (emp0 && st.employees[1]) st.relations[[emp0.id, st.employees[1].id].sort().join('|')] = -30;
     if (st.founder) st.founder.memory = [{ t: 'led-honor', m: 6 }];
-    if (st.rivals && st.rivals[0]) st.rivals[0].relation = 40; // دفء يكفي لحدث رد المنافس (>=35) وحدث الهدنة (>=20)
+    if (st.rivals && st.rivals[0]) { st.rivals[0].relation = 40; st.rivals[0].betrayed = st.month; } // دفء يكفي لحدثي الرد والهدنة، وعلم غدر لحدث المواجهة
     const rng = rngFor(st);
     // هيئ الهدف للاحداث المبنية (poach يحتاج flags جاهزة عبر buildChoices أولًا)
     if (ev.buildChoices) ev.buildChoices(st, rng);
@@ -342,6 +342,33 @@ function actorSeed(code) {
   const bkTk = rivalsTurn(bk2, rngFor(bk2));
   check('bankruptcy ticker names the fallen founder', bkTk.some(t => t.includes('جاد') && t.includes('إفلاس')));
   check('entrant arrival ticker names the new founder', bkTk.some(t => t.includes('يدخل السوق بشركة') || t.includes('تدخل السوق بشركة')));
+}
+
+// 5و5) مواجهة الغدور: نكث الهدنة يستدعي مواجهة علنية بوجه المؤسس المغدور
+{
+  const b1 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'BTRY01' });
+  b1.rivals[0].relation = 30;
+  const truceEv3 = CHAOS_EVENTS.find(e => e.id === 'late-rival-truce');
+  truceEv3.buildChoices(b1).choices[2].apply(b1);
+  check('poaching after signing plants the betrayal flag', b1.rivals[0].betrayed === b1.month);
+  const b2 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'BTRY02' });
+  b2.rivals = [{ id: 't1', name: 'نمو', aggression: 0.5, cash: 50000, pmf: 50, lastMove: '', steals: 0, relation: 40, truceMonths: 8 }];
+  OUTCOMES.dirty_trick.apply(b2, { chance: () => false, int: (a) => a, pick: (arr) => arr[0], next: () => 0.5 });
+  check('dirty trick through a pact plants the betrayal flag', b2.rivals[0].betrayed === b2.month);
+  const confEv = CHAOS_EVENTS.find(e => e.id === 'living-rival-confront');
+  const b3 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'BTRY03' });
+  check('confront event needs a betrayal', !confEv.when(b3));
+  b3.rivals[0].betrayed = b3.month; b3.rivals[0].relation = -50;
+  const b3B = confEv.buildChoices(b3);
+  check('confront card carries rival identity and 3 choices', b3B.rivalId === b3.rivals[0].id && b3B.choices.length === 3 && b3B.narrative.includes('جاد'));
+  const ap = b3B.choices[0].apply(b3);
+  check('public apology compensates and cools the rival', b3.rivals[0].betrayed === 0 && b3.rivals[0].relation >= -10 && b3.rivals[0].retaliate === 0 && ap.cash === -4000);
+  check('facing the betrayed founder leaves a founder memory', (b3.founder.memory || []).some(e => tagOf(e) === 'faced-betrayal'));
+  const b4 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'BTRY04' });
+  b4.rivals[0].betrayed = b4.month;
+  const b4B = confEv.buildChoices(b4);
+  b4B.choices[2].apply(b4);
+  check('public escalation burns the bridge completely', b4.rivals[0].relation === -100 && b4.rivals[0].retaliate === 3 && b4.rivals[0].betrayed === 0);
 }
 
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار

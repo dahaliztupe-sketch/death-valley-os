@@ -192,4 +192,24 @@ export const LIVING_EVENTS = [
       };
     },
   },
+  {
+    id: 'living-rival-confront', weight: 6, minMonth: 2,
+    headline: 'المنافس الذي غدرت به يواجهك',
+    when: (s) => (s.rivals || []).some(r => r.betrayed),
+    buildChoices(state) {
+      const rv = [...(state.rivals || [])].filter(r => r.betrayed).sort((a, b) => (b.aggression || 0) - (a.aggression || 0))[0];
+      if (!rv) return null;
+      const rid = rivalIdentity(rv); const fnd = rid.founder || 'مؤسس'; const fem = !!(rid.face && rid.face.female);
+      const back = (fn) => (st) => { const r = (st.rivals || []).find(x => x.id === rv.id); if (r) fn(r); };
+      return {
+        rivalId: rv.id,
+        narrative: `${fnd}، ${fem ? 'مؤسِّسة' : 'مؤسس'} «${rv.name}»، لم ${fem ? 'تكتب' : 'يكتب'} ولم ${fem ? 'تهدد' : 'يهدد'}. ظهر في مؤتمر تعرفان أنك ستحضره، وصافحك أمام الجميع، وقال بصوت يسمعه من حولكما: «ورقتنا الموقعة كانت في درج مكتبي. أخبرني أمام هؤلاء: هل كانت تعني لك شيئًا ولو للحظة؟» ثم سكت وانتظر إجابتك، والكاميرات قريبة.`,
+        choices: [
+          { label: 'اعتذر أمامهم واعرض تعويضًا مكتوبًا', result: `قلتها بلا التفاف: أخطأت، والورقة كانت تعني لي، وسأدفع ثمن كسرها. عرضت تعويضًا مكتوبًا عن الاصطياد. ${fnd} نظر إليك طويلًا ثم قال: «الاعتذار أمام الناس أغلى من المال. سأتذكر كليهما.» من سمع المشهد خرج بانطباع واحد: غلطتك، لكنك لست بلا ضمير.`, apply: (st) => { back(r => { r.betrayed = 0; r.relation = Math.max((r.relation || 0), -10); r.retaliate = 0; })(st); rememberFounder(st, 'faced-betrayal'); return { cash: -4000, reputation: 2, mental: -1 }; } },
+          { label: 'قِف ثابتًا: السوق لا يعرف الأوراق', result: `قلت بوجه ثابت إن المنافسة لا تُلعب بالعواطف، وإن من يريد حماية فريقه يدفع له أكثر. صمتَ قاعةٌ طويل. خرج ${fnd} من الحديث ولم ${fem ? 'تصافحك' : 'يصافحك'} مرة أخرى، وفريقك قرأ عن ثباتك وارتاح له، وإن كان بعضهم قد سأل نفسه عمّا إذا كان عهدك لهم يساوي أكثر من عهدك له.`, apply: (st) => { back(r => { r.betrayed = 0; r.relation = Math.max(-100, (r.relation || 0) - 10); r.retaliate = Math.max(r.retaliate || 0, 2); })(st); rememberFounder(st, 'faced-betrayal'); return { morale: 2, mental: -2, reputation: -2 }; } },
+          { label: 'اتهمه علنًا: كنتَ ستفعلها لو سبقتك', result: `رددت التهمة: «ورقتك حبستك، لا أخلاقك. لو وجدت ثغرتي أولًا لما ترددت.» الصحافة التقطت المشهد وانقسمت بينكما، لكن ${fnd} خرج من القاعة ولديه قصة واحدة يرويها عنك لكل من يسأل: قصة رجل لا يعرف معنى توقيعه.`, apply: (st) => { back(r => { r.betrayed = 0; r.relation = -100; r.retaliate = 3; r.aggression = 0.95; })(st); rememberFounder(st, 'faced-betrayal'); return { reputation: -4, pmf: 2, mental: -3 }; } },
+        ],
+      };
+    },
+  },
 ];
