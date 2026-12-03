@@ -93,6 +93,17 @@
   animation: ticker-scroll 40s linear infinite;
 }
 @keyframes ticker-scroll { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+.ticker-wrap { position: relative; cursor: pointer; }
+.ticker-hint { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); font-size: 0.7rem; opacity: 0.65; pointer-events: none; }
+/* لوحة سجل الأخبار: آخر 40 خبرًا بشهورها فوق الشاشة */
+.news-sheet { position: fixed; inset: auto 0 0 0; z-index: 60; max-height: 62dvh; display: flex; flex-direction: column; background: linear-gradient(180deg, #140d04, #0d0803); border-top: 2px solid var(--amber); box-shadow: 0 -8px 32px rgba(0,0,0,0.8); border-radius: 14px 14px 0 0; }
+.news-sheet.hidden { display: none; }
+.news-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; font-weight: 800; color: var(--amber); border-bottom: 1px solid rgba(255,190,70,0.25); }
+.news-close { background: none; border: 1px solid var(--amber); color: var(--amber); border-radius: 8px; padding: 4px 14px; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.news-list { overflow-y: auto; padding: 8px 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+.news-row { display: flex; gap: 10px; align-items: baseline; font-size: 0.85rem; color: #f4e4c4; line-height: 1.6; }
+.news-m { flex: 0 0 auto; font-family: var(--mono); font-size: 0.72rem; color: var(--amber); border: 1px solid rgba(255,190,70,0.35); border-radius: 999px; padding: 1px 8px; }
+.news-empty { color: #9a8a6a; font-size: 0.85rem; text-align: center; padding: 18px 0; }
 
 /* ===== التخطيط ===== */
 .layout {

@@ -235,6 +235,11 @@ export function endMonth(state, rng) {
   const ending = checkEndings(state);
   if (ending) state.gameOver = true;
 
+  // سجل الأخبار الدائم: كل سطر من الشريط يُحفظ بشهره (بحد أقصى 40) ليعود إليه اللاعب من واجهة الشريط
+  if (ticker.length) {
+    state.newsLog = (Array.isArray(state.newsLog) ? state.newsLog : []).concat(ticker.map(t => ({ m: state.month, t })));
+    if (state.newsLog.length > 40) state.newsLog = state.newsLog.slice(-40);
+  }
   return { log, ticker, crisis, ending, valuation };
 }
 

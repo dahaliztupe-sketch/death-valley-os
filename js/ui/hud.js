@@ -56,6 +56,35 @@ export function pushTicker(items) {
 
 const tickerMemory = [];
 
+// سجل الأخبار: لمس الشريط يفتح لوحة بآخر 40 خبرًا بشهورها، فلا يضيع سطر سريع
+export function wireTickerHistory(getState) {
+  const wrap = qs('#ticker-wrap'), sheet = qs('#news-sheet'), list = qs('#news-list'), closeBtn = qs('#news-close');
+  if (!wrap || !sheet || !list || !closeBtn || wrap.dataset.wired) return;
+  wrap.dataset.wired = '1';
+  const open = () => {
+    const st = typeof getState === 'function' ? getState() : null;
+    const log = st && Array.isArray(st.newsLog) ? st.newsLog : [];
+    list.textContent = '';
+    if (!log.length) {
+      const empty = document.createElement('div'); empty.className = 'news-empty'; empty.textContent = 'لا أخبار بعد؛ الشريط يحفظ ما يمر عليك من هنا.';
+      list.append(empty);
+    } else {
+      for (const e of [...log].reverse()) {
+        const row = document.createElement('div'); row.className = 'news-row';
+        const m = document.createElement('span'); m.className = 'news-m'; m.textContent = `شهر ${e.m}`;
+        const t = document.createElement('span'); t.className = 'news-t'; t.textContent = e.t;
+        row.append(m, t); list.append(row);
+      }
+    }
+    sheet.classList.remove('hidden');
+  };
+  const close = () => sheet.classList.add('hidden');
+  wrap.addEventListener('click', open);
+  wrap.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
+  closeBtn.addEventListener('click', close);
+  sheet.addEventListener('click', (ev) => { if (ev.target === sheet) close(); });
+}
+
 // شرح تفاعلي: لمس أي عداد أو شريط يطبع سطرًا يشرحه في الطرفية (تعليم سياقي بدل جولة إجبارية).
 const STAT_HELP = {
   '#hud-cash': 'السيولة: ما في جيبك بعد كل شيء. تصل صفرًا يعني إفلاسًا فوريًا.',

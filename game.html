@@ -37,7 +37,11 @@
     <div class="vital" id="vital-mental"><span class="v-lbl">ذهن</span><span class="v-bar" role="meter" aria-label="الذهن" aria-valuemin="0" aria-valuemax="100"><i></i></span></div>
     <div class="vital" id="vital-loyalty"><span class="v-lbl">ولاء</span><span class="v-bar" role="meter" aria-label="ولاء الفريق" aria-valuemin="0" aria-valuemax="100"><i></i></span></div>
   </div>
-  <div class="ticker-wrap"><div id="ticker" class="ticker" aria-live="off"></div></div>
+  <div class="ticker-wrap" id="ticker-wrap" role="button" tabindex="0" title="اضغط لسجل الأخبار" aria-label="شريط الأخبار، اضغط لفتح سجل الأخبار"><div id="ticker" class="ticker" aria-live="off"></div><span class="ticker-hint">📰</span></div>
+  <div id="news-sheet" class="news-sheet hidden" role="dialog" aria-label="سجل الأخبار">
+    <div class="news-head"><span>آخر الأخبار</span><button id="news-close" class="news-close" type="button">إغلاق</button></div>
+    <div id="news-list" class="news-list"></div>
+  </div>
   <div class="goal-row"><span id="month-goal" role="status" aria-live="polite"></span> <span id="cloud-status" role="status" aria-live="polite"></span> <button id="music-btn" class="btn-3d" type="button" aria-pressed="false" style="font-size:11px;padding:2px 8px">♪ موسيقى</button></div>
 </header>
 

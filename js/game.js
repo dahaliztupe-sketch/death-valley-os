@@ -15,7 +15,7 @@ import { OUTCOMES } from './data/decisions.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
 import { bookForIntent } from './data/books.js';
 import { buildPostmortem } from './data/endings.js';
-import { updateHUD, pushTicker, initHudHelp } from './ui/hud.js';
+import { updateHUD, pushTicker, initHudHelp, wireTickerHistory } from './ui/hud.js';
 import { renderGauges, renderRadar } from './ui/gauges.js';
 import { initCards, render as renderCards, sinkLine, snap as snapImpact } from './ui/cards.js';
 let midSnap = null; // لقطة بعد أثر القرار وقبل أحداث الشهر: لفصل «قرارك» عن «الحظ» في الرقاقات (للقراءة فقط)
@@ -178,6 +178,7 @@ function renderAll() {
   setAmbientPhase(state.month);
   updateHUD(state);
   initHudHelp();
+  wireTickerHistory(() => state);
   renderGauges(state);
   renderRadar(state);
   renderScene(state);

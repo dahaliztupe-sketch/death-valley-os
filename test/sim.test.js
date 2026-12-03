@@ -371,6 +371,17 @@ function actorSeed(code) {
   check('public escalation burns the bridge completely', b4.rivals[0].relation === -100 && b4.rivals[0].retaliate === 3 && b4.rivals[0].betrayed === 0);
 }
 
+// 5ح) سجل الأخبار: أسطر الشريط تُحفظ بشهرها وبحد أقصى 40
+{
+  const nw = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'NEWS001' });
+  const before = (nw.newsLog || []).length;
+  const outN = endMonth(nw, rngFor(nw));
+  check('news log records ticker lines with their month', outN.ticker.length === 0 || (nw.newsLog.length === before + outN.ticker.length && nw.newsLog.every(e => Number.isFinite(e.m) && typeof e.t === 'string')));
+  const nw2 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'NEWS002' });
+  for (let i = 0; i < 30 && !nw2.gameOver; i++) endMonth(nw2, rngFor(nw2));
+  check('news log is capped at 40 entries', (nw2.newsLog || []).length <= 40 && (nw2.newsLog || []).length > 0);
+}
+
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار
 {
   const rt1 = newGame({ founderName: 'و', companyName: 'م', backgroundId: 'corporate', seedCode: 'RTALK01' });
