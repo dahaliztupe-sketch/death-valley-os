@@ -9,7 +9,7 @@ const walk = (d) => readdirSync(d).flatMap(n => { const p = join(d, n); return s
 const rel = (p) => relative(root, p).split('\\').join('/');
 
 const shell = [
-  'index.html', 'game.html', 'download.html', 'manifest.webmanifest',
+  'index.html', 'start.html', 'game.html', 'manifest.webmanifest',
   ...walk(join(root, 'css')), ...walk(join(root, 'js')).filter(p => !p.includes('/js/vendor/')),
   ...walk(join(root, 'content')), ...walk(join(root, 'assets/fonts')),
   ...['icon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-180.png'].map(f => join(root, 'assets/brand', f)),

@@ -147,7 +147,7 @@ export function openSettings(getState) {
       const r = await c.deleteScore();
       say(r.ok ? 'حُذف إدخالك من لوحة الصدارة.' : 'تعذر الحذف الآن (لا اتصال؟). جرّب لاحقًا.');
     }),
-    actionBtn('ابدأ لعبة جديدة (يمسح التشغيل الحالي)', () => { if (!confirm('تمسح تشغيلك الحالي وتبدأ من جديد؟ لا رجعة في هذا.')) return; clearSave(); location.href = 'index.html'; }, true),
+    actionBtn('ابدأ لعبة جديدة (يمسح التشغيل الحالي)', () => { if (!confirm('تمسح تشغيلك الحالي وتبدأ من جديد؟ لا رجعة في هذا.')) return; clearSave(); location.href = 'start.html'; }, true),
   );
   const diag = () => { const s = getState ? getState() : null; return ['Death Valley OS web', 'ua: ' + navigator.userAgent, 'screen: ' + innerWidth + 'x' + innerHeight + ' @' + (devicePixelRatio || 1), 'month: ' + (s ? s.month : '?'), 'settings: ' + JSON.stringify(getSettings()), 'time: ' + new Date().toISOString()].join('\n'); };
   const help = section('مساعدة',

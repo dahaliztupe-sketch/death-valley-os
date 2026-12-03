@@ -79,7 +79,7 @@ function loadOrRedirect() {
     return newGame(setup);
   }
   if (saved && saved.gameOver) return saved;
-  window.location.href = 'index.html';
+  window.location.href = 'start.html';
   return null;
 }
 
@@ -397,7 +397,7 @@ async function handleDecision(text) {
     setTimeout(() => showPostmortem(pmState, report, {
       onWhatIf() {
         const snap = getSnapshot(3);
-        if (!snap) { window.location.href = 'index.html'; return; }
+        if (!snap) { window.location.href = 'start.html'; return; }
         snap.state.gameOver = false;
         snap.state.health = Math.max(snap.state.health, 30);
         snap.state.mental = Math.max(snap.state.mental, 30);
@@ -410,7 +410,7 @@ async function handleDecision(text) {
       },
       onNewGame() {
         clearSave();
-        window.location.href = 'index.html';
+        window.location.href = 'start.html';
       },
     }), 1200);
   }

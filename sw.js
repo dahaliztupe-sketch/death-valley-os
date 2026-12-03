@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '5e4d1b6319a8';
+const VERSION = '10416bedf1cb';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -37,7 +37,6 @@ const FILES = [
  "css/game.css",
  "css/landing.css",
  "css/main.css",
- "download.html",
  "game.html",
  "index.html",
  "js/cloud-config.js",
@@ -104,7 +103,8 @@ const FILES = [
  "js/ui/tasksui.js",
  "js/ui/team.js",
  "js/ui/terminal.js",
- "manifest.webmanifest"
+ "manifest.webmanifest",
+ "start.html"
 ];
 
 self.addEventListener('install', (e) => {

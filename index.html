@@ -3,28 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Death Valley OS — نصف المنشآت الجديدة لا تبلغ عامها الخامس</title>
-<meta name="description" content="محاكاة قاسية لريادة الأعمال: من المرآب إلى يونيكورن، أو إلى تشريح الجثة.">
+<title>تحميل وادي الموت — Death Valley OS | العبها في المتصفح أو ثبّتها</title>
+<meta name="description" content="وادي الموت: محاكاة قاسية لريادة الأعمال بالعربية. العبها الآن في المتصفح بلا تحميل، أو ثبّتها كتطبيق على جوالك. نسخة أندرويد على Google Play قيد التجهيز ولم تُنشر بعد.">
+<link rel="canonical" href="https://death-valley-os.web.app/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#04080a">
 <link rel="icon" type="image/svg+xml" href="assets/brand/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#04080a">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="https://death-valley-os.web.app/">
 <meta property="og:site_name" content="Death Valley OS">
+<meta property="og:type" content="website">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:url" content="https://death-valley-os.web.app/">
-<meta property="og:title" content="وادي الموت — Death Valley OS">
-<meta property="og:description" content="محاكاة قاسية لريادة الأعمال: نصف المنشآت الجديدة لا تبلغ عامها الخامس (BLS).">
+<meta property="og:title" content="تحميل وادي الموت — Death Valley OS">
+<meta property="og:description" content="العبها الآن في المتصفح بلا تحميل، أو ثبّتها كتطبيق على جوالك. نسخة أندرويد قيد التجهيز.">
 <meta property="og:image" content="https://death-valley-os.web.app/assets/brand/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="وادي الموت — Death Valley OS">
-<meta name="twitter:description" content="محاكاة قاسية لريادة الأعمال بالعربية: من المرآب إلى يونيكورن، أو إلى تشريح الجثة.">
+<meta name="twitter:title" content="تحميل وادي الموت — Death Valley OS">
+<meta name="twitter:description" content="محاكاة قاسية لريادة الأعمال بالعربية. في المتصفح الآن، وأندرويد قيد التجهيز.">
 <meta name="twitter:image" content="https://death-valley-os.web.app/assets/brand/og-image.png">
+<script type="importmap">{"imports":{"three":"./js/vendor/three/build/three.module.js","three/addons/":"./js/vendor/three/examples/jsm/"}}</script>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/download.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -42,89 +46,88 @@
   "publisher": { "@type": "Organization", "name": "Death Valley OS" }
 }
 </script>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/main.css">
-<link rel="stylesheet" href="css/landing.css">
 </head>
-<body class="crt landing">
+<body class="crt dl">
 <div class="vignette"></div>
 <div class="grain"></div>
 
-<header class="hero">
-  <div class="hero-inner">
-    <div class="os-badge">DEATH VALLEY OS</div>
-    <h1 class="hero-title glitch" data-text="وادي الموت">وادي الموت</h1>
-    <p class="hero-stat">49.4% من المنشآت الجديدة لا تبلغ عامها الخامس (BLS، منشآت أمريكية <span style="white-space:nowrap">2013–2018</span>).</p>
-    <p class="hero-sub">لا لأن مؤسسيها أغبياء، بل لأن الوادي يحترف قتل الأذكياء ببطء:
-    حرق شهري لا يتوقف، سوق لا يجيب، وفريق يراقب كل قرار.
-    لديك مرآب وبضعة أشهر من السيولة. اخرج بشركة تساوي مليارًا، أو اخرج بدرس.</p>
-    <div class="hero-actions">
-      <button id="btn-new" class="btn-3d btn-primary">أسّس شركتك</button>
-      <button id="btn-continue" class="btn-3d hidden">أكمل شركتك</button>
+<main class="dl-wrap">
+  <nav class="dl-top">
+    <a class="dl-back" href="start.html">← الصفحة الرئيسية</a>
+    <span class="os-badge">DEATH VALLEY OS</span>
+  </nav>
+
+  <header class="dl-hero">
+    <figure class="dl-figure">
+      <div class="dl-stage" id="dl-stage">
+        <img class="dl-poster" src="assets/brand/og-image.png" alt="غلاف وادي الموت: مكتب مؤسس في مرآب مضاء بضوء أخضر" width="1200" height="630" loading="lazy" decoding="async">
+      </div>
+      <figcaption class="dl-stage-cap">من داخل اللعبة — حاسوب المرآب الأول</figcaption>
+    </figure>
+
+    <div class="dl-hero-copy">
+      <h1 class="dl-title">حمّل وادي الموت</h1>
+      <p class="dl-lead">محاكاة قاسية لريادة الأعمال، بالعربية، بقرارات تكتبها بنفسك.
+      تفتحها في المتصفح الآن بلا تحميل، أو تثبّتها كتطبيق على جهازك.</p>
+      <div class="dl-cta">
+        <a class="dl-btn dl-btn-primary" href="game.html">افتح اللعبة</a>
+        <a class="dl-btn dl-btn-ghost" href="#install">كيف أثبّتها؟</a>
+      </div>
+      <ul class="dl-facts">
+        <li>بلا تحميل</li>
+        <li>عربي بالكامل</li>
+        <li>بلا إعلانات ولا شراء</li>
+        <li>تعمل بلا إنترنت بعد أول فتح</li>
+      </ul>
+      <p class="dl-fine">نسخة أندرويد على Google Play قيد التجهيز ولم تُنشر بعد، ولا يوجد ملف APK للتحميل الآن.</p>
     </div>
-    <p class="hero-hint"><a class="hero-dl" href="download.html">تحميل اللعبة على جهازك ←</a></p>
-    <p class="hero-hint">كل قرار تكتبه بنفسك. كل نتيجة محسوبة بلا مجاملة. وكل فشل يُشرَّح على الملأ.</p>
-  </div>
-</header>
+  </header>
 
-<section class="features">
-  <article class="feature">
-    <h2>اكتب القرار. دافع عنه.</h2>
-    <p>لا قوائم جاهزة ولا خيارات آمنة. اكتب ما ستفعله بجملة واحدة — أطلق، سرّح،
-    راهن، انعطف — والنظام يقرأ نيتك ويرد بعواقب واقعية، مع درس من كتاب حقيقي.</p>
-  </article>
-  <article class="feature">
-    <h2>فريق من لحم ودم وغرور</h2>
-    <p>سوق العمل مليء بالعبقري السام والمرتزق وصانع الدراما.
-    كل موظف له ولاء وتوتر وغرور، وذاكرة لا تنسى إهانتك.</p>
-  </article>
-  <article class="feature">
-    <h2>السوق لا يستأذن</h2>
-    <p>تعويم عملة، شتاء تمويل، منافس مفتوح المصدر، انقطاع سحابي عالمي.
-    خطتك المرتبة لا تعني للواقع شيئًا.</p>
-  </article>
-  <article class="feature">
-    <h2>فشل يُشرَّح، لا يُنسى</h2>
-    <p>في النهاية تقرأ تقرير التشريح الكامل: أعلى تقييم، القرار القاتل،
-    وأقسى ثلاثة قرارات غيّرت المصير. شاركه، إن تحمّلت.</p>
-  </article>
-</section>
+  <section class="dl-grid" id="install">
+    <article class="dl-card dl-now">
+      <div class="dl-tag dl-tag-live">متاح الآن</div>
+      <h2>العب في المتصفح</h2>
+      <p>لا تحميل ولا تثبيت. تفتح الصفحة وتلعب على الهاتف أو الحاسوب.</p>
+      <a class="dl-btn dl-btn-primary" href="game.html">افتح اللعبة</a>
+      <p class="dl-fine">يعمل على أي متصفح حديث يدعم WebGL.</p>
+    </article>
 
-<div id="setup-modal" class="modal hidden">
-  <div class="modal-card">
-    <h2>تأسيس شركة</h2>
-    <label>اسم المؤسس
-      <input id="founder-name" type="text" maxlength="30" placeholder="مثال: أحمد">
-    </label>
-    <label>اسم الشركة
-      <input id="company-name" type="text" maxlength="30" placeholder="مثال: نقطة">
-    </label>
-    <div class="bg-picker" id="bg-picker"></div>
-    <fieldset class="why-picker" id="why-picker"><legend>لماذا تركت الأمان وجئت إلى الوادي؟</legend>
-      <label><input type="radio" name="why" value="money"> أحتاج المال وأريد الاستقلال</label>
-      <label><input type="radio" name="why" value="proof"> أريد أن أثبت لنفسي وللجميع أنني أستطيع</label>
-      <label><input type="radio" name="why" value="problem" checked> رأيت مشكلة حقيقية ولا أحد يحلها</label>
-    </fieldset>
-    <label>كود العالم (اختياري: نفس الكود، نفس الأحداث، تحدٍّ بين أصدقائك)
-      <input id="seed-code" type="text" maxlength="8" placeholder="مثال: X7K2P9">
-    </label>
-    <button id="btn-daily" type="button" class="btn-3d" style="font-size:12px;padding:4px 10px">تحدي اليوم: عالم واحد لكل اللاعبين</button>
-    <div class="modal-actions">
-      <button id="btn-start" class="btn-3d btn-primary">ابدأ في المرآب</button>
-      <button id="btn-cancel" class="btn-3d">إلغاء</button>
-    </div>
-    <p id="setup-error" class="setup-error"></p>
-  </div>
-</div>
+    <article class="dl-card">
+      <div class="dl-tag dl-tag-live">متاح الآن</div>
+      <h2>ثبّتها كتطبيق على جهازك</h2>
+      <p>تطبيق ويب (PWA): أيقونة على الشاشة الرئيسية، ويفتح بملء الشاشة مثل أي تطبيق.</p>
+      <ol class="dl-steps">
+        <li><strong>أندرويد (Chrome):</strong> افتح اللعبة، ثم قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+        <li><strong>آيفون (Safari):</strong> افتح اللعبة، ثم زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+      </ol>
+      <p class="dl-fine">بعد أول فتح تعمل بلا إنترنت على نفس الجهاز.</p>
+    </article>
 
-<footer class="credits">
-  <h3>الاعتمادات</h3>
-  <p>فكرة وتصميم وتطوير: مؤسس اللعبة ومساعده. الدروس مستمدة من كتب ريادة أعمال
-  حقيقية تُذكر بأسمائها داخل اللعبة. الأصوات مولّدة برمجيًا. تُحفظ لعبتك على جهازك
-  افتراضيًا؛ والحفظ السحابي ولوحة الصدارة اختياريان ولا يعملان حتى تشغّلهما.</p>
-</footer>
+    <article class="dl-card dl-soon">
+      <div class="dl-tag dl-tag-soon">قيد التجهيز</div>
+      <h2>نسخة أندرويد (Google Play)</h2>
+      <p>لم تُنشر بعد، ولا يوجد ملف APK للتحميل الآن. لا زر تحميل هنا لأنه لا يوجد ما يُحمَّل.</p>
+      <p class="dl-fine">عند نشرها سيظهر الرابط في هذه الصفحة. حتى ذلك الحين، المتصفح يعطيك اللعبة كاملة.</p>
+    </article>
+  </section>
 
-<script type="module" src="js/landing.js"></script>
+  <section class="dl-notes">
+    <h2>ما تحتاج معرفته قبل أن تبدأ</h2>
+    <ul>
+      <li>لا إعلانات ولا شراء داخل اللعبة.</li>
+      <li>تقدمك محفوظ على جهازك افتراضيًا. الحفظ السحابي ولوحة الصدارة اختياريان، ولا يعملان حتى تشغّلهما بنفسك.</li>
+      <li>اللعبة عربية بالكامل، وكل قرار تكتبه بنفسك.</li>
+      <li>موضوعها ضغط وإفلاس وإرهاق؛ مناسبة لمن يتحمّل ذلك.</li>
+    </ul>
+  </section>
+
+  <footer class="dl-foot">
+    <p>وادي الموت — Death Valley OS</p>
+    <p class="dl-fine">الخطوط والصور والصوت: مجانية أو مولّدة داخل المشروع.</p>
+  </footer>
+</main>
+
 <script type="module" src="js/lib/sw-register.js"></script>
+<script type="module" src="js/download3d.js"></script>
 </body>
 </html>
