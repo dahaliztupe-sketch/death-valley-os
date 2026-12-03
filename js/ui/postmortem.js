@@ -35,7 +35,7 @@ export function showPostmortem(state, report, handlers) {
       <h3>${report.victory ? 'كلمة أخيرة' : 'نصيحة قاسية للمستقبل'}</h3>
       <p>${report.advice}</p>
     </div>
-    ${report.reality ? `<div class="pm-section"><h3>وماذا عن الواقع؟</h3>${report.reality.map(l => `<p>${l}</p>`).join('')}<p class="pm-src">مصادر في الأرشيف: docs/SOURCES.md</p></div>` : ''}
+    ${report.reality ? `<div class="pm-section"><h3>وماذا عن الواقع؟</h3>${report.reality.map(l => `<p>${l}</p>`).join('')}<p class="pm-src">المصادر مسجلة في وثائق المشروع</p></div>` : ''}
     <div class="pm-seed">كود هذا العالم: ${report.seedCode} — أرسله لأصدقائك ليموتوا في نفس الظروف</div>`;
 
   const clip = makeClip(report.victory ? 'dawn' : ({ bankruptcy: 'server', walkout: 'war' }[report.endingType] || 'founder'), 'pm-clip');

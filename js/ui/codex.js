@@ -18,7 +18,7 @@ export function renderFounders(host, state, onChange) {
   const lv = levelOf(p.xp);
   host.appendChild(el('h2', 'section-title', 'عشرة من الرواد'));
   const note = el('div', 'panel');
-  note.innerHTML = '<div class="sk-sub">قصص مستوحاة من وقائع علنية موثقة، وليست ادعاءات عن حياتهم الخاصة. الروابط في docs/SOURCES.md. ما قالوه عن أنفسهم موسوم «يقول». كل بطاقة تُفتح بمستوى معين، ودراسة القصة تمنحك 25 خبرة مرة واحدة.</div>';
+  note.innerHTML = '<div class="sk-sub">قصص مستوحاة من وقائع علنية موثقة، وليست ادعاءات عن حياتهم الخاصة. الروابط مسجلة في وثائق المشروع. ما قالوه عن أنفسهم موسوم «يقول». كل بطاقة تُفتح بمستوى معين، ودراسة القصة تمنحك 25 خبرة مرة واحدة.</div>';
   host.appendChild(note);
   for (const f of FOUNDERS) {
     const c = el('div', 'panel founder');

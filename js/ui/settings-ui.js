@@ -141,7 +141,7 @@ export function openSettings(getState) {
     actionBtn('انسخ معلومات التشخيص للإبلاغ عن خلل', async () => { try { await navigator.clipboard.writeText(diag()); say('نُسخت المعلومات. لا تحوي بيانات شخصية، ولا يُرسل شيء تلقائيًا.'); } catch { say(diag()); } }),
   );
   const about = section('حول وخصوصية',
-    el('p', 'set-note', 'اللعبة تعمل بلا حساب. الحفظ والإعدادات على جهازك. الحفظ السحابي المجهول (اختياري) يُرسل لقطة التقدم فقط، بلا بريد ولا هاتف. الشخصيات والأسماء خيالية أو «مستوحاة من» بمصادر في docs/SOURCES.md.'),
+    el('p', 'set-note', 'اللعبة تعمل بلا حساب. الحفظ والإعدادات على جهازك. الحفظ السحابي المجهول (اختياري) يُرسل لقطة التقدم فقط، بلا بريد ولا هاتف. الشخصيات والأسماء خيالية أو «مستوحاة من» بمصادر مسجلة في وثائق المشروع.'),
     el('p', 'set-note', 'الخطوط والصور والصوت: مجانية أو مولّدة داخل اللعبة. القصة غير صريحة وفيها مخارج دائمًا.'),
   );
   const rst = actionBtn('أعد الإعدادات الافتراضية', () => { resetSettings(); dlg.remove(); back.remove(); document.removeEventListener('keydown', onKey); openSettings(getState); }, false);
