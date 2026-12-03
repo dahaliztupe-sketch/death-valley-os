@@ -187,6 +187,7 @@ body {
     linear-gradient(180deg, #2a1518, #130a0c);
 }
 .btn-3d:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }
+.btn-3d:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #070b09; }

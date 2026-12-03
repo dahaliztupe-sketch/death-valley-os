@@ -90,16 +90,16 @@
   </article>
 </section>
 
-<div id="setup-modal" class="modal hidden">
+<div id="setup-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="setup-title">
   <div class="modal-card">
-    <h2>تأسيس شركة</h2>
+    <h2 id="setup-title">تأسيس شركة</h2>
     <label>اسم المؤسس
       <input id="founder-name" type="text" maxlength="30" placeholder="مثال: أحمد">
     </label>
     <label>اسم الشركة
       <input id="company-name" type="text" maxlength="30" placeholder="مثال: نقطة">
     </label>
-    <div class="bg-picker" id="bg-picker"></div>
+    <div class="bg-picker" id="bg-picker" role="group" aria-label="خلفية المؤسس"></div>
     <fieldset class="why-picker" id="why-picker"><legend>لماذا تركت الأمان وجئت إلى الوادي؟</legend>
       <label><input type="radio" name="why" value="money"> أحتاج المال وأريد الاستقلال</label>
       <label><input type="radio" name="why" value="proof"> أريد أن أثبت لنفسي وللجميع أنني أستطيع</label>
@@ -113,7 +113,7 @@
       <button id="btn-start" class="btn-3d btn-primary">ابدأ في المرآب</button>
       <button id="btn-cancel" class="btn-3d">إلغاء</button>
     </div>
-    <p id="setup-error" class="setup-error"></p>
+    <p id="setup-error" class="setup-error" role="alert"></p>
   </div>
 </div>
 

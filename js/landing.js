@@ -18,13 +18,22 @@ function openModal() {
   qs('#founder-name').focus();
 }
 
-function closeModal() { qs('#setup-modal').classList.add('hidden'); }
+function closeModal() {
+  qs('#setup-modal').classList.add('hidden');
+  qs('#btn-new').focus();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !qs('#setup-modal').classList.contains('hidden')) closeModal();
+});
 
 function renderBgPicker() {
   const host = qs('#bg-picker');
   host.innerHTML = '';
   for (const bg of BACKGROUNDS) {
-    const opt = el('div', `bg-option${bg.id === selectedBg ? ' selected' : ''}`);
+    const opt = el('button', `bg-option${bg.id === selectedBg ? ' selected' : ''}`);
+    opt.type = 'button';
+    opt.setAttribute('aria-pressed', bg.id === selectedBg ? 'true' : 'false');
     opt.innerHTML = `<h3>${bg.name}</h3><p>${bg.desc}</p>
       <p>سيولة $${bg.cash.toLocaleString('en-US')} · PMF ${bg.pmf}% · برمجة ${bg.skills.dev}/10</p>`;
     opt.addEventListener('click', () => {
