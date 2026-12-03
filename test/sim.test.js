@@ -244,6 +244,14 @@ function actorSeed(code) {
   check('seven late events declare their parties', lateTagged.every(e => e && Array.isArray(e.actorTags) && e.actorTags.length));
   check('generation gap casts the veteran against the newcomer', lateTagged[6].actorTags.join() === 'early,newest' && resolveActorIds(rs, lateTagged[6].actorTags).length === 2);
   check('dark events keep their founder-only cards', CHAOS_EVENTS.filter(e => e.dark).every(e => !e.actorTags));
+  // 5د5) دفعة تحولات السوق: أربعة أحداث بثلاثة خيارات ودلالات صحيحة
+  const d5 = ['late-free-tier-shock', 'late-consolidation-shift', 'late-layoff-wave', 'late-algorithm-shift'].map(id => CHAOS_EVENTS.find(e => e.id === id));
+  check('market-shift batch exists with 3 choices each', d5.every(e => e && e.choices.length === 3 && e.minMonth >= 12 && e.weight === 2));
+  const d5st = actorSeed('D5TEST01');
+  const layRes = d5[2].choices[2].apply(d5st);
+  check('squeezing a layoff wave costs morale and pays cash', layRes.morale === -8 && layRes.cash === 3000 && layRes.reputation === -2);
+  const algRes = d5[3].choices[0].apply(d5st);
+  check('owned channels cost cash and grow mrr slowly', algRes.cash === -3000 && algRes.mrr === 150);
   let sawG2 = false, sawT3 = false;
   for (let i = 0; i < 400 && !(sawG2 && sawT3); i++) {
     const st2 = actorSeed('ACT2' + String(i).padStart(3, '0'));
