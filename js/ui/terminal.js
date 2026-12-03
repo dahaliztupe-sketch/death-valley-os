@@ -30,6 +30,7 @@ export function initTerminal(submitHandler) {
   const prompt = el('span', 'term-prompt', '>');
   inputEl = el('input', 'term-input');
   inputEl.placeholder = 'اكتب قرار هذا الشهر بجملة واحدة…';
+  inputEl.setAttribute('aria-label', 'قرار هذا الشهر');
   inputEl.maxLength = 200;
   const send = el('button', 'btn-3d term-send', 'نفّذ');
   const doSubmit = () => {
