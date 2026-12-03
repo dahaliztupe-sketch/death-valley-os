@@ -2,6 +2,7 @@
 // معطلة ما لم يُملأ js/cloud-config.js. أي فشل شبكة يترك اللعبة تعمل محليًا.
 // تنبيه صريح: القواعد المجانية لا تستطيع إثبات صحة النتيجة (لا Cloud Functions بلا فوترة). الإدخالات «غير موثقة».
 import { CLOUD_CONFIG } from '../cloud-config.js';
+import { safeLocalStorage } from '../lib/safe-storage.js';
 
 export async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -27,7 +28,7 @@ const toFields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) =>
   [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }]));
 const fromFields = (f) => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, v.integerValue !== undefined ? Number(v.integerValue) : v.stringValue]));
 
-export function createCloud({ config = CLOUD_CONFIG, fetchFn = (...a) => fetch(...a), storage = globalThis.localStorage } = {}) {
+export function createCloud({ config = CLOUD_CONFIG, fetchFn = (...a) => fetch(...a), storage = safeLocalStorage() } = {}) {
   const enabled = !!(config.apiKey && config.projectId);
   const base = `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents`;
   let auth = null;

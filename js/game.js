@@ -67,9 +67,10 @@ async function boot() {
 function loadOrRedirect() {
   const saved = loadGame();
   if (saved && !saved.gameOver) return saved;
-  const setupRaw = localStorage.getItem('dvos_setup');
+  let setupRaw = null;
+  try { setupRaw = localStorage.getItem('dvos_setup'); } catch { /* تخزين محظور: لا إعداد مرحّل */ }
   if (setupRaw) {
-    localStorage.removeItem('dvos_setup');
+    try { localStorage.removeItem('dvos_setup'); } catch { /* تجاهل */ }
     const setup = JSON.parse(setupRaw);
     return newGame(setup);
   }
