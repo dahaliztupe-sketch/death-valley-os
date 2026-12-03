@@ -17,7 +17,7 @@ export async function runFingerprint(state) {
 export function scoreEntry(state, ending, name, fingerprint) {
   return {
     name: String(name || 'مجهول').slice(0, 20),
-    months: Math.max(0, Math.min(24, Math.floor(state.month))),
+    months: Math.max(0, Math.min(60, Math.floor(state.month))), // سقف اللعبة 60 شهرًا؛ كان 24 فيقصّ التشغيلات الطويلة
     valuation: Math.max(0, Math.min(1e10, Math.floor(state.highestValuation || 0))),
     ending: String(ending || ''), seed: String(state.seedCode || ''), fp: fingerprint,
   };

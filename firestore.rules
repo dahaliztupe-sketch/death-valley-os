@@ -6,7 +6,7 @@ service cloud.firestore {
     function validScore(d) {
       return d.keys().hasOnly(['name', 'months', 'valuation', 'ending', 'seed', 'fp'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
-        && d.months is int && d.months >= 0 && d.months <= 24
+        && d.months is int && d.months >= 0 && d.months <= 60
         && d.valuation is int && d.valuation >= 0 && d.valuation <= 10000000000
         && d.ending is string && d.ending.size() <= 24
         && d.seed is string && d.seed.size() <= 16

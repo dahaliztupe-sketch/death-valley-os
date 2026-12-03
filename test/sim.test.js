@@ -824,6 +824,8 @@ check('newGame stamps schemaVersion', newGame({ founderName: 'ا', companyName: 
   const fp = await runFingerprint(st);
   const e = scoreEntry(st, 'survivor', 'اسم', fp);
   check('fingerprint is sha256 hex', fp.length === 64 && e.fp === fp);
+  const longRun = { ...st, month: 47 };
+  check('scoreEntry keeps long runs (cap 60, not 24)', scoreEntry(longRun, 'survivor', 'x', fp).months === 47 && scoreEntry({ ...st, month: 99 }, 'survivor', 'x', fp).months === 60);
   check('mock submit ok', (await on.submitScore(e)).ok && calls.some(u => u.includes('/leaderboard/u1')));
   check('mock leaderboard parses', (await on.topScores())[0].valuation === 5);
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
