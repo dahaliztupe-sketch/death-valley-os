@@ -133,6 +133,8 @@ export const CRISIS_CHOICE_TONES = {
   'late-dual-books': ['honor', 'harsh', 'cheap'],
   'late-sole-source-demand': ['cheap', 'smart', 'honor'],
   'late-hero-quits': ['honor', 'cautious', 'bold'],
+  'late-acquihire-offer': ['honor', 'cheap', 'cautious'],
+  'late-transparency-report': ['honor', 'cautious', 'cheap'],
   'living-board-growth': ['honor', 'smart', 'bold'],
   'living-investor-metrics': ['honor', 'smart', 'cheap'],
   'living-bridge-offer': ['cautious', 'smart', 'cheap'],
