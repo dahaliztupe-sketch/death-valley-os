@@ -131,6 +131,8 @@ export const CRISIS_CHOICE_TONES = {
   'late-founder-health': ['honor', 'cautious', 'harsh'],
   'late-letter-second': ['honor', 'cautious', 'harsh'],
   'late-dual-books': ['honor', 'harsh', 'cheap'],
+  'late-sole-source-demand': ['cheap', 'smart', 'honor'],
+  'late-hero-quits': ['honor', 'cautious', 'bold'],
   'living-board-growth': ['honor', 'smart', 'bold'],
   'living-investor-metrics': ['honor', 'smart', 'cheap'],
   'living-bridge-offer': ['cautious', 'smart', 'cheap'],
