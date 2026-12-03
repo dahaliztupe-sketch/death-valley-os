@@ -56,11 +56,11 @@ jobs:
       matrix:
         include:
           # قديم صغير: قريب من هاتف المستخدم، WebView قديم يختبر بدائل vh
-          - { api: 26, profile: 'Nexus S',    label: 'قديم-صغير-api26' }
+          - { api: 26, profile: 'Nexus S',    label: 'قديم-صغير-api26', gpu: 'swiftshader_indirect' }
           # متوسط: الشريحة الأوسع
-          - { api: 29, profile: 'Nexus 5X',   label: 'متوسط-api29' }
+          - { api: 29, profile: 'Nexus 5X',   label: 'متوسط-api29', gpu: 'swiftshader_indirect' }
           # حديث كبير عالي الكثافة
-          - { api: 34, profile: 'pixel_6',    label: 'حديث-api34' }
+          - { api: 34, profile: 'pixel_6',    label: 'حديث-api34', gpu: 'guest' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
