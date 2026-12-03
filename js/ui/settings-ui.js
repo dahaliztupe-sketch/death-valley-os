@@ -92,7 +92,7 @@ export function openSettings(getState) {
       const box = el('div', 'acc-body'); box.style.cssText = 'display:flex;flex-direction:column;gap:8px';
       if (acct.email()) {
         box.append(el('p', 'set-note', 'مرتبط بالبريد: \u2066' + acct.email() + '\u2069. تقدمك السحابي يتبعك على أي جهاز تدخل منه.'),
-          actionBtn('اخرج من الحساب', () => { acct.signOut(); say('خرجت. يبقى حفظك المحلي.'); draw(); }));
+          actionBtn('اخرج من الحساب', () => { acct.signOut(); setSync(false); document.dispatchEvent(new Event('dvos-cloud-changed')); say('خرجت، وأوقفنا الحفظ السحابي معك. حفظك المحلي باقٍ على جهازك.'); draw(); }));
       } else {
         box.append(el('p', 'set-note', 'احفظ تقدمك السحابي بحساب كي لا يضيع عند مسح المتصفح أو تغيير الجهاز. كلمة المرور تذهب إلى Google/Firebase فقط ولا نخزنها.'));
         const em = el('input', 'set-input'); em.type = 'email'; em.autocomplete = 'email'; em.placeholder = 'البريد'; em.setAttribute('aria-label', 'البريد الإلكتروني'); em.dir = 'ltr';
@@ -105,8 +105,8 @@ export function openSettings(getState) {
               if (!s.ok) { say('تعذر الاتصال بالسحابة الآن. تحقق من الشبكة ثم أعد المحاولة.'); return; }
               r = await acct.link(em.value.trim(), pw.value);
             }
-            msg(r); if (r.ok) { setSync(true); say('تم. المزامنة السحابية مفعّلة الآن لحسابك.'); draw(); } }),
-          actionBtn('ادخل بحسابي (جهاز آخر)', async () => { say('...'); const r = await acct.signIn(em.value.trim(), pw.value); msg(r); if (r.ok) { setSync(true); say('تم. المزامنة السحابية مفعّلة الآن لحسابك.'); draw(); } }),
+            msg(r); if (r.ok) { setSync(true); document.dispatchEvent(new Event('dvos-cloud-changed')); say('تم. المزامنة السحابية مفعّلة الآن لحسابك.'); draw(); } }),
+          actionBtn('ادخل بحسابي (جهاز آخر)', async () => { say('...'); const r = await acct.signIn(em.value.trim(), pw.value); msg(r); if (r.ok) { setSync(true); document.dispatchEvent(new Event('dvos-cloud-changed')); say('تم. المزامنة السحابية مفعّلة الآن لحسابك.'); draw(); } }),
           actionBtn('نسيت كلمة المرور', async () => { const r = await acct.reset(em.value.trim()); say(r.ok ? 'أُرسل رابط إعادة التعيين إن كان البريد مسجلًا.' : 'أدخل بريدًا صحيحًا أولًا.'); }));
       }
       sec.append(box);
@@ -155,7 +155,7 @@ export function openSettings(getState) {
     actionBtn('انسخ معلومات التشخيص للإبلاغ عن خلل', async () => { try { await navigator.clipboard.writeText(diag()); say('نُسخت المعلومات. لا تحوي بيانات شخصية، ولا يُرسل شيء تلقائيًا.'); } catch { say(diag()); } }),
   );
   const about = section('حول وخصوصية',
-    el('p', 'set-note', 'اللعبة تعمل بلا حساب. الحفظ والإعدادات على جهازك. الحفظ السحابي المجهول (اختياري) يُرسل لقطة التقدم فقط، بلا بريد ولا هاتف. الشخصيات والأسماء خيالية أو «مستوحاة من» بمصادر مسجلة في وثائق المشروع.'),
+    el('p', 'set-note', 'اللعبة تعمل بلا حساب. الحفظ والإعدادات على جهازك. الحفظ السحابي (اختياري، متوقف افتراضيًا) يُرسل لقطة التقدم فقط: مجهول بلا بريد إن لم تربط حسابًا، ومربوط ببريدك إن ربطت. الشخصيات والأسماء خيالية أو «مستوحاة من» بمصادر مسجلة في وثائق المشروع.'),
     el('p', 'set-note', 'الخطوط والصور والصوت: مجانية أو مولّدة داخل اللعبة. القصة غير صريحة وفيها مخارج دائمًا.'),
   );
   const rst = actionBtn('أعد الإعدادات الافتراضية', () => { resetSettings(); dlg.remove(); back.remove(); document.removeEventListener('keydown', onKey); openSettings(getState); }, false);

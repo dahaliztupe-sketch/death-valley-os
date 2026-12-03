@@ -29,6 +29,7 @@ import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderTasks } from './ui/tasksui.js';
 import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt } from './engine/cloudsync.js';
+import { createAccounts } from './engine/accounts.js';
 import { renderSkills } from './ui/skillshop.js';
 import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
@@ -163,8 +164,10 @@ function renderCloudPanel() {
   let box = qs('#cloud-panel');
   if (!box) { box = el('div', 'panel'); box.id = 'cloud-panel'; host.appendChild(box); }
   const last = lastSyncAt();
+  const linkedEmail = createAccounts().email();
+  const how = linkedEmail ? '\u2066' + linkedEmail + '\u2069 حفظ مربوط بحسابك' : 'حفظ مجهول بلا بريد ولا هاتف';
   box.innerHTML = `<h3>الحفظ السحابي</h3>
-    <p class="sk-sub">حفظ مجهول بلا بريد ولا هاتف، مرة كل شهر لعبة. ${last ? 'آخر مزامنة: ' + new Date(last).toLocaleTimeString('ar-EG') : 'لم يحدث بعد.'}</p>`;
+    <p class="sk-sub">${how}، مرة كل شهر لعبة. ${last ? 'آخر مزامنة: ' + new Date(last).toLocaleTimeString('ar-EG') : 'لم يحدث بعد.'}</p>`;
   const t = el('button', 'btn-3d', syncOn() ? 'المزامنة: مفعلة (اضغط للإيقاف)' : 'المزامنة: متوقفة (اضغط للتفعيل)');
   t.addEventListener('click', () => { setSync(!syncOn()); renderCloudPanel(); });
   const r = el('button', 'btn-3d', 'استرجع آخر حفظ سحابي');
@@ -177,6 +180,9 @@ function renderCloudPanel() {
   });
   box.append(t, r);
 }
+
+// لوحة الحساب في الإعدادات تغيّر حالة المزامنة أو بريد الحساب: أعد رسم لوحة الحفظ السحابي فورًا بدل نص قديم.
+document.addEventListener('dvos-cloud-changed', () => { try { renderCloudPanel(); } catch { /* تجاهل */ } });
 
 function renderAll() {
   setAmbientPhase(state.month);
