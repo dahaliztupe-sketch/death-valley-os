@@ -25,6 +25,10 @@ export const MEMORY_LINES = {
   'was-mentored': 'يتذكر أول مرشد أخذ بيده داخل الشركة.',
   'mentored-someone': 'يتذكر أن خبرته صارت تُطلب، لا تُؤخذ.',
   'heard-and-stayed': 'يتذكر أنك سمعت عن مقابلاته فجئت تفهم لا لتعاتب.',
+  'chose-you-over-money': 'يتذكر أن عرضًا براتب ونصف جاءه، وأنه اختار ما يبنيه هنا.',
+  'worth-matched': 'يتذكر أنك طابقت العرض كله لأنه صارحك أولًا.',
+  'honesty-punished': 'يتذكر أن صراحته عن العرض قوبلت بباب مغلق.',
+  'returned-defector': 'خرج إلى المنافس وعاد بشروطك — يعرف سعر الولاء من الداخل.',
 };
 
 // المؤسس كيان علاقات مستقل (النسخة الثانية من البند 3): له ذاكرة وعلاقة مع كل موظف
@@ -139,7 +143,7 @@ const COMPAT = {
 const compatOf = (t1, t2) => COMPAT[[t1, t2].sort().join('|')] || 0;
 
 // أثر الذاكرة على انجراف الولاء الشهري (يُضاف لانجراف sim.js)
-const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05, 'near-death-witness': -0.15, 'big-win': 0.15, 'saw-war': 0, 'hired-in-storm': 0.1, 'weathered-pivot': 0.05, 'pivot-wound': -0.1, 'saw-rest': 0.05, 'trusted-with-freedom': 0.1, 'idea-adopted': 0.15, 'idea-killed': -0.3, 'was-mentored': 0.1, 'mentored-someone': 0.05, 'heard-and-stayed': 0.15 };
+const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05, 'near-death-witness': -0.15, 'big-win': 0.15, 'saw-war': 0, 'hired-in-storm': 0.1, 'weathered-pivot': 0.05, 'pivot-wound': -0.1, 'saw-rest': 0.05, 'trusted-with-freedom': 0.1, 'idea-adopted': 0.15, 'idea-killed': -0.3, 'was-mentored': 0.1, 'mentored-someone': 0.05, 'heard-and-stayed': 0.15, 'chose-you-over-money': 0.2, 'worth-matched': 0.1, 'honesty-punished': -0.3, 'returned-defector': 0.1 };
 export function memoryDrift(emp) {
   const m = Array.isArray(emp.memory) ? emp.memory : [];
   return m.reduce((s, e) => s + (MEMORY_DRIFT[tagOf(e)] || 0), 0);

@@ -161,7 +161,7 @@ for (const ev of choiceEvents) {
     if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win']; }
     if (emp0 && st.employees[1]) st.relations[[emp0.id, st.employees[1].id].sort().join('|')] = -30;
     if (st.founder) st.founder.memory = [{ t: 'led-honor', m: 6 }];
-    if (st.rivals && st.rivals[0]) { st.rivals[0].relation = 40; st.rivals[0].betrayed = st.month; st.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: st.rivals[0].id, month: st.month - 4, faced: 0 }]; } // دفء وغدر ومنشق جاهز للأحداث المبنية
+    if (st.rivals && st.rivals[0]) { st.rivals[0].relation = 40; st.rivals[0].betrayed = st.month; st.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: st.rivals[0].id, month: st.month - 4, faced: 0 }, { id: 'e10', name: 'سامر', face: { seed: 3 }, role: 'eng', salary: 2000, skill: 6, trait: 'team-glue', rivalId: st.rivals[0].id, month: st.month - 9, faced: 1 }]; } // دفء وغدر ومنشق جاهز للأحداث المبنية (جديد لم يُواجَه + قديم واجهته)
     const rng = rngFor(st);
     // هيئ الهدف للاحداث المبنية (poach يحتاج flags جاهزة عبر buildChoices أولًا)
     if (ev.buildChoices) ev.buildChoices(st, rng);
@@ -438,6 +438,48 @@ function actorSeed(code) {
   const df4 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'DEFEC04' });
   df4.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: 'gone-rival', month: df4.month - 4, faced: 0 }];
   check('defector arc dies with a bankrupt rival', !defEv.when(df4));
+}
+
+// 5ط2) عمق المنشق: يصطاد من فريقك بدوره، وقد يطرق بابك طالبًا العودة
+{
+  const poachEv = CHAOS_EVENTS.find(e => e.id === 'living-defector-poach');
+  const retEv = CHAOS_EVENTS.find(e => e.id === 'living-defector-return');
+  const mkDef = (st, over) => Object.assign({ id: 'e9', name: 'ليان', face: { seed: 2, female: true }, role: 'eng', female: true, salary: 2000, skill: 6, trait: 'team-glue', rivalId: st.rivals[0].id, month: st.month - 5, faced: 1 }, over || {});
+  const p1 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'POACH01' });
+  p1.employees = [genCandidate(rngFor(p1), 1, 1), genCandidate(rngFor(p1), 2, 1)];
+  p1.defectors = [mkDef(p1)];
+  check('poach-back event builds with identity and 3 choices', (() => { const b = poachEv.buildChoices(p1); return b && b.rivalId === p1.rivals[0].id && b.defector.name === 'ليان' && b.choices.length === 3 && b.narrative.includes('ليان'); })());
+  p1.employees[0].loyalty = 30; p1.employees[1].loyalty = 80;
+  const p1B = poachEv.buildChoices(p1);
+  const before = p1.employees.length;
+  const pmfBefore = p1.pmf;
+  const pres = p1B.choices[0].apply(p1);
+  check('honest answer loses a shaken employee to the rival', p1.employees.length === before - 1 && p1.defectors.length === 2 && p1.defectors[1].rivalId === p1.rivals[0].id && pres.pmf === -2 && p1.pmf === pmfBefore);
+  check('poached employee record keeps rehire data', p1.defectors[1].salary > 0 && p1.defectors[1].skill > 0);
+  const p2 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'POACH02' });
+  p2.employees = [genCandidate(rngFor(p2), 1, 1), genCandidate(rngFor(p2), 2, 1)];
+  p2.employees[0].loyalty = 80; p2.employees[1].loyalty = 85;
+  p2.defectors = [mkDef(p2)];
+  const p2B = poachEv.buildChoices(p2);
+  const p2res = p2B.choices[0].apply(p2);
+  check('honest answer keeps a loyal employee and is remembered', p2.employees.length === 2 && p2res.morale === 2 && (p2.employees[0].memory || []).some(e => tagOf(e) === 'chose-you-over-money'));
+  const p3 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'POACH03' });
+  p3.defectors = [mkDef(p3)];
+  check('return event waits eight months after facing', !retEv.when(p3));
+  p3.defectors[0].month = p3.month - 9;
+  const p3B = retEv.buildChoices(p3);
+  check('return event builds with the defector card', p3B && p3B.defector.name === 'ليان' && p3B.choices.length === 3);
+  const empBefore = p3.employees.length;
+  const rPmfBefore = p3.rivals[0].pmf;
+  p3B.choices[0].apply(p3);
+  const reh = p3.employees.find(e => e.id === 'e9');
+  check('rehire moves the defector back on clear terms', p3.employees.length === empBefore + 1 && !p3.defectors.some(d => d.id === 'e9') && reh && reh.salary === 1700 && (reh.memory || []).some(e => tagOf(e) === 'returned-defector') && p3.rivals[0].pmf === rPmfBefore - 2);
+  const p4 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'POACH04' });
+  p4.defectors = [mkDef(p4, { month: p4.month - 9 })];
+  const p4B = retEv.buildChoices(p4);
+  const empBefore4 = p4.employees.length;
+  const p4res = p4B.choices[1].apply(p4);
+  check('polite refusal closes the return without a rehire', p4.employees.length === empBefore4 && p4.defectors[0].returned === 2 && p4res.reputation === 1 && !retEv.when(p4));
 }
 
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار

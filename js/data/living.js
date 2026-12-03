@@ -1,6 +1,6 @@
 // أحداث العالم الحي لمنتصف اللعبة (الأشهر 10-20): تُفتح بها شبكة العلاقات والذاكرة
 // عتبات أخف من أحداث الأشهر المتأخرة حتى يراها اللاعب فعلًا. كلها ديناميكية (buildChoices).
-import { pairKey, relationOf, founderRelation, tagOf, remember, rememberFounder, onFireWitness, FOUNDER_ID } from '../engine/relations.js';
+import { pairKey, relationOf, founderRelation, tagOf, remember, rememberFounder, onFireWitness, onQuitEcho, FOUNDER_ID } from '../engine/relations.js';
 import { rivalIdentity } from './rivals.js';
 
 const hasMem = (e, tag) => Array.isArray(e.memory) && e.memory.some(x => tagOf(x) === tag);
@@ -211,6 +211,71 @@ export const LIVING_EVENTS = [
           { label: `${tfem ? 'هنّئها' : 'هنّئه'} بصدق وامضِ لطريقك`, result: `${tfem ? 'صافحتها' : 'صافحته'} بلا تكلف: «النجاح لك أينما كنت». ارتاح صدرك من خصومة لم تكن لتنفعك، ووصل الخبر لفريقك فارتاحوا هم أيضًا: رحيل الناس عن شركتك لا يعني الحرب.`, apply: (st) => { markFaced(st); rememberFounder(st, 'faced-defector'); return { reputation: 2, mental: 1 }; } },
           { label: `اطمئن: ${tfem ? 'معرفتها' : 'معرفته'} بك صارت قديمة`, result: `عدت لأرشيفك: كل ما ${tfem ? 'تعرفه' : 'يعرفه'} ${d.name} عن منتجك تجاوزته بإصدارين كاملين. «${rv.name}» تبني سلاحًا لحرب الأمس، وأنت في حرب أخرى. طمأنت فريقك بالأرقام لا بالكلام.`, apply: (st) => { markFaced(st); rememberFounder(st, 'faced-defector'); return { pmf: 2, morale: 1 }; } },
           { label: `${tfem ? 'حذّرها' : 'حذّره'} قانونيًا من أسرارك المهنية`, result: `بعث محاميك رسالة تذكير ببند السرية. تأخر إطلاقهم أسابيع وأنت تعدّل ما ${tfem ? 'تعرفه' : 'يعرفه'} أصلًا، لكن القصة تسربت: مؤسس يطارد موظفًا سابقًا بالمحامين. ${d.name} ${tfem ? 'صارت بطلة' : 'صار بطل'} رواية «${rv.name}»، وأنت شرطيها.`, apply: (st) => { markFaced(st); const r = (st.rivals || []).find(x => x.id === d.rivalId); if (r) { r.pmf = Math.max(0, r.pmf - 3); r.relation = Math.max(-100, (r.relation || 0) - 10); } rememberFounder(st, 'faced-defector'); return { reputation: -2, mental: -2 }; } },
+        ],
+      };
+    },
+  },
+  {
+    id: 'living-defector-poach', weight: 3, minMonth: 10, needsStaff: true,
+    headline: 'المنشق يتصل بأحد فريقك',
+    when: (s) => (s.employees || []).length >= 2 && (s.defectors || []).some(d => d.faced && (s.month - d.month) >= 3 && (s.rivals || []).some(r => r.id === d.rivalId)),
+    buildChoices(state) {
+      const d = (state.defectors || []).filter(x => x.faced && (state.month - x.month) >= 3 && (state.rivals || []).some(r => r.id === x.rivalId)).sort((a, b) => a.month - b.month)[0];
+      if (!d) return null;
+      const rv = (state.rivals || []).find(r => r.id === d.rivalId);
+      const emp = [...(state.employees || [])].sort((a, b) => (a.loyalty || 50) - (b.loyalty || 50))[0];
+      if (!rv || !emp) return null;
+      const dfem = !!(d.face && d.face.female); const efem = !!(emp.face && emp.face.female);
+      const k = pairKey(emp.id, FOUNDER_ID);
+      const bump = (st, dd) => { st.relations = st.relations || {}; st.relations[k] = Math.max(-100, Math.min(100, (st.relations[k] || 0) + dd)); };
+      const willStay = (emp.loyalty || 50) >= 55;
+      const leave = (st) => {
+        st.employees = (st.employees || []).filter(x => x.id !== emp.id);
+        st.defectors = (Array.isArray(st.defectors) ? st.defectors : []).concat({ id: emp.id, name: emp.name, face: emp.face, role: emp.role, female: efem, salary: emp.salary, skill: emp.skill, trait: emp.trait, rivalId: rv.id, month: st.month, faced: 0 }).slice(-5);
+        const r = (st.rivals || []).find(x => x.id === rv.id); if (r) r.pmf = Math.min(95, r.pmf + 2);
+        onQuitEcho(st, emp);
+      };
+      return {
+        rivalId: rv.id,
+        defector: { name: d.name, face: d.face },
+        narrative: `${emp.name} ${efem ? 'طرقت' : 'طرق'} باب مكتبك آخر اليوم و${efem ? 'أغلقت' : 'أغلق'} الباب خلف${efem ? 'ها' : 'ه'} بحرص، ثم ${efem ? 'قالت' : 'قال'} بلا مقدمات: «${d.name} ${dfem ? 'اتصلت' : 'اتصل'} بي من «${rv.name}» و${dfem ? 'عرضت' : 'عرض'} عليّ راتبًا ونصفه ودورًا أكبر. لم أقبل ولم أرفض؛ أردت أن تسمعها مني لا من الشريط الإخباري.» ثم ${efem ? 'جلست' : 'جلس'} صامت${efem ? 'ة' : ''} ينتظر ما ستقوله.`,
+        choices: [
+          willStay
+            ? { label: `احكِ ${efem ? 'لها' : 'له'} الحقيقة كاملة ودع${efem ? 'ها' : 'ه'} يختار`, result: `قلت ما عندك كله: أين تقف الشركة، وما الذي تستطيع أن تعد به بصدق، وما الذي لن تعد به أبدًا. استمع ${emp.name} طويلًا ثم ${efem ? 'قالت' : 'قال'}: «راتب ونصف لا يشتري أن أبني شيئًا أعرف اسمه.» بقي، وعرف فريقك أن الصراحة هنا ليست ضعفًا.`, apply: (st) => { bump(st, 10); remember(emp, 'chose-you-over-money', st.month); return { morale: 2, mental: -1 }; } }
+            : { label: `احكِ ${efem ? 'لها' : 'له'} الحقيقة كاملة ودع${efem ? 'ها' : 'ه'} يختار`, result: `قلت ما عندك كله: أين تقف الشركة، وما الذي تستطيع أن تعد به بصدق. لكن الأرقام كانت أقسى من الكلام. بعد يومين سلّمك ${emp.name} حاسوب${efem ? 'ها' : 'ه'} وشكرك بلا مرارة. خسرت${efem ? 'ها' : 'ه'} إلى «${rv.name}»، ومع${efem ? 'ها' : 'ه'} صفحة أخرى من دفترك، لكن${efem ? 'ها' : 'ه'} ${efem ? 'خرجت' : 'خرج'} وه${efem ? 'ي' : 'و'} يحترمك — وهذا وحده ما بقي لك من${efem ? 'ها' : 'ه'}.`, apply: (st) => { leave(st); return { morale: -1, reputation: -1, pmf: -2 }; } },
+          { label: 'طابق العرض: علاوة وترقية فورية', result: `كتبت العرض الجديد على ورقة واحدة: راتب يطابق عرضهم، ولقب جديد، ومشروع ${efem ? 'تقوده' : 'يقوده'} ${emp.name}. ابتسم ابتسامة من حصل على ما أراد دون أن يغادر. التكلفة ستظهر في كشف الرواتب كل شهر، لكن البديل كان أغلى: أن يبني عليك بما ${efem ? 'تعرفه' : 'يعرفه'} عنك.`, apply: (st) => { bump(st, 6); emp.loyalty = Math.min(100, (emp.loyalty || 50) + 12); remember(emp, 'worth-matched', st.month); return { cash: -4500, morale: 1 }; } },
+          { label: 'أغلق الباب: من يفاوض برحيله لا يُشترى', result: `قلتها باردة: لا تفاوض تحت سقف التهديد. بقي ${emp.name} — لم ${efem ? 'تكن' : 'يكن'} ${efem ? 'قررت' : 'قرر'} أصلًا — لكن شيئًا في طريقة عمل${efem ? 'ها' : 'ه'} تغيّر: صار يحسب خطواته ويحفظ رأيه. وفريقك قرأ الرسالة كلها: الصراحة هنا يُدفع ثمنها.`, apply: (st) => { bump(st, -8); emp.loyalty = Math.max(0, (emp.loyalty || 50) - 6); remember(emp, 'honesty-punished', st.month); return { morale: -2, mental: -1 }; } },
+        ],
+      };
+    },
+  },
+  {
+    id: 'living-defector-return', weight: 2, minMonth: 12,
+    headline: 'المنشق يطرق بابك من جديد',
+    when: (s) => (s.defectors || []).some(d => d.faced && !d.returned && (s.month - d.month) >= 8 && (s.rivals || []).some(r => r.id === d.rivalId)),
+    buildChoices(state) {
+      const d = (state.defectors || []).filter(x => x.faced && !x.returned && (state.month - x.month) >= 8 && (state.rivals || []).some(r => r.id === x.rivalId)).sort((a, b) => a.month - b.month)[0];
+      if (!d) return null;
+      const rv = (state.rivals || []).find(r => r.id === d.rivalId);
+      if (!rv) return null;
+      const dfem = !!(d.face && d.face.female);
+      const markReturned = (st, v) => { const dd = (st.defectors || []).find(x => x.id === d.id); if (dd) dd.returned = v; };
+      return {
+        rivalId: rv.id,
+        defector: { name: d.name, face: d.face },
+        narrative: `${d.name} ${dfem ? 'وقفت' : 'وقف'} أمام مكتبك بلا موعد. الشهور في «${rv.name}» ${dfem ? 'علّمتها' : 'علّمته'} أن الراتب الأعلى لا يعني بالضرورة عملًا أصدق: مشروعان أُلغيا تحته، ووعود الترقية تبخرت مع أول جولة تقشف. ${dfem ? 'قالت' : 'قال'} وه${dfem ? 'ي' : 'و'} ${dfem ? 'تنظر' : 'ينظر'} إلى الأرض: «أعرف أن لا حق لي في الطلب. إن كان لي مكان هنا، فسأعود بشروطك أنت، كلها.»`,
+        choices: [
+          { label: `${dfem ? 'أعدها' : 'أعده'} بشروط واضحة وعقد جديد`, result: `كتبت الشروط بصوت عالٍ أمامه: راتب أقل من راتبه القديم لستة أشهر، ولا وعود استثنائية. وافق وهو يعرف أن الثقة تُبنى من الصفر. عودته علّمت الفريق درسين دفعة واحدة: الخروج ممكن، والعودة ممكنة، والمكان الذي يستحق البقاء لا يخاف من أيهما.`, apply: (st) => {
+            markReturned(st, 1);
+            st.defectors = (st.defectors || []).filter(x => x.id !== d.id);
+            const emp = { id: d.id, name: d.name, female: dfem, role: d.role || 'engineer', trait: d.trait || 'team-glue', salary: Math.round((d.salary || 1500) * 0.85), skill: d.skill || 5, loyalty: 45, stress: 30, ego: 40, months: 0, face: d.face, memory: [] };
+            remember(emp, 'returned-defector', st.month);
+            st.employees = (st.employees || []).concat(emp);
+            const r = (st.rivals || []).find(x => x.id === d.rivalId); if (r) r.pmf = Math.max(0, r.pmf - 2);
+            return { morale: 2 };
+          } },
+          { label: 'اشكره واعتذر: الباب أُغلق بهدوء', result: `قلت ${dfem ? 'لها' : 'له'} إنك لا تحمل ضغينة، لكن الفريق الذي بقي دفع ثمن الرحيل مرة، ولن تطلب منهم دفعه مرة أخرى. تصافحتما كمحترفين. ${dfem ? 'خرجت' : 'خرج'} من مكتبك باحترام، و${dfem ? 'ستروي' : 'سيروي'} في السوق أنك قاسٍ لكن عادل — وهي سمعة لا تُشترى.`, apply: (st) => { markReturned(st, 2); return { reputation: 1, mental: 1 }; } },
+          { label: 'أجب ببرود: العاصفة كشفت الجميع', result: `قلتها بلا التفاف: من ترك السفينة في العاصفة لا يعود عندما يصفو البحر. ${dfem ? 'خرجت' : 'خرج'} صامت${dfem ? 'ة' : ''}، والخبر وصل إلى «${rv.name}» قبل مساء اليوم نفسه، ووصل معه انطباع واحد عنك: مؤسس لا ينسى. قسوتك ردعت مترددين آخرين كانوا يفكرون في القفز، وأغلقت بابًا ربما احتجته يومًا.`, apply: (st) => { markReturned(st, 2); const r = (st.rivals || []).find(x => x.id === d.rivalId); if (r) r.relation = Math.max(-100, (r.relation || 0) - 5); return { reputation: -1, morale: -1 }; } },
         ],
       };
     },

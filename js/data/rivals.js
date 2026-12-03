@@ -129,7 +129,7 @@ export function rivalsTurn(state, rng) {
         if (target.loyalty <= 8) {
           // الاصطياد ينجح: الموظف المهزوز يعبر إلى المنافس ويُسجَّل لقوس مواجهة لاحق
           state.employees = state.employees.filter(e => e.id !== target.id);
-          state.defectors = (Array.isArray(state.defectors) ? state.defectors : []).concat({ id: target.id, name: target.name, face: target.face, role: target.role, rivalId: r.id, month: state.month, faced: 0 }).slice(-5);
+          state.defectors = (Array.isArray(state.defectors) ? state.defectors : []).concat({ id: target.id, name: target.name, face: target.face, role: target.role, female: !!(target.face && target.face.female), salary: target.salary, skill: target.skill, trait: target.trait, rivalId: r.id, month: state.month, faced: 0 }).slice(-5);
           // يحمل معه ما تعلمه من دفترك: خطة «${r.name}» القادمة تشبه ما بيعت به، فتضعف فرادتك
           r.pmf = Math.min(95, r.pmf + 3);
           state.pmf = Math.max(0, state.pmf - 3);

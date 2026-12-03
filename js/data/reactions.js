@@ -99,6 +99,8 @@ export const CRISIS_CHOICE_TONES = {
   'living-rival-echo': ['honor', 'smart', 'cautious'],
   'living-rival-confront': ['honor', 'smart', 'harsh'],
   'living-defector': ['honor', 'smart', 'harsh'],
+  'living-defector-poach': ['honor', 'smart', 'harsh'],
+  'living-defector-return': ['honor', 'smart', 'harsh'],
   'late-rival-truce': ['honor', 'cautious', 'harsh'],
   'late-trust-tested': ['honor', 'smart', 'harsh'],
   'late-veteran-founder': ['honor', 'smart', 'harsh'],
