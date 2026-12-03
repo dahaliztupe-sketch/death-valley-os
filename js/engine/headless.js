@@ -31,7 +31,8 @@ export function features(state) {
   ];
 }
 
-const INTENT_BY_TEXT = new Map(SUGGESTIONS.map(t => [t, classify(t).intent]));
+export const INTENT_BY_TEXT = new Map(SUGGESTIONS.map(t => [t, classify(t).intent]));
+export const TEXT_BY_INTENT = new Map(SUGGESTIONS.map(t => [classify(t).intent, t]));
 
 export const POLICIES = {
   random: (state, rng) => rng.pick(SUGGESTIONS),
@@ -60,7 +61,7 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
   if (skillMode === 'none') { state.prog.skills = []; state.prog.tools = []; }
   if (startSkill) state.prog.skills = [startSkill];
   const rng = rngFor(state);
-  const pol = POLICIES[policy];
+  const pol = typeof policy === 'function' ? policy : POLICIES[policy];
   const trace = [];
   let ending = null;
   for (let m = 0; m < maxMonths && !ending; m++) {
