@@ -58,7 +58,7 @@ export function checkEndings(state) {
   if (state.mental <= 0) return { type: 'clinic', ...ENDING_TEXT.clinic };
   if (state.employees.length >= 2) {
     const avgLoyalty = state.employees.reduce((s, e) => s + e.loyalty, 0) / state.employees.length;
-    if (avgLoyalty < 15) return { type: 'walkout', ...ENDING_TEXT.walkout };
+    if (avgLoyalty < 14) return { type: 'walkout', ...ENDING_TEXT.walkout };
   }
   // نهايتا انتصار: استحواذ عند تقييم مرتفع أو قبول عرض شراء، ونجاة عند إكمال سنتين.
   if (state.flags && state.flags.acceptedBuyout) return { type: 'acquired', ...ENDING_TEXT.acquired };

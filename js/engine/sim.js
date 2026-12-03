@@ -85,7 +85,7 @@ export function endMonth(state, rng) {
   const buffs = new Set(state.booksCollected || []);
   const driftUp = buffs.has('crossing-chasm') ? 0.5 : 0;
   const churnMult = buffs.has('hooked') ? 0.9 : 1;
-  let growth = (state.pmf - 30) / 220 + driftUp / 100;
+  let growth = (state.pmf - 40) / 250 + driftUp / 100;
   if (state.marketingBoost > 0) { growth += 0.08; state.marketingBoost -= 1; }
   if (state.techDebt > 70) growth -= 0.05 * churnMult;
   if (state.flags.retentionFocus) { growth += 0.04; state.flags.retentionFocus -= 1; }
@@ -105,7 +105,7 @@ export function endMonth(state, rng) {
   addXp(state, 25);
 
   // 3) انجراف المؤشرات الطبيعي
-  state.pmf = clamp(state.pmf - 1 - (state.month > 24 ? 0.4 : 0) + driftUp, 0, 100); // بعد السنتين: السوق يتحرك والمنتج يشيخ
+  state.pmf = clamp(state.pmf - 1.25 - (state.month > 24 ? 0.9 : 0) + driftUp, 0, 100); // بعد السنتين: السوق يتحرك والمنتج يشيخ
   if (!state.flags.costCut) state.techDebt = clamp(state.techDebt + 1, 0, 100);
   if (state.flags.costCut) state.flags.costCut -= 1;
   if (state.flags.fundingWinter) state.flags.fundingWinter -= 1;
@@ -142,14 +142,14 @@ export function endMonth(state, rng) {
       log.push(`المرتزق ${emp.name} استقال فجأة: شم رائحة الغرق قبل إعلانه.`);
       continue;
     }
-    if (emp.stress > 85 && rng.chance(0.4)) {
+    if (emp.stress > 85 && rng.chance(0.35)) {
       state.employees = state.employees.filter(e => e.id !== emp.id);
       log.push(`${emp.name} انفجر توترًا واستقال برسالة من سطرين.`);
       continue;
     }
     // تعافٍ بطيء وانجراف الولاء نحو الوسط
     emp.stress = clamp(emp.stress - 4, 0, 100);
-    emp.loyalty = clamp(emp.loyalty + (emp.loyalty < 50 ? 1 : -0.5) + (emp.months > 12 ? 0.8 : 0) + loyaltyDriftUp, 0, 100);
+    emp.loyalty = clamp(emp.loyalty + (emp.loyalty < 50 ? 1.15 : -0.5) + (emp.months > 12 ? 0.8 : 0) + loyaltyDriftUp, 0, 100);
   }
 
   // 4b) العواقب المؤجلة: جدول قرار هذا الشهر ثم أعد المستحق

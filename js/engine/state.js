@@ -79,7 +79,7 @@ export function syncRng(state, rng) { state.rngState = rng.state(); }
 
 export function computeBurn(state) {
   // تضخم الأجور في الفصول المتأخرة: سوق المواهب يشتد (حتى +40% عند الشهر 60)
-  const wageInfl = state.month > 24 ? 1 + Math.min(0.4, (state.month - 24) * 0.011) : 1;
+  const wageInfl = state.month > 24 ? 1 + Math.min(0.5, (state.month - 24) * 0.014) : 1;
   const salaries = Math.round(state.employees.reduce((s, e) => s + e.salary, 0) * wageInfl);
   const users = Math.round(state.mrr / 12);
   let server = 150 + users * 2;
@@ -89,7 +89,7 @@ export function computeBurn(state) {
   // معيشة المؤسس: الفرق بين راتب وحقيقية التضحية
   const founderLiving = state.stage === 'garage' ? 1600 : state.stage === 'cowork' ? 2500 : state.stage === 'office' ? 3200 : 4000;
   // الفصول المتأخرة: دعم ومبيعات وامتثال تتبع حجم الإيراد (تكلفة النمو)
-  const growthOverhead = state.month > 24 ? Math.round(state.mrr * Math.min(0.55, 0.2 + (state.month - 24) * 0.01)) : 0;
+  const growthOverhead = state.month > 24 ? Math.round(state.mrr * Math.min(0.6, 0.22 + (state.month - 24) * 0.012)) : 0;
   let burn = salaries + server + office + founderLiving + growthOverhead;
   if (state.flags.costCut) burn = Math.round(burn * 0.85);
   if (state.flags.psychBuff) burn = Math.round(burn * 0.97);
