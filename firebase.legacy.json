@@ -7,13 +7,28 @@
     ],
     "redirects": [
       {
+        "source": "/",
+        "destination": "https://death-valley-os.web.app/",
+        "type": 301
+      },
+      {
+        "source": "/start.html",
+        "destination": "https://death-valley-os.web.app/start.html",
+        "type": 301
+      },
+      {
         "source": "/game.html",
         "destination": "https://death-valley-os.web.app/game.html",
         "type": 301
       },
       {
-        "source": "/**",
-        "destination": "https://death-valley-os.web.app/:splat",
+        "source": "/index.html",
+        "destination": "https://death-valley-os.web.app/",
+        "type": 301
+      },
+      {
+        "source": "/privacy.html",
+        "destination": "https://death-valley-os.web.app/privacy.html",
         "type": 301
       }
     ]
