@@ -462,3 +462,11 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - الحدود الصادقة: prudent 69% عند الحافة الدنيا للنطاق (69-74) — ضجيج بذور لا انجراف (Δ‏-1)؛ نتائج الخيارات ثابتة لا تقرأ تاريخ اللاعب؛ late-second-product يذكر «مستثمرك الأكبر» حتى لو لم يُغلق اللاعب جولة — تساهل سردي مقصود في مرحلة متأخرة حيث الجولات شبه مؤكدة.
 - تحقق: build-content + validate + npm test أخضر؛ لقطة بطاقة لـ late-payment-freeze.
 قابل للعكس: git revert للالتزام.
+
+## 2026-12-03 — (د9) دفعة محتوى تاسعة: تمرد الأسهم، أرفف البراءات، سؤال الإطفاء
+- ثلاثة أحداث متأخرة جديدة بأوزان 2: late-esop-revolt (ش44، needsStaff — الموظفون الأوائل يكتشفون تخفيف حصصهم)، late-patent-troll (ش56 — شركة أرفف براءات تطالب بترخيص)، late-sunset-question (ش59 — إطفاء المنتج الأول العتيق). ثيمات جديدة: تعويضات/ملكية فكرية/قرار نهاية حياة منتج.
+- النبرات في CRISIS_CHOICE_TONES: honor/smart/harsh، bold/smart/cheap، honor/smart/cheap.
+- قياس التخفيف: الأساس random ‏20% وprudent ‏69% عند ش60؛ مع الأحداث random ‏20% (Δ‏0) وprudent ‏69% (Δ‏0). مثالي.
+- الحدود الصادقة: نتائج الخيارات ثابتة؛ خيار «ادفع من حصتك» في esop-revolt يخصم cash بدل تخفيف حصة فعلية — اللعبة لا تُنمذج cap table، تقريب مقصود.
+- تحقق: build-content + validate + npm test أخضر؛ لقطة بطاقة لـ late-sunset-question.
+قابل للعكس: git revert للالتزام.
