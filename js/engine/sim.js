@@ -13,6 +13,7 @@ import { checkEndings, ACTS, actOf, HORIZON } from '../data/endings.js';
 import { clamp } from '../lib/dom.js';
 import { scheduleEcho, dueEchoes } from '../data/echoes.js';
 import { modifyDeltas, monthlyPassives, addXp, levelOf } from '../data/skills.js';
+import { INTENT_TONES } from '../data/reactions.js';
 
 function applyDeltas(state, deltas) {
   if (deltas.cash) state.cash += deltas.cash;
@@ -28,6 +29,13 @@ function applyDeltas(state, deltas) {
 }
 
 export function applyDecisionDeltas(state, deltas, ctx = {}) {
+  // نبرة القرار تُسجَّل حتميًا مع كل قرار (بند ML رقم 2): سمعتك القيادية تقرأ كل اختيار، لا المشاهَد منها فقط
+  if (ctx.intent && INTENT_TONES[ctx.intent]) {
+    state.stats = state.stats || {};
+    state.stats.tones = state.stats.tones || {};
+    const t = INTENT_TONES[ctx.intent];
+    state.stats.tones[t] = (state.stats.tones[t] || 0) + 1;
+  }
   applyDeltas(state, modifyDeltas(state, deltas, ctx));
   // خبرة: كل قرار 8 نقاط، وقرار الأزمة 14
   addXp(state, ctx.crisis ? 14 : 8);

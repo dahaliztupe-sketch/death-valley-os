@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = 'c5b1a9219ad1';
+const VERSION = 'ab76a23cb5f7';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -72,6 +72,7 @@ const FILES = [
  "js/engine/sim.js",
  "js/engine/state.js",
  "js/engine/storage.js",
+ "js/engine/style.js",
  "js/game.js",
  "js/landing.js",
  "js/lib/clip.js",

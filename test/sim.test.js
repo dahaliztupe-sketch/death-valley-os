@@ -246,7 +246,7 @@ function gatedVisible(st, choices) {
   return choices.filter(c => !c.gate || ((st.stats.tones || {})[c.gate.tone] || 0) >= c.gate.min);
 }
 check('gate hides honor option below threshold', gatedVisible(pgLow, builtLow.choices).length === 2);
-pgLow.stats.tones = { honor: 2 };
+pgLow.stats.tones = { honor: builtLow.choices[2].gate.min };
 check('gate shows honor option at threshold', gatedVisible(pgLow, builtLow.choices).length === 3);
 // الحسم عبر resolveCrisisChoice يحترم الترشيح: بعد رفع النبرة يصبح الخيار الثالث قابلاً
 pgLow.flags.poachTarget = null;
@@ -273,7 +273,7 @@ for (const id of ['new-taxes', 'own-data-breach', 'key-client-threat', 'currency
   const r = resolveCrisisChoice(lo, rngFor(lo), id, ev.choices.length - 1);
   check(`${id}: gated option resolves`, !!r && !!r.result);
 }
-const lpS = { stats: { tones: { honor: 3, cheap: 1 } } };
+const lpS = { stats: { tones: { honor: 4, cheap: 1 } } };
 const lp = leadershipProfile(lpS);
 check('leadership profile top=honor and lists open options', lp.top === 'honor' && lp.open.length >= 2 && lp.near.length === 0);
 check('leadership profile null when few decisions', leadershipProfile({ stats: { tones: { honor: 1 } } }) === null);

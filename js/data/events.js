@@ -63,7 +63,7 @@ export const CHAOS_EVENTS = [
       },
       {
         label: 'اخفض كل تكلفة مرنة اليوم قبل أن يفعلها السوق',
-        gate: { tone: 'cheap', min: 3 },
+        gate: { tone: 'cheap', min: 4 },
         result: 'عادتك في العد الدقيق انتفعت أخيرًا: كل عقد خدمة راجعته مرتين من قبل، وكل اشتراك زائد كان ميتًا بالفعل. امتصصت الصدمة بقص نظيف لا يؤلم أحدًا، وفريقك لم يشعر بشيء. البخل المنضبط يصير حصنًا عندما تهتز العملة.',
         apply: (state) => { state.flags.costCut = Math.max(state.flags.costCut || 0, 2); return { mrr: -Math.round(state.mrr * 0.02), mental: 3 }; },
       },
@@ -211,7 +211,7 @@ export const CHAOS_EVENTS = [
       },
       {
         label: 'افتح دفاترك للمصلحة طوعًا قبل أن تطلبها',
-        gate: { tone: 'honor', min: 3 },
+        gate: { tone: 'honor', min: 4 },
         result: 'سجلّك النظيف كان رصيدًا في ذلك الاجتماع: دفاتر مرتبة، ولا غرامة، وموظف المصلحة قال ما لا يقال: «ليتهم كلهم مثلكم». دفعت المستحق الأصلي فقط، وخرجت بسمعة تفتح أبوابًا لا تُشترى.',
         apply: (state) => ({ cash: -Math.round(200 + state.mrr * 0.1), reputation: 5, mental: 4 }),
       },
@@ -239,7 +239,7 @@ export const CHAOS_EVENTS = [
       },
       {
         label: 'بديلك الجاهز منذ الانقطاع السابق يشتغل فورًا',
-        gate: { tone: 'smart', min: 3 },
+        gate: { tone: 'smart', min: 4 },
         result: 'من تعلّم الدرس الأول ربط بوابة احتياطية قبل أن يحتاجها. تحويل مسار الدفع أخذ ساعة واحدة، وعملاؤك لم يعرفوا أصلًا أن شيئًا سقط. الذكاء المتراكم يظهر في مثل هذا اليوم.',
         apply: (state) => ({ cash: -100, reputation: 2, mental: 3 }),
       },
@@ -293,7 +293,7 @@ export const CHAOS_EVENTS = [
       },
       {
         label: 'بند الغرامة في عقدك يعمل لصالحك الآن',
-        gate: { tone: 'smart', min: 3 },
+        gate: { tone: 'smart', min: 4 },
         result: 'قرأت العقد الذي كتبته يوم كنت صغيرًا ودقيقًا: تأخير السداد عليه غرامة شهرية. ذكّرتهم بالبند بودّ، فدفعوا في الموعد واعتذروا عن الخطاب. الورق القديم الجيد درع.',
         apply: (state) => ({ cash: 800, reputation: 1, mental: 2 }),
       },
@@ -654,7 +654,7 @@ export const CHAOS_EVENTS = [
           },
           {
             label: 'نادِ الفريق لوقفة: «من يريد البناء يبقى»',
-            gate: { tone: 'honor', min: 2 },
+            gate: { tone: 'honor', min: 4 },
             result: `جمعت الفريق وقلتها بلا خطاب معد: «العروض ستأتي دائمًا، من يريد أن يبني شيئًا يفتخر به يبقى». بقي ${t.name}، ليس بسبب مال، بل لأن سجلّك معهم سبق كلمتك.`,
             apply: (state2) => {
               const emp = state2.employees.find(e => e.id === state2.flags.poachTarget);
@@ -804,7 +804,7 @@ export const CHAOS_EVENTS = [
       },
       {
         label: 'اطلب من الفريق تأجيل نصف رواتب القادة مقابل حصة منك',
-        gate: { tone: 'honor', min: 3 },
+        gate: { tone: 'honor', min: 4 },
         result: 'لم يكن طلبًا بل عقدًا بين أناس يعرف بعضهم بعضًا: أجّل كل منهم نصف راتبه شهرين، وتنازلت أنت عن حصة صغيرة لهم. لم يغادر أحد. من بنيت ثقتهم عبر السنتين وقفوا معك حين كانت العاصفة تتطلب أغلى ما يملك الناس: الصبر.',
         apply: (state) => ({ cash: 2500, morale: 6, reputation: 3, mental: -2 }),
       },
@@ -849,7 +849,7 @@ export const CHAOS_EVENTS = [
       },
       {
         label: 'اتصل بأكبر عشرة عملاء بنفسك قبل أن ينشر أحد',
-        gate: { tone: 'honor', min: 2 },
+        gate: { tone: 'honor', min: 4 },
         result: 'عشر مكالمات في ليلة واحدة، بلا نص. الاعتذار شخصي والخطة واضحة. لم يغادر أحد منهم، وثلاثة منهم طلبوا توسيع التعاقد. من يسمع صوتك في الأزمة لا يبحث عن غيرك بعدها.',
         apply: (state) => ({ mrr: Math.round(state.mrr * 0.03), reputation: 6, techDebt: -8, mental: -5, health: -3 }),
       },
@@ -888,7 +888,7 @@ export const CHAOS_EVENTS = [
       },
       {
         label: 'ضع الشروط على الطاولة: «إما عقد عادل أو نفترق»',
-        gate: { tone: 'smart', min: 2 },
+        gate: { tone: 'smart', min: 4 },
         result: 'قرأت أرقام العلاقة قبل الاجتماع: تكلفة خدمتهم أعلى مما يدفعون. فرضت تسعيرًا جديدًا وسقفًا للطلبات الخاصة. فاجأهم الحزم وقبلوا لأن بديلك الحقيقي لا وجود له. من يعرف قيمته يفاوض من موقع قوة.',
         apply: (state) => ({ mrr: Math.round(state.mrr * 0.08), reputation: 3, techDebt: -4 }),
       },
@@ -1679,6 +1679,9 @@ CHAOS_EVENTS.push(...DARK_EVENTS);
 // معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
 let directorFn = null;
 export function setDirector(fn) { directorFn = fn; }
+// موجّه الأسلوب (بند ML رقم 2): دالة محلية حتمية ترجّح الأزمات التي تختبر النبرة الغالبة للاعب
+let styleFn = null;
+export function setStyleDirector(fn) { styleFn = fn; }
 
 // خيار مقيد بنبرة اللاعب المسجلة: لا يظهر إلا إذا بلغت النبرة الحد المطلوب
 function filterGated(state, choices) {
@@ -1697,7 +1700,7 @@ function eligible(state, e) {
 }
 
 function weightedPick(pool, state, rng) {
-  const w = (e) => e.weight * (e.stage > 1 ? 3 : 1) * (directorFn && !e.arc ? Math.max(0.1, directorFn(state, e)) : 1);
+  const w = (e) => e.weight * (e.stage > 1 ? 3 : 1) * (directorFn && !e.arc ? Math.max(0.1, directorFn(state, e)) : 1) * (styleFn && !e.arc ? Math.max(0.1, styleFn(state, e)) : 1);
   const total = pool.reduce((s, e) => s + w(e), 0);
   let roll = rng.next() * total;
   let picked = pool[0];
@@ -1771,6 +1774,7 @@ export function rollChaos(state, rng) {
 // تخفيف الأزمات بالكتب المجموعة: لو للاعب كتاب وسمه يطابق وسم الحدث، تخف الخسائر 40%.
 // يعيد { deltas, bookId }
 import { BOOKS } from './books.js';
+import { CRISIS_CHOICE_TONES } from './reactions.js';
 export function mitigateWithBooks(state, bookTag, deltas) {
   if (!bookTag) return { deltas, bookId: null };
   const owned = new Set(state.booksCollected || []);
@@ -1798,6 +1802,13 @@ export function resolveCrisisChoice(state, rng, crisisId, choiceIdx) {
   choices = filterGated(state, choices);
   const pick = choices && choices[choiceIdx];
   if (!pick) return null;
+  // نبرة الخيار تُسجَّل حتميًا عند الحسم (بند ML رقم 2): سجل النبرات يقرأ كل أزمة محسومة
+  const tone = (CRISIS_CHOICE_TONES[crisisId] || [])[choiceIdx];
+  if (tone) {
+    state.stats = state.stats || {};
+    state.stats.tones = state.stats.tones || {};
+    state.stats.tones[tone] = (state.stats.tones[tone] || 0) + 1;
+  }
   const deltas = pick.apply(state, rng) || {};
   return { deltas, result: pick.result };
 }

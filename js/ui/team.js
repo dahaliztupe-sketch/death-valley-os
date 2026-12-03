@@ -3,7 +3,8 @@
 import { el, qs, fmtMoney } from '../lib/dom.js';
 import { portraitHTML, chatLines, roleName, traitById, ROLES, FOUNDER_PORTRAIT } from '../data/employees.js';
 import { sfx } from '../lib/sfx.js';
-import { leadershipProfile } from '../data/reactions.js';
+import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
+import { styleProfile } from '../engine/style.js';
 
 function statBar(label, value) {
   const cls = value < 30 ? 'low' : value < 55 ? 'mid' : '';
@@ -31,7 +32,8 @@ export function renderTeam(state, handlers) {
       <p class="leader-desc">${lp.desc}</p>
       <div class="tone-bars">${lp.entries.map(e => `<div class="stat-row"><span>${e.label} ×${e.n}</span><div class="stat-bar"><div class="stat-fill" style="width:${Math.round(e.n / max * 100)}%"></div></div></div>`).join('')}</div>
       ${lp.open.length ? `<div class="leader-open"><b>خيارات فتحتها بسمعتك:</b><ul>${lp.open.map(g => `<li>${g.text}</li>`).join('')}</ul></div>` : ''}
-      ${lp.near.length ? `<div class="leader-near"><b>قريبة من الفتح:</b><ul>${lp.near.map(g => `<li>${g.text}</li>`).join('')}</ul></div>` : ''}`;
+      ${lp.near.length ? `<div class="leader-near"><b>قريبة من الفتح:</b><ul>${lp.near.map(g => `<li>${g.text}</li>`).join('')}</ul></div>` : ''}
+      ${styleProfile(state) ? `<p class="leader-desc valley-reads">الوادي بدأ يقرأ أسلوبك: الأزمات القادمة ستميل لاختبار ما ليس «${TONE_LABELS[styleProfile(state).dom]}» فيك.</p>` : ''}`;
   } else {
     lcard.innerHTML = `<h3>سمعتك القيادية: لم تتشكل بعد</h3><p class="leader-desc">الفريق ما زال يقرأك. كل قرار وأزمة يسجل نبرتك، وبعد عدة قرارات تظهر هنا صورتك، والخيارات الخاصة التي تفتحها.</p>`;
   }

@@ -243,11 +243,11 @@ const LEADER_TITLES = {
 };
 // الخيارات المقيدة المتاحة: tone -> وصف مختصر لما ينتظرك عند بلوغ الحد
 export const GATE_HINTS = [
-  { tone: 'honor', min: 2, text: 'اتصال شخصي بكبار العملاء عند الاختراق' },
-  { tone: 'honor', min: 2, text: 'وقفة الفريق حين يُغريه عملاق تقني' },
-  { tone: 'honor', min: 3, text: 'فتح الدفاتر للمصلحة طوعًا؛ وتأجيل الرواتب المشترك في العاصفة الأخيرة' },
-  { tone: 'cheap', min: 3, text: 'قص التكاليف النظيف عند انهيار العملة' },
-  { tone: 'smart', min: 2, text: 'فرض الشروط على العميل الكبير' },
+  { tone: 'honor', min: 4, text: 'اتصال شخصي بكبار العملاء عند الاختراق' },
+  { tone: 'honor', min: 4, text: 'وقفة الفريق حين يُغريه عملاق تقني' },
+  { tone: 'honor', min: 4, text: 'فتح الدفاتر للمصلحة طوعًا؛ وتأجيل الرواتب المشترك في العاصفة الأخيرة' },
+  { tone: 'cheap', min: 4, text: 'قص التكاليف النظيف عند انهيار العملة' },
+  { tone: 'smart', min: 4, text: 'فرض الشروط على العميل الكبير' },
 ];
 export function leadershipProfile(state) {
   const t = (state.stats && state.stats.tones) || {};

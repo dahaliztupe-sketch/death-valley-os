@@ -33,6 +33,7 @@ import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
 import { logEvent } from './lib/sessionlog.js';
 import { loadRiskModel } from './engine/director.js';
+import { installStyleDirector } from './engine/style.js';
 import { REAL_TICKER, realityComparison } from './data/realdata.js';
 import { closestFounder } from './data/progress.js';
 
@@ -248,13 +249,13 @@ async function pickCrisisChoice(idx) {
   }
   // رد فعل الفريق على طريقة حسمك للأزمة
   const toneMap = CRISIS_CHOICE_TONES[pc.id];
-  if (toneMap && toneMap[idx] && rng.chance(0.6)) {
+  if (toneMap && toneMap[idx]) {
     const tone = toneMap[idx];
-    const line = teamReaction(state, rng, tone);
-    if (line) {
-      state.stats.tones[tone] = (state.stats.tones[tone] || 0) + 1;
-      printInstant(line, 'term-reaction');
-      if (state.stats.tones[tone] === 3 && PATTERN_LINES[tone]) printInstant(PATTERN_LINES[tone], 'term-reaction');
+    // التسجيل صار في المحرك مع كل حسم؛ هنا يظهر الرد العشوائي وسطر النمط عند بلوغ النبرة ثلاثًا
+    if (state.stats.tones[tone] === 3 && PATTERN_LINES[tone]) printInstant(PATTERN_LINES[tone], 'term-reaction');
+    if (rng.chance(0.6)) {
+      const line = teamReaction(state, rng, tone);
+      if (line) printInstant(line, 'term-reaction');
     }
   }
   const d = mit.deltas;
@@ -296,12 +297,11 @@ async function handleDecision(text) {
 
   // رد فعل الفريق على قرارك الشهري
   const intentTone = INTENT_TONES[intent];
-  if (intentTone && state.employees.length && rng.chance(0.6)) {
-    const line = teamReaction(state, rng, intentTone);
-    if (line) {
-      state.stats.tones[intentTone] = (state.stats.tones[intentTone] || 0) + 1;
-      printInstant(line, 'term-reaction');
-      if (state.stats.tones[intentTone] === 3 && PATTERN_LINES[intentTone]) printInstant(PATTERN_LINES[intentTone], 'term-reaction');
+  if (intentTone) {
+    if (state.stats.tones[intentTone] === 3 && PATTERN_LINES[intentTone]) printInstant(PATTERN_LINES[intentTone], 'term-reaction');
+    if (state.employees.length && rng.chance(0.6)) {
+      const line = teamReaction(state, rng, intentTone);
+      if (line) printInstant(line, 'term-reaction');
     }
   }
 
@@ -414,6 +414,7 @@ setInterval(() => { try { updateTension(); } catch {} }, 800);
 document.addEventListener('DOMContentLoaded', async () => {
   await restoreIfMissing();
   loadRiskModel();
+  installStyleDirector();
   state = loadOrRedirect();
   if (!state) return;
 
