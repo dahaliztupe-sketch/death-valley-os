@@ -1,18 +1,24 @@
-# نشر الموقع على Firebase Hosting تلقائيًا بعد كل دفع إلى main، أو يدويًا من زر Run workflow.
-# يحتاج سرًّا واحدًا في المستودع: FIREBASE_SERVICE_ACCOUNT (محتوى ملف JSON لحساب خدمة بدور Firebase Hosting Admin).
+# نشر الموقع على Firebase Hosting — تشغيل يدوي فقط.
+# كل نشر إنتاجي يحتاج موافقة صريحة من صاحب المشروع، لذلك لا يعمل عند الدفع إلى main.
+# المصادقة بلا أي مفتاح: Workload Identity Federation عبر GitHub OIDC.
+# المعرّفات التالية ليست أسرارًا: اسم المزوّد وبريد حساب الخدمة.
 name: deploy-hosting
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: hosting-live
   cancel-in-progress: true
+
+env:
+  PROJECT_ID: new-project-96549
+  SERVICE_ACCOUNT: hosting-deploy@new-project-96549.iam.gserviceaccount.com
+  WIF_PROVIDER: projects/PROJECT_NUMBER_PLACEHOLDER/locations/global/workloadIdentityPools/github-pool/providers/github-provider
 
 jobs:
   deploy:
@@ -23,12 +29,14 @@ jobs:
       - name: فحص سريع (بلا تثبيت حزم)
         run: |
           node --check sw.js
-          test -f index.html && test -f game.html && test -f download.html && test -f firebase.json
+          test -f index.html && test -f game.html && test -f start.html && test -f firebase.json
           node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'));console.log('firebase.json ok')"
 
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: مصادقة Google بلا مفتاح (OIDC)
+        uses: google-github-actions/auth@v2
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: new-project-96549
-          channelId: live
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+
+      - name: نشر الموقع
+        run: npx --yes firebase-tools@15 deploy --only hosting --project "$PROJECT_ID" --non-interactive
