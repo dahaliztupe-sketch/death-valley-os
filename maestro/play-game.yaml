@@ -6,8 +6,9 @@ appId: com.dahaliztupe.deathvalleyos
     clearState: true
 
 # مدخل التطبيق: نافذة التأسيس لا صفحة تحميل ولا شاشة سوداء
-- assertVisible:
-    text: "تأسيس شركة"
+- extendedWaitUntil:
+    visible:
+      text: "تأسيس شركة"
     timeout: 20000
 - takeScreenshot: 01-entry-setup
 
@@ -19,15 +20,17 @@ appId: com.dahaliztupe.deathvalleyos
 - tapOn: "ابدأ في المرآب"
 
 # بطاقة الترحيب بعد الإقلاع — الشاشة السوداء تفشل هنا
-- assertVisible:
-    text: "أول مرة في الوادي؟"
+- extendedWaitUntil:
+    visible:
+      text: "أول مرة في الوادي؟"
     timeout: 30000
 - takeScreenshot: 03-welcome
 - tapOn: "ابدأ"
 
 # بطاقة قرار الشهر الأول
-- assertVisible:
-    text: "ما قرارك لهذا الشهر؟"
+- extendedWaitUntil:
+    visible:
+      text: "ما قرارك لهذا الشهر؟"
     timeout: 20000
 - takeScreenshot: 04-month1
 
@@ -50,15 +53,17 @@ appId: com.dahaliztupe.deathvalleyos
       - tapOn:
           text: "فهمت|التالي ◂|تابع ◂|أكمل"
           optional: true
-- assertVisible:
-    text: "الشهر 2"
+- extendedWaitUntil:
+    visible:
+      text: "الشهر 2"
     timeout: 20000
 - takeScreenshot: 06-month2
 
 # العائد للتطبيق يدخل غرفة القيادة مباشرة (انحدار مدخل التطبيق)
 - stopApp
 - launchApp
-- assertVisible:
-    text: "قرارات أخرى"
+- extendedWaitUntil:
+    visible:
+      text: "قرارات أخرى"
     timeout: 30000
 - takeScreenshot: 07-reentry-game

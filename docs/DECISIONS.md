@@ -701,3 +701,9 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - الوركفلو android-e2e.yml: وظيفة بناء واحدة ثم مصفوفة لعب بالتوازي. ألعاب كاملة 60 شهرًا تبقى على مستوى المحرك (tools/long-sim.mjs)؛ e2e يغطي العرض والإدخال الحقيقيين.
 - حدود صادقة: لم يُشغَّل محليًا (لا SDK في بيئتي) — أول تشغيل CI هو الاختبار الحقيقي له وقد يحتاج تكرارًا حتى يخضر.
 - عكس القرار: حذف android-e2e.yml وmaestro/، أو `git revert`.
+
+## 2026-12-04 — إصلاحا بنية e2e التحتية (KVM + صيغة Maestro)
+
+**القرار:** تفعيل KVM صراحةً في وظائف المحاكي (udev rule) + مهلة إقلاع 1800 ثانية + خيارات `swiftshader_indirect/no-boot-anim/no-snapshot-save` وأنيميشن معطّل. واستبدال `assertVisible {text, timeout}` بـ `extendedWaitUntil {visible, timeout}` في play-game.yaml.
+**السبب:** الجولة 1: مهلة إقلاع المحاكي (بلا KVM على عُقد GitHub). الجولة 2: Maestro رفض خاصية `timeout` داخل assertVisible («Unknown Property») — المحاكي إقلع بنجاح بعد تفعيل KVM.
+**العكس:** `git revert 9affb07 <this>` — لكن الارتداد يعيد فشل البنية التحتية؛ الأصح تعديل القيم لا الحذف.
