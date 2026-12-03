@@ -113,8 +113,8 @@ export const CAMPAIGN_EVENTS = [
   E('camp-collide-2', 30, 6, 'مقال رانيا يلمس قصة أمين',
     'رانيا، الصحفية، تكتب عن الصداقة والمال في الشركات الصغيرة، وفي مسودتها قصة تشبه قصتك مع صديقك أمين. أرسلت لك الفقرة لتتأكد من الوقائع فقط. القرار لك: ماذا ستقول، ولمن أولًا.',
     [
-      { label: 'اتصل بأمين أولًا ثم أكّد الوقائع لرانيا', tags: 'mental↑ reputation↑', result: 'تحدثتما قبل النشر. القصة خرجت صادقة ومنصفة، وأمين شكرك لأنك لم تفاجئه.', apply: (s) => { set(s, 'amin', 'trusted', 'camp-collide-2'); set(s, 'rania', 'trusted', 'camp-collide-2'); return { mental: 3, reputation: 4 }; } },
-      { label: 'أكّد الوقائع لرانيا بدقة دون إخبار أمين', tags: 'reputation↑ mental↓ risk!', result: 'خرجت القصة دقيقة. أمين قرأها من الصحيفة، وهذا ما أزعجه لا ما كُتب.', apply: (s) => { set(s, 'rania', 'trusted', 'camp-collide-2'); set(s, 'amin', 'betrayed', 'camp-collide-2'); return { reputation: 3, mental: -3 }; } },
+      { label: 'اتصل بأمين أولًا ثم أكّد الوقائع لرانيا', tags: 'mental↑ reputation↑', result: 'تحدثتما قبل النشر. القصة خرجت صادقة ومنصفة، وأمين شكرك لأنك لم تفاجئه.', apply: (s) => { set(s, 'amin', 'trusted', 'camp-collide-2'); set(s, 'rania', 'trusted', 'camp-collide-2'); return { mental: 3, reputation: 2 }; } },
+      { label: 'أكّد الوقائع لرانيا بدقة دون إخبار أمين', tags: 'reputation↑ mental↓ risk!', result: 'خرجت القصة دقيقة. أمين قرأها من الصحيفة، وهذا ما أزعجه لا ما كُتب.', apply: (s) => { set(s, 'rania', 'trusted', 'camp-collide-2'); set(s, 'amin', 'betrayed', 'camp-collide-2'); return { reputation: 4, mental: -3 }; } },
       { label: 'اطلب حذف الفقرة', tags: 'reputation↓ mental±', result: 'حذفتها رانيا لكنها لاحظت ما طلبت. الصمت له ثمن أيضًا.', apply: (s) => { set(s, 'rania', 'used', 'camp-collide-2'); return { reputation: -2, mental: 1 }; } },
     ], { when: once('camp-collide-2', (s) => (standing(s, 'rania') !== 'unmet' || standing(s, 'amin') !== 'unmet')) }),
 
