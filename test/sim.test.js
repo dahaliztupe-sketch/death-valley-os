@@ -224,6 +224,33 @@ function actorSeed(code) {
   check('living events always carry actors', staticNoActors);
 }
 
+// 5خ2) أطراف الأحداث القصصية: actorTags تُحسم لموظفين حقيقيين، وwithFounder يبني ثنائيًا
+{
+  const { resolveActorIds } = await import('../js/data/events.js');
+  const rs = actorSeed('ACTR2X1');
+  const [ra, rb] = rs.employees;
+  ra.skill = 3; rb.skill = 9; ra.months = 12; rb.months = 2; ra.stress = 10; rb.stress = 60;
+  check('actor pickers resolve first/last/skilled/newest/stress/early', resolveActorIds(rs, ['first'])[0] === ra.id && resolveActorIds(rs, ['last'])[0] === rb.id && resolveActorIds(rs, ['skilled'])[0] === rb.id && resolveActorIds(rs, ['newest'])[0] === rb.id && resolveActorIds(rs, ['stress'])[0] === rb.id && resolveActorIds(rs, ['early'])[0] === ra.id);
+  check('actor resolution dedupes a collapsed pair', resolveActorIds(rs, ['first', 'first']).length === 1 && resolveActorIds(rs, ['first', 'last']).length === 2);
+  check('actor resolution tolerates no staff', resolveActorIds(newGame({ founderName: 'x', companyName: 'y', backgroundId: 'corporate', seedCode: 'ACTR2X2' }), ['skilled']).length <= 1);
+  const g1 = CHAOS_EVENTS.find(e => e.id === 'arc-genius-1');
+  const g2 = CHAOS_EVENTS.find(e => e.id === 'arc-genius-2');
+  const t3 = CHAOS_EVENTS.find(e => e.id === 'arc-tender-3');
+  const s1 = CHAOS_EVENTS.find(e => e.id === 'arc-simple-1');
+  check('story events declare their parties', g1.actorTags.join() === 'first' && g2.actorTags.join() === 'first,last' && t3.withFounder === true && s1.withFounder === true);
+  let sawG2 = false, sawT3 = false;
+  for (let i = 0; i < 400 && !(sawG2 && sawT3); i++) {
+    const st2 = actorSeed('ACT2' + String(i).padStart(3, '0'));
+    st2.flags['arc:genius'] = 1; st2.flags['arc:genius:at'] = st2.month - 2;
+    st2.flags['arc:tender'] = 2; st2.flags['arc:tender:at'] = st2.month - 3; st2.flags['arc:tender:path'] = 'clean';
+    const cr = rollChaos(st2, rngFor(st2));
+    if (cr && cr.id === 'arc-genius-2') sawG2 = Array.isArray(cr.actors) && cr.actors.length === 2 && !cr.withFounder;
+    if (cr && cr.id === 'arc-tender-3') sawT3 = Array.isArray(cr.actors) && cr.actors.length === 1 && cr.withFounder === true;
+  }
+  check('genius-2 fires with its two parties', sawG2);
+  check('tender-3 fires as a founder+lead duo', sawT3);
+}
+
 // 5ث) علامات ذاكرة دفعة 3: خيارات أحداث العالم الحي الجديدة تسجل في ذاكرة الموظف والمؤسس
 {
   const spEv = CHAOS_EVENTS.find(e => e.id === 'living-side-project');

@@ -1688,6 +1688,20 @@ let styleFn = null;
 export function setStyleDirector(fn) { styleFn = fn; }
 
 // خيار مقيد بنبرة اللاعب المسجلة: لا يظهر إلا إذا بلغت النبرة الحد المطلوب
+// أطراف الأحداث الثابتة (بند خ2): حدث قصصي يعلن actorTags تُحسم عند الإطلاق إلى موظفين حقيقيين تظهر وجوههم في البطاقة
+const ACTOR_PICKERS = {
+  first: (s) => (s.employees || [])[0],
+  last: (s) => (s.employees || [])[(s.employees || []).length - 1],
+  skilled: (s) => [...(s.employees || [])].sort((a, b) => (b.skill || 0) - (a.skill || 0))[0],
+  newest: (s) => [...(s.employees || [])].sort((a, b) => (a.months || 0) - (b.months || 0))[0],
+  stress: (s) => [...(s.employees || [])].sort((a, b) => (b.stress || 0) - (a.stress || 0))[0],
+  early: (s) => [...(s.employees || [])].sort((a, b) => (b.months || 0) - (a.months || 0))[0],
+};
+export function resolveActorIds(state, tags) {
+  const ids = (Array.isArray(tags) ? tags : [tags]).map(t => { const f = ACTOR_PICKERS[t]; const e = f && f(state); return e ? e.id : null; }).filter(Boolean);
+  return [...new Set(ids)];
+}
+
 function filterGated(state, choices) {
   if (!choices) return choices;
   return choices.filter(c => !c.gate || ((state.stats.tones || {})[c.gate.tone] || 0) >= c.gate.min);
@@ -1759,9 +1773,13 @@ export function rollChaos(state, rng) {
     }
     choices = filterGated(state, choices);
     if (choices && choices.length) {
+      const tagActors = (!built && picked.actorTags && (state.employees || []).length) ? resolveActorIds(state, picked.actorTags) : [];
+      const builtActorless = built && !Array.isArray(built.actors) && picked.actorTags && (state.employees || []).length ? resolveActorIds(state, picked.actorTags) : [];
+      const actors = (built && Array.isArray(built.actors)) ? built.actors : (tagActors.length ? tagActors : (builtActorless.length ? builtActorless : null));
       return {
         id: picked.id, headline, narrative, dark: !!picked.dark,
-        ...(built && Array.isArray(built.actors) ? { actors: built.actors } : {}),
+        ...(actors ? { actors } : {}),
+        ...(picked.withFounder ? { withFounder: true } : {}),
         ...(built && built.rivalId ? { rivalId: built.rivalId } : {}),
         ...(built && built.defector ? { defector: built.defector } : {}),
         choices: choices.map(c => (c.tags ? { label: c.label, tags: c.tags } : { label: c.label })),

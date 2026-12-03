@@ -114,7 +114,7 @@ export const STORY_EVENTS = [
     ],
   },
   {
-    id: 'arc-tender-3', arc: 'tender', stage: 3, weight: 5, minMonth: 9, bookTag: 'runway',
+    id: 'arc-tender-3', arc: 'tender', stage: 3, weight: 5, minMonth: 9, bookTag: 'runway', actorTags: ['skilled'], withFounder: true,
     when: (s) => ready(s, 'tender', 2, 3),
     headline: 'آخر فصول العقد: السيولة تنتظر، والنظام ينتظر',
     buildChoices(s) {
@@ -208,7 +208,7 @@ export const STORY_EVENTS = [
 
   // ---------------- العبقري المتقلب (جانبية، تحتاج موظفين) ----------------
   {
-    id: 'arc-genius-1', arc: 'genius', stage: 1, weight: 4, minMonth: 6, needsStaff: true, bookTag: 'team',
+    id: 'arc-genius-1', arc: 'genius', stage: 1, weight: 4, minMonth: 6, needsStaff: true, bookTag: 'team', actorTags: ['first'],
     when: (s) => stage(s, 'genius') === 0 && s.employees.length >= 2,
     headline: 'أفضل مطور عندك لا يحضر الاجتماعات',
     narrative: 'يكتب في أسبوع ما يكتبه غيره في شهر، لكنه يتجاهل الاجتماعات ويرد على الرسائل بعد منتصف الليل ويصف زملاءه بأنهم «بطيئون». الفريق بدأ يتذمر همسًا، وهو بدأ يطلب راتبًا أعلى بحجة قيمته السوقية.',
@@ -219,7 +219,7 @@ export const STORY_EVENTS = [
     ],
   },
   {
-    id: 'arc-genius-2', arc: 'genius', stage: 2, weight: 4, minMonth: 8, needsStaff: true, bookTag: 'team',
+    id: 'arc-genius-2', arc: 'genius', stage: 2, weight: 4, minMonth: 8, needsStaff: true, bookTag: 'team', actorTags: ['first', 'last'],
     when: (s) => ready(s, 'genius', 1, 2) && s.employees.length >= 1,
     headline: 'عبقريّك يعطّل زميلة جديدة',
     narrative: 'مهندسة جديدة قدمت مراجعة للكود الذي كتبه فرد عليها بجملة قاسية أمام الفريق كله. هي تفكر في الاستقالة، وهو يرى أنه قال الحقيقة فقط. الفريق ينظر إليك ليرى من تحمي.',
@@ -230,7 +230,7 @@ export const STORY_EVENTS = [
     ],
   },
   {
-    id: 'arc-genius-3', arc: 'genius', stage: 3, weight: 4, minMonth: 11, needsStaff: true, bookTag: 'team',
+    id: 'arc-genius-3', arc: 'genius', stage: 3, weight: 4, minMonth: 11, needsStaff: true, bookTag: 'team', actorTags: ['first'],
     when: (s) => ready(s, 'genius', 2, 3) && s.employees.length >= 1,
     headline: 'عرض مغرٍ لعبقريّك، وإنجاز عظيم قبله',
     narrative: 'أنجز في عطلة نهاية الأسبوع تحسينًا قلّص زمن الاستجابة إلى النصف، وفي الاثنين وصله عرض من عملاق تقني. يقول إنه لم يقرر بعد، وإنه ينتظر أن يرى كيف تتصرف بعد إنجازه.',
@@ -458,7 +458,7 @@ export const STORY_EVENTS = [
     ],
   },
   {
-    id: 'arc-simple-1', arc: 'simple', stage: 1, weight: 3, minMonth: 5, needsMrr: 600, bookTag: 'product',
+    id: 'arc-simple-1', arc: 'simple', stage: 1, weight: 3, minMonth: 5, needsMrr: 600, bookTag: 'product', actorTags: ['skilled'], withFounder: true,
     when: (s) => stage(s, 'simple') === 0 && s.techDebt >= 25,
     headline: 'المنتج يكبر أكثر مما يحتاج العميل',
     narrative: 'فريقك يريد إضافة عشر ميزات. العملاء يستخدمون واحدة فقط. (مستوحى من واقعة موثقة: واتساب بدأ كتطبيق بسيط لغرض واحد قبل أن يكبر.)',
