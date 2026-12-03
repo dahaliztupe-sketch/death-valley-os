@@ -18,7 +18,7 @@ concurrency:
 env:
   PROJECT_ID: new-project-96549
   SERVICE_ACCOUNT: hosting-deploy@new-project-96549.iam.gserviceaccount.com
-  WIF_PROVIDER: projects/PROJECT_NUMBER_PLACEHOLDER/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+  WIF_PROVIDER: projects/800713103689/locations/global/workloadIdentityPools/github-pool/providers/github-actions
 
 jobs:
   deploy:
