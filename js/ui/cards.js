@@ -139,7 +139,35 @@ export function initCards(opts) {
   render();
 }
 
-function toggleDrawer(on) { drawer.classList.toggle('open', on); drawer.setAttribute('aria-hidden', String(!on)); }
+let drawerReturnFocus = null;
+function drawerFocusables() {
+  return [...drawer.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.getBoundingClientRect().width > 1 && !el.disabled);
+}
+function onDrawerKey(e) {
+  if (!drawer.classList.contains('open')) return;
+  if (e.key === 'Escape') { e.preventDefault(); toggleDrawer(false); return; }
+  if (e.key !== 'Tab') return;
+  const f = drawerFocusables(); if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+// الدرج يغطي الشاشة: لوحة المفاتيح يجب أن تدخله عند الفتح، وتخرج منه بمفتاح Escape، ويعود التركيز لزر الفتح.
+function toggleDrawer(on) {
+  drawer.classList.toggle('open', on);
+  drawer.setAttribute('aria-hidden', String(!on));
+  if (on) {
+    drawerReturnFocus = document.activeElement;
+    const first = drawer.querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+    document.addEventListener('keydown', onDrawerKey, true);
+  } else {
+    document.removeEventListener('keydown', onDrawerKey, true);
+    if (drawerReturnFocus && drawerReturnFocus.focus) drawerReturnFocus.focus({ preventScroll: true });
+    drawerReturnFocus = null;
+  }
+}
 
 let faceHint = null, faceWho = null; // faceWho: حملة، وجه الشخصية الثابتة // category of the current crisis card
 let faceActors = null; // faceActors: معرّفات موظفين هم أطراف الأزمة الحالية، تُعرض وجوههم بدل وجه المؤسس
@@ -358,7 +386,7 @@ function decisionCard() {
   scoreOpts(s).slice(0, 3).forEach((k, i) => list.append(optBtn(k, i)));
   body.append(list);
   const more = el('button', 'ghost-btn', 'قرارات أخرى أو اكتب قرارك ▾'); more.type = 'button';
-  more.addEventListener('click', () => { sfx.click(); showMore(body, more); });
+  more.addEventListener('click', (ev) => { sfx.click(); showMore(body, more, ev.detail === 0); });
   body.append(more);
 }
 
@@ -383,7 +411,7 @@ function optBtn(k, i) {
   return b;
 }
 
-function showMore(body, btn) {
+function showMore(body, btn, fromKeyboard) {
   btn.remove();
   const sheet = el('div', 'more-sheet');
   Object.keys(OPTS).forEach((k, i) => sheet.append(optBtn(k, i)));
@@ -392,6 +420,8 @@ function showMore(body, btn) {
   const run = () => { const t = inp.value.trim(); if (t) act(() => api.submit(t)); };
   go.addEventListener('click', run); inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
   row.append(inp, go); sheet.append(row); body.append(sheet);
+  // لو فُتح الزر بلوحة المفاتيح، انقل التركيز إلى أول خيار جديد بدل ضياعه على body.
+  if (fromKeyboard) { const first = sheet.querySelector('button.big-btn'); if (first) first.focus({ preventScroll: false }); }
 }
 
 export function render() {
