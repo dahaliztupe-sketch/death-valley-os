@@ -111,6 +111,7 @@ export const CRISIS_CHOICE_TONES = {
   'late-consolidation-farewell': ['bold', 'cautious', 'cheap'],
   'late-wage-squeeze-echo': ['honor', 'cautious', 'harsh'],
   'late-giant-silence': ['smart', 'cautious', 'cheap'],
+  'late-press-knock': ['honor', 'cautious', 'smart'],
   'living-board-growth': ['honor', 'smart', 'bold'],
   'living-investor-metrics': ['honor', 'smart', 'cheap'],
   'living-bridge-offer': ['cautious', 'smart', 'cheap'],
