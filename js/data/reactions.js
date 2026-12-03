@@ -122,6 +122,8 @@ export const CRISIS_CHOICE_TONES = {
   'late-data-sovereignty': ['bold', 'cautious', 'smart'],
   'late-tech-obsolescence': ['bold', 'smart', 'cautious'],
   'late-generation-gap': ['smart', 'harsh', 'bold'],
+  'late-insurance-shock': ['smart', 'bold', 'cautious'],
+  'late-benefits-revolt': ['honor', 'smart', 'cheap'],
   'currency-crash': ['bold', 'honor', 'cheap'],
   'funding-winter': ['cautious', 'bold', 'smart'],
   'oss-competitor': ['smart', 'bold'],
