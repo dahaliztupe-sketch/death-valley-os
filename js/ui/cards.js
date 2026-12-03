@@ -182,16 +182,16 @@ function portrait(kind, tone) {
     const emps = faceActors.map(id => (s.employees || []).find(e => e.id === id)).filter(Boolean);
     if (emps.length === 1) {
       if (faceWithFounder) {
-        html = '<div class="face-pair">' + `<div class="face-cell founder-cell" title="أنت">${founderFace('bad')}</div>` + `<div class="face-cell" title="${emps[0].name}">${portraitHTML(emps[0].face || { seed: 1 }, emps[0].stress || 20)}</div>` + '</div>';
+        html = '<div class="face-pair">' + `<div class="face-cell founder-cell" title="أنت">${founderFace('bad')}</div>` + `<div class="face-cell" title="${emps[0].name}">${portraitHTML(emps[0].face || { seed: 1 }, emps[0].stress || 20)}</div>` + '</div>' + `<div class="rival-tag actor-tag">أنت و${emps[0].name}</div>`;
         box.dataset.who = `أنت و${emps[0].name}`;
         box.innerHTML = html; return box;
       }
-      html = portraitHTML(emps[0].face || { seed: 1 }, emps[0].stress || 20);
+      html = portraitHTML(emps[0].face || { seed: 1 }, emps[0].stress || 20) + `<div class="rival-tag actor-tag">${emps[0].name}</div>`;
       box.dataset.who = emps[0].name;
       box.innerHTML = html; return box;
     }
     if (emps.length > 1) {
-      html = '<div class="face-pair">' + emps.slice(0, 2).map(e => `<div class="face-cell" title="${e.name}">${portraitHTML(e.face || { seed: 1 }, e.stress || 20)}</div>`).join('') + '</div>';
+      html = '<div class="face-pair">' + emps.slice(0, 2).map(e => `<div class="face-cell" title="${e.name}">${portraitHTML(e.face || { seed: 1 }, e.stress || 20)}</div>`).join('') + '</div>' + `<div class="rival-tag actor-tag">${emps.slice(0, 2).map(e => e.name).join(' · ')}</div>`;
       box.dataset.who = emps.slice(0, 2).map(e => e.name).join(' و');
       box.innerHTML = html; return box;
     }
