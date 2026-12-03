@@ -7,12 +7,21 @@ import { OUTCOMES, SUGGESTIONS } from '../js/data/decisions.js';
 import { endMonth, applyDecisionDeltas } from '../js/engine/sim.js';
 import { genCandidate } from '../js/data/employees.js';
 import { seedToCode, codeToSeed } from '../js/lib/rng.js';
+import { memoryArchive, founderMemoryArchive } from '../js/engine/relations.js';
 
 let failures = 0;
 function check(name, cond) {
   if (cond) console.log(`PASS ${name}`);
   else { console.error(`FAIL ${name}`); failures++; }
 }
+
+// 0) أرشيف الذاكرة: كل الأسطر مترجمة وبالترتيب، ويتسامح مع الغائب والمجهول
+const arch = memoryArchive({ memory: ['hired-early', 'overworked', 'big-win'] });
+check('memory archive returns all lines in order', arch.length === 3 && arch[0].includes('مرآب') && arch[2].includes('فوز'));
+check('memory archive tolerates missing memory', memoryArchive({}).length === 0);
+check('memory archive skips unknown tags', memoryArchive({ memory: ['nope-tag', 'big-win'] }).length === 1);
+const farch = founderMemoryArchive({ founder: { memory: ['first-hire', 'led-honor', 'near-death'] } });
+check('founder archive uses founder dictionary', farch.length === 3 && farch[0].includes('وظيفة') && farch[2].includes('الهاوية'));
 
 // 1) البذرة: نفس الكود = نفس البذرة
 const s1 = codeToSeed('X7K2P9');

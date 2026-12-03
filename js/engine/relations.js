@@ -37,6 +37,11 @@ export function founderMemoryLine(state) {
   const last = m[m.length - 1];
   return last ? FOUNDER_MEMORY_LINES[last] : null;
 }
+// أرشيف ذاكرة المؤسس كاملًا من قاموسه الخاص
+export function founderMemoryArchive(state) {
+  const m = (state.founder && Array.isArray(state.founder.memory)) ? state.founder.memory : [];
+  return m.map(t => FOUNDER_MEMORY_LINES[t]).filter(Boolean);
+}
 export function founderRelation(state, emp) { return relationOf(state, emp, { id: FOUNDER_ID }); }
 // سلوك المؤسس يتحرك في علاقته بكل موظف: الكرامة تقرّب والقسوة والطرد يباعدان
 function bumpFounderRelations(state, d) {
@@ -73,6 +78,12 @@ export function memoryLines(emp) {
   const shown = m.slice(-2).map(t => MEMORY_LINES[t]).filter(Boolean);
   const more = m.length - shown.length;
   return { shown, more };
+}
+
+// الأرشيف الكامل: كل الذكريات من الأقدم إلى الأحدث، ليعرضها اللاعب عند فتح الأرشيف
+export function memoryArchive(emp) {
+  const m = Array.isArray(emp.memory) ? emp.memory : [];
+  return m.map(t => MEMORY_LINES[t]).filter(Boolean);
 }
 
 // ---- العلاقات بين أفراد الفريق ----

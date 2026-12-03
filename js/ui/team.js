@@ -5,7 +5,7 @@ import { portraitHTML, chatLines, roleName, traitById, ROLES, FOUNDER_PORTRAIT }
 import { sfx } from '../lib/sfx.js';
 import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
 import { styleProfile } from '../engine/style.js';
-import { memoryLine, memoryLines, relationshipLine, founderLine, founderMemoryLine } from '../engine/relations.js';
+import { memoryLine, memoryLines, memoryArchive, relationshipLine, founderLine, founderMemoryLine, founderMemoryArchive } from '../engine/relations.js';
 
 function statBar(label, value) {
   const cls = value < 30 ? 'low' : value < 55 ? 'mid' : '';
@@ -24,7 +24,8 @@ export function renderTeam(state, handlers) {
     <div class="emp-role">المؤسس — ${state.founder.backgroundName}</div>
     ${statBar('صحتك', state.health)}
     ${statBar('استقرارك العقلي', state.mental)}
-    ${founderMemoryLine(state) ? `<div class="emp-memory">ذاكرتك: ${founderMemoryLine(state)}</div>` : ''}`;
+    ${founderMemoryLine(state) ? `<div class="emp-memory">ذاكرتك: ${founderMemoryLine(state)}</div>` : ''}
+    ${founderMemoryArchive(state).length > 1 ? `<details class="emp-archive"><summary>أرشيف ذاكرتك (${founderMemoryArchive(state).length})</summary>${founderMemoryArchive(state).map(l => `<div>${l}</div>`).join('')}</details>` : ''}`;
   const lp = leadershipProfile(state);
   const lcard = el('div', 'panel leader-card');
   if (lp) {
@@ -62,7 +63,7 @@ export function renderTeam(state, handlers) {
       ${statBar('غرور', emp.ego)}
       <div class="emp-salary">${fmtMoney(emp.salary)}/شهر</div>
       ${memoryLines(emp).shown.map(l => `<div class="emp-memory">${l}</div>`).join('')}
-      ${memoryLines(emp).more > 0 ? `<div class="emp-memory emp-memory-more">+${memoryLines(emp).more} ذكريات أقدم في هذا المكان.</div>` : ''}
+      ${memoryLines(emp).more > 0 ? `<details class="emp-archive"><summary>+${memoryLines(emp).more} ذكريات أقدم في هذا المكان — افتح الأرشيف</summary>${memoryArchive(emp).map(l => `<div>${l}</div>`).join('')}</details>` : ''}
       ${relationshipLine(state, emp) ? `<div class="emp-relation">${relationshipLine(state, emp)}</div>` : ''}
       ${founderLine(state, emp) ? `<div class="emp-memory">${founderLine(state, emp)}</div>` : ''}`;
     const actions = el('div', 'emp-actions');

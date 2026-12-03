@@ -291,6 +291,13 @@
 }
 .emp-card h3 { font-family: var(--font-head); font-size: 0.98rem; color: var(--text); }
 .emp-role { font-size: 0.72rem; color: var(--text-dim); }
+.emp-memory { font-size: 0.7rem; color: var(--text-dim); margin-top: 0.3rem; }
+.emp-archive { margin-top: 0.3rem; text-align: start; }
+.emp-archive summary { font-size: 0.68rem; color: var(--neon-dim); cursor: pointer; list-style: none; }
+.emp-archive summary::before { content: '◂ '; }
+.emp-archive[open] summary::before { content: '▾ '; }
+.emp-archive summary:hover { color: var(--neon); }
+.emp-archive div { font-size: 0.68rem; color: var(--text-dim); margin-top: 0.25rem; border-inline-start: 2px solid #0d2a1e; padding-inline-start: 0.5rem; }
 .trait-badge {
   display: inline-block; font-size: 0.68rem; margin-top: 0.25rem; padding: 0.1rem 0.55rem;
   border-radius: 12px; border: 1px solid var(--amber); color: var(--amber);
