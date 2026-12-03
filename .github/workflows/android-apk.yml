@@ -1,0 +1,85 @@
+# بناء APK حقيقي من ملفات Capacitor ونشره كأصل في GitHub Release.
+# التوقيع: مفتاح التصحيح (debug) الذي يولّده Gradle في بيئة البناء — ليس مفتاح نشر.
+# لا مفاتيح ولا أسرار في المستودع.
+name: android-apk
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'js/**'
+      - 'css/**'
+      - 'content/**'
+      - 'assets/**'
+      - '*.html'
+      - 'manifest.webmanifest'
+      - 'capacitor.config.json'
+      - 'tools/build-web.mjs'
+      - 'package.json'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: تثبيت الحزم
+        run: npm install --no-audit --no-fund
+
+      - name: بناء مجلد www (حزمة الأندرويد)
+        run: npm run build:web
+
+      - name: توليد مشروع أندرويد
+        run: npx cap add android
+
+      - name: بناء APK (debug)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: التحقق من الناتج
+        run: |
+          ls -l android/app/build/outputs/apk/debug/
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: death-valley-os-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: نشر الأصل على Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag: apk-${{ github.run_number }}
+          name: 'Death Valley OS — APK (debug) build ${{ github.run_number }}'
+          body: |
+            نسخة أندرويد مبنية تلقائيًا من الكود في هذا المستودع.
+
+            - الحزمة: com.dahaliztupe.deathvalleyos
+            - التوقيع: **debug** (مفتاح التصحيح الذي يولّده Gradle في بيئة البناء، وليس مفتاح نشر)
+            - التثبيت: نزّل app-debug.apk واسمح بتثبيت التطبيقات من هذا المصدر في إعدادات أندرويد.
+            - ليست على Google Play. اللعبة نفسها تعمل أيضًا في المتصفح بلا تثبيت.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
