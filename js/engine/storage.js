@@ -1,7 +1,7 @@
 // حفظ IndexedDB: مرآة لحفظ localStorage ولقطات شهرية، لحمايتك لو مسح المتصفح localStorage.
 // localStorage يبقى المصدر المتزامن الأساسي؛ IndexedDB نسخة احتياطية تُستعاد تلقائيًا عند الحاجة.
 // مخطط القاعدة له نسخة مستقلة (DB_VERSION) وترقيات في onupgradeneeded.
-import { migrateState } from './migrations.js';
+import { migrateState, isPlayableState } from './migrations.js';
 
 const DB_NAME = 'dvos';
 const DB_VERSION = 2;
@@ -53,7 +53,8 @@ export async function readMirror() {
     const db = await open();
     const rec = await tx(db, 'saves', 'readonly', st => st.get('current'));
     db.close();
-    return rec ? migrateState(rec.state) : null;
+    const st = rec ? migrateState(rec.state) : null;
+    return isPlayableState(st) ? st : null;
   } catch { return null; }
 }
 

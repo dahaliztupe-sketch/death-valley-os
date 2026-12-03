@@ -5,7 +5,7 @@ import { createRng, randomSeed, seedToCode, codeToSeed, hashSeed } from '../lib/
 import { backgroundById } from '../data/backgrounds.js';
 import { initRivals } from '../data/rivals.js';
 import { ensureProg } from '../data/skills.js';
-import { migrateState, CURRENT_SCHEMA } from './migrations.js';
+import { migrateState, isPlayableState, CURRENT_SCHEMA } from './migrations.js';
 import { mirrorSave, clearMirror } from './storage.js';
 
 const SAVE_KEY = 'dvos_save_v1';
@@ -130,7 +130,8 @@ export function loadGame() {
   activateLegacy();
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    return raw ? migrateState(JSON.parse(raw)) : null;
+    const st = raw ? migrateState(JSON.parse(raw)) : null;
+    return isPlayableState(st) ? st : null;
   } catch { return null; }
 }
 

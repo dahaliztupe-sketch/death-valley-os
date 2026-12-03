@@ -30,3 +30,10 @@ export function migrateState(s) {
   }
   return s;
 }
+
+// فحص بنيوي أدنى: حفظ تالف الشكل (مصفوفة، حقول ناقصة أو من نوع خاطئ) لا يُحمَّل لأنه ينهار لاحقًا في الواجهة.
+export function isPlayableState(s) {
+  return !!s && typeof s === 'object' && !Array.isArray(s)
+    && Number.isFinite(s.month) && Number.isFinite(s.cash)
+    && Array.isArray(s.employees);
+}
