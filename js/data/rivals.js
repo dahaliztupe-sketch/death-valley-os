@@ -32,10 +32,10 @@ export function rivalIdentity(r) {
 const IDLE_MOVES = [
   r => `«${r.name}» وقّعت عقدًا حكوميًا كبيرًا.`,
   r => `«${r.name}» خفّضت أسعارها 20% لفترة محدودة.`,
-  r => `«${r.name}» توظّف 5 مطورين جدد.`,
+  r => `${rivalIdentity(r).founder} من «${r.name}» في مقابلة: «نوظّف من يؤمن بالرحلة لا من يبحث عن راتب».`,
   r => `«${r.name}» حصلت على تغطية صحفية واسعة.`,
   r => `«${r.name}» أطلقت ميزة ذكاء اصطناعي تجريبية.`,
-  r => `شائعات: «${r.name}» تفاوض على جولة تمويل جديدة.`,
+  r => `شائعات: «${r.name}» تفاوض على جولة تمويل جديدة، واسم ${rivalIdentity(r).founder} يتردد في الصحافة أكثر من المعتاد.`,
   r => `«${r.name}» أوقفت دعم العملاء الصغار وركّزت على الشركات.`,
 ];
 
@@ -58,16 +58,20 @@ export function rivalsTurn(state, rng) {
     if (state.flags.allianceMonths === 0) ticker.push('تحالف المنافسين تفكك؛ كل منهم عاد لحساباته الخاصة.');
   }
   for (const r of [...state.rivals]) {
+    // هوية المؤسس المنافس: تُسمّيه الأسطر وتضبط تصريف الأفعال مع نوعه
+    const rid = rivalIdentity(r); const f = rid.founder; const fem = !!(rid.face && rid.face.female);
     // إفلاس المنافس: سوقك يلتقط عملاءه
     if (r.cash <= 0) {
       state.rivals = state.rivals.filter(x => x.id !== r.id);
       state.pmf = Math.min(100, state.pmf + 3);
       state.mrr += Math.round(state.mrr * 0.05);
-      ticker.push(`«${r.name}» أعلنت إفلاسها. عملاؤها يبحثون عن بديل، وبعضهم قرأ اسمك.`);
+      ticker.push(`${f ? `${f} ${fem ? 'أعلنت' : 'أعلن'} إفلاس «${r.name}»` : `«${r.name}» أعلنت إفلاسها`}. عملاؤها يبحثون عن بديل، وبعضهم قرأ اسمك.`);
       // وافد جديد جائع يدخل السوق بعد شهر
       const name = rng.pick(NEW_ENTRANTS.filter(n => !state.rivals.some(x => x.name === n)));
       const idf = ENTRANT_FOUNDERS[state.month % ENTRANT_FOUNDERS.length];
+      const efem = !!(idf.face && idf.face.female);
       state.rivals.push({ id: `entrant-${state.month}`, name, aggression: 0.8, cash: 25000, pmf: 25, lastMove: 'دخلت السوق بجولة ملاكية', steals: 0, hungry: 2, relation: 0, founder: idf.founder, face: { ...idf.face } });
+      ticker.push(`${idf.founder} ${efem ? 'تدخل' : 'يدخل'} السوق بشركة «${name}» وجولة ملاكية، ${efem ? 'واعدةً' : 'واعدًا'} بـ«طريقة مختلفة تمامًا».`);
       continue;
     }
     // الثأر: منافس ضربته بحيلة قذرة يرد أعنف لشهرين
@@ -77,7 +81,7 @@ export function rivalsTurn(state, rng) {
         const hit = Math.round(state.mrr * 0.08);
         state.mrr = Math.max(0, state.mrr - hit);
         state.reputation = Math.max(0, state.reputation - 3);
-        ticker.push(`«${r.name}» ترد على حملتك القذرة: عروض مجانية لعملائك وحديث سيئ عنك في المجالس المغلقة.`);
+        ticker.push(`${f ? `${f} ${fem ? 'ترد' : 'يرد'}` : `«${r.name}» ترد`} على حملتك القذرة: عروض مجانية لعملائك وحديث سيئ عنك في المجالس المغلقة.`);
         continue;
       }
     }
@@ -87,16 +91,16 @@ export function rivalsTurn(state, rng) {
     // حرب معلنة: عداء عميق يثبت العدائية على أقصاها حتى تبرد العلاقة
     if (r.relation <= -50 && !r.declaredWar) {
       r.declaredWar = true;
-      ticker.push(`«${r.name}» أعلنتها حربًا مفتوحة عليك: لم يعد الأمر سوقًا، صار شخصيًا.`);
+      ticker.push(`${f ? `${f}، ${fem ? 'مؤسِّسة' : 'مؤسس'} «${r.name}»، ${fem ? 'أعلنتها' : 'أعلنها'} حربًا مفتوحة عليك` : `«${r.name}» أعلنتها حربًا مفتوحة عليك`}: لم يعد الأمر سوقًا، صار شخصيًا.`);
     }
     if (r.declaredWar) {
       r.aggression = Math.max(r.aggression, 0.9);
-      if (r.relation > -30) { r.declaredWar = false; ticker.push(`«${r.name}» هدأت جبهتها؛ الحرب المعلنة انتهت بهدوء.`); }
+      if (r.relation > -30) { r.declaredWar = false; ticker.push(`${f ? `جبهة ${f} هدأت` : `«${r.name}» هدأت جبهتها`}؛ الحرب المعلنة انتهت بهدوء.`); }
     }
     // علاقة طيبة تثمر: اسمك الطيب لديهم يجلب احترام السوق كل أربعة أشهر
     if (r.relation >= 20 && state.month % 4 === 0) {
       state.reputation = Math.min(100, (state.reputation || 0) + 2);
-      ticker.push(`علاقتك الطيبة بـ«${r.name}» تثمر: الناس تحب منافسين يحترمون بعضهم، وسمعتك تكبر.`);
+      ticker.push(`${f ? `علاقتك الطيبة بـ${f} وفريق «${r.name}»` : `علاقتك الطيبة بـ«${r.name}»`} تثمر: الناس تحب منافسين يحترمون بعضهم، وسمعتك تكبر.`);
     }
     // الوافد الجائع يهاجم بلا حساب
     if (r.hungry > 0) { r.hungry -= 1; r.aggression = 0.9; }
@@ -106,21 +110,21 @@ export function rivalsTurn(state, rng) {
     if ((r.truceMonths || 0) > 0) {
       r.truceMonths -= 1;
       if (rng.chance(0.5)) { ticker.push(rng.pick(IDLE_MOVES)(r)); r.lastMove = 'ملتزم بالهدنة'; }
-      if (r.truceMonths === 0) ticker.push(`انتهت هدنة الاصطياد بينك وبين «${r.name}»؛ السوق عاد لقواعده القديمة.`);
+      if (r.truceMonths === 0) ticker.push(`انتهت هدنة الاصطياد بينك وبين ${f ? `${f} من «${r.name}»` : `«${r.name}»`}؛ السوق عاد لقواعده القديمة.`);
     } else if (rng.chance(r.aggression * (allied ? 0.6 : 0.45))) {
       // تحرك عدائي ضدك تحديدًا
       if (r.aggression > 0.6 && state.pmf > 40 && rng.chance(0.4)) {
         r.steals += 1;
         state.pmf = Math.max(0, state.pmf - 3);
-        ticker.push(`«${r.name}» نسخت أحدث ميزة لديك وأطلقتها أسرع منك.`);
+        ticker.push(`${f ? `${f} ${fem ? 'نسخت' : 'نسخ'} أحدث ميزة لديك و${fem ? 'أطلقتها' : 'أطلقها'} أسرع منك` : `«${r.name}» نسخت أحدث ميزة لديك وأطلقتها أسرع منك`}.`);
       } else if (state.mrr > 800 && rng.chance(0.4)) {
         const hit = Math.round(state.mrr * 0.07);
         state.mrr -= hit;
-        ticker.push(`حرب أسعار: «${r.name}» تستهدف عملاءك بعروض أرخص.`);
+        ticker.push(`حرب أسعار: ${f ? `${f} ${fem ? 'تستهدف' : 'يستهدف'} عملاءك بعروض أرخص` : `«${r.name}» تستهدف عملاءك بعروض أرخص`}.`);
       } else if (state.employees.length && rng.chance(0.3)) {
         const target = rng.pick(state.employees);
         target.loyalty = Math.max(0, target.loyalty - 8);
-        ticker.push(`«${r.name}» تحاول اصطياد ${target.name} من فريقك.`);
+        ticker.push(`${f ? `${f} ${fem ? 'تحاول' : 'يحاول'} اصطياد ${target.name} من فريقك` : `«${r.name}» تحاول اصطياد ${target.name} من فريقك`}.`);
       } else {
         ticker.push(rng.pick(IDLE_MOVES)(r));
       }

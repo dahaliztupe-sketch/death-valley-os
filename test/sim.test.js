@@ -327,6 +327,23 @@ function actorSeed(code) {
   check('truce narrative names the founder', tt9B.narrative.includes(rivalIdentity(tt9.rivals[0]).founder) && tt9B.rivalId === tt9.rivals[0].id);
 }
 
+// 5و4) صوت المؤسس المنافس في الشريط: الحرب والإفلاس والوافد تُسمّيه بتصريف صحيح للنوع
+{
+  const w = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RVOICE1' });
+  w.rivals = [{ id: 'namou', name: 'نمو', aggression: 0.5, cash: 50000, pmf: 50, lastMove: '', steals: 0, relation: -60, founder: 'جاد', face: { seed: 6 } }];
+  const wk = rivalsTurn(w, rngFor(w));
+  check('war declaration names the founder', wk.some(t => t.includes('جاد') && t.includes('أعلنها حربًا')));
+  const wf = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RVOICE2' });
+  wf.rivals = [{ id: 'qafza', name: 'قفزة', aggression: 0.5, cash: 50000, pmf: 50, lastMove: '', steals: 0, relation: -60, founder: 'ريم', face: { seed: 3, female: true } }];
+  const wkf = rivalsTurn(wf, rngFor(wf));
+  check('female founder gets feminine verb forms', wkf.some(t => t.includes('ريم') && t.includes('مؤسِّسة') && t.includes('أعلنتها')));
+  const bk2 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RVOICE3' });
+  bk2.rivals[0].cash = 0;
+  const bkTk = rivalsTurn(bk2, rngFor(bk2));
+  check('bankruptcy ticker names the fallen founder', bkTk.some(t => t.includes('جاد') && t.includes('إفلاس')));
+  check('entrant arrival ticker names the new founder', bkTk.some(t => t.includes('يدخل السوق بشركة') || t.includes('تدخل السوق بشركة')));
+}
+
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار
 {
   const rt1 = newGame({ founderName: 'و', companyName: 'م', backgroundId: 'corporate', seedCode: 'RTALK01' });
