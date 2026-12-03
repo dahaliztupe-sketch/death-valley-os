@@ -10,7 +10,8 @@
     "train": "node tools/train-risk.mjs 900",
     "build:sw": "node tools/build-sw.mjs",
     "build:icons": "node tools/build-icons.mjs",
-    "search": "node tools/search.mjs"
+    "search": "node tools/search.mjs",
+    "build:web": "node tools/build-web.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",
