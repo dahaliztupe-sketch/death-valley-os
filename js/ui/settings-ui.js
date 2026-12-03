@@ -7,6 +7,7 @@ import { resetLegacy, activateLegacy } from '../engine/legacy.js';
 import { ACHIEVEMENTS, loadAch, resetAch } from '../engine/achievements.js';
 import { createAccounts } from '../engine/accounts.js';
 import { clearSave } from '../engine/state.js';
+import { renderScene } from './scene.js';
 
 const SAVE_KEY = 'dvos_save_v1';
 export function applyAudioSettings() { const s = getSettings(); setMusicVolume(s.music); setSfxVolume(s.sfx); setAmbientVolume(s.ambient); }
@@ -34,6 +35,34 @@ function seg(label, key, opts) {
 }
 function actionBtn(t, fn, danger) { const b = el('button', 'set-btn' + (danger ? ' danger' : ''), t); b.type = 'button'; b.addEventListener('click', () => fn(b)); return b; }
 function section(title, ...kids) { const s = el('section', 'set-sec'); s.append(el('h3', '', title), ...kids); return s; }
+
+// وضع الرسوم: المفتاح الحقيقي هو localStorage dv_lowgfx (يفهمه scene3d/scene)؛ لا نخزنه في ملف الإعدادات حتى لا يتعارض المصدران.
+const GFX_KEY = 'dv_lowgfx';
+function gfxCurrent() {
+  try { const v = localStorage.getItem(GFX_KEY); if (v === '1') return 'low'; if (v === '0') return 'full'; if (v === 'static') return 'static'; } catch {}
+  return 'auto';
+}
+function gfxRow(getState, say) {
+  const row = el('div', 'set-row'); row.append(el('span', 'set-lbl', 'الرسوم'));
+  const g = el('div', 'set-seg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'الرسوم');
+  const opts = [['auto', 'تلقائي'], ['low', 'موفّر'], ['full', 'كاملة'], ['static', 'صورة ثابتة']];
+  const draw = () => { for (const b of g.children) b.setAttribute('aria-checked', String(gfxCurrent() === b.dataset.v)); };
+  for (const [v, t] of opts) {
+    const b = el('button', 'set-opt', t); b.type = 'button'; b.dataset.v = v; b.setAttribute('role', 'radio');
+    b.addEventListener('click', () => {
+      try {
+        if (v === 'auto') localStorage.removeItem(GFX_KEY); else if (v === 'low') localStorage.setItem(GFX_KEY, '1'); else if (v === 'full') localStorage.setItem(GFX_KEY, '0'); else localStorage.setItem(GFX_KEY, 'static');
+      } catch {}
+      draw();
+      const host = document.getElementById('scene-art');
+      const cardOpen = document.body.classList.contains('card-mode');
+      if (host && getState && !cardOpen) { delete host.dataset.stage; host.innerHTML = ''; renderScene(getState()); }
+      say(cardOpen ? 'حُفظ الاختيار. خلفية البطاقات صورة ثابتة أصلًا، ويظهر أثر الاختيار في المشهد ثلاثي الأبعاد.' : (v === 'static' ? 'صورة ثابتة الآن: أخف وضع على الجهاز.' : 'طبّقنا وضع الرسوم: ' + t + '.'));
+    });
+    g.append(b);
+  }
+  draw(); row.append(g); return row;
+}
 
 export function openSettings(getState) {
   if (document.getElementById('settings-dlg')) return;
@@ -110,7 +139,7 @@ export function openSettings(getState) {
   const rst = actionBtn('أعد الإعدادات الافتراضية', () => { resetSettings(); dlg.remove(); back.remove(); document.removeEventListener('keydown', onKey); openSettings(getState); }, false);
   dlg.append(head,
     section('الصوت', slider('الموسيقى', 'music'), slider('المؤثرات', 'sfx'), slider('الأجواء', 'ambient')),
-    section('العرض', seg('حجم النص', 'text', [['m', 'عادي'], ['l', 'كبير'], ['xl', 'أكبر']]), seg('الحركة', 'motion', [['auto', 'حسب الجهاز'], ['reduce', 'مخفّضة']]), seg('تباين عالٍ', 'contrast', [[false, 'إيقاف'], [true, 'تشغيل']])),
+    section('العرض', seg('حجم النص', 'text', [['m', 'عادي'], ['l', 'كبير'], ['xl', 'أكبر']]), seg('الحركة', 'motion', [['auto', 'حسب الجهاز'], ['reduce', 'مخفّضة']]), seg('تباين عالٍ', 'contrast', [[false, 'إيقاف'], [true, 'تشغيل']]), gfxRow(getState, say)),
     section('اللمس', seg('الاهتزاز', 'haptics', [[true, 'تشغيل'], [false, 'إيقاف']])),
     account, ach, data, help, about, el('div', 'set-foot'), status);
   dlg.lastChild.previousSibling.append(rst);
