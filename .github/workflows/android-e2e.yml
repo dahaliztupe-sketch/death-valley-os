@@ -79,6 +79,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
+          target: google_apis
           profile: ${{ matrix.profile }}
           arch: x86_64
           cores: 4
