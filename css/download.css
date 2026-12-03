@@ -1,0 +1,88 @@
+/* صفحة التحميل — نفس لغة اللعبة البصرية، بلا مشهد خلفي ثقيل */
+
+.dl { min-height: 100vh; display: flex; justify-content: center; }
+.dl::before {
+  content: ""; position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(61,255,160,0.10), transparent 60%),
+    linear-gradient(180deg, #04080a, #02060a 60%, #04080a);
+}
+.dl-wrap {
+  width: 100%; max-width: 760px; padding: 2rem 1rem 3rem;
+  display: flex; flex-direction: column; gap: 1.4rem;
+}
+
+.dl-back {
+  align-self: flex-start;
+  font-family: var(--mono); font-size: 0.8rem; color: var(--text-dim);
+  text-decoration: none; border: 1px solid #1d4a34; border-radius: 8px;
+  padding: 0.45rem 0.8rem; min-height: 40px; display: inline-flex; align-items: center;
+}
+.dl-back:hover, .dl-back:focus-visible { color: var(--neon); border-color: var(--neon-dim); }
+
+.dl-head { text-align: center; padding: 0.6rem 0 0.2rem; }
+.dl-title {
+  font-family: var(--font-head); font-weight: 800;
+  font-size: clamp(1.9rem, 7vw, 3rem); line-height: 1.35; color: var(--neon);
+  text-shadow: 0 0 10px rgba(61,255,160,0.55), 0 0 34px rgba(61,255,160,0.25);
+  margin: 0.8rem 0 0.6rem;
+}
+.dl-lead { color: var(--text-dim); font-size: 0.95rem; line-height: 1.85; max-width: 34rem; margin: 0 auto; }
+
+.dl-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+
+.dl-card {
+  position: relative;
+  border: 1px solid #1d4a34; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(6,18,13,0.92), rgba(3,10,8,0.92));
+  padding: 1.1rem 1rem 1rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 22px rgba(0,0,0,0.5);
+}
+.dl-card h2 {
+  font-family: var(--font-head); font-size: 1.15rem; color: var(--text);
+  margin: 0.55rem 0 0.5rem; line-height: 1.5;
+}
+.dl-card p { color: var(--text-dim); font-size: 0.9rem; line-height: 1.8; }
+.dl-now { border-color: var(--neon-dim); }
+.dl-soon { opacity: 0.92; border-style: dashed; }
+
+.dl-tag {
+  display: inline-block; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em;
+  padding: 0.22rem 0.6rem; border-radius: 999px; border: 1px solid;
+}
+.dl-tag-live { color: var(--neon); border-color: var(--neon-dim); background: rgba(61,255,160,0.08); }
+.dl-tag-soon { color: var(--amber); border-color: rgba(255,179,71,0.45); background: rgba(255,179,71,0.08); }
+
+.dl-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 1.3rem; margin: 0.9rem 0 0.5rem;
+  border-radius: 12px; border: 2px solid var(--neon-dim);
+  background: #071410; color: #b9ffdc;
+  font-family: var(--font); font-size: 1rem; font-weight: 800; text-decoration: none;
+  box-shadow: 0 4px 0 #12804f;
+}
+.dl-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #12804f; }
+.dl-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.dl-btn-primary { background: linear-gradient(180deg, #3dffa0, #12b86f); color: #032215; border-color: #b9ffdc; }
+
+.dl-fine { font-size: 0.8rem; color: #7fa596; line-height: 1.7; margin-top: 0.35rem; }
+
+.dl-steps { margin: 0.4rem 0 0.2rem; padding-inline-start: 1.1rem; color: var(--text-dim); font-size: 0.88rem; line-height: 1.9; }
+.dl-steps li { margin-bottom: 0.45rem; }
+.dl-steps strong { color: var(--text); }
+
+.dl-notes {
+  border: 1px solid #16372a; border-radius: 16px; padding: 1rem;
+  background: rgba(4,12,9,0.7);
+}
+.dl-notes h2 { font-family: var(--font-head); font-size: 1rem; color: var(--neon-dim); margin-bottom: 0.6rem; }
+.dl-notes ul li { margin-bottom: 0.3rem; }
+.dl-notes ul { padding-inline-start: 1.1rem; color: var(--text-dim); font-size: 0.88rem; line-height: 1.9; }
+
+.dl-foot { text-align: center; color: #5c7a6e; font-family: var(--mono); font-size: 0.75rem; padding-top: 0.6rem; }
+
+@media (min-width: 620px) {
+  .dl-grid { grid-template-columns: 1fr 1fr; }
+  .dl-card.dl-now { grid-column: 1 / -1; }
+  .dl-wrap { padding: 2.6rem 1.4rem 3.4rem; }
+}

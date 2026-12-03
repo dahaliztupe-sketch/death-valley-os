@@ -7,7 +7,7 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'www');
 
-const FILES = ['index.html', 'game.html', 'manifest.webmanifest', 'sw.js', 'firebase.json'];
+const FILES = ['index.html', 'game.html', 'download.html', 'manifest.webmanifest', 'sw.js', 'firebase.json'];
 const DIRS = ['css', 'js', 'content', 'proto', 'assets'];
 // لا تدخل حزمة التطبيق: لقطات المتجر (11MB) وصور العلامة الثقيلة غير المستخدمة في اللعب.
 const EXCLUDE = new Set(['assets/store']);

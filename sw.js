@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '197b42a5a145';
+const VERSION = 'caed1467f488';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -32,6 +32,7 @@ const FILES = [
  "content/content.json",
  "content/risk-model.json",
  "css/cards.css",
+ "css/download.css",
  "css/fonts.css",
  "css/game.css",
  "css/landing.css",
