@@ -7,6 +7,7 @@ import { resetLegacy, activateLegacy } from '../engine/legacy.js';
 import { ACHIEVEMENTS, loadAch, resetAch } from '../engine/achievements.js';
 import { createAccounts } from '../engine/accounts.js';
 import { createCloud } from '../engine/cloud.js';
+import { setSync } from '../engine/cloudsync.js';
 import { clearSave } from '../engine/state.js';
 import { renderScene } from './scene.js';
 
@@ -98,8 +99,14 @@ export function openSettings(getState) {
         const pw = el('input', 'set-input'); pw.type = 'password'; pw.autocomplete = 'current-password'; pw.placeholder = 'كلمة المرور (8 أحرف أو أكثر)'; pw.setAttribute('aria-label', 'كلمة المرور'); pw.dir = 'ltr';
         const msg = (r) => say(r.ok ? 'تم.' : ({ 'invalid-input': 'تحقق من البريد وأن كلمة المرور 8 أحرف أو أكثر.', 'no-session': 'لا توجد جلسة سحابية بعد. العب شهرًا ثم جرّب.', EMAIL_EXISTS: 'هذا البريد مسجل. استخدم «ادخل بحسابي».', INVALID_LOGIN_CREDENTIALS: 'بريد أو كلمة مرور غير صحيحة.' }[r.reason] || ('تعذر: ' + r.reason)));
         box.append(em, pw,
-          actionBtn('اربط تقدمي بهذا الحساب (جديد)', async () => { say('...'); const r = await acct.link(em.value.trim(), pw.value); msg(r); if (r.ok) draw(); }),
-          actionBtn('ادخل بحسابي (جهاز آخر)', async () => { say('...'); const r = await acct.signIn(em.value.trim(), pw.value); msg(r); if (r.ok) draw(); }),
+          actionBtn('اربط تقدمي بهذا الحساب (جديد)', async () => { say('...'); let r = await acct.link(em.value.trim(), pw.value);
+            if (!r.ok && r.reason === 'no-session') {
+              const s = await createCloud().ensureSession();
+              if (!s.ok) { say('تعذر الاتصال بالسحابة الآن. تحقق من الشبكة ثم أعد المحاولة.'); return; }
+              r = await acct.link(em.value.trim(), pw.value);
+            }
+            msg(r); if (r.ok) { setSync(true); say('تم. المزامنة السحابية مفعّلة الآن لحسابك.'); draw(); } }),
+          actionBtn('ادخل بحسابي (جهاز آخر)', async () => { say('...'); const r = await acct.signIn(em.value.trim(), pw.value); msg(r); if (r.ok) { setSync(true); say('تم. المزامنة السحابية مفعّلة الآن لحسابك.'); draw(); } }),
           actionBtn('نسيت كلمة المرور', async () => { const r = await acct.reset(em.value.trim()); say(r.ok ? 'أُرسل رابط إعادة التعيين إن كان البريد مسجلًا.' : 'أدخل بريدًا صحيحًا أولًا.'); }));
       }
       sec.append(box);

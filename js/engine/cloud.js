@@ -49,6 +49,12 @@ export function createCloud({ config = CLOUD_CONFIG, fetchFn = (...a) => fetch(.
 
   return {
     enabled,
+    // يضمن وجود جلسة مجهولة (تُنشأ عند أول طلب فعلي فقط). تُستخدم عند ربط حساب بالبريد.
+    async ensureSession() {
+      if (!enabled) return { ok: false, reason: 'disabled' };
+      try { const a = await ensureAuth(); return { ok: true, uid: a.uid }; }
+      catch (e) { return { ok: false, reason: String(e.message || e) }; }
+    },
     async submitScore(entry) {
       if (!enabled) return { ok: false, reason: 'disabled' };
       try {
