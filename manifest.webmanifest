@@ -4,7 +4,7 @@
   "description": "محاكاة قاسية لريادة الأعمال: انجُ من الوادي حتى ستين شهرًا.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./start.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

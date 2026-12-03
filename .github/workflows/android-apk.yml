@@ -52,6 +52,9 @@ jobs:
       - name: توليد مشروع أندرويد
         run: npx cap add android
 
+      - name: تطبيق أيقونات العلامة وشاشة الإقلاع
+        run: node tools/apply-android-icons.mjs
+
       - name: بناء APK (debug)
         run: |
           cd android
