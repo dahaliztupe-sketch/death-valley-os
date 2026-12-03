@@ -1,6 +1,7 @@
 // العالم الحي (بند ML رقم 3 من docs/ML-ROADMAP.md): ذاكرة لكل موظف وعلاقات تتطور بين أفراد الفريق.
 // قواعد حتمية لا شبكة عصبية. كل شيء يعيش في ملف الحفظ المحلي (state.relations وemp.memory)،
 // ولا حرف يغادر الجهاز. الانجراف الشهري حتمي؛ أسطر التوتر العرضية وحدها تسحب من مولد العشوائية.
+import { computeRunway } from './state.js';
 
 const MEM_CAP = 4;
 
@@ -14,6 +15,10 @@ export const MEMORY_LINES = {
   'near-death-witness': 'يتذكر شهرًا كاد الراتب فيه لا يصل.',
   'big-win': 'يتذكر شهرًا فاز فيه الفريق فوزًا يُروى.',
   'saw-war': 'يتذكر حربًا معلنة اشتعلت في السوق.',
+  'hired-in-storm': 'انضم والخزينة لا تكفي شهرين — راهن على الفكرة لا على الراتب.',
+  'weathered-pivot': 'يتذكر يوم غيّرت الشركة وجهها، وكيف نجت من ذلك.',
+  'pivot-wound': 'يتذكر انعطافًا لم يكن لازمًا، ويحذر تقلّبك.',
+  'saw-rest': 'يتذكر أن القائد عاد من إجازته إنسانًا أهدأ.',
 };
 
 // المؤسس كيان علاقات مستقل (النسخة الثانية من البند 3): له ذاكرة وعلاقة مع كل موظف
@@ -124,7 +129,7 @@ const COMPAT = {
 const compatOf = (t1, t2) => COMPAT[[t1, t2].sort().join('|')] || 0;
 
 // أثر الذاكرة على انجراف الولاء الشهري (يُضاف لانجراف sim.js)
-const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05, 'near-death-witness': -0.15, 'big-win': 0.15, 'saw-war': 0 };
+const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05, 'near-death-witness': -0.15, 'big-win': 0.15, 'saw-war': 0, 'hired-in-storm': 0.1, 'weathered-pivot': 0.05, 'pivot-wound': -0.1, 'saw-rest': 0.05 };
 export function memoryDrift(emp) {
   const m = Array.isArray(emp.memory) ? emp.memory : [];
   return m.reduce((s, e) => s + (MEMORY_DRIFT[tagOf(e)] || 0), 0);
@@ -190,6 +195,7 @@ export function onQuitEcho(state, leaver, log, reason) {
 export function onHire(state, emp) {
   emp.memory = Array.isArray(emp.memory) ? emp.memory : [];
   if (state.month <= 6) remember(emp, 'hired-early', state.month);
+  else if (computeRunway(state) < 2) remember(emp, 'hired-in-storm', state.month);
   if (state.employees.length === 1) rememberFounder(state, 'first-hire');
   bumpFounderRelations(state, 2);
 }

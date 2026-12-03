@@ -7,7 +7,7 @@ import { OUTCOMES, SUGGESTIONS } from '../js/data/decisions.js';
 import { endMonth, applyDecisionDeltas } from '../js/engine/sim.js';
 import { genCandidate } from '../js/data/employees.js';
 import { seedToCode, codeToSeed } from '../js/lib/rng.js';
-import { memoryArchive, founderMemoryArchive, memoryEntries, founderMemoryEntries, remember, rememberFounder } from '../js/engine/relations.js';
+import { memoryArchive, founderMemoryArchive, memoryEntries, founderMemoryEntries, remember, rememberFounder, onHire, memoryDrift, tagOf } from '../js/engine/relations.js';
 
 let failures = 0;
 function check(name, cond) {
@@ -34,6 +34,26 @@ check('entries tolerate mixed legacy strings and objects', mixed.length === 2 &&
 const fmix = founderMemoryEntries({ founder: { memory: ['led-honor', { t: 'near-death', m: 20 }] } });
 check('founder entries tolerate mixed shapes', fmix.length === 2 && fmix[1].m === 20);
 check('memoryArchive still returns strings', memoryArchive({ memory: [{ t: 'big-win', m: 3 }] })[0].includes('فوز'));
+// وسوم الذاكرة الجديدة: التوظيف في العاصفة، الانعطاف بفرعيه، والراحة
+const hs = newGame({ founderName: 'ع', companyName: 'و', backgroundId: 'corporate', seedCode: 'HSTORM1' });
+hs.month = 9; hs.cash = 3000; hs.mrr = 0;
+const hcand = genCandidate(rngFor(hs), 9, 9); hs.employees.push(hcand);
+onHire(hs, hcand);
+check('hired-in-storm on low runway hire', hcand.memory.some(x => tagOf(x) === 'hired-in-storm'));
+const ps = newGame({ founderName: 'ع', companyName: 'و', backgroundId: 'corporate', seedCode: 'PIVOT01' });
+ps.pmf = 20; ps.employees.push(genCandidate(rngFor(ps), 5, 5));
+OUTCOMES.pivot.apply(ps, rngFor(ps));
+check('necessary pivot leaves weathered-pivot', ps.employees[0].memory.some(x => tagOf(x) === 'weathered-pivot'));
+const ps2 = newGame({ founderName: 'ع', companyName: 'و', backgroundId: 'corporate', seedCode: 'PIVOT02' });
+ps2.pmf = 60; ps2.employees.push(genCandidate(rngFor(ps2), 5, 5));
+OUTCOMES.pivot.apply(ps2, rngFor(ps2));
+check('unneeded pivot leaves pivot-wound', ps2.employees[0].memory.some(x => tagOf(x) === 'pivot-wound'));
+const rs = newGame({ founderName: 'ع', companyName: 'و', backgroundId: 'corporate', seedCode: 'REST001' });
+rs.employees.push(genCandidate(rngFor(rs), 4, 4));
+OUTCOMES.rest.apply(rs, rngFor(rs));
+check('rest leaves saw-rest', rs.employees[0].memory.some(x => tagOf(x) === 'saw-rest'));
+check('pivot-wound drifts negative', memoryDrift({ memory: ['pivot-wound'] }) < 0);
+check('hired-in-storm drifts positive', memoryDrift({ memory: [{ t: 'hired-in-storm', m: 3 }] }) > 0);
 
 // 1) البذرة: نفس الكود = نفس البذرة
 const s1 = codeToSeed('X7K2P9');

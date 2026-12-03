@@ -1,5 +1,6 @@
 // نتائج القرارات: كل نية لها منطق مشروط بحالة الشركة وسرد قاسٍ بلا مجاملة.
 // deltas المفاتيح: cash, mrr, pmf, techDebt, health, mental, morale(يخصم من ولاء الجميع), reputation
+import { remember } from '../engine/relations.js';
 
 function collectBuffs(state) {
   const b = {};
@@ -105,12 +106,14 @@ export const OUTCOMES = {
       const costMult = buffs['lean-startup'] ? 0.8 : 1;
       const cost = Math.round(rng.int(1500, 3000) * costMult);
       if (state.pmf < 30) {
+        for (const e of state.employees || []) remember(e, 'weathered-pivot', state.month);
         return {
           deltas: { cash: -cost, pmf: rng.int(6, 12), techDebt: 6, mental: -rng.int(4, 8), reputation: -2 },
           narrative: 'اعترفت أخيرًا أنك تبني الشيء الخطأ. الانعطاف مؤلم ومكلف ومحرج، ومع ذلك هو أرخص قرار ممكن: أن تكتشف الحقيقة في شهرك الرابع خير من اكتشافها في إفلاسك الأول.',
           severity: 'good',
         };
       }
+      for (const e of state.employees || []) remember(e, 'pivot-wound', state.month);
       return {
         deltas: { cash: -cost, pmf: -rng.int(4, 9), techDebt: 8, reputation: -4, morale: -8 },
         narrative: 'انعطفت والمنتج كان يسير. الفريق الذي بنى بإيمان يعيد البناء بلا إيمان، والعملاء الأوائل يسألون أين ذهب المنتج الذي أحبوا. الانعطاف دواء، وتناوله بلا مرض تسمم.',
@@ -124,6 +127,7 @@ export const OUTCOMES = {
     apply(state, rng) {
       const mult = state.founder.stressTakenMult || 1;
       state.flags.resting = 1;
+      for (const e of state.employees || []) remember(e, 'saw-rest', state.month);
       const deltas = {
         health: Math.round(rng.int(12, 20) / mult),
         mental: Math.round(rng.int(10, 16) / mult),
