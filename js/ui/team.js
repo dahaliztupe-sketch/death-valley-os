@@ -5,7 +5,7 @@ import { portraitHTML, chatLines, roleName, traitById, ROLES, FOUNDER_PORTRAIT }
 import { sfx } from '../lib/sfx.js';
 import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
 import { styleProfile } from '../engine/style.js';
-import { memoryLine, relationshipLine, founderLine, founderMemoryLine } from '../engine/relations.js';
+import { memoryLine, memoryLines, relationshipLine, founderLine, founderMemoryLine } from '../engine/relations.js';
 
 function statBar(label, value) {
   const cls = value < 30 ? 'low' : value < 55 ? 'mid' : '';
@@ -61,7 +61,8 @@ export function renderTeam(state, handlers) {
       ${statBar('توتر', emp.stress)}
       ${statBar('غرور', emp.ego)}
       <div class="emp-salary">${fmtMoney(emp.salary)}/شهر</div>
-      ${memoryLine(emp) ? `<div class="emp-memory">${memoryLine(emp)}</div>` : ''}
+      ${memoryLines(emp).shown.map(l => `<div class="emp-memory">${l}</div>`).join('')}
+      ${memoryLines(emp).more > 0 ? `<div class="emp-memory emp-memory-more">+${memoryLines(emp).more} ذكريات أقدم في هذا المكان.</div>` : ''}
       ${relationshipLine(state, emp) ? `<div class="emp-relation">${relationshipLine(state, emp)}</div>` : ''}
       ${founderLine(state, emp) ? `<div class="emp-memory">${founderLine(state, emp)}</div>` : ''}`;
     const actions = el('div', 'emp-actions');

@@ -11,6 +11,9 @@ export const MEMORY_LINES = {
   'saved-in-crisis': 'يتذكر أنك وقفت مع الناس في العاصفة.',
   'harsh-boss': 'يتذكر قرارًا قاسيًا لم يُهضم بعد.',
   'saw-firing': 'شاهد زميلًا يُطرد ويسأل متى يأتي دوره.',
+  'near-death-witness': 'يتذكر شهرًا كاد الراتب فيه لا يصل.',
+  'big-win': 'يتذكر شهرًا فاز فيه الفريق فوزًا يُروى.',
+  'saw-war': 'يتذكر حربًا معلنة اشتعلت في السوق.',
 };
 
 // المؤسس كيان علاقات مستقل (النسخة الثانية من البند 3): له ذاكرة وعلاقة مع كل موظف
@@ -64,6 +67,14 @@ export function memoryLine(emp) {
   return last ? MEMORY_LINES[last] : null;
 }
 
+// الأرشيف: آخر سطرين مع عدّاد لما سبقهما — الذاكرة كلها تُحفظ وتؤثر، وهنا تُقرأ
+export function memoryLines(emp) {
+  const m = Array.isArray(emp.memory) ? emp.memory : [];
+  const shown = m.slice(-2).map(t => MEMORY_LINES[t]).filter(Boolean);
+  const more = m.length - shown.length;
+  return { shown, more };
+}
+
 // ---- العلاقات بين أفراد الفريق ----
 export const pairKey = (a, b) => [a, b].sort().join('|');
 export function relationOf(state, a, b) { return ((state.relations || {})[pairKey(a.id, b.id)]) || 0; }
@@ -87,7 +98,7 @@ const COMPAT = {
 const compatOf = (t1, t2) => COMPAT[[t1, t2].sort().join('|')] || 0;
 
 // أثر الذاكرة على انجراف الولاء الشهري (يُضاف لانجراف sim.js)
-const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05 };
+const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05, 'near-death-witness': -0.15, 'big-win': 0.15, 'saw-war': 0 };
 export function memoryDrift(emp) {
   const m = Array.isArray(emp.memory) ? emp.memory : [];
   return m.reduce((s, tag) => s + (MEMORY_DRIFT[tag] || 0), 0);
@@ -119,7 +130,17 @@ export function relationsMonthly(state, rng, log) {
     if (fr <= -40) { e.loyalty = Math.max(0, e.loyalty - 0.5); e.stress = Math.min(100, e.stress + 2); }
   }
   // المؤسس يرى الهاوية ويتذكرها
-  if (state.cash < (state.burn || 0) && state.month > 1) rememberFounder(state, 'near-death');
+  if (state.cash < (state.burn || 0) && state.month > 1) {
+    rememberFounder(state, 'near-death');
+    for (const e of emps) remember(e, 'near-death-witness');
+  }
+  // أرشيف المشهود: الفوز الكبير والحرب المعلنة يسجَّلان لدى من حضرهما (حتمي بلا سحب عشوائي)
+  const prev = state.flags._prevMrr;
+  if (typeof prev === 'number' && prev > 0 && state.mrr - prev > 500 && state.mrr - prev > prev * 0.3) {
+    for (const e of emps) remember(e, 'big-win');
+  }
+  state.flags._prevMrr = state.mrr;
+  if ((state.rivals || []).some(r => r.declaredWar)) for (const e of emps) remember(e, 'saw-war');
   // تنظيف علاقات من غادروا (المؤسس يبقى دائمًا)
   const ids = new Set(emps.map(e => e.id)); ids.add(FOUNDER_ID);
   for (const k of Object.keys(state.relations)) {
