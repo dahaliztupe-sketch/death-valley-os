@@ -1,0 +1,34 @@
+# نشر الموقع على Firebase Hosting تلقائيًا بعد كل دفع إلى main، أو يدويًا من زر Run workflow.
+# يحتاج سرًّا واحدًا في المستودع: FIREBASE_SERVICE_ACCOUNT (محتوى ملف JSON لحساب خدمة بدور Firebase Hosting Admin).
+name: deploy-hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosting-live
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: فحص سريع (بلا تثبيت حزم)
+        run: |
+          node --check sw.js
+          test -f index.html && test -f game.html && test -f download.html && test -f firebase.json
+          node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'));console.log('firebase.json ok')"
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: new-project-96549
+          channelId: live

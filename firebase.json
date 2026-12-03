@@ -15,7 +15,14 @@
       "assets/brand/splash-*",
       "assets/store/**",
       "CHANGELOG.md",
-      ".brand-tmp-*"
+      ".brand-tmp-*",
+      "www/**",
+      "proto/**",
+      "android/**",
+      "capacitor.config.json",
+      "package-lock.json",
+      ".editorconfig",
+      ".gitignore"
     ],
     "headers": [
       {

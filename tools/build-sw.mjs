@@ -9,8 +9,8 @@ const walk = (d) => readdirSync(d).flatMap(n => { const p = join(d, n); return s
 const rel = (p) => relative(root, p).split('\\').join('/');
 
 const shell = [
-  'index.html', 'game.html', 'manifest.webmanifest',
-  ...walk(join(root, 'css')), ...walk(join(root, 'js')),
+  'index.html', 'game.html', 'download.html', 'manifest.webmanifest',
+  ...walk(join(root, 'css')), ...walk(join(root, 'js')).filter(p => !p.includes('/js/vendor/')),
   ...walk(join(root, 'content')), ...walk(join(root, 'assets/fonts')),
   ...['icon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'apple-touch-180.png'].map(f => join(root, 'assets/brand', f)),
   join(root, 'assets/keyart.jpg'),
@@ -43,6 +43,11 @@ self.addEventListener('fetch', (e) => {
     // الشبكة أولًا (لئلا يعلق اللاعب على نسخة قديمة)، وعند الانقطاع النسخة المخزنة
     e.respondWith(fetch(req).then(r => { if (r.ok) caches.open(SHELL).then(c => c.put(req, r.clone())); return r; })
       .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match('index.html'))));
+    return;
+  }
+  if (url.pathname.startsWith('/js/vendor/')) {
+    // three.js (3MB) لا يُخزَّن مسبقًا: يُخزَّن عند أول استخدام فعلي للمشهد ثلاثي الأبعاد فقط
+    e.respondWith(caches.open(RUNTIME).then(c => c.match(req).then(m => m || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }))));
     return;
   }
   if (url.pathname.includes('/assets/models/') || url.pathname.includes('/assets/tex/') || url.pathname.includes('/assets/portraits') || url.pathname.includes('/assets/expr/') || url.pathname.includes('/assets/team/')) {

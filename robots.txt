@@ -3,5 +3,7 @@ Allow: /
 Disallow: /docs/
 Disallow: /test/
 Disallow: /tools/
+Disallow: /www/
+Disallow: /proto/
 
 Sitemap: https://new-project-96549.web.app/sitemap.xml
