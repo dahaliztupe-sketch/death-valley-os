@@ -1,5 +1,5 @@
 // أحداث الفصول المتأخرة (الأشهر 25-60). تصميم قابل للعكس: يُستبعد الملف كله بضبط HORIZON=24.
-import { pairKey, FOUNDER_ID, founderRelation, MEMORY_LINES } from '../engine/relations.js';
+import { pairKey, FOUNDER_ID, founderRelation, MEMORY_LINES, tagOf } from '../engine/relations.js';
 const pct = (n, p) => Math.round(n * p);
 const E = (id, minMonth, weight, headline, narrative, choices, extra = {}) => ({ id, minMonth, weight, headline, narrative, choices, ...extra });
 
@@ -321,7 +321,7 @@ export const LATE_EVENTS = [
     buildChoices: (s) => {
       const emp = [...(s.employees || [])].filter(e => Array.isArray(e.memory) && e.memory.length >= 3).sort((a, b) => b.memory.length - a.memory.length)[0];
       if (!emp) return null;
-      const oldest = MEMORY_LINES[emp.memory[0]] || 'يحمل من الذكريات ما يملأ دفترًا';
+      const oldest = MEMORY_LINES[tagOf(emp.memory[0])] || 'يحمل من الذكريات ما يملأ دفترًا';
       return {
         narrative: `${emp.name} جلس أمامك بملف لا يشبه استقالة: خطة عمل. ${oldest} — ومن يحمل هذا القدر من ذاكرة المكان لا يرحل لأنه تعب، بل لأنه تعلّم. يقول إنك علّمته أن الأحلام تُبنى، وهو يريد أن يبني حلمه. السوق صغير: قد يصير شريكك، أو منافسك القادم.`,
         choices: [

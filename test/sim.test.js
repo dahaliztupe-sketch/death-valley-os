@@ -7,7 +7,7 @@ import { OUTCOMES, SUGGESTIONS } from '../js/data/decisions.js';
 import { endMonth, applyDecisionDeltas } from '../js/engine/sim.js';
 import { genCandidate } from '../js/data/employees.js';
 import { seedToCode, codeToSeed } from '../js/lib/rng.js';
-import { memoryArchive, founderMemoryArchive } from '../js/engine/relations.js';
+import { memoryArchive, founderMemoryArchive, memoryEntries, founderMemoryEntries, remember, rememberFounder } from '../js/engine/relations.js';
 
 let failures = 0;
 function check(name, cond) {
@@ -22,6 +22,18 @@ check('memory archive tolerates missing memory', memoryArchive({}).length === 0)
 check('memory archive skips unknown tags', memoryArchive({ memory: ['nope-tag', 'big-win'] }).length === 1);
 const farch = founderMemoryArchive({ founder: { memory: ['first-hire', 'led-honor', 'near-death'] } });
 check('founder archive uses founder dictionary', farch.length === 3 && farch[0].includes('وظيفة') && farch[2].includes('الهاوية'));
+// وسوم الذاكرة تحمل شهر التسجيل، والقراء يتسامحون مع النصوص القديمة والمختلطة
+const e1 = {}; remember(e1, 'big-win', 12);
+check('remember stores month', e1.memory[0].t === 'big-win' && e1.memory[0].m === 12);
+remember(e1, 'big-win', 30);
+check('remember dedupes by tag across months', e1.memory.length === 1);
+const st1 = { month: 9, founder: {} }; rememberFounder(st1, 'first-hire');
+check('rememberFounder stores month', st1.founder.memory[0].t === 'first-hire' && st1.founder.memory[0].m === 9);
+const mixed = memoryEntries({ memory: ['big-win', { t: 'saw-war', m: 5 }, { t: 'gone-tag', m: 1 }] });
+check('entries tolerate mixed legacy strings and objects', mixed.length === 2 && mixed[1].m === 5 && mixed[0].m === null);
+const fmix = founderMemoryEntries({ founder: { memory: ['led-honor', { t: 'near-death', m: 20 }] } });
+check('founder entries tolerate mixed shapes', fmix.length === 2 && fmix[1].m === 20);
+check('memoryArchive still returns strings', memoryArchive({ memory: [{ t: 'big-win', m: 3 }] })[0].includes('فوز'));
 
 // 1) البذرة: نفس الكود = نفس البذرة
 const s1 = codeToSeed('X7K2P9');

@@ -63,7 +63,7 @@ export function endMonth(state, rng) {
       const trait = traitById(emp.trait);
       speedMult = trait ? trait.speedMult : 1;
       emp.stress = clamp(emp.stress + task.difficulty * 3, 0, 100);
-      if (emp.stress > 85) remember(emp, 'overworked');
+      if (emp.stress > 85) remember(emp, 'overworked', state.month);
     }
     task.progress += taskMonthlyGain(skill, speedMult, state.techDebt);
     if (task.progress >= task.need) completed.push(task);

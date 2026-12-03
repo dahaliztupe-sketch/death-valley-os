@@ -25,22 +25,31 @@ export const FOUNDER_MEMORY_LINES = {
   'led-harsh': 'حسمت بقسوة حين رأيتها لازمة — والقسوة تُحفظ ولو كانت صائبة.',
   'near-death': 'رأيت الهاوية: شهر واحد بينك وبين الصفر، ونجوت.',
 };
+// وسوم الذاكرة قد تكون نصًّا (حفظ قديم) أو كائن {t, m} يحمل شهر التسجيل
+export const tagOf = (e) => typeof e === 'string' ? e : (e ? e.t : null);
+const monthOf = (e) => (e && typeof e === 'object' && typeof e.m === 'number') ? e.m : null;
+
 export function rememberFounder(state, tag) {
   if (!FOUNDER_MEMORY_LINES[tag]) return;
   const f = state.founder = state.founder || {};
   f.memory = Array.isArray(f.memory) ? f.memory : [];
-  if (!f.memory.includes(tag)) f.memory.push(tag);
+  if (!f.memory.some(e => tagOf(e) === tag)) f.memory.push({ t: tag, m: state.month });
   if (f.memory.length > MEM_CAP) f.memory = f.memory.slice(-MEM_CAP);
 }
 export function founderMemoryLine(state) {
   const m = (state.founder && Array.isArray(state.founder.memory)) ? state.founder.memory : [];
-  const last = m[m.length - 1];
+  const last = tagOf(m[m.length - 1]);
   return last ? FOUNDER_MEMORY_LINES[last] : null;
 }
 // أرشيف ذاكرة المؤسس كاملًا من قاموسه الخاص
 export function founderMemoryArchive(state) {
   const m = (state.founder && Array.isArray(state.founder.memory)) ? state.founder.memory : [];
-  return m.map(t => FOUNDER_MEMORY_LINES[t]).filter(Boolean);
+  return m.map(e => FOUNDER_MEMORY_LINES[tagOf(e)]).filter(Boolean);
+}
+// أرشيف المؤسس مع الشهور
+export function founderMemoryEntries(state) {
+  const m = (state.founder && Array.isArray(state.founder.memory)) ? state.founder.memory : [];
+  return m.map(e => ({ line: FOUNDER_MEMORY_LINES[tagOf(e)], m: monthOf(e) })).filter(x => x.line);
 }
 export function founderRelation(state, emp) { return relationOf(state, emp, { id: FOUNDER_ID }); }
 // سلوك المؤسس يتحرك في علاقته بكل موظف: الكرامة تقرّب والقسوة والطرد يباعدان
@@ -59,23 +68,23 @@ export function founderLine(state, emp) {
   return null;
 }
 
-export function remember(emp, tag) {
+export function remember(emp, tag, month) {
   if (!MEMORY_LINES[tag]) return;
   emp.memory = Array.isArray(emp.memory) ? emp.memory : [];
-  if (!emp.memory.includes(tag)) emp.memory.push(tag);
+  if (!emp.memory.some(e => tagOf(e) === tag)) emp.memory.push(typeof month === 'number' ? { t: tag, m: month } : tag);
   if (emp.memory.length > MEM_CAP) emp.memory = emp.memory.slice(-MEM_CAP);
 }
 
 export function memoryLine(emp) {
   const m = Array.isArray(emp.memory) ? emp.memory : [];
-  const last = m[m.length - 1];
+  const last = tagOf(m[m.length - 1]);
   return last ? MEMORY_LINES[last] : null;
 }
 
 // الأرشيف: آخر سطرين مع عدّاد لما سبقهما — الذاكرة كلها تُحفظ وتؤثر، وهنا تُقرأ
 export function memoryLines(emp) {
   const m = Array.isArray(emp.memory) ? emp.memory : [];
-  const shown = m.slice(-2).map(t => MEMORY_LINES[t]).filter(Boolean);
+  const shown = m.slice(-2).map(e => MEMORY_LINES[tagOf(e)]).filter(Boolean);
   const more = m.length - shown.length;
   return { shown, more };
 }
@@ -83,7 +92,13 @@ export function memoryLines(emp) {
 // الأرشيف الكامل: كل الذكريات من الأقدم إلى الأحدث، ليعرضها اللاعب عند فتح الأرشيف
 export function memoryArchive(emp) {
   const m = Array.isArray(emp.memory) ? emp.memory : [];
-  return m.map(t => MEMORY_LINES[t]).filter(Boolean);
+  return m.map(e => MEMORY_LINES[tagOf(e)]).filter(Boolean);
+}
+
+// الأرشيف مع الشهور: أسطر + شهر التسجيل (إن وُجد) لعرض «(شهر 12)» في الواجهة
+export function memoryEntries(emp) {
+  const m = Array.isArray(emp.memory) ? emp.memory : [];
+  return m.map(e => ({ line: MEMORY_LINES[tagOf(e)], m: monthOf(e) })).filter(x => x.line);
 }
 
 // ---- العلاقات بين أفراد الفريق ----
@@ -112,7 +127,7 @@ const compatOf = (t1, t2) => COMPAT[[t1, t2].sort().join('|')] || 0;
 const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05, 'near-death-witness': -0.15, 'big-win': 0.15, 'saw-war': 0 };
 export function memoryDrift(emp) {
   const m = Array.isArray(emp.memory) ? emp.memory : [];
-  return m.reduce((s, tag) => s + (MEMORY_DRIFT[tag] || 0), 0);
+  return m.reduce((s, e) => s + (MEMORY_DRIFT[tagOf(e)] || 0), 0);
 }
 
 // الحسم الشهري للعلاقات: انجراف التوافق، وثقل التنافر على التوتر، وأسطر توتر عرضية.
@@ -143,15 +158,15 @@ export function relationsMonthly(state, rng, log) {
   // المؤسس يرى الهاوية ويتذكرها
   if (state.cash < (state.burn || 0) && state.month > 1) {
     rememberFounder(state, 'near-death');
-    for (const e of emps) remember(e, 'near-death-witness');
+    for (const e of emps) remember(e, 'near-death-witness', state.month);
   }
   // أرشيف المشهود: الفوز الكبير والحرب المعلنة يسجَّلان لدى من حضرهما (حتمي بلا سحب عشوائي)
   const prev = state.flags._prevMrr;
   if (typeof prev === 'number' && prev > 0 && state.mrr - prev > 500 && state.mrr - prev > prev * 0.3) {
-    for (const e of emps) remember(e, 'big-win');
+    for (const e of emps) remember(e, 'big-win', state.month);
   }
   state.flags._prevMrr = state.mrr;
-  if ((state.rivals || []).some(r => r.declaredWar)) for (const e of emps) remember(e, 'saw-war');
+  if ((state.rivals || []).some(r => r.declaredWar)) for (const e of emps) remember(e, 'saw-war', state.month);
   // تنظيف علاقات من غادروا (المؤسس يبقى دائمًا)
   const ids = new Set(emps.map(e => e.id)); ids.add(FOUNDER_ID);
   for (const k of Object.keys(state.relations)) {
@@ -174,14 +189,14 @@ export function onQuitEcho(state, leaver, log, reason) {
 
 export function onHire(state, emp) {
   emp.memory = Array.isArray(emp.memory) ? emp.memory : [];
-  if (state.month <= 6) remember(emp, 'hired-early');
+  if (state.month <= 6) remember(emp, 'hired-early', state.month);
   if (state.employees.length === 1) rememberFounder(state, 'first-hire');
   bumpFounderRelations(state, 2);
 }
 
 // من بقي يشاهد الطرد ويسجّل
 export function onFireWitness(state) {
-  for (const e of state.employees) remember(e, 'saw-firing');
+  for (const e of state.employees) remember(e, 'saw-firing', state.month);
   rememberFounder(state, 'first-firing');
   bumpFounderRelations(state, -4);
 }
@@ -189,12 +204,12 @@ export function onFireWitness(state) {
 // الأزمات المحسومة تشكّل ذاكرة الفريق عن قائده
 export function witnessCrisis(state, tone) {
   if (tone === 'honor') {
-    for (const e of state.employees) remember(e, 'saved-in-crisis');
+    for (const e of state.employees) remember(e, 'saved-in-crisis', state.month);
     rememberFounder(state, 'led-honor');
     bumpFounderRelations(state, 6);
   }
   if (tone === 'harsh') {
-    for (const e of state.employees) remember(e, 'harsh-boss');
+    for (const e of state.employees) remember(e, 'harsh-boss', state.month);
     rememberFounder(state, 'led-harsh');
     bumpFounderRelations(state, -6);
   }

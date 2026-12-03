@@ -303,6 +303,7 @@
 .rival-rel.cold { color: var(--amber); }
 .rival-rel.warm { color: var(--neon); }
 .rival-rel.neutral { color: var(--text-dim); }
+.arc-month { color: var(--neon-dim); font-size: 0.62rem; white-space: nowrap; }
 .trait-badge {
   display: inline-block; font-size: 0.68rem; margin-top: 0.25rem; padding: 0.1rem 0.55rem;
   border-radius: 12px; border: 1px solid var(--amber); color: var(--amber);
