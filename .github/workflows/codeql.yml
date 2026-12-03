@@ -1,0 +1,44 @@
+# CodeQL static security scan for the JS/HTML site. Set up on the user's 2026-12-03 approval.
+# Repo is private without GitHub Advanced Security (paid, out of scope), so:
+#  - init/analyze run tolerant (they soft-fail where code scanning is not enabled),
+#  - the SARIF result is always kept as a workflow artifact when analysis runs,
+#  - uploading to the code-scanning dashboard only happens on a public repo.
+name: codeql
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: init codeql
+        uses: github/codeql-action/init@v3
+        continue-on-error: true
+        with:
+          languages: javascript
+      - name: analyze
+        uses: github/codeql-action/analyze@v3
+        continue-on-error: true
+        with:
+          upload: never
+          output: sarif-results
+      - name: upload sarif artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: codeql-sarif
+          path: sarif-results
+      - name: upload to code scanning dashboard (public repos only)
+        if: github.event.repository.private == false
+        uses: github/codeql-action/upload-sarif@v3
+        continue-on-error: true
+        with:
+          sarif_file: sarif-results
