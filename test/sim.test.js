@@ -135,9 +135,12 @@ for (const ev of choiceEvents) {
     const st = newGame({ founderName: 'خ', companyName: 'د', backgroundId: 'corporate', seedCode: 'CHOICE1' });
     st.month = 8; st.mrr = 2000; st.techDebt = 70; st.reputation = 50;
     st.employees.push(genCandidate(rngFor(st), 1, 1));
-    // أهلية أحداث العالم الحي المبنية: منافس دافئ العلاقة، رابط مؤسس قوي، وذاكرة موظف ممتلئة
+    st.employees.push(genCandidate(rngFor(st), 2, 2));
+    // أهلية أحداث العالم الحي المبنية: منافس دافئ العلاقة، رابط مؤسس قوي، ذاكرة موظف ممتلئة، زوج متخاصم، وذاكرة مؤسس قيادية
     const emp0 = st.employees[0];
     if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win']; }
+    if (emp0 && st.employees[1]) st.relations[[emp0.id, st.employees[1].id].sort().join('|')] = -30;
+    if (st.founder) st.founder.memory = [{ t: 'led-honor', m: 6 }];
     if (st.rivals && st.rivals[0]) st.rivals[0].relation = 30;
     const rng = rngFor(st);
     // هيئ الهدف للاحداث المبنية (poach يحتاج flags جاهزة عبر buildChoices أولًا)

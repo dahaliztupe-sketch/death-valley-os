@@ -94,6 +94,7 @@ export const CRISIS_CHOICE_TONES = {
   'late-tax-reckoning': ['honor', 'cautious', 'harsh'],
   'late-cash-hoard-activist': ['bold', 'honor', 'harsh'],
   'late-fx-shock': ['smart', 'honor', 'cheap'],
+  'living-anniversary': ['honor', 'smart', 'harsh'], 'living-feud': ['harsh', 'honor', 'smart'], 'living-mirror': ['honor', 'smart', 'harsh'],
   'late-rival-truce': ['honor', 'cautious', 'harsh'],
   'late-trust-tested': ['honor', 'smart', 'harsh'],
   'late-veteran-founder': ['honor', 'smart', 'harsh'],
