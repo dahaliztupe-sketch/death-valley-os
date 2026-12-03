@@ -289,13 +289,18 @@ export const LATE_EVENTS = [
       const warm = [...(s.rivals || [])].filter(r => (r.relation || 0) >= 20).sort((a, b) => (b.relation || 0) - (a.relation || 0))[0];
       if (!warm) return null;
       const fnd = rivalIdentity(warm).founder;
+      const repeat = (s.flags.betrayalCount || 0) >= 2; // ناكث عهود متكرر: العروض تأتي بضمانات مالية لا بكلمات
       return {
         rivalId: warm.id,
-        narrative: `رسالة مباشرة من ${fnd ? `${fnd}، مؤسس «${warm.name}»` : `مؤسس «${warm.name}»`}: حرب الرواتب بيننا تحرق الطرفين. اقتراح: لا اصطياد متبادل لسنة كاملة. هو يعرف أنك تعرف أن كلمته وحدها لا تكفي، ومع ذلك عرض — فالعلاقة الطيبة بينكما لم تعد سرًا في السوق.`,
+        narrative: repeat
+          ? `رسالة مباشرة من ${fnd ? `${fnd}، مؤسس «${warm.name}»` : `مؤسس «${warm.name}»`}: حرب الرواتب بيننا تحرق الطرفين. اقتراح: لا اصطياد متبادل لسنة كاملة. لكن سطره الأخير كان واضحًا: «سمعتك في العهود معروفة. إن أردت توقيعي فودائعك أولًا: $3,000 ضمان حسن نية، تُحرق إن نكثت قبل أن يحرقني أحد بكلام آخر.»`
+          : `رسالة مباشرة من ${fnd ? `${fnd}، مؤسس «${warm.name}»` : `مؤسس «${warm.name}»`}: حرب الرواتب بيننا تحرق الطرفين. اقتراح: لا اصطياد متبادل لسنة كاملة. هو يعرف أنك تعرف أن كلمته وحدها لا تكفي، ومع ذلك عرض — فالعلاقة الطيبة بينكما لم تعد سرًا في السوق.`,
         choices: [
-          { label: 'اقبل الهدنة وثبّتها باتفاق مكتوب', result: `وقّعتما ورقة قصيرة واضحة. فريقك تنفس: لا رسائل اصطياد في صناديقهم هذا العام. و«${warm.name}» صار يُذكر اسمها عندك بلا توتر.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.min(100, (r.relation || 0) + 15); r.truceMonths = 12; } return { morale: 3, reputation: 2 }; } },
+          repeat
+            ? { label: 'اقبل وادفع وديعة حسن النية ($3,000)', result: `حوّلت الوديعة قبل التوقيع. الورقة هذه المرة أثقل: طرفان يعرفان أن نكثها يكلفك مالًا قبل السمعة. فريقك تنفس، وسوقك سجل أنك اشتريت ثقة لم تعد تُمنح لك مجانًا.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.min(100, (r.relation || 0) + 10); r.truceMonths = 12; } return { cash: -3000, morale: 2, reputation: 1 }; } }
+            : { label: 'اقبل الهدنة وثبّتها باتفاق مكتوب', result: `وقّعتما ورقة قصيرة واضحة. فريقك تنفس: لا رسائل اصطياد في صناديقهم هذا العام. و«${warm.name}» صار يُذكر اسمها عندك بلا توتر.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.min(100, (r.relation || 0) + 15); r.truceMonths = 12; } return { morale: 3, reputation: 2 }; } },
           { label: 'اشكره وأبقِ المسافة', result: 'قلت إنك تقدّر العرض وتفضّل أن تبقى الأمور كما هي. لم يُساءل، لكن الباب الذي فتحه ظل مواربًا.', apply: () => ({ reputation: 1, mental: -1 }) },
-          { label: 'وقّع ثم اصطد منه أول فرصة', result: `وقّعت بابتسامة واصطدت مهندسه الأفضل بعد شهرين. عرف. كل السوق عرف. «${warm.name}» لم تكتب لك مجددًا، ومن سمع بالقصة كتب عنك في دفتره سطرًا واحدًا.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.max(-100, (r.relation || 0) - 50); r.truceMonths = 0; r.retaliate = 2; r.betrayed = st.month; } return { pmf: 2, morale: -3, reputation: -4, mental: -2 }; } },
+          { label: 'وقّع ثم اصطد منه أول فرصة', result: `وقّعت بابتسامة واصطدت مهندسه الأفضل بعد شهرين. عرف. كل السوق عرف. «${warm.name}» لم تكتب لك مجددًا، ومن سمع بالقصة كتب عنك في دفتره سطرًا واحدًا.`, apply: (st) => { const r = (st.rivals || []).find(x => x.id === warm.id); if (r) { r.relation = Math.max(-100, (r.relation || 0) - 50); r.truceMonths = 0; r.retaliate = 2; r.betrayed = st.month; st.flags.betrayalCount = (st.flags.betrayalCount || 0) + 1; } return { pmf: 2, morale: -3, reputation: -4, mental: -2 }; } },
         ],
       };
     } }),

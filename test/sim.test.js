@@ -382,6 +382,36 @@ function actorSeed(code) {
   check('news log is capped at 40 entries', (nw2.newsLog || []).length <= 40 && (nw2.newsLog || []).length > 0);
 }
 
+// 5و6) سمعة ناكث العهود: الغدرة الثانية ترفع الثمن وتغيّر الخطاب
+{
+  const tEv = CHAOS_EVENTS.find(e => e.id === 'late-rival-truce');
+  const r1 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RPT001' });
+  r1.rivals[0].relation = 30;
+  tEv.buildChoices(r1).choices[2].apply(r1);
+  check('first betrayal is counted', r1.flags.betrayalCount === 1);
+  const r5 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RPT005' });
+  r5.rivals = [{ id: 't1', name: 'نمو', aggression: 0.5, cash: 50000, pmf: 50, lastMove: '', steals: 0, relation: 40, truceMonths: 8 }];
+  OUTCOMES.dirty_trick.apply(r5, { chance: () => false, int: (a) => a, pick: (arr) => arr[0], next: () => 0.5 });
+  check('dirty trick betrayal is counted', r5.flags.betrayalCount === 1);
+  const confEv2 = CHAOS_EVENTS.find(e => e.id === 'living-rival-confront');
+  const r2 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RPT002' });
+  r2.flags.betrayalCount = 2; r2.rivals[0].betrayed = r2.month; r2.rivals[0].relation = -50;
+  const r2B = confEv2.buildChoices(r2);
+  check('repeat betrayer gets the colder confrontation', r2B.narrative.includes('ليست ورقتك الأولى'));
+  const ap2 = r2B.choices[0].apply(r2);
+  check('repeat apology costs more and cools less', ap2.cash === -6000 && r2.rivals[0].relation === -20 && r2.rivals[0].retaliate === 1);
+  const r3 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RPT003' });
+  r3.flags.betrayalCount = 2; r3.rivals[0].relation = 30;
+  const r3B = tEv.buildChoices(r3);
+  check('repeat betrayer is asked for a deposit', r3B.narrative.includes('ضمان حسن نية'));
+  const acc = r3B.choices[0].apply(r3);
+  check('deposit truce costs cash and still holds 12 months', acc.cash === -3000 && r3.rivals[0].truceMonths === 12);
+  const r4 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'RPT004' });
+  r4.rivals[0].relation = 30;
+  const acc4 = tEv.buildChoices(r4).choices[0].apply(r4);
+  check('first-time truce needs no deposit and no counter', acc4.cash === undefined && !r4.flags.betrayalCount);
+}
+
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار
 {
   const rt1 = newGame({ founderName: 'و', companyName: 'م', backgroundId: 'corporate', seedCode: 'RTALK01' });
