@@ -19,6 +19,12 @@ export const MEMORY_LINES = {
   'weathered-pivot': 'يتذكر يوم غيّرت الشركة وجهها، وكيف نجت من ذلك.',
   'pivot-wound': 'يتذكر انعطافًا لم يكن لازمًا، ويحذر تقلّبك.',
   'saw-rest': 'يتذكر أن القائد عاد من إجازته إنسانًا أهدأ.',
+  'trusted-with-freedom': 'يتذكر أنك تركته يبني مشروعه الصغير بلا خوف.',
+  'idea-adopted': 'يتذكر أن فكرته الجانبية صارت مشروعًا رسميًا داخل الشركة.',
+  'idea-killed': 'يتذكر أن مشروعه الصغير أُغلق بجملة واحدة عن العقود.',
+  'was-mentored': 'يتذكر أول مرشد أخذ بيده داخل الشركة.',
+  'mentored-someone': 'يتذكر أن خبرته صارت تُطلب، لا تُؤخذ.',
+  'heard-and-stayed': 'يتذكر أنك سمعت عن مقابلاته فجئت تفهم لا لتعاتب.',
 };
 
 // المؤسس كيان علاقات مستقل (النسخة الثانية من البند 3): له ذاكرة وعلاقة مع كل موظف
@@ -29,6 +35,8 @@ export const FOUNDER_MEMORY_LINES = {
   'led-honor': 'في العاصفة وقفت مع الناس — والناس لا تنسى من وقف معها.',
   'led-harsh': 'حسمت بقسوة حين رأيتها لازمة — والقسوة تُحفظ ولو كانت صائبة.',
   'near-death': 'رأيت الهاوية: شهر واحد بينك وبين الصفر، ونجوت.',
+  'backed-initiative': 'دعمت مبادرة جاءت من الأسفل — والمبادرات تتذكر من فتح لها الباب.',
+  'killed-initiative': 'أغلقت مبادرة باسم العقد — والفريق يتذكر كيف تُستقبل الأفكار هنا.',
 };
 // وسوم الذاكرة قد تكون نصًّا (حفظ قديم) أو كائن {t, m} يحمل شهر التسجيل
 export const tagOf = (e) => typeof e === 'string' ? e : (e ? e.t : null);
@@ -129,7 +137,7 @@ const COMPAT = {
 const compatOf = (t1, t2) => COMPAT[[t1, t2].sort().join('|')] || 0;
 
 // أثر الذاكرة على انجراف الولاء الشهري (يُضاف لانجراف sim.js)
-const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05, 'near-death-witness': -0.15, 'big-win': 0.15, 'saw-war': 0, 'hired-in-storm': 0.1, 'weathered-pivot': 0.05, 'pivot-wound': -0.1, 'saw-rest': 0.05 };
+const MEMORY_DRIFT = { 'saved-in-crisis': 0, 'harsh-boss': -0.5, 'saw-firing': -0.3, 'overworked': -0.3, 'hired-early': 0.05, 'near-death-witness': -0.15, 'big-win': 0.15, 'saw-war': 0, 'hired-in-storm': 0.1, 'weathered-pivot': 0.05, 'pivot-wound': -0.1, 'saw-rest': 0.05, 'trusted-with-freedom': 0.1, 'idea-adopted': 0.15, 'idea-killed': -0.3, 'was-mentored': 0.1, 'mentored-someone': 0.05, 'heard-and-stayed': 0.15 };
 export function memoryDrift(emp) {
   const m = Array.isArray(emp.memory) ? emp.memory : [];
   return m.reduce((s, e) => s + (MEMORY_DRIFT[tagOf(e)] || 0), 0);

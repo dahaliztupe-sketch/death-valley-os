@@ -224,6 +224,44 @@ function actorSeed(code) {
   check('living events always carry actors', staticNoActors);
 }
 
+// 5ث) علامات ذاكرة دفعة 3: خيارات أحداث العالم الحي الجديدة تسجل في ذاكرة الموظف والمؤسس
+{
+  const spEv = CHAOS_EVENTS.find(e => e.id === 'living-side-project');
+  const sp1 = actorSeed('MEMSP01');
+  sp1.buildChoices ? null : null;
+  const spB0 = spEv.buildChoices(sp1, rngFor(sp1));
+  const builder1 = sp1.employees.find(e => e.id === spB0.actors[0]);
+  spB0.choices[0].apply(sp1);
+  check('side-project choice 1 records trusted-with-freedom + backed-initiative', builder1.memory.some(x => tagOf(x) === 'trusted-with-freedom') && sp1.founder.memory.some(x => tagOf(x) === 'backed-initiative'));
+  const sp2 = actorSeed('MEMSP02');
+  const spB1 = spEv.buildChoices(sp2, rngFor(sp2));
+  const builder2 = sp2.employees.find(e => e.id === spB1.actors[0]);
+  spB1.choices[1].apply(sp2);
+  check('side-project choice 2 records idea-adopted', builder2.memory.some(x => tagOf(x) === 'idea-adopted'));
+  const sp3 = actorSeed('MEMSP03');
+  const spB2 = spEv.buildChoices(sp3, rngFor(sp3));
+  const builder3 = sp3.employees.find(e => e.id === spB2.actors[0]);
+  spB2.choices[2].apply(sp3);
+  check('side-project choice 3 records idea-killed + killed-initiative', builder3.memory.some(x => tagOf(x) === 'idea-killed') && sp3.founder.memory.some(x => tagOf(x) === 'killed-initiative'));
+  const mn = actorSeed('MEMMEN1');
+  const mnB = CHAOS_EVENTS.find(e => e.id === 'living-mentor-ask').buildChoices(mn, rngFor(mn));
+  const juniorM = mn.employees.find(e => e.id === mnB.actors[0]);
+  const seniorM = mn.employees.find(e => e.id === mnB.actors[1]);
+  mnB.choices[0].apply(mn);
+  check('mentor-ask records was-mentored on junior and mentored-someone on senior', juniorM.memory.some(x => tagOf(x) === 'was-mentored') && seniorM.memory.some(x => tagOf(x) === 'mentored-someone'));
+  const ex1 = actorSeed('MEMEX01');
+  const exB = CHAOS_EVENTS.find(e => e.id === 'living-exit-whisper').buildChoices(ex1, rngFor(ex1));
+  const drifter = ex1.employees.find(e => e.id === exB.actors[0]);
+  exB.choices[0].apply(ex1);
+  check('exit-whisper choice 1 records heard-and-stayed', drifter.memory.some(x => tagOf(x) === 'heard-and-stayed'));
+  const ex2 = actorSeed('MEMEX02');
+  const exB2 = CHAOS_EVENTS.find(e => e.id === 'living-exit-whisper').buildChoices(ex2, rngFor(ex2));
+  exB2.choices[2].apply(ex2);
+  check('exit-whisper firing registers witnesses and founder', !ex2.employees.some(e => e.id === exB2.actors[0]) && ex2.employees.every(e => e.memory.some(x => tagOf(x) === 'saw-firing')) && ex2.founder.memory.some(x => tagOf(x) === 'first-firing'));
+  check('idea-killed drifts negative', memoryDrift({ memory: ['idea-killed'] }) < 0);
+  check('idea-adopted drifts positive', memoryDrift({ memory: [{ t: 'idea-adopted', m: 14 }] }) > 0);
+}
+
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار
 {
   const rt1 = newGame({ founderName: 'و', companyName: 'م', backgroundId: 'corporate', seedCode: 'RTALK01' });
