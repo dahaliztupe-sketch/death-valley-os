@@ -1,0 +1,64 @@
+# لاعب آلي حقيقي على التطبيق المثبت: تأسيس، قرار، عواقب، الشهر 2، إعادة دخول.
+# يصطاد انحدارات: مدخل التطبيق، القصّ والتمرير، تكرار الخيارات، والحفظ عند العودة.
+appId: com.dahaliztupe.deathvalleyos
+---
+- launchApp:
+    clearState: true
+
+# مدخل التطبيق: نافذة التأسيس لا صفحة تحميل ولا شاشة سوداء
+- assertVisible:
+    text: "تأسيس شركة"
+    timeout: 20000
+- takeScreenshot: 01-entry-setup
+
+- tapOn: "مثال: أحمد"
+- inputText: "عبدالرحمن"
+- tapOn: "مثال: نقطة"
+- inputText: "نقطة"
+- takeScreenshot: 02-setup-filled
+- tapOn: "ابدأ في المرآب"
+
+# بطاقة الترحيب بعد الإقلاع — الشاشة السوداء تفشل هنا
+- assertVisible:
+    text: "أول مرة في الوادي؟"
+    timeout: 30000
+- takeScreenshot: 03-welcome
+- tapOn: "ابدأ"
+
+# بطاقة قرار الشهر الأول
+- assertVisible:
+    text: "ما قرارك لهذا الشهر؟"
+    timeout: 20000
+- takeScreenshot: 04-month1
+
+# القائمة الموسعة: يجب بلوغ آخر خيار بالتمرير (انحدار القصّ) بلا تكرار
+- tapOn: "قرارات أخرى أو اكتب قرارك"
+- scrollUntilVisible:
+    element:
+      text: "كلّم المنافس على قهوة"
+    direction: DOWN
+- assertVisible: "أو اكتب قرارك بجملة"
+- takeScreenshot: 05-expanded-bottom
+
+# نفّذ الخيار الأول (موجود مرة واحدة بعد إصلاح التكرار)
+- tapOn: "أطلق الميزة المطلوبة"
+
+# بطاقات العواقب حتى يتقدم الشهر (كل tapOn ينتظر ظهور هدفه افتراضيًا)
+- repeat:
+    times: 8
+    commands:
+      - tapOn:
+          text: "فهمت|التالي ◂|تابع ◂|أكمل"
+          optional: true
+- assertVisible:
+    text: "الشهر 2"
+    timeout: 20000
+- takeScreenshot: 06-month2
+
+# العائد للتطبيق يدخل غرفة القيادة مباشرة (انحدار مدخل التطبيق)
+- stopApp
+- launchApp
+- assertVisible:
+    text: "قرارات أخرى"
+    timeout: 30000
+- takeScreenshot: 07-reentry-game
