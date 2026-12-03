@@ -26,6 +26,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body { min-height: 100%; }
+/* منع توسّع مساحة العرض على الهواتف عند فتح الدرج (كان يزيح الصفحة 42px على 320) */
+html { overflow-x: clip; }
 
 body {
   background: var(--bg);

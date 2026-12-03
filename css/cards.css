@@ -31,14 +31,14 @@ body.card-mode .game { height: 100dvh; }
 .opt-list, .more-sheet, .choice-row { display: flex; flex-direction: column; gap: 12px; }
 .opt-ico { width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.25); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; } .opt-lbl { flex: 1; text-align: start; }
 .ghost-btn { background: none; border: 2px dashed #3a5a50; color: #9fe8c7; border-radius: 14px; padding: 10px; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
-.free-row { display: flex; gap: 8px; } .free-input { flex: 1; min-height: 48px; border-radius: 14px; border: 2px solid #3a5a50; background: #05090b; color: #e6f3ee; padding: 0 12px; font: inherit; font-size: 16px; }
+.free-row { display: flex; gap: 8px; } .free-input { flex: 1; min-width: 0; width: 100%; min-height: 48px; border-radius: 14px; border: 2px solid #3a5a50; background: #05090b; color: #e6f3ee; padding: 0 12px; font: inherit; font-size: 16px; }
 .swipe-hint { text-align: center; font-size: 12px; color: #6f9488; }
 .swipe-tag { position: absolute; top: 14px; padding: 6px 12px; border-radius: 10px; font-weight: 800; font-size: 14px; background: #ffcf6b; color: #2b1a00; opacity: 0; z-index: 3; max-width: 46%; }
 .swipe-tag.left { left: 10px; background: #8fe9ff; } .swipe-tag.right { right: 10px; }
 .card-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, #04080a 40%); justify-content: center; }
 .bar-btn, .card-bar #music-btn { min-height: 46px; padding: 0 16px; border-radius: 14px; border: 2px solid #3dffa0; background: #071410; color: #b9ffdc; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #12804f; }
 .card-bar #music-btn { font-size: 12px; }
-.drawer { position: fixed; inset: 0; z-index: 30; background: #04080a; transform: translateY(102%); transition: transform .25s ease; display: flex; flex-direction: column; padding: 10px 12px; max-width: 700px; margin: 0 auto; }
+.drawer { position: fixed; inset: 0; z-index: 30; background: #04080a; transform: translateY(102%); transition: transform .25s ease; display: flex; flex-direction: column; padding: 10px 12px; width: 100%; max-width: 700px; margin: 0 auto; }
 .drawer.open { transform: none; }
 .drawer-head { display: flex; justify-content: flex-end; padding-bottom: 8px; }
 .drawer-body { flex: 1; overflow-y: auto; min-height: 0; display: block; }

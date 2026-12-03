@@ -261,6 +261,8 @@
   border: 1px solid #123324; border-radius: 20px; padding: 0.2rem 0.7rem;
   cursor: pointer; background: rgba(3, 14, 9, 0.6); transition: all 0.15s;
 }
+/* أهداف لمس: أزرار الاقتراحات 40px على الأقل في كل الأجهزة (الهاتف يرتفع إلى 44px في كتلة pointer: coarse) */
+.term-chips .chip { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
 .chip:hover { color: var(--neon); border-color: var(--neon-dim); box-shadow: 0 0 8px rgba(61,255,160,0.15); }
 .crisis-choices { display: flex; gap: 0.6rem; margin: 0.5rem 0; flex-wrap: wrap; }
 .crisis-btn {
@@ -438,6 +440,7 @@
 @media (pointer: coarse) {
   .tab-btn { padding: 0.7rem 1.1rem; font-size: 0.9rem; }
   .chip { padding: 0.5rem 1rem; font-size: 0.85rem; }
+  .term-chips .chip { min-height: 44px; }
   .crisis-btn { padding: 0.9rem 1rem; font-size: 0.95rem; min-width: 160px; min-height: 48px; }
   .term-input { font-size: 1.05rem; padding: 0.35rem 0; }
   .term-send { min-width: 56px; min-height: 48px; font-size: 1rem; }
