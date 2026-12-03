@@ -1763,6 +1763,7 @@ export function rollChaos(state, rng) {
         id: picked.id, headline, narrative, dark: !!picked.dark,
         ...(built && Array.isArray(built.actors) ? { actors: built.actors } : {}),
         ...(built && built.rivalId ? { rivalId: built.rivalId } : {}),
+        ...(built && built.defector ? { defector: built.defector } : {}),
         choices: choices.map(c => (c.tags ? { label: c.label, tags: c.tags } : { label: c.label })),
         pending: true,
       };

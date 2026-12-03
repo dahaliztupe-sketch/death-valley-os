@@ -193,6 +193,29 @@ export const LIVING_EVENTS = [
     },
   },
   {
+    id: 'living-defector', weight: 3, minMonth: 6,
+    headline: 'وجه مألوف في معسكر المنافس',
+    when: (s) => (s.defectors || []).some(d => !d.faced && (s.month - d.month) >= 3 && (s.rivals || []).some(r => r.id === d.rivalId)),
+    buildChoices(state) {
+      const d = (state.defectors || []).filter(x => !x.faced).sort((a, b) => a.month - b.month)[0];
+      if (!d) return null;
+      const rv = (state.rivals || []).find(r => r.id === d.rivalId);
+      if (!rv) return null;
+      const markFaced = (st) => { const dd = (st.defectors || []).find(x => x.id === d.id); if (dd) dd.faced = 1; };
+      const tfem = !!(d.face && d.face.female);
+      return {
+        rivalId: rv.id,
+        defector: { name: d.name, face: d.face },
+        narrative: `في مؤتمر المطورين ${tfem ? 'صعدت' : 'صعد'} ${d.name} إلى المنصة ${tfem ? 'مقدِّمةً' : 'مقدِّمًا'} ميزة «${rv.name}» الجديدة — وقلبك سبقك إلى التعرف عليها: بنيتك نفسها، وأولوياتك نفسها، بيدٍ تعرف أين توجعك لأنها هي من رقّع تلك الجروح عندك. بعد العرض ${tfem ? 'اقتربت منك وقالت' : 'اقترب منك وقال'}: «لا ضغينة. هنا فقط يُدفع مقابل ما كنت أقدمه لك شبه مجانًا.»`,
+        choices: [
+          { label: `${tfem ? 'هنّئها' : 'هنّئه'} بصدق وامضِ لطريقك`, result: `${tfem ? 'صافحتها' : 'صافحته'} بلا تكلف: «النجاح لك أينما كنت». ارتاح صدرك من خصومة لم تكن لتنفعك، ووصل الخبر لفريقك فارتاحوا هم أيضًا: رحيل الناس عن شركتك لا يعني الحرب.`, apply: (st) => { markFaced(st); rememberFounder(st, 'faced-defector'); return { reputation: 2, mental: 1 }; } },
+          { label: `اطمئن: ${tfem ? 'معرفتها' : 'معرفته'} بك صارت قديمة`, result: `عدت لأرشيفك: كل ما ${tfem ? 'تعرفه' : 'يعرفه'} ${d.name} عن منتجك تجاوزته بإصدارين كاملين. «${rv.name}» تبني سلاحًا لحرب الأمس، وأنت في حرب أخرى. طمأنت فريقك بالأرقام لا بالكلام.`, apply: (st) => { markFaced(st); rememberFounder(st, 'faced-defector'); return { pmf: 2, morale: 1 }; } },
+          { label: `${tfem ? 'حذّرها' : 'حذّره'} قانونيًا من أسرارك المهنية`, result: `بعث محاميك رسالة تذكير ببند السرية. تأخر إطلاقهم أسابيع وأنت تعدّل ما ${tfem ? 'تعرفه' : 'يعرفه'} أصلًا، لكن القصة تسربت: مؤسس يطارد موظفًا سابقًا بالمحامين. ${d.name} ${tfem ? 'صارت بطلة' : 'صار بطل'} رواية «${rv.name}»، وأنت شرطيها.`, apply: (st) => { markFaced(st); const r = (st.rivals || []).find(x => x.id === d.rivalId); if (r) { r.pmf = Math.max(0, r.pmf - 3); r.relation = Math.max(-100, (r.relation || 0) - 10); } rememberFounder(st, 'faced-defector'); return { reputation: -2, mental: -2 }; } },
+        ],
+      };
+    },
+  },
+  {
     id: 'living-rival-confront', weight: 6, minMonth: 2,
     headline: 'المنافس الذي غدرت به يواجهك',
     when: (s) => (s.rivals || []).some(r => r.betrayed),

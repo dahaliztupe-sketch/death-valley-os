@@ -1,5 +1,7 @@
 // المنافسون المحاكاة: شركات مسماة بذاكرة، تتحرك كل شهر وتظهر في شريط الأخبار.
 
+import { onQuitEcho } from '../engine/relations.js';
+
 // لكل منافس مؤسس خيالي باسم ووجه ثابتين: هوية بصرية تظهر في بطاقات التفاوض والرد.
 // الوجه يُرسم من مخزون البورتريهات نفسه مع شارة باسم الشركة لتمييزه عن الموظفين.
 export function initRivals(rng) {
@@ -124,7 +126,20 @@ export function rivalsTurn(state, rng) {
       } else if (state.employees.length && rng.chance(0.3)) {
         const target = rng.pick(state.employees);
         target.loyalty = Math.max(0, target.loyalty - 8);
-        ticker.push(`${f ? `${f} ${fem ? 'تحاول' : 'يحاول'} اصطياد ${target.name} من فريقك` : `«${r.name}» تحاول اصطياد ${target.name} من فريقك`}.`);
+        if (target.loyalty <= 8) {
+          // الاصطياد ينجح: الموظف المهزوز يعبر إلى المنافس ويُسجَّل لقوس مواجهة لاحق
+          state.employees = state.employees.filter(e => e.id !== target.id);
+          state.defectors = (Array.isArray(state.defectors) ? state.defectors : []).concat({ id: target.id, name: target.name, face: target.face, role: target.role, rivalId: r.id, month: state.month, faced: 0 }).slice(-5);
+          // يحمل معه ما تعلمه من دفترك: خطة «${r.name}» القادمة تشبه ما بيعت به، فتضعف فرادتك
+          r.pmf = Math.min(95, r.pmf + 3);
+          state.pmf = Math.max(0, state.pmf - 3);
+          state.reputation = Math.max(0, (state.reputation || 0) - 1);
+          onQuitEcho(state, target, ticker);
+          const tfem = !!(target.face && target.face.female);
+          ticker.push(`${target.name} ${tfem ? 'وافقت على عرض' : 'وافق على عرض'} ${f || `«${r.name}»`}: ${tfem ? 'خرجت' : 'خرج'} من مكتبك اليوم، ${tfem ? 'وتدخل' : 'ويدخل'} مكتب «${r.name}» غدًا.`);
+        } else {
+          ticker.push(`${f ? `${f} ${fem ? 'تحاول' : 'يحاول'} اصطياد ${target.name} من فريقك` : `«${r.name}» تحاول اصطياد ${target.name} من فريقك`}.`);
+        }
       } else {
         ticker.push(rng.pick(IDLE_MOVES)(r));
       }

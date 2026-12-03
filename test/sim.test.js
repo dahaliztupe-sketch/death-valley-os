@@ -161,7 +161,7 @@ for (const ev of choiceEvents) {
     if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win']; }
     if (emp0 && st.employees[1]) st.relations[[emp0.id, st.employees[1].id].sort().join('|')] = -30;
     if (st.founder) st.founder.memory = [{ t: 'led-honor', m: 6 }];
-    if (st.rivals && st.rivals[0]) { st.rivals[0].relation = 40; st.rivals[0].betrayed = st.month; } // دفء يكفي لحدثي الرد والهدنة، وعلم غدر لحدث المواجهة
+    if (st.rivals && st.rivals[0]) { st.rivals[0].relation = 40; st.rivals[0].betrayed = st.month; st.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: st.rivals[0].id, month: st.month - 4, faced: 0 }]; } // دفء وغدر ومنشق جاهز للأحداث المبنية
     const rng = rngFor(st);
     // هيئ الهدف للاحداث المبنية (poach يحتاج flags جاهزة عبر buildChoices أولًا)
     if (ev.buildChoices) ev.buildChoices(st, rng);
@@ -410,6 +410,34 @@ function actorSeed(code) {
   r4.rivals[0].relation = 30;
   const acc4 = tEv.buildChoices(r4).choices[0].apply(r4);
   check('first-time truce needs no deposit and no counter', acc4.cash === undefined && !r4.flags.betrayalCount);
+}
+
+// 5ط) المنشق: الاصطياد الناجح يعبر بالموظف إلى المنافس ويواجهك لاحقًا بوجهه
+{
+  const rigged = { chance: (p) => p <= 0.3, int: () => 0, pick: (arr) => arr[0], next: () => 0.5 };
+  const mkRival = () => [{ id: 'namou', name: 'نمو', aggression: 0.5, cash: 50000, pmf: 50, lastMove: '', steals: 0, relation: 0, founder: 'جاد', face: { seed: 6 } }];
+  const df = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'DEFEC01' });
+  df.mrr = 0; df.rivals = mkRival();
+  df.employees = [genCandidate(rngFor(df), 1, 1)]; df.employees[0].loyalty = 12;
+  const dTk = rivalsTurn(df, rigged);
+  check('shaken employee defects to the poaching rival', df.employees.length === 0 && df.defectors.length === 1 && df.defectors[0].rivalId === 'namou' && dTk.some(t => t.includes('وافق')));
+  const df2 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'DEFEC02' });
+  df2.mrr = 0; df2.rivals = mkRival();
+  df2.employees = [genCandidate(rngFor(df2), 1, 1)]; df2.employees[0].loyalty = 60;
+  rivalsTurn(df2, rigged);
+  check('loyal employee survives the poach attempt', df2.employees.length === 1 && !df2.defectors);
+  const defEv = CHAOS_EVENTS.find(e => e.id === 'living-defector');
+  const df3 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'DEFEC03' });
+  df3.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2, female: true }, role: 'eng', rivalId: df3.rivals[0].id, month: df3.month, faced: 0 }];
+  check('defector event waits three months', !defEv.when(df3));
+  df3.defectors[0].month = df3.month - 4;
+  const df3B = defEv.buildChoices(df3);
+  check('defector card carries rival and defector identity', df3B.rivalId === df3.rivals[0].id && df3B.defector.name === 'ليان' && df3B.choices.length === 3 && df3B.narrative.includes('ليان'));
+  const dres = df3B.choices[1].apply(df3);
+  check('facing the defector closes the arc and leaves memory', df3.defectors[0].faced === 1 && dres.pmf === 2 && (df3.founder.memory || []).some(e => tagOf(e) === 'faced-defector'));
+  const df4 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'DEFEC04' });
+  df4.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: 'gone-rival', month: df4.month - 4, faced: 0 }];
+  check('defector arc dies with a bankrupt rival', !defEv.when(df4));
 }
 
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار
