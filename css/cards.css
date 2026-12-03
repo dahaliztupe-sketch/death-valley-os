@@ -57,6 +57,14 @@ body.card-mode #postmortem{background:#05090b}
 body.card-mode::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(4,8,10,.55),rgba(4,8,10,.85)),url('../assets/art/flux/valley-night-camp.jpg') center/cover no-repeat;pointer-events:none}
 body.card-mode .scene{display:none}
 body.card-mode #postmortem{background:linear-gradient(180deg,rgba(5,9,11,.82),rgba(5,9,11,.96)),url('../assets/art/flux/war-room.jpg') center/cover no-repeat fixed}
+/* (بصريات-الختام) هوية بصرية لكل نهاية: نفس اللوحتان بدرجات مختلفة */
+body.card-mode #postmortem[data-ending="survivor"]{background:linear-gradient(180deg,rgba(28,20,6,.55),rgba(8,10,8,.9)),url('../assets/art/flux/hero-salt-flat.jpg') center 55%/cover no-repeat fixed}
+body.card-mode #postmortem[data-ending="acquired"]{background:linear-gradient(180deg,rgba(30,22,4,.6),rgba(10,8,4,.93)),url('../assets/art/flux/hero-salt-flat.jpg') center 55%/cover no-repeat fixed}
+body.card-mode #postmortem[data-ending="family"]{background:linear-gradient(180deg,rgba(24,14,8,.6),rgba(8,7,6,.92)),url('../assets/art/flux/valley-night-camp.jpg') center/cover no-repeat fixed}
+body.card-mode #postmortem[data-ending="walkout"]{background:linear-gradient(180deg,rgba(6,14,22,.72),rgba(4,7,10,.95)),url('../assets/art/flux/war-room.jpg') center/cover no-repeat fixed}
+body.card-mode #postmortem[data-ending="burnout"]{background:linear-gradient(180deg,rgba(12,12,12,.78),rgba(5,5,6,.96)),url('../assets/art/flux/valley-night-camp.jpg') center/cover no-repeat fixed}
+body.card-mode #postmortem[data-ending="clinic"]{background:linear-gradient(180deg,rgba(16,20,22,.74),rgba(7,9,10,.95)),url('../assets/art/flux/valley-night-camp.jpg') center/cover no-repeat fixed}
+body.card-mode #postmortem[data-ending="death"]{background:linear-gradient(180deg,rgba(2,3,4,.88),rgba(1,1,2,.98)),url('../assets/art/flux/war-room.jpg') center/cover no-repeat fixed}
 .ftue-tip{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.6;color:#ffe9b0;background:#1a1408;border:1px dashed #8a6a1c;border-radius:12px;padding:8px 10px}.ftue-txt{flex:1}.ftue-skip{border:0;background:rgba(255,255,255,.1);color:#ffe9b0;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;min-height:36px;cursor:pointer}
 .crisis-opt{display:flex;flex-direction:column;gap:6px;width:100%}
 .crisis-opt .opt-tags{justify-content:center}

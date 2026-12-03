@@ -9,6 +9,7 @@ import { createCloud, scoreEntry, runFingerprint } from '../engine/cloud.js';
 export function showPostmortem(state, report, handlers) {
   const host = qs('#postmortem');
   host.innerHTML = '';
+  host.dataset.ending = report.endingType || '';
 
   const card = el('div', 'pm-card');
   card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'تقرير تشريح الشركة');
