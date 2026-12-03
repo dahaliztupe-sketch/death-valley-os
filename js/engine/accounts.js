@@ -2,7 +2,7 @@
 // لا تعمل فعليًا حتى يفعّل المستخدم مزوّد Email/Password في لوحة Firebase (خارج الكود، يحتاج موافقته).
 // الربط يحافظ على نفس uid، فلا تتغير قواعد Firestore ولا لوحة الصدارة. غير مُختبرة على الخلفية الحقيقية: الاختبار هنا بطلب مزيّف يتحقق من شكل الطلبات فقط.
 import { CLOUD_CONFIG } from '../cloud-config.js';
-export const ACCOUNTS_ENABLED = true; // مفعّل بعد موافقة المستخدم (22:30) وتفعيل Email/Password في Firebase. اقلبه إلى false للتراجع.
+export const ACCOUNTS_ENABLED = true; // مفعّل بطلب المستخدم نفسه (2 ديسمبر 2026، 10:20 م): «تسجيل الدخول بالبريد الالكتروني أو جوجل أو غيره». المُنفَّذ بريد+كلمة مرور فقط؛ الدخول بجوجل لم يُنفَّذ. اقلبه إلى false للتراجع.
 const AUTH_KEY = 'dvos_cloud_auth';
 const ACC_KEY = 'dvos_account_email';
 const API = 'https://identitytoolkit.googleapis.com/v1/accounts';
