@@ -161,7 +161,7 @@ for (const ev of choiceEvents) {
     if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win']; }
     if (emp0 && st.employees[1]) st.relations[[emp0.id, st.employees[1].id].sort().join('|')] = -30;
     if (st.founder) st.founder.memory = [{ t: 'led-honor', m: 6 }];
-    if (st.rivals && st.rivals[0]) st.rivals[0].relation = 30;
+    if (st.rivals && st.rivals[0]) st.rivals[0].relation = 40; // دفء يكفي لحدث رد المنافس (>=35) وحدث الهدنة (>=20)
     const rng = rngFor(st);
     // هيئ الهدف للاحداث المبنية (poach يحتاج flags جاهزة عبر buildChoices أولًا)
     if (ev.buildChoices) ev.buildChoices(st, rng);
@@ -260,6 +260,45 @@ function actorSeed(code) {
   check('exit-whisper firing registers witnesses and founder', !ex2.employees.some(e => e.id === exB2.actors[0]) && ex2.employees.every(e => e.memory.some(x => tagOf(x) === 'saw-firing')) && ex2.founder.memory.some(x => tagOf(x) === 'first-firing'));
   check('idea-killed drifts negative', memoryDrift({ memory: ['idea-killed'] }) < 0);
   check('idea-adopted drifts positive', memoryDrift({ memory: [{ t: 'idea-adopted', m: 14 }] }) > 0);
+}
+
+// 5ش) هدنة المنافس المكتوبة: لا عداء طوال سريانها، والرد على الانفتاح قد يكون جسرًا أو كمينًا
+{
+  const trSt = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'TRUCE01' });
+  trSt.month = 20; trSt.mrr = 3000; trSt.pmf = 50;
+  trSt.employees.push(genCandidate(rngFor(trSt), 1, 1));
+  trSt.rivals = [{ id: 't1', name: 'نمو', aggression: 0.95, cash: 50000, pmf: 50, lastMove: '', steals: 0, relation: 40, truceMonths: 6 }];
+  const mrr0 = trSt.mrr, pmf0 = trSt.pmf, loy0 = trSt.employees[0].loyalty;
+  let endNote = false;
+  for (let i = 0; i < 6; i++) { const tk = rivalsTurn(trSt, rngFor(trSt)); if (tk.some(t => t.includes('انتهت هدنة'))) endNote = true; }
+  check('written truce blocks all hostile moves while active', trSt.mrr === mrr0 && trSt.pmf === pmf0 && trSt.employees[0].loyalty === loy0 && trSt.rivals[0].truceMonths === 0 && endNote);
+  const truceEv = CHAOS_EVENTS.find(e => e.id === 'late-rival-truce');
+  const tt = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'TRUCE02' });
+  tt.rivals[0].relation = 30;
+  const ttB = truceEv.buildChoices(tt);
+  ttB.choices[0].apply(tt);
+  check('accepting written truce sets 12 pact months', tt.rivals[0].truceMonths === 12);
+  const tt3 = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'TRUCE03' });
+  tt3.rivals[0].relation = 30; tt3.rivals[0].truceMonths = 12;
+  const tt3B = truceEv.buildChoices(tt3);
+  tt3B.choices[2].apply(tt3);
+  check('signing then poaching breaks the pact and provokes retaliation', tt3.rivals[0].truceMonths === 0 && tt3.rivals[0].retaliate === 2 && tt3.rivals[0].relation <= -20);
+  const dtSt = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'TRUCE04' });
+  dtSt.rivals = [{ id: 't1', name: 'نمو', aggression: 0.5, cash: 50000, pmf: 50, lastMove: '', steals: 0, relation: 40, truceMonths: 8 }];
+  OUTCOMES.dirty_trick.apply(dtSt, { chance: () => false, int: (a) => a, pick: (arr) => arr[0], next: () => 0.5 });
+  check('successful dirty trick breaks the pact', dtSt.rivals[0].truceMonths === 0 && dtSt.rivals[0].retaliate === 2);
+  const echoEv = CHAOS_EVENTS.find(e => e.id === 'living-rival-echo');
+  const eg = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'ECHO001' });
+  eg.month = 18; eg.rivals[0].relation = 60; eg.rivals[0].aggression = 0.4;
+  const egB = echoEv.buildChoices(eg);
+  const relG = eg.rivals[0].relation;
+  const egR = egB.choices[0].apply(eg);
+  check('echo genuine branch offers 3 choices and joint PR warms relation', egB.choices.length === 3 && eg.rivals[0].relation === relG + 10 && egR.reputation === 4);
+  const et = newGame({ founderName: 'هـ', companyName: 'د', backgroundId: 'corporate', seedCode: 'ECHO002' });
+  et.month = 18; et.rivals[0].relation = 40; et.rivals[0].aggression = 0.9;
+  const etB = echoEv.buildChoices(et);
+  const etR = etB.choices[0].apply(et);
+  check('echo trap branch ambushes naive acceptance', etB.choices.length === 2 && etR.reputation === -4 && et.rivals[0].relation <= 20);
 }
 
 // 5ي) كلمة مع المنافس: العلاقة تدفأ تدريجيًا، والعدو المعلن يرد ببرود دون انهيار

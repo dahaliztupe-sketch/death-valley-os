@@ -96,6 +96,7 @@ export const CRISIS_CHOICE_TONES = {
   'late-fx-shock': ['smart', 'honor', 'cheap'],
   'living-anniversary': ['honor', 'smart', 'harsh'], 'living-feud': ['harsh', 'honor', 'smart'], 'living-mirror': ['honor', 'smart', 'harsh'],
   'living-side-project': ['honor', 'smart', 'harsh'], 'living-mentor-ask': ['honor', 'smart', 'harsh'], 'living-exit-whisper': ['honor', 'cautious', 'harsh'],
+  'living-rival-echo': ['honor', 'smart', 'cautious'],
   'late-rival-truce': ['honor', 'cautious', 'harsh'],
   'late-trust-tested': ['honor', 'smart', 'harsh'],
   'late-veteran-founder': ['honor', 'smart', 'harsh'],

@@ -80,7 +80,12 @@ export function rivalsTurn(state, rng) {
     if (r.hungry > 0) { r.hungry -= 1; r.aggression = 0.9; }
     r.pmf = Math.max(5, Math.min(95, r.pmf + rng.int(-3, 4)));
     r.cash += rng.int(-8000, 12000);
-    if (rng.chance(r.aggression * (allied ? 0.6 : 0.45))) {
+    // هدنة مكتوبة: لا تحركات عدائية طالما الورقة سارية، والشهور تُخصم حتى تنتهي
+    if ((r.truceMonths || 0) > 0) {
+      r.truceMonths -= 1;
+      if (rng.chance(0.5)) { ticker.push(rng.pick(IDLE_MOVES)(r)); r.lastMove = 'ملتزم بالهدنة'; }
+      if (r.truceMonths === 0) ticker.push(`انتهت هدنة الاصطياد بينك وبين «${r.name}»؛ السوق عاد لقواعده القديمة.`);
+    } else if (rng.chance(r.aggression * (allied ? 0.6 : 0.45))) {
       // تحرك عدائي ضدك تحديدًا
       if (r.aggression > 0.6 && state.pmf > 40 && rng.chance(0.4)) {
         r.steals += 1;
