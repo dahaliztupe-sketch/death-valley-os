@@ -198,3 +198,22 @@ body {
   .postmortem * { color: #000 !important; text-shadow: none !important; border-color: #999 !important; }
   .pm-actions { display: none !important; }
 }
+
+/* تنبيه حظر التخزين: شريط واحد أعلى الشاشة، مقروء ومغلق بزر واحد. لا يعتمد على أي حالة محفوظة. */
+.storage-notice {
+  position: fixed; inset-inline: 0; top: 0; z-index: 90;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: #1b1206; border-bottom: 1px solid #8a6a1f;
+  color: #f3d79b; font-size: 14px; line-height: 1.5;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+}
+.storage-notice p { margin: 0; flex: 1 1 auto; }
+.storage-notice-x {
+  flex: 0 0 auto; min-width: 64px; min-height: 40px;
+  border: 1px solid #8a6a1f; border-radius: 8px;
+  background: #2a1d0a; color: #f3d79b; font: inherit; font-weight: 700;
+  cursor: pointer;
+}
+.storage-notice-x:focus-visible { outline: 2px solid #f3d79b; outline-offset: 2px; }
+@media (max-width: 340px) { .storage-notice { font-size: 13px; padding: 8px 10px; } }

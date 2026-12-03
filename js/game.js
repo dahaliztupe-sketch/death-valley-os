@@ -2,6 +2,7 @@
 
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
 import { restoreIfMissing } from './engine/storage.js';
+import { showStorageNotice } from './ui/storage-notice.js';
 import { initAudio, sfx, startAmbient, setAmbientPhase, getCtx } from './lib/sfx.js';
 import { commitRun } from './engine/legacy.js';
 import { evaluateAch } from './engine/achievements.js';
@@ -63,6 +64,8 @@ async function boot() {
   bootScreen.classList.add('done');
   setTimeout(() => bootScreen.remove(), 800);
 }
+
+showStorageNotice();
 
 function loadOrRedirect() {
   const saved = loadGame();

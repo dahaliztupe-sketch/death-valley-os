@@ -6,9 +6,11 @@ import { makeClip } from './lib/clip.js';
 import { BACKGROUNDS } from './data/backgrounds.js';
 import { hasSave } from './engine/state.js';
 import { restoreIfMissing } from './engine/storage.js';
+import { showStorageNotice } from './ui/storage-notice.js';
 
 let selectedBg = 'dropout';
 
+showStorageNotice();
 document.addEventListener('pointerdown', initAudio, { once: true });
 
 function openModal() {

@@ -18,6 +18,9 @@ try {
   t(ok && c && c.enabled === false, 'createCloud survives blocked localStorage');
   const { safeLocalStorage } = await import('../js/lib/safe-storage.js');
   t(safeLocalStorage() === null, 'safeLocalStorage returns null when blocked');
+  const { showStorageNotice, storageBlocked } = await import('../js/ui/storage-notice.js');
+  t(storageBlocked() === true, 'storageBlocked true when blocked');
+  t(showStorageNotice() === null, 'showStorageNotice is a no-op without a document');
 } finally {
   delete globalThis.localStorage;
 }
