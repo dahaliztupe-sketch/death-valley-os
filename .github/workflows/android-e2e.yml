@@ -100,6 +100,8 @@ jobs:
   play:
     needs: build
     runs-on: ubuntu-latest
+    # سقف صلب: التشغيل #40 علّق 2س 8د على api34 (صفحة مجمّدة). المعتاد 3-4 دقائق.
+    timeout-minutes: 45
     env:
       APK_SOURCE: ${{ github.event.inputs.apk_source || 'build' }}
       APK_TAG: ${{ needs.build.outputs.apk_tag }}
@@ -131,6 +133,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
       - name: تشغيل المحاكي واللعب
+        timeout-minutes: 35
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -139,7 +142,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 4096M
-          emulator-boot-timeout: 1800
+          emulator-boot-timeout: 600
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot-save
           disable-animations: true
           script: |
@@ -147,7 +150,7 @@ jobs:
             echo "APK_SOURCE=$APK_SOURCE TAG=${APK_TAG:-build(هذا الالتزام)} SHA=${APK_SHA:-غير محدد}"
             sha256sum app-debug.apk
             echo "STRATEGY=$STRATEGY"
-            MONTHS=${{ github.event.inputs.months || 6 }} STRATEGY=$STRATEGY node test/device-playthrough.mjs
+            MONTHS=${{ github.event.inputs.months || 6 }} STRATEGY=$STRATEGY sh test/run-e2e.sh
       - name: رفع اللقطات والنتائج
         if: always()
         uses: actions/upload-artifact@v4

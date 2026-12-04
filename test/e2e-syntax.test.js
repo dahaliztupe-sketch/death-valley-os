@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const files = ['test/device-playthrough.mjs', 'test/lib/cdp.mjs', 'test/lib/driver.mjs'];
+const files = ['test/device-playthrough.mjs', 'test/lib/cdp.mjs', 'test/lib/driver.mjs', 'test/lib/guard.mjs'];
 for (const f of files) {
   execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
   console.log('syntax OK', f);
