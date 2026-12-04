@@ -416,7 +416,7 @@ function showMore(body, btn, fromKeyboard, shown = []) {
   btn.remove();
   const sheet = el('div', 'more-sheet');
   Object.keys(OPTS).filter(k => !shown.includes(k)).forEach((k, i) => sheet.append(optBtn(k, i)));
-  const row = el('div', 'free-row'); const inp = el('input', 'free-input'); inp.placeholder = 'أو اكتب قرارك بجملة'; inp.maxLength = 200;
+  const row = el('div', 'free-row'); const inp = el('input', 'free-input'); inp.id = 'free-input'; inp.placeholder = 'أو اكتب قرارك بجملة'; inp.maxLength = 200;
   const go = el('button', 'big-btn', 'نفّذ'); go.type = 'button';
   const run = () => { const t = inp.value.trim(); if (t) act(() => api.submit(t)); };
   go.addEventListener('click', run); inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });

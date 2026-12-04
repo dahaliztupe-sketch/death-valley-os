@@ -3,8 +3,24 @@
 // المرحلتان التاليتان: SVG إجرائي مؤقت حتى تُبنى نسخهما ثلاثية الأبعاد.
 
 import { qs, fmtMoney } from '../lib/dom.js';
-import { initOffice, disposeOffice } from './../scene3d-office.js';
-import { initScene3D, updateScene3D, disposeScene3D } from '../scene3d.js';
+
+// الطبقة ثلاثية الأبعاد تُحمَّل كسولًا: متصفحات WebView القديمة لا تُحلّل three.js الحديث،
+// وفشل الاستيراد يسقط إلى الصورة الثابتة/SVG بدل شاشة سوداء.
+let _scene3d = null, _office = null;
+async function loadGarage3D() {
+  if (_scene3d) return _scene3d;
+  try { _scene3d = await import('../scene3d.js'); }
+  catch (e) { _scene3d = { initScene3D: async () => false, updateScene3D: () => {}, disposeScene3D: () => {} }; }
+  return _scene3d;
+}
+async function loadOffice3D() {
+  if (_office) return _office;
+  try { _office = await import('./../scene3d-office.js'); }
+  catch (e) { _office = { initOffice: async () => false, disposeOffice: () => {} }; }
+  return _office;
+}
+function disposeScene3D() { if (_scene3d) _scene3d.disposeScene3D(); }
+function disposeOffice() { if (_office) _office.disposeOffice(); }
 
 const SCENES = {
   garage: `
@@ -128,12 +144,13 @@ function setFallback(host, state) {
 
 async function setupGarage(host, state) {
   if (!isLowEnd()) {
-    const ok = await initScene3D(host, { onLowFps: () => setFallback(host, state), noWatchdog: force3dOn() });
+    const m = await loadGarage3D();
+    const ok = await m.initScene3D(host, { onLowFps: () => setFallback(host, state), noWatchdog: force3dOn() });
     if (ok) {
       sceneMode = '3d';
       host.dataset.stage = state.stage;
       host.style.transform = '';
-      updateScene3D(state, fmtMoney);
+      m.updateScene3D(state, fmtMoney);
       return;
     }
   }
@@ -149,7 +166,7 @@ export function renderScene(state) {
       host.dataset.stage = 'garage-pending';
       setupGarage(host, state);
     } else if (sceneMode === '3d') {
-      updateScene3D(state, fmtMoney);
+      if (_scene3d) _scene3d.updateScene3D(state, fmtMoney);
     }
     return;
   }
@@ -162,7 +179,7 @@ export function renderScene(state) {
       host.dataset.stage = stg + '-pending'; host.innerHTML = ''; host.style.transform = '';
       const svgFallback = () => { disposeOffice(); sceneMode = 'fallback'; host.dataset.stage = stg; host.innerHTML = SCENES[stg] || SCENES.cowork; };
       if (isLowEnd()) { svgFallback(); return; }
-      initOffice(host, { variant: stg, onLowFps: svgFallback, noWatchdog: force3dOn() }).then(ok => { if (ok) { sceneMode = 'office3d'; host.dataset.stage = stg; } else svgFallback(); });
+      loadOffice3D().then(m => m.initOffice(host, { variant: stg, onLowFps: svgFallback, noWatchdog: force3dOn() }).then(ok => { if (ok) { sceneMode = 'office3d'; host.dataset.stage = stg; } else svgFallback(); })).catch(svgFallback);
     }
     return;
   }

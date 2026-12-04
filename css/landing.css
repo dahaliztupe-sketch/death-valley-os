@@ -192,3 +192,13 @@
   text-decoration: none; border-bottom: 1px dashed rgba(61,255,160,0.35);
 }
 .hero-dl:hover, .hero-dl:focus-visible { color: var(--neon); border-bottom-color: var(--neon); }
+
+/* شاشات قصيرة (هواتف قديمة 320×533): أدخل زر البدء في أول نافذة بلا تمرير */
+@media (max-height: 620px) {
+  .hero { min-height: 0; padding: 1.2rem 1rem 2rem; }
+  .os-badge { font-size: 0.7rem; letter-spacing: 0.4em; margin-bottom: 0.6rem; }
+  .hero-title { font-size: clamp(2.2rem, 8vw, 3rem); margin-bottom: 0.5rem; }
+  .hero-stat { font-size: 1.15rem; margin-bottom: 0.6rem; }
+  .hero-sub { font-size: 0.98rem; line-height: 1.75; margin-bottom: 1.2rem; }
+  .hero-actions { margin-bottom: 0.8rem; }
+}

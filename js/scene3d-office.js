@@ -58,7 +58,7 @@ async function upgrade(root) {
     tryLoad(C.deskModel[0], C.deskModel[1], 'desk', desks),
     ...C.extras.map(([sl, f, pl]) => (async () => { try { const m = fit(await loadModel(sl, f), pl); root.add(m); } catch { /* تجاهل */ } })()),
     tryLoad(C.chair[0], C.chair[1], 'chair', chairs),
-    tryLoad('potted_plant_02', 'potted_plant_02_1k.gltf', 'plant', [{ height: 1.3, x: -6, z: -3.5 }, { height: 1.3, x: 6, z: -3.5 }, { height: 1.1, x: -2.8, z: 2.2 }]),
+    tryLoad('potted_plant_02', 'potted_plant_021k.gltf', 'plant', [{ height: 1.3, x: -6, z: -3.5 }, { height: 1.3, x: 6, z: -3.5 }, { height: 1.1, x: -2.8, z: 2.2 }]),
     (async () => { try { const objs = []; for (const pl of laps) objs.push(fit(await loadModel('classic_laptop', 'classic_laptop_1k.gltf'), pl)); objs.forEach(o => root.add(o)); } catch { /* تجاهل */ } })(),
   ]);
 }
@@ -66,11 +66,11 @@ async function upgrade(root) {
 let variant = 'office';
 const rows = (rs, xs) => rs.flatMap(r => xs.map(x => ({ x, row: r })));
 const CFG = {
-  office: { spots: rows([-1.6, 0.6], [-4, -1.5, 1.5, 4]), deskModel: ['metal_office_desk', 'metal_office_desk_1k.gltf', 1.9], chair: ['modern_arm_chair_01', 'modern_arm_chair_01_1k.gltf'], light: 0xbfdcff, amb: 0x9ab4d6, floorTint: 0x8a97a6, lamp: 0x46ffbe, extras: [] },
-  cowork: { spots: rows([-1.6, 0.6], [-4.2, -1.4, 1.4]), deskModel: ['wooden_table_02', 'wooden_table_02_1k.gltf', 2.3], chair: ['plastic_monobloc_chair_01', 'plastic_monobloc_chair_01_1k.gltf'], light: 0xffd9a8, amb: 0xd9b48a, floorTint: 0xb08a62, lamp: 0xffb35c,
-    extras: [['sofa_02', 'sofa_02_1k.gltf', { width: 2.0, x: 4.8, z: -2.9, rotY: 0 }], ['modern_coffee_table_01', 'modern_coffee_table_01_1k.gltf', { width: 1.0, x: 4.8, z: -1.6 }], ['metal_stool_01', 'metal_stool_01_1k.gltf', { height: 0.75, x: 3.4, z: -1.6 }], ['metal_stool_01', 'metal_stool_01_1k.gltf', { height: 0.75, x: 6.2, z: -1.6 }]] },
-  tower: { spots: [{ x: 0, row: -1.2 }], deskModel: ['wooden_table_02', 'wooden_table_02_1k.gltf', 3.2], chair: ['mid_century_lounge_chair', 'mid_century_lounge_chair_1k.gltf'], light: 0xfff0d6, amb: 0x8fa4c4, floorTint: 0x667385, lamp: 0xffd18a,
-    extras: [['sofa_03', 'sofa_03_1k.gltf', { width: 2.2, x: 4.6, z: -2.6, rotY: -0.5 }], ['modern_coffee_table_01', 'modern_coffee_table_01_1k.gltf', { width: 1.1, x: 3.4, z: -1.6 }], ['mid_century_lounge_chair', 'mid_century_lounge_chair_1k.gltf', { height: 0.9, x: 2.4, z: -0.8, rotY: 0.9 }], ['sofa_03', 'sofa_03_1k.gltf', { width: 2.2, x: -4.6, z: -2.6, rotY: 0.5 }], ['mid_century_lounge_chair', 'mid_century_lounge_chair_1k.gltf', { height: 0.9, x: -2.4, z: -0.8, rotY: -0.9 }]] },
+  office: { spots: rows([-1.6, 0.6], [-4, -1.5, 1.5, 4]), deskModel: ['metal_office_desk', 'metal_office_desk_1k.gltf', 1.9], chair: ['modern_arm_chair_01', 'modern_arm_chair_011k.gltf'], light: 0xbfdcff, amb: 0x9ab4d6, floorTint: 0x8a97a6, lamp: 0x46ffbe, extras: [] },
+  cowork: { spots: rows([-1.6, 0.6], [-4.2, -1.4, 1.4]), deskModel: ['wooden_table_02', 'wooden_table_021k.gltf', 2.3], chair: ['plastic_monobloc_chair_01', 'plastic_monobloc_chair_011k.gltf'], light: 0xffd9a8, amb: 0xd9b48a, floorTint: 0xb08a62, lamp: 0xffb35c,
+    extras: [['sofa_02', 'sofa_021k.gltf', { width: 2.0, x: 4.8, z: -2.9, rotY: 0 }], ['modern_coffee_table_01', 'modern_coffee_table_011k.gltf', { width: 1.0, x: 4.8, z: -1.6 }], ['metal_stool_01', 'metal_stool_011k.gltf', { height: 0.75, x: 3.4, z: -1.6 }], ['metal_stool_01', 'metal_stool_011k.gltf', { height: 0.75, x: 6.2, z: -1.6 }]] },
+  tower: { spots: [{ x: 0, row: -1.2 }], deskModel: ['wooden_table_02', 'wooden_table_021k.gltf', 3.2], chair: ['mid_century_lounge_chair', 'mid_century_lounge_chair_1k.gltf'], light: 0xfff0d6, amb: 0x8fa4c4, floorTint: 0x667385, lamp: 0xffd18a,
+    extras: [['sofa_03', 'sofa_031k.gltf', { width: 2.2, x: 4.6, z: -2.6, rotY: -0.5 }], ['modern_coffee_table_01', 'modern_coffee_table_011k.gltf', { width: 1.1, x: 3.4, z: -1.6 }], ['mid_century_lounge_chair', 'mid_century_lounge_chair_1k.gltf', { height: 0.9, x: 2.4, z: -0.8, rotY: 0.9 }], ['sofa_03', 'sofa_031k.gltf', { width: 2.2, x: -4.6, z: -2.6, rotY: 0.5 }], ['mid_century_lounge_chair', 'mid_century_lounge_chair_1k.gltf', { height: 0.9, x: -2.4, z: -0.8, rotY: -0.9 }]] },
 };
 const mat = (c, r = 0.8, m = 0.1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 

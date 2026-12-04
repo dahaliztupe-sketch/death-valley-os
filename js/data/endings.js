@@ -63,7 +63,7 @@ export function checkEndings(state) {
   // نهايتا انتصار: استحواذ عند تقييم مرتفع أو قبول عرض شراء، ونجاة عند إكمال سنتين.
   if (state.flags && state.flags.acceptedBuyout) return { type: 'acquired', ...ENDING_TEXT.acquired };
   // الأفق الطويل: لا استحواذ تلقائي بالتقييم؛ العروض تأتي كأحداث يقرر اللاعب فيها. (للنسخة القصيرة: أعد السطر month>=14 && valuation>=8M)
-  if (HORIZON <= 24 && state.month >= 14 && state.highestValuation >= 8_000_000) return { type: 'acquired', ...ENDING_TEXT.acquired };
+  if (HORIZON <= 24 && state.month >= 14 && state.highestValuation >= 8000000) return { type: 'acquired', ...ENDING_TEXT.acquired };
   if (state.month > HORIZON) return { type: 'survivor', ...ENDING_TEXT.survivor };
   return null;
 }

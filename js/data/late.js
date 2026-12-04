@@ -78,7 +78,7 @@ export const LATE_EVENTS = [
   E('late-mega-acquirer', 38, 2, 'عملاق التقنية يعرض شراءك',
     'عرض ضخم على الورق، بأرقام لم تحلم بها في المرآب. يريد فريقك ومنتجك، ولا يريدك أنت إلا ثلاث سنوات بعقد صارم. الثروة قريبة، والقيادة تذهب.',
     [
-      { label: 'اقبل العرض', result: 'وقّعت. المال وصل، والمنصب تغيّر، والحلم صار قسمًا داخل شركة أخرى.', apply: (s) => { s.flags.acceptedBuyout = true; s.highestValuation = Math.max(s.highestValuation || 0, 12_000_000); return { cash: 100000 }; } },
+      { label: 'اقبل العرض', result: 'وقّعت. المال وصل، والمنصب تغيّر، والحلم صار قسمًا داخل شركة أخرى.', apply: (s) => { s.flags.acceptedBuyout = true; s.highestValuation = Math.max(s.highestValuation || 0, 12000000); return { cash: 100000 }; } },
       { label: 'فاوض على رفع السعر وشروط الفريق', result: 'رجع بعرض أفضل بقليل. التقييم عُلِّق في الهواء، والسوق يعرف الآن أن شركتك للبيع.', apply: (s) => ({ reputation: 3, mental: -3, cash: 8000 }) },
       { label: 'ارفض وأعلن أنك باقٍ', result: 'قلت لا لأنك تريد شيئًا آخر. الفريق انتبه. الجرأة لها ثمنها يوم يتعثر السوق.', apply: () => ({ morale: 5, reputation: 4, mental: 2 }) },
     ]),

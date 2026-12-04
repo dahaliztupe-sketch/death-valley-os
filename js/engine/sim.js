@@ -216,7 +216,7 @@ export function endMonth(state, rng) {
   const valuation = computeValuation(state);
   state.highestValuation = Math.max(state.highestValuation, valuation);
   const prevStage = state.stage;
-  state.stage = applyHqStage(state, valuation >= 2_000_000 ? 'tower' : valuation >= 500_000 ? 'office' : valuation >= 100_000 ? 'cowork' : 'garage');
+  state.stage = applyHqStage(state, valuation >= 2000000 ? 'tower' : valuation >= 500000 ? 'office' : valuation >= 100000 ? 'cowork' : 'garage');
   if (state.stage !== prevStage) {
     const names = { garage: 'المرآب', cowork: 'مساحة العمل المشتركة', office: 'المكتب الخاص', tower: 'برج المقر الرئيسي' };
     log.push(`انتقلت الشركة إلى: ${names[state.stage]}.`);

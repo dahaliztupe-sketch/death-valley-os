@@ -8,7 +8,7 @@ export const ACHIEVEMENTS = [
   { id: 'know-all', title: 'يعرفون اسمك', desc: 'قابل سلمى وطارق ورانيا وأمين', test: (c) => c.chars.every((s) => s !== 'unmet') },
   { id: 'trust-all', title: 'وفاء', desc: 'اكسب ثقة الأربعة أو حمايتهم', test: (c) => c.chars.every((s) => s === 'trusted' || s === 'saved') },
   { id: 'hard-month-36', title: 'ثلاث سنوات', desc: 'اصمد حتى الشهر 36', test: (c) => c.month >= 36 },
-  { id: 'cash-rich', title: 'خزينة ممتلئة', desc: 'انتهِ التشغيل والسيولة فوق مليون', test: (c) => c.cash >= 1_000_000 },
+  { id: 'cash-rich', title: 'خزينة ممتلئة', desc: 'انتهِ التشغيل والسيولة فوق مليون', test: (c) => c.cash >= 1000000 },
   { id: 'shoulder', title: 'كتف بكتف', desc: 'انهِ التشغيل وموظف يثق بك ثقة عميقة', test: (c) => c.founderBond },
   { id: 'declared-war', title: 'عدو معلن', desc: 'أشعل حربًا معلنة مع منافس وعِش لترويها', test: (c) => c.atWar },
   { id: 'full-memory', title: 'ذاكرة ممتلئة', desc: 'موظف يحمل أربع ذكريات من شركتك', test: (c) => c.fullMemory },

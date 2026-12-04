@@ -13,8 +13,8 @@ export function qsa(sel, root = document) { return [...root.querySelectorAll(sel
 export function fmtMoney(n) {
   const sign = n < 0 ? '-' : '';
   const abs = Math.abs(Math.round(n));
-  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
-  if (abs >= 10_000) return `${sign}$${(abs / 1000).toFixed(1)}K`;
+  if (abs >= 1000000) return `${sign}$${(abs / 1000000).toFixed(2)}M`;
+  if (abs >= 10000) return `${sign}$${(abs / 1000).toFixed(1)}K`;
   return `${sign}$${abs.toLocaleString('en-US')}`;
 }
 

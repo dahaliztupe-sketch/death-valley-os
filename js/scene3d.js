@@ -542,16 +542,16 @@ async function buildGarage() {
   root.add(ledGlow);
 
   // رف معدني حقيقي + صناديق وكراتين وكراكيب مرآب حقيقية
-  propJobs.push(placeFit('steel_frame_shelves_01', 'steel_frame_shelves_01_1k.gltf', { height: 2.2, x: -4.5, y: 0, z: -1.6, rotY: Math.PI / 2 }));
-  propJobs.push(placeFit('cardboard_box_01', 'cardboard_box_01_1k.gltf', { width: 0.62, x: -3.4, y: 0, z: -1.9, rotY: 0.3 }));
-  propJobs.push(placeFit('cardboard_box_01', 'cardboard_box_01_1k.gltf', { width: 0.5, x: -3.15, y: 0.52, z: -1.85, rotY: -0.25 }));
-  propJobs.push(placeFit('plastic_crate_01', 'plastic_crate_01_1k.gltf', { width: 0.55, x: 3.05, y: 0, z: -1.85, rotY: 0.5 }));
+  propJobs.push(placeFit('steel_frame_shelves_01', 'steel_frame_shelves_011k.gltf', { height: 2.2, x: -4.5, y: 0, z: -1.6, rotY: Math.PI / 2 }));
+  propJobs.push(placeFit('cardboard_box_01', 'cardboard_box_011k.gltf', { width: 0.62, x: -3.4, y: 0, z: -1.9, rotY: 0.3 }));
+  propJobs.push(placeFit('cardboard_box_01', 'cardboard_box_011k.gltf', { width: 0.5, x: -3.15, y: 0.52, z: -1.85, rotY: -0.25 }));
+  propJobs.push(placeFit('plastic_crate_01', 'plastic_crate_011k.gltf', { width: 0.55, x: 3.05, y: 0, z: -1.85, rotY: 0.5 }));
   propJobs.push(placeFit('portable_generator', 'portable_generator_1k.gltf', { width: 0.8, x: -2.7, y: 0, z: -0.35, rotY: 0.5 }));
   propJobs.push(placeFit('metal_toolbox', 'metal_toolbox_1k.gltf', { width: 0.5, x: 2.25, y: 0, z: -0.9, rotY: -0.6 }));
 
   // طبقة الفوضى: عدّة وكراكيب وأغراض صغيرة (نماذج CC0 إضافية)
   // مصباح مكتب بذراع فوق الأوراق — مصدر الإضاءة الدافئ التاني
-  propJobs.push(placeFit('desk_lamp_arm_01', 'desk_lamp_arm_01_1k.gltf', { height: 0.48, x: 1.45, y: deskTop, z: -0.62, rotY: 1.9 }));
+  propJobs.push(placeFit('desk_lamp_arm_01', 'desk_lamp_arm_011k.gltf', { height: 0.48, x: 1.45, y: deskTop, z: -0.62, rotY: 1.9 }));
   // رأس المصباح نفسه مضيء في النموذج — النور كفاية
   const deskLampLight = new THREE.PointLight(0xffb46a, 1.6, 2.4, 2);
   deskLampLight.position.set(1.28, deskTop + 0.34, -0.68);
