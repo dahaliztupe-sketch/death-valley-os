@@ -56,7 +56,12 @@ async function attach() {
         await c.send('Log.enable').catch(() => {});
         c.on('Runtime.exceptionThrown', (p) => errors.push('exception: ' + (p.exceptionDetails?.text || '') + ' ' + (p.exceptionDetails?.exception?.description || '')));
         c.on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error') errors.push('console: ' + (p.args || []).map((a) => a.value ?? a.description ?? '').join(' ')); });
-        c.on('Log.entryAdded', (p) => { if (p.entry?.level === 'error') errors.push('log: ' + p.entry.text); });
+        c.on('Log.entryAdded', (p) => {
+          const t = p.entry?.text || '';
+          // المتصفح يمنع الاهتزاز لأن النقر برمجي لا لمسي — ليس عيبًا في اللعبة
+          if (/navigator\.vibrate/.test(t)) return;
+          if (p.entry?.level === 'error') errors.push('log: ' + t);
+        });
         console.log('attached:', t.url);
         return c;
       }
@@ -68,7 +73,22 @@ async function attach() {
   throw new Error('تعذّر الاتصال بـ CDP — آخر خطأ: ' + lastErr);
 }
 
-const clickText = (c, src) => c.eval(`(() => {
+const safeEval = async (expr, label = '') => {
+  try { return await cdp.eval(expr); }
+  catch (e) {
+    console.log('تعليق محتمل:', label || expr.slice(0, 60), '—', e.message);
+    shot('hang-' + (label || 'eval').replace(/\s+/g, '-').slice(0, 24));
+    await sleep(3000);
+    try { return await cdp.eval(expr); }
+    catch (e2) {
+      try { writeFileSync(`${SHOTS}/hang-logcat.txt`, adb('logcat', '-d', '-t', '300')); } catch {}
+      console.log('فشل بعد إعادة المحاولة:', e2.message);
+      return null;
+    }
+  }
+};
+
+const clickText = (c, src) => safeEval(`(() => {
   const r = new RegExp(${JSON.stringify(src)});
   const b = [...document.querySelectorAll('button, [role=button], .choice, .opt, .bg-option')]
     .filter((x) => x.offsetParent && r.test(x.textContent));
