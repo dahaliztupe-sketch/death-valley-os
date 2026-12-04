@@ -9,6 +9,7 @@ import { BACKGROUNDS } from './data/backgrounds.js';
 import { hasSave } from './engine/state.js';
 import { restoreIfMissing } from './engine/storage.js';
 import { showStorageNotice } from './ui/storage-notice.js';
+import { LOGO_SHAPES, LOGO_COLORS, LOGO_GLYPHS, DEFAULT_LOGO, logoSvg } from './data/logo.js';
 
 let selectedBg = 'dropout';
 
@@ -47,6 +48,24 @@ function renderBgPicker() {
   }
 }
 
+let logo = { shape: DEFAULT_LOGO.shape, color: DEFAULT_LOGO.color, glyph: DEFAULT_LOGO.glyph };
+function renderLogoDesigner() {
+  qs('#logo-preview').innerHTML = logoSvg(logo, 84);
+  const defs = [['#logo-shapes', LOGO_SHAPES, 'shape'], ['#logo-glyphs', LOGO_GLYPHS, 'glyph'], ['#logo-colors', LOGO_COLORS, 'color']];
+  for (const d of defs) {
+    const host = qs(d[0]); host.innerHTML = '';
+    for (const it of d[1]) {
+      const b = el('button', 'logo-opt' + (logo[d[2]] === it.id ? ' selected' : ''));
+      b.type = 'button'; b.title = it.name; b.setAttribute('aria-label', it.name);
+      b.setAttribute('aria-pressed', logo[d[2]] === it.id ? 'true' : 'false');
+      const one = { shape: d[2] === 'shape' ? it.id : logo.shape, color: d[2] === 'color' ? it.id : logo.color, glyph: d[2] === 'glyph' ? it.id : logo.glyph };
+      b.innerHTML = d[2] === 'color' ? '<span class="logo-sw" style="background:' + it.hex + '"></span>' : logoSvg(one, 30);
+      b.addEventListener('click', () => { sfx.click(); logo[d[2]] = it.id; renderLogoDesigner(); });
+      host.appendChild(b);
+    }
+  }
+}
+
 function start() {
   const founder = qs('#founder-name').value.trim();
   const company = qs('#company-name').value.trim();
@@ -60,6 +79,7 @@ function start() {
     companyName: company,
     backgroundId: selectedBg,
     seedCode: seed || null,
+    logo: logo,
     why: (document.querySelector('input[name=why]:checked') || {}).value || 'problem',
   }));
   window.location.href = 'game.html';
@@ -69,6 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await restoreIfMissing();
   if (hasSave()) qs('#btn-continue').classList.remove('hidden');
   renderBgPicker();
+  renderLogoDesigner();
   // الرابط الرئيسي يدخل اللعبة مباشرة: العائد يكمل من غرفة القيادة، والزائر الجديد يرى نافذة التأسيس فورًا.
   if (hasSave()) { window.location.replace('game.html'); return; }
   openModal();

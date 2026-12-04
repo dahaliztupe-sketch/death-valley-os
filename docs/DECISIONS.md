@@ -865,3 +865,8 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 **القراءة:** اللاعب الحذر قريب من أعلى نطاق الواقع (2.9 مقابل 1.3-2.6 استقالات)، فلا ضبط. المتهور والعشوائي أعلى بكثير وهذا مقصود: مؤسس يرهق فريقه. شبكة العلاقات تضيف نحو 0.2 نقطة استقالة عند prudent (≈8% نسبيًا) وأثرها على البقاء ضمن الضجيج: ليست قوة مهيمنة.
 **الحدود الصادقة:** JOLTS كل الشركات الأمريكية في القطاع، لا شركات ناشئة؛ والمقارنة بنسب شهرية متوسطة سنويًا. لا مرجع لتوزيع الاستقالات حسب سبب أو سمة، فلم يُعايَر نحو شيء أدق. النتيجة: العالم الحي لا يغيّر الأرقام كثيرًا، وجماله سردي لا إحصائي. لا أدّعي أنه يحاكي سلوك موظفين حقيقيين.
 **العكس:** `git revert <this>` (قياس واختبار ووثائق فقط).
+
+## 2026-12-04 V2 phase 1: company identity designer and "your company" explainer
+- Decision: player designs a logo (6 shapes x 8 glyphs x 6 colors, 288 combos) at setup; stored in state.founder.logo (device only, no schema bump, old saves fall back to the default via normalizeLogo). The company tab opens with a live-number explainer (what it produces, where money goes, what a decision changes), plus one month-1 terminal line pointing to it.
+- Weakness: the logo is cosmetic only (by design, stated in the UI). It is not yet shown in the post-mortem or the 3D scene. The explainer is text, not yet a guided tutorial.
+- Revert: `git revert <phase-1 commit>` (or delete branch design/v2-phase1). Main is untouched.

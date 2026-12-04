@@ -26,6 +26,7 @@ import { setSink, initTerminal, print, printInstant, shakeTerminal, staticTransi
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/events.js';
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES, echoFor } from './data/reactions.js';
 import { bookById } from './data/books.js';
+import { logoSvg } from './data/logo.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
@@ -92,6 +93,7 @@ function renderFounderPanel() {
   const f = state.founder;
   const burn = computeBurn(state);
   host.innerHTML = `
+    <div class="fp-logo">${logoSvg(f.logo, 44)}</div>
     <div class="fp-name">${f.name}</div>
     <div class="fp-company">${f.company} // ${f.backgroundName}</div>
     <div class="fp-row"><span>المرحلة</span><b>${{ garage: 'المرآب', cowork: 'مساحة مشتركة', office: 'مكتب خاص', tower: 'البرج' }[state.stage]}</b></div>
@@ -120,11 +122,35 @@ function renderLibrary() {
   });
 }
 
+// شرح «شركتك»: ماذا تنتج، أين يذهب المال، وماذا يغيّر قرارك. الأرقام حية من الحالة.
+function renderCompanyBrief(host) {
+  const burn = computeBurn(state);
+  const box = el('div', 'panel co-brief');
+  const head = el('div', 'co-brief-head');
+  head.innerHTML = logoSvg(state.founder.logo, 56);
+  const t = el('div', 'co-brief-title');
+  const nm = el('b'); nm.textContent = state.founder.company;
+  const sub = el('span', 'co-brief-sub', 'شعارك هوية فقط. ما يهم هو ما تُنتجه الشركة:');
+  t.append(nm, sub); head.appendChild(t); box.appendChild(head);
+  const rows = [
+    ['ما تنتجه', 'منتج يشتريه عملاء. كل ميزة تنجزها ترفع ملاءمة السوق (' + Math.round(state.pmf) + '%) وتجلب إيرادًا شهريًا. الآن: ' + fmtMoney(state.mrr) + ' في الشهر.'],
+    ['أين يذهب المال', 'الحرق الشهري ' + fmtMoney(burn) + ' (رواتب، خوادم، معيشتك). إن زاد عن الإيراد تنقص السيولة (' + fmtMoney(state.cash) + ') حتى تنتهي الشركة.'],
+    ['ماذا يغيّر قرارك', 'كل شهر قرار واحد يحرك هذه الأرقام وصحتك وولاء فريقك. بعده يأتي الحظ: خبر أو أزمة. لا قرار بلا ثمن.'],
+  ];
+  for (const r of rows) {
+    const row = el('div', 'co-brief-row');
+    row.append(el('b', '', r[0]), el('p', '', r[1]));
+    box.appendChild(row);
+  }
+  host.appendChild(box);
+}
+
 function renderCompany() {
   const host = qs('#tab-company');
   const valuation = computeValuation(state);
   const runway = computeRunway(state);
   host.innerHTML = '';
+  renderCompanyBrief(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
   const items = [
@@ -482,6 +508,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await print(`النظام يعمل. أنت ${state.founder.name}، مؤسس «${state.founder.company}».`, 'term-sys');
     await print(`في جيبك ${fmtMoney(state.cash)}، منتج ناقص، وملاءمة سوق ${Math.round(state.pmf)}%. الحرق بدأ منذ اللحظة الأولى.`, 'term-sys');
     { const sk = skillById(ensureProg(state).startSkill); if (sk) await print(`مهارتك الابتدائية: «${sk.name}» (${TIERS[sk.tier].name}). ${sk.real}. تجدها في تبويب المهارات مع المتجر.`, 'term-sys'); }
+    await print('شركتك تنتج منتجًا يشتريه عملاء. المال يدخل من الإيراد ويخرج في الحرق. افتح تبويب «الشركة» لترى الأرقام وما تعنيه.', 'term-sys');
     await print('اكتب قرار شهرك الأول في الأسفل، أو المس اقتراحًا جاهزًا. لا إجابات خاطئة هنا؛ عواقب فقط.', 'term-sys');
   } else {
     printInstant(`عدت. الشهر ${state.month}، والسيولة ${fmtMoney(state.cash)}. الوادي لم يشتاق إليك.`, 'term-sys');
