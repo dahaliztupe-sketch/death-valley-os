@@ -20,33 +20,46 @@ const ok = (name, cond, extra = '') => {
   if (!cond) fails.push(name);
 };
 
+function pkgPid() {
+  try { return adb('shell', 'pidof', APP_ID).trim().split('\n')[0].trim(); } catch { return ''; }
+}
+
 function launchApp() {
   adb('shell', 'am', 'force-stop', APP_ID);
-  adb('shell', 'monkey', '-p', APP_ID, '-c', 'android.intent.category.LAUNCHER', '1');
+  let comp = '';
+  try {
+    const out = adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', APP_ID).trim();
+    comp = out.split('\n').pop().trim();
+  } catch {}
+  if (!comp || !comp.includes('/')) comp = APP_ID + '/.MainActivity';
+  console.log('launch:', comp);
+  adb('shell', 'am', 'start', '-W', '-n', comp);
+  return comp;
 }
 
 const getJson = (path) => new Promise((resolve, reject) => {
-  http.get(`http://127.0.0.1:${PORT}${path}`, (r) => {
+  const req = http.get(`http://127.0.0.1:${PORT}${path}`, (r) => {
     let d = '';
     r.on('data', (c) => (d += c));
-    r.on('end', () => { try { resolve(JSON.parse(d)); } catch (e) { reject(e); } });
-  }).on('error', reject);
+    r.on('end', () => { try { resolve(JSON.parse(d)); } catch (e) { reject(new Error('رد غير JSON: ' + d.slice(0, 120))); } });
+  });
+  req.on('error', reject);
+  req.setTimeout(5000, () => req.destroy(new Error('مهلة /json')));
 });
 
 async function attach() {
-  // مقبس WebView القابل للتنقيح يظهر بعد إقلاع الصفحة
-  let sock = '';
-  for (let i = 0; i < 45 && !sock; i++) {
-    try {
-      const out = adb('shell', 'cat', '/proc/net/unix');
-      const m = out.match(/webview_devtools_remote_\d+/);
-      if (m) sock = m[0];
-    } catch {}
-    if (!sock) await sleep(1000);
-  }
-  if (!sock) throw new Error('لم يظهر مقبس webview_devtools_remote');
-  adb('forward', `tcp:${PORT}`, `localabstract:${sock}`);
-  for (let i = 0; i < 30; i++) {
+  // انتظر عملية التطبيق ثم صِل إلى مقبس التنقيح الخاص بها
+  let pid = '';
+  for (let i = 0; i < 60 && !pid; i++) { pid = pkgPid(); if (!pid) await sleep(1000); }
+  if (!pid) throw new Error('التطبيق لم يعمل (لا pid)');
+  console.log('pid:', pid);
+  const sock = `webview_devtools_remote_${pid}`;
+  try { adb('forward', '--remove-all'); } catch {}
+  const fwd = adb('forward', `tcp:${PORT}`, `localabstract:${sock}`).trim();
+  console.log('forward:', fwd || '(ok)', '|', adb('forward', '--list').trim());
+
+  let lastErr = '';
+  for (let i = 0; i < 45; i++) {
     try {
       const list = await getJson('/json');
       const t = list.find((x) => x.type === 'page' && /localhost/.test(x.url || '')) || list.find((x) => x.type === 'page');
@@ -54,13 +67,25 @@ async function attach() {
         const b = await puppeteer.connect({ browserWSEndpoint: t.webSocketDebuggerUrl, defaultViewport: null });
         const pages = await b.pages();
         const p = pages.find((x) => /localhost/.test(x.url())) || pages[0];
-        if (p) return { browser: b, page: p };
+        if (p) { console.log('attached:', p.url()); return { browser: b, page: p }; }
         await b.disconnect();
+        lastErr = 'لا صفحة في الهدف';
+      } else {
+        lastErr = 'أهداف: ' + JSON.stringify(list).slice(0, 200);
       }
-    } catch {}
+    } catch (e) {
+      lastErr = e.message;
+    }
+    if (i % 10 === 9) console.log(`محاولة ${i + 1}: ${lastErr}`);
     await sleep(1000);
   }
-  throw new Error('تعذّر الاتصال بـ CDP');
+  // تشخيص أخير قبل الفشل
+  try {
+    const unix = adb('shell', 'cat', '/proc/net/unix');
+    console.log('مقابس devtools:', (unix.match(/webview_devtools_remote\S*/g) || []).join(',') || '(لا شيء)');
+    console.log('تفعيل التنقيح:', adb('shell', 'getprop', 'debug.webview.debug').trim());
+  } catch {}
+  throw new Error('تعذّر الاتصال بـ CDP — آخر خطأ: ' + lastErr);
 }
 
 const visible = (p, sel) => p.evaluate((s) => {
@@ -166,5 +191,11 @@ ok('9 بلا أخطاء console', errors.length === 0, errors.slice(0, 3).join('
 
 try { writeFileSync(`${SHOTS}/device-screen.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'])); } catch {}
 browser.disconnect();
+// سجلّات التشخيص دائمًا في الحزمة
+try { writeFileSync(`${SHOTS}/summary.txt`, (fails.length ? 'FAILED: ' + fails.join(', ') : 'ALL PASS') + '\n'); } catch {}
+if (fails.length) {
+  try { writeFileSync(`${SHOTS}/logcat.txt`, adb('logcat', '-d', '-t', '400')); } catch {}
+  try { writeFileSync(`${SHOTS}/console-errors.txt`, errors.join('\n')); } catch {}
+}
 console.log(fails.length ? `\nFAILED: ${fails.join(', ')}` : '\nALL PASS');
 process.exit(fails.length ? 1 : 0);
