@@ -276,3 +276,27 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .mkt-act:active { transform: translateY(1px); }
 .mkt-act.off { border-color: rgba(255,255,255,.10); background: rgba(255,255,255,.03); color: #6c817b; cursor: not-allowed; }
 .mkt-act.off .mkt-act-cost { color: #6c817b; }
+
+/* V2: شاشة العالم — خريطة الأرض بشكل إلكتروني + شريط زمن. لا صور: SVG وخطوط. */
+.world-ov{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,#04120f 0%,#020807 60%,#010504 100%);color:#bfe9dd;font-family:inherit}
+.world-ov::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,255,196,.045) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.world-hud{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px 6px;border-bottom:1px solid rgba(0,255,196,.18)}
+.wh-co{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wh-name{font-size:15px;color:#e8fff7;letter-spacing:.3px}
+.wh-stage{font-size:10px;color:#5fae9b}
+.wh-nums{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-variant-numeric:tabular-nums}
+.wh-num{font-size:10.5px;color:#7fd8c2;white-space:nowrap}
+.wh-num:first-child{grid-column:1 / -1;color:#b9ffe9}
+.world-close{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:8px;border:1px solid rgba(0,255,196,.3);background:rgba(2,20,16,.8);color:#9ff0da;font-size:14px}
+.world-map{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.wm-svg{width:100%;height:100%;display:block}
+.wm-grid{stroke:rgba(0,255,196,.10);stroke-width:.25}
+.wm-land{fill:#06211b;stroke:rgba(0,255,196,.42);stroke-width:.35;filter:drop-shadow(0 0 1.2px rgba(0,255,196,.35))}
+.wm-me{fill:#7dffcf;stroke:#eafff7;stroke-width:.4;filter:drop-shadow(0 0 3px rgba(125,255,207,.9))}
+.wm-co{fill:rgba(255,120,120,.25);stroke:rgba(255,140,140,.75);stroke-width:.3}
+.wm-legend{position:absolute;bottom:6px;right:10px;font-size:9.5px;color:#4f8f80;letter-spacing:.2px}
+.world-time{display:flex;align-items:center;gap:8px;padding:8px 12px 12px;border-top:1px solid rgba(0,255,196,.18);background:rgba(1,10,8,.9)}
+.wt-date{flex:1 1 auto;font-size:12.5px;color:#d7fff2;font-variant-numeric:tabular-nums}
+.wt-btn{width:38px;height:34px;border-radius:9px;border:1px solid rgba(0,255,196,.35);background:rgba(4,26,21,.9);color:#9ff0da;font-size:14px}
+.wt-speed{width:44px;font-size:11px}
+.wt-end{padding:0 14px;height:34px;border-radius:9px;border:1px solid rgba(125,255,207,.6);background:linear-gradient(180deg,rgba(20,90,72,.9),rgba(8,40,33,.95));color:#e8fff7;font-size:12.5px}
