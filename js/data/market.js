@@ -65,7 +65,7 @@ export function initMarket(state) {
   const comps = [];
   const taken = [];
   for (let i = 0; i < n; i++) { const c = makeCompetitor(r, i, taken); taken.push(c.name); comps.push(c); }
-  state.market = { competitors: comps, month: state.month || 1, births: 0, deaths: 0, nextId: n };
+  state.market = { competitors: comps, month: state.month || 1, births: 0, deaths: 0, nextId: n, playerShare: playerShare(state) };
   return state.market;
 }
 

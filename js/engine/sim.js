@@ -222,7 +222,16 @@ export function endMonth(state, rng) {
   }
   state.tasks.push(...genTaskOffers(state, rng));
   // V2 طور 11: السوق يبني نفسه كل شهر. لا يمس اقتصاد اللاعب ولا يستهلك rng اللعبة.
-  { const mk = tickMarket(state); if (mk && mk.line) log.push(mk.line); }
+  { const before = (state.market && state.market.playerShare) || 0;
+    const mk = tickMarket(state);
+    if (mk && mk.line) log.push(mk.line);
+    // V2 طور 11: حصة السوق تتحرك بالإيراد، والإيراد يتبع الحصة — بسقف صغير حتى لا تبتلع المعايرة.
+    const after = (state.market && state.market.playerShare) || 0;
+    const dm = after - before;
+    if (Math.abs(dm) > 0.004) {
+      const bump = Math.max(-110, Math.min(110, Math.round(dm * 11000)));
+      if (bump) { applyDeltas(state, { mrr: bump }); log.push(bump > 0 ? `السوق: حصتك زادت، ودخل معها ${bump}$ إيراد.` : `السوق: حصتك نزلت، وخرج معها ${Math.abs(bump)}$ إيراد.`); }
+    } }
   state.tasks = state.tasks.slice(-7);
 
   // 8) التقييم والمرحلة
