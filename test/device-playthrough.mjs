@@ -202,7 +202,13 @@ shot('07-month2');
 // 7ب) مواصلة اللعب أشهرًا أطول: نفس محرّك اللعبة، بلا تدخل خارجي
 const TARGET = Number(process.env.MONTHS || 6);
 const monthNum = async () => Number(String(await safeEval(`(() => { const e = document.querySelector('#hud-month .hud-value') || document.querySelector('#hud-month'); return e ? e.textContent : ''; })()`)).replace(/[^0-9]/g, '')) || 0;
-const gameOver = async () => !!(await safeEval(`!!document.querySelector('.postmortem, #postmortem') || /انتهت اللعبة|نهاية الشركة|أرشيف الشركة|انتهت الرحلة/.test(document.body.innerText)`));
+// نهاية اللعبة تُعرف من شاشة ما بعد الشركة الظاهرة فعلًا، لا من كلمة في النص
+const gameOver = async () => !!(await safeEval(`(() => {
+  const pm = document.querySelector('#postmortem');
+  if (!pm || pm.classList.contains('hidden')) return false;
+  const r = pm.getBoundingClientRect();
+  return r.height > 40 && r.width > 40;
+})()`));
 let stall = 0;
 const monthsSeen = [];
 for (let guard = 0; guard < TARGET * 14; guard++) {

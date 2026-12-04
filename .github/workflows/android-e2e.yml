@@ -36,23 +36,34 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      apk_tag: ${{ steps.rel.outputs.tag }}
+      apk_sha: ${{ steps.rel.outputs.sha }}
     env:
       PUPPETEER_SKIP_DOWNLOAD: '1'
       APK_SOURCE: ${{ github.event.inputs.apk_source || 'build' }}
     steps:
       - uses: actions/checkout@v4
       - name: تنزيل أحدث حزمة منشورة (النسخة التي ينزّلها اللاعب فعلًا)
+        id: rel
         if: env.APK_SOURCE == 'release'
         run: |
           set -euo pipefail
           curl -s "https://api.github.com/repos/${{ github.repository }}/releases/latest" -o rel.json
           TAG=$(jq -r .tag_name rel.json)
           URL=$(jq -r '.assets[] | select(.name=="app-debug.apk") | .browser_download_url' rel.json)
+          DIGEST=$(jq -r '.assets[] | select(.name=="app-debug.apk") | .digest // ""' rel.json)
           test -n "$URL"
           echo "الحزمة المنشورة: $TAG"
           curl -sL -o app-debug.apk "$URL"
-          ls -l app-debug.apk
-          echo "APK_TAG=$TAG" >> $GITHUB_ENV
+          SHA=$(sha256sum app-debug.apk | cut -d' ' -f1)
+          echo "بصمة الملف المنزّل: $SHA"
+          if [ -n "$DIGEST" ]; then
+            echo "بصمة GitHub المسجّلة: $DIGEST"
+            test "sha256:$SHA" = "$DIGEST" || { echo "خطأ: الملف المنزّل لا يطابق البصمة المسجّلة"; exit 1; }
+          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "sha=$SHA" >> $GITHUB_OUTPUT
       - uses: actions/setup-node@v4
         if: env.APK_SOURCE == 'build'
         with: { node-version: '20' }
@@ -84,6 +95,10 @@ jobs:
   play:
     needs: build
     runs-on: ubuntu-latest
+    env:
+      APK_SOURCE: ${{ github.event.inputs.apk_source || 'build' }}
+      APK_TAG: ${{ needs.build.outputs.apk_tag }}
+      APK_SHA: ${{ needs.build.outputs.apk_sha }}
     strategy:
       fail-fast: false
       matrix:
@@ -123,7 +138,8 @@ jobs:
           disable-animations: true
           script: |
             adb install -r app-debug.apk
-            echo "APK_SOURCE=$APK_SOURCE TAG=${APK_TAG:-build}"
+            echo "APK_SOURCE=$APK_SOURCE TAG=${APK_TAG:-build(هذا الالتزام)} SHA=${APK_SHA:-غير محدد}"
+            sha256sum app-debug.apk
             MONTHS=${{ github.event.inputs.months || 6 }} node test/device-playthrough.mjs
       - name: رفع اللقطات والنتائج
         if: always()
