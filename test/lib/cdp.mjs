@@ -4,8 +4,8 @@ import { writeFileSync } from 'node:fs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const getJson = (path) => new Promise((resolve, reject) => {
-  const req = http.get(`http://127.0.0.1:${PORT}${path}`, (r) => {
+const getJson = (path, port = 9222) => new Promise((resolve, reject) => {
+  const req = http.get(`http://127.0.0.1:${port}${path}`, (r) => {
     let d = '';
     r.on('data', (c) => (d += c));
     r.on('end', () => { try { resolve(JSON.parse(d)); } catch (e) { reject(new Error('رد غير JSON')); } });

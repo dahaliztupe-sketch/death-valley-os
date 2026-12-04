@@ -1,0 +1,20 @@
+// فحص سريع: سكربتات اختبار الأجهزة تُحلَّل بلا أخطاء، ووحدة CDP تصدّر ما يتوقعه السكربت.
+// الغرض: أخطاء مثل مرجع غير معرّف تُلتقط في npm test قبل حرق دورة CI كاملة على المحاكيات.
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+const files = ['test/device-playthrough.mjs', 'test/lib/cdp.mjs'];
+for (const f of files) {
+  execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
+  console.log('syntax OK', f);
+}
+
+const lib = readFileSync('test/lib/cdp.mjs', 'utf8');
+if (!/export \{ CDP, getJson, sleep \}/.test(lib)) throw new Error('cdp.mjs: الصادرات ناقصة');
+// أي معرّف كبير مكتوب بأحرف كبيرة يُستخدم داخل الوحدة يجب أن يُعرَّف فيها
+for (const id of ['PORT', 'SHOTS', 'APP_ID']) {
+  const used = new RegExp(`\\b${id}\\b`).test(lib.replace(/\/\/.*$/gm, ''));
+  const declared = new RegExp(`(const|let|var)\\s+${id}\\b`).test(lib);
+  if (used && !declared) throw new Error(`cdp.mjs: ${id} مستخدم بلا تعريف`);
+}
+console.log('cdp exports OK');

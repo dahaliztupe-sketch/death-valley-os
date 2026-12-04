@@ -42,7 +42,7 @@ async function attach() {
   let lastErr = '';
   for (let i = 0; i < 45; i++) {
     try {
-      const list = await getJson('/json');
+      const list = await getJson('/json', PORT);
       const t = list.find((x) => x.type === 'page' && /localhost/.test(x.url || '')) || list.find((x) => x.type === 'page');
       if (t && t.webSocketDebuggerUrl) {
         const c = new CDP(t.webSocketDebuggerUrl, SHOTS);

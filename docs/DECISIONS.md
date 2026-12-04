@@ -768,3 +768,10 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 **السبب (دليل):** الجولة 16 وصلت إلى مقبس `webview_devtools_remote_<pid>` بنجاح (‏/‏json يعمل) لكن puppeteer فشل عند `Target.getBrowserContexts: Not supported` — WebView لا يطبّق واجهة المتصفح كاملة. العميل المباشر يتجاوز ذلك.
 **التحقق:** اختبار محلي للعميل على صفحة حقيقية: eval يقرأ النص، insertText يُدخل «عبدالرحمن» في حقل، click يعمل، waitFor ينجح، ولقطة PNG تُكتب (5158 بايت).
 **العكس:** `git revert <this>`.
+
+## 2026-12-04 — إصلاح مرجع PORT في عميل CDP + فحص نحوي في npm test
+
+**القرار:** `getJson(path, port = 9222)` يحمل منفذه بنفسه بدل الاعتماد على متغيّر في السكربت المستدعي. وأُضيف `test/e2e-syntax.test.js` إلى npm test: يفحص `node --check` لسكربتي الأجهزة ويتأكد أن أي معرّف كبير (PORT/SHOTS/APP_ID) مستخدم في cdp.mjs معرَّف فيه.
+**السبب (دليل):** الجولة 18 سقطت كلها عند `PORT is not defined` بعد أن نجح الوصل نفسه — خطأ برمجي بحت كلّف دورة محاكيات كاملة (~10 دقائق × 3 أجهزة). الفحص الجديد يلتقط هذا الصنف قبل الدفع.
+**التحقق:** العميل اختُبر محليًا على كروم حقيقي (getJson + eval يقرأ نصًا عربيًا)، وnpm test أخضر.
+**العكس:** `git revert <this>`.
