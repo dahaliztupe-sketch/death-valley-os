@@ -388,7 +388,7 @@ export const OUTCOMES = {
   fundraise: {
     bookTag: 'runway',
     apply(state, rng) {
-      if (state.flags?.fundingWinter) {
+      if (state.flags && state.flags.fundingWinter) {
         return {
           deltas: { reputation: -2, mental: -4 },
           narrative: 'طرقت أبواب الصناديق في عز شتاء التمويل. الردود مهذبة وباردة ومتشابهة. توقيتك سيئ؛ السوق جامد وأنت تحتاج رقمًا أقوى قبل الطرق.',

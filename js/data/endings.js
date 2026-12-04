@@ -90,8 +90,8 @@ export function buildPostmortem(state, ending, valuation) {
   const pivotal = scored.slice(0, 3).filter(d => d.impact > 0);
   const fatalMistake = [...log].sort((a, b) => (a.deltas.cash || 0) - (b.deltas.cash || 0))[0] || null;
 
-  const fired = state.stats?.fired || 0;
-  const hired = state.stats?.hired || 0;
+  const fired = (state.stats && state.stats.fired) || 0;
+  const hired = (state.stats && state.stats.hired) || 0;
 
   const shareText =
     `شركتي «${state.founder.company}» صمدت ${state.month} شهرًا في Death Valley OS قبل نهايتها: ${ending.title}. ` +

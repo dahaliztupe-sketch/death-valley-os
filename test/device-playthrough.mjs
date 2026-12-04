@@ -89,20 +89,28 @@ shot('01-setup');
 
 // 2) الكتابة في الحقول داخل محرّك الجهاز
 // WebView قبل Chrome 68 لا يعرف Input.insertText — نسقط إلى ضبط القيمة مع أحداث input/change
+const jsSet = (sel, text) => cdp.eval(`(() => {
+  const el = document.querySelector('${sel}');
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  set.call(el, ${JSON.stringify(text)});
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  return el.value;
+})()`);
+
 const typeInto = async (sel, text) => {
   await cdp.eval(`document.querySelector('${sel}').focus()`);
+  await sleep(300);
   try {
     await cdp.send('Input.insertText', { text });
   } catch (e) {
     console.log('insertText غير مدعوم، أستخدم مسار JS:', e.message);
-    await cdp.eval(`(() => {
-      const el = document.querySelector('${sel}');
-      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-      set.call(el, ${JSON.stringify(text)});
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-      return el.value;
-    })()`);
+  }
+  await sleep(300);
+  const got = await cdp.eval(`document.querySelector('${sel}').value`);
+  if (got !== text) {
+    console.log(`تحقّق: ${sel} = ${JSON.stringify(got)} — أُعيد الضبط بمسار JS`);
+    await jsSet(sel, text);
   }
 };
 await typeInto('#founder-name', 'عبدالرحمن');
