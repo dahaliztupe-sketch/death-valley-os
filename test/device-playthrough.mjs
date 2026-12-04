@@ -216,6 +216,8 @@ shot('07-month2');
 
 // 7ب) مواصلة اللعب أشهرًا أطول: نفس محرّك اللعبة، بلا تدخل خارجي
 const TARGET = Number(process.env.MONTHS || 6);
+// STRATEGY=bad يختار آخر خيار كل شهر (الأخطر عادة) لبلوغ نهاية اللعبة واختبار شاشة ما بعد الشركة
+const BAD = process.env.STRATEGY === 'bad';
 const monthNum = async () => Number(String(await safeEval(`(() => { const e = document.querySelector('#hud-month .hud-value') || document.querySelector('#hud-month'); return e ? e.textContent : ''; })()`)).replace(/[^0-9]/g, '')) || 0;
 // نهاية اللعبة تُعرف من شاشة ما بعد الشركة الظاهرة فعلًا، لا من كلمة في النص
 const gameOver = async () => !!(await safeEval(`(() => {
@@ -234,11 +236,13 @@ for (let guard = 0; guard < TARGET * 14; guard++) {
   const action = await safeEval(`(() => {
     const vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().height > 10;
     const all = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel)).filter(vis);
-    const cr = all('.crisis-choices .crisis-btn')[0];
+    const crs = all('.crisis-choices .crisis-btn');
+    const cr = crs.length ? crs[BAD ? crs.length - 1 : 0] : null;
     if (cr) { cr.click(); return 'crisis'; }
     const cont = all('.card .big-btn, .ftue-skip').filter(function (b) { return /^(التالي|تابع|حسنًا|فهمت|استمر|تخطّ)/.test(b.textContent.trim()); })[0];
     if (cont) { cont.click(); return 'continue'; }
-    const opt = all('.opt-list .big-btn, .more-sheet .big-btn')[0];
+    const opts = all('.opt-list .big-btn, .more-sheet .big-btn');
+    const opt = opts.length ? opts[BAD ? opts.length - 1 : 0] : null;
     if (opt) { opt.click(); return 'decide'; }
     return '';
   })()`);
@@ -251,6 +255,11 @@ const ended = await gameOver();
 ok('7ب تقدّم إلى الشهر ' + TARGET + ' أو نهاية اللعبة', reachedMonth >= TARGET || ended, 'month=' + reachedMonth + (ended ? ' (نهاية)' : ''));
 console.log('  months seen:', monthsSeen.join(','));
 shot('07b-late-month');
+if (ended) {
+  const pmText = await safeEval(`(() => { const pm = document.querySelector('#postmortem'); return pm ? pm.innerText.replace(/\\s+/g, ' ').slice(0, 160) : ''; })()`);
+  ok('7ج شاشة نهاية اللعبة ظاهرة', true, String(pmText || '').slice(0, 80));
+  shot('07c-ending');
+}
 
 // 8) إعادة الدخول: العائد يذهب للعب مباشرة بلا نافذة تأسيس
 cdp.close();

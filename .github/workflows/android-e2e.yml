@@ -11,6 +11,11 @@ on:
       months:
         description: 'عدد الأشهر التي يلعبها الاختبار في كل جهاز'
         default: '6'
+      strategy:
+        description: 'normal = يلعب عاقلًا · bad = يختار الأخطر كل شهر لبلوغ نهاية اللعبة'
+        type: choice
+        options: [normal, bad]
+        default: normal
   push:
     branches: [main]
     paths:
@@ -99,6 +104,7 @@ jobs:
       APK_SOURCE: ${{ github.event.inputs.apk_source || 'build' }}
       APK_TAG: ${{ needs.build.outputs.apk_tag }}
       APK_SHA: ${{ needs.build.outputs.apk_sha }}
+      STRATEGY: ${{ github.event.inputs.strategy || 'normal' }}
     strategy:
       fail-fast: false
       matrix:
@@ -140,7 +146,8 @@ jobs:
             adb install -r app-debug.apk
             echo "APK_SOURCE=$APK_SOURCE TAG=${APK_TAG:-build(هذا الالتزام)} SHA=${APK_SHA:-غير محدد}"
             sha256sum app-debug.apk
-            MONTHS=${{ github.event.inputs.months || 6 }} node test/device-playthrough.mjs
+            echo "STRATEGY=$STRATEGY"
+            MONTHS=${{ github.event.inputs.months || 6 }} STRATEGY=$STRATEGY node test/device-playthrough.mjs
       - name: رفع اللقطات والنتائج
         if: always()
         uses: actions/upload-artifact@v4
