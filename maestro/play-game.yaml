@@ -25,9 +25,11 @@ appId: com.dahaliztupe.deathvalleyos
     timeout: 30000
 - takeScreenshot: 01-entry-setup
 
-- tapOn: "مثال: أحمد"
+- tapOn:
+    id: "founder-name"
 - inputText: "عبدالرحمن"
-- tapOn: "مثال: نقطة"
+- tapOn:
+    id: "company-name"
 - inputText: "نقطة"
 - takeScreenshot: 02-setup-filled
 # زر الإقلاع قد يكون تحت طيّة النافذة الداخلية على الشاشات الصغيرة
@@ -58,7 +60,8 @@ appId: com.dahaliztupe.deathvalleyos
     element:
       text: "كلّم المنافس على قهوة"
     direction: DOWN
-- assertVisible: "أو اكتب قرارك بجملة"
+- assertVisible:
+    id: "free-input"
 - takeScreenshot: 05-expanded-bottom
 
 # نفّذ الخيار الأول (موجود مرة واحدة بعد إصلاح التكرار)
