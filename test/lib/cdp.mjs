@@ -2,6 +2,8 @@
 import http from 'node:http';
 import { writeFileSync } from 'node:fs';
 
+// مهلة الأمر الواحد: التقييمات العادية بالملّي ثانية؛ 30ث تكفي وتمنع 90ث × عشرات التكرارات على صفحة مجمّدة
+const CDP_TIMEOUT_MS = Number(process.env.CDP_TIMEOUT_MS || 30000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const getJson = (path, port = 9222) => new Promise((resolve, reject) => {
@@ -49,7 +51,7 @@ class CDP {
       this.ws.send(JSON.stringify({ id, method, params }));
       setTimeout(() => {
         if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('مهلة ' + method)); }
-      }, 90000);
+      }, CDP_TIMEOUT_MS);
     });
   }
   async eval(expression) {

@@ -5,15 +5,19 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { CDP, getJson, sleep } from './lib/cdp.mjs';
 import { buildDriver } from './lib/driver.mjs';
+import { makeGuard, FrozenError } from './lib/guard.mjs';
 
 const APP_ID = 'com.dahaliztupe.deathvalleyos';
 const SHOTS = process.env.SHOTS_DIR || 'e2e-shots';
 const PORT = 9222;
 mkdirSync(SHOTS, { recursive: true });
 
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+// أوامر adb بمهلة: بدونها يعلّق adb معلّقًا إلى الأبد على محاكٍ مجمّد
+const ADB_TIMEOUT = 60000;
+const guard = makeGuard({ budgetMs: Number(process.env.E2E_BUDGET_MS || 12 * 60 * 1000) });
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: ADB_TIMEOUT });
 const shot = (name) => {
-  try { writeFileSync(`${SHOTS}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 })); }
+  try { writeFileSync(`${SHOTS}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024, timeout: 30000 })); }
   catch (e) { console.log('screenshot failed:', name, e.message); }
 };
 const fails = [];
@@ -84,20 +88,34 @@ async function attach() {
   throw new Error('تعذّر الاتصال بـ CDP — آخر خطأ: ' + lastErr);
 }
 
+const isTimeout = (e) => /^مهلة /.test(String(e && e.message));
 const safeEval = async (expr, label = '') => {
-  try { return await cdp.eval(expr); }
+  guard.checkBudget();
+  try { const v = await cdp.eval(expr); guard.ok(); return v; }
   catch (e) {
+    if (isTimeout(e)) guard.timeout(label || expr.slice(0, 40));
     console.log('تعليق محتمل:', label || expr.slice(0, 60), '—', e.message);
     shot('hang-' + (label || 'eval').replace(/\s+/g, '-').slice(0, 24));
     await sleep(3000);
-    try { return await cdp.eval(expr); }
+    try { const v = await cdp.eval(expr); guard.ok(); return v; }
     catch (e2) {
+      if (isTimeout(e2)) guard.timeout(label || expr.slice(0, 40));
       try { writeFileSync(`${SHOTS}/hang-logcat.txt`, adb('logcat', '-d', '-t', '300')); } catch {}
       console.log('فشل بعد إعادة المحاولة:', e2.message);
       return null;
     }
   }
 };
+
+// تجمّد/تجاوز ميزانية: نكتب الأدلة ونخرج برمز مسمّى فتعيد السكربت الخارجي محاولة نظيفة
+process.on('uncaughtException', (e) => {
+  if (!(e instanceof FrozenError)) { console.error(e); process.exit(1); }
+  console.log('\nFROZEN:', e.kind, '—', e.message);
+  try { writeFileSync(`${SHOTS}/summary.txt`, 'FROZEN(' + e.kind + '): ' + e.message + '\n'); } catch {}
+  shot('frozen');
+  try { writeFileSync(`${SHOTS}/frozen-logcat.txt`, adb('logcat', '-d', '-t', '400')); } catch {}
+  process.exit(e.exitCode);
+});
 
 const clickText = (c, src) => safeEval(`(() => {
   const r = new RegExp(${JSON.stringify(src)});
@@ -230,14 +248,14 @@ const gameOver = async () => !!(await safeEval(`(() => {
 })()`));
 let stall = 0;
 const monthsSeen = [];
-for (let guard = 0; guard < TARGET * 14; guard++) {
+for (let iter = 0; iter < TARGET * 14; iter++) {
   if (await gameOver()) { console.log('بلغنا نهاية اللعبة'); break; }
   const m = await monthNum();
   if (m && monthsSeen[monthsSeen.length - 1] !== m) { monthsSeen.push(m); console.log('month:', m); }
   if (m >= TARGET) break;
   const action = await safeEval(buildDriver(BAD));
   if (action === null) { console.log('  خطأ في سكربت التحكم — لا يُحسب تقدّمًا'); stall++; }
-  else if (action) { stall = 0; if (!/^decide|^continue/.test(action) || guard % 5 === 0) console.log('  action:', action); }
+  else if (action) { stall = 0; if (!/^decide|^continue/.test(action) || iter % 5 === 0) console.log('  action:', action); }
   else if (action === '') stall++;
   if (stall >= 12) {
     console.log('توقّف التقدّم: لا زر قابل للنقر 12 مرة متتالية');
@@ -273,7 +291,7 @@ shot('08-reentry');
 ok('9 بلا أخطاء console', errors.length === 0, errors.slice(0, 3).join(' | '));
 if (envNotes.length) console.log('معلومة بيئة (عامل الخدمة داخل WebView):', envNotes.length, 'سجل');
 
-try { writeFileSync(`${SHOTS}/device-screen.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'])); } catch {}
+try { writeFileSync(`${SHOTS}/device-screen.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { timeout: 30000 })); } catch {}
 cdp.close();
 writeFileSync(`${SHOTS}/summary.txt`, (fails.length ? 'FAILED: ' + fails.join(', ') : 'ALL PASS') + '\n');
 if (fails.length) {
