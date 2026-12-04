@@ -16,6 +16,7 @@ import {
 import { classify } from './engine/parser.js';
 import { STAGE_INTENT_BY_TEXT } from './data/stagedecisions.js';
 import { OUTCOMES } from './data/decisions.js';
+import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES } from './data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
 import { bookForIntent } from './data/books.js';
 import { buildPostmortem } from './data/endings.js';
@@ -378,9 +379,9 @@ async function handleDecision(text) {
   printInstant(`— الشهر ${state.month} · الأسبوع 1: قرارك —`, 'term-delta');
   midSnap = null;
 
-  const intent = STAGE_INTENT_BY_TEXT.get(text) || classify(text).intent;
+  const intent = STAGE_INTENT_BY_TEXT.get(text) || SETTLE_INTENT_BY_TEXT.get(text) || classify(text).intent;
   const rng = rngFor(state);
-  const outcome = OUTCOMES[intent].apply(state, rng);
+  const outcome = (OUTCOMES[intent] || SETTLE_OUTCOMES[intent]).apply(state, rng);
   applyDecisionDeltas(state, outcome.deltas, { intent });
   try { midSnap = snapImpact(state); } catch { midSnap = null; }
   state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
@@ -402,7 +403,7 @@ async function handleDecision(text) {
   try { const echo = echoFor(state, intent); if (echo) printInstant(echo, 'term-reaction'); } catch {}
 
   // درس الكتاب
-  const outcomeDef = OUTCOMES[intent];
+  const outcomeDef = OUTCOMES[intent] || SETTLE_OUTCOMES[intent] || {};
   if (outcomeDef.bookTag && intent !== 'unknown') {
     const book = bookForIntent(outcomeDef.bookTag, state.booksCollected, rng);
     if (book) {
@@ -497,6 +498,28 @@ async function handleDecision(text) {
   }
 }
 
+// V2 طور 8: حسم الشهر — يُطبق فورًا ولا يستهلك قرار الشهر ولا ينهي الشهر.
+async function settleSubmit(text) {
+  const intent = SETTLE_INTENT_BY_TEXT.get(text);
+  if (!intent || !state) return;
+  const rng = rngFor(state);
+  const outcome = SETTLE_OUTCOMES[intent].apply(state, rng);
+  applyDecisionDeltas(state, outcome.deltas, { intent });
+  state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
+  state.flags = state.flags || {}; state.flags.settleDone = state.month;
+  await print(outcome.narrative, outcome.severity === 'bad' ? 'term-bad' : 'term-sys');
+  const d = outcome.deltas || {}; const parts = [];
+  if (d.cash) parts.push(`سيولة ${d.cash > 0 ? '+' : ''}${fmtMoney(d.cash)}`);
+  if (d.mrr) parts.push(`إيراد ${d.mrr > 0 ? '+' : ''}$${d.mrr}`);
+  if (d.pmf) parts.push(`PMF ${d.pmf > 0 ? '+' : ''}${d.pmf}`);
+  if (d.techDebt) parts.push(`دين ${d.techDebt > 0 ? '+' : ''}${d.techDebt}`);
+  if (d.health) parts.push(`صحة ${d.health > 0 ? '+' : ''}${d.health}`);
+  if (d.mental) parts.push(`عقل ${d.mental > 0 ? '+' : ''}${d.mental}`);
+  if (d.reputation) parts.push(`سمعة ${d.reputation > 0 ? '+' : ''}${d.reputation}`);
+  if (parts.length) printInstant(parts.join(' | '), 'term-delta');
+  syncRng(state, rng); saveGame(state); renderAll();
+}
+
 // ---------- بدء ----------
 
 function persistAndRender() { saveGame(state); renderAll(); }
@@ -521,7 +544,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initTerminal(handleDecision);
   const classic = new URLSearchParams(location.search).has('classic');
-  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i) }); }
+  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i), settle: (t) => settleSubmit(t) }); }
 
   // تبويبات بانتقال تشويش تلفزيوني
   qsa('.tab-btn').forEach(btn => {

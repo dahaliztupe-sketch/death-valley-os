@@ -8,7 +8,8 @@ import { computeRunway, avgLoyalty } from '../engine/state.js';
 import { portraitHTML, PORTRAIT_POS } from '../data/employees.js';
 import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
-import { STAGE_DECISIONS, stageMenu } from '../data/stagedecisions.js';
+import { STAGE_DECISIONS, stageMenu, stageView } from '../data/stagedecisions.js';
+import { monthSettlement } from '../data/settlements.js';
 import { journeyPosition } from '../data/journey.js';
 import { logoSvg } from '../data/logo.js';
 
@@ -441,11 +442,29 @@ function optBtn(k, i) {
 }
 
 function stageBtn(d, i) {
+  const v = stageView(d, S());
   const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
-  const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', d.label), tagRow(null, d.tags));
-  b.append(el('span', 'opt-ico', d.ico || String(i + 1)), col);
-  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); act(() => api.submit(d.label)); });
+  const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', v.label), tagRow(null, v.tags));
+  b.append(el('span', 'opt-ico', v.ico || String(i + 1)), col);
+  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); act(() => api.submit(v.label)); });
   return b;
+}
+
+// V2 طور 8: بطاقة حسم الشهر — ثلاثة فروع، لكل فرع ثمنه، وتظهر كل ثلاثة أشهر بحسب الحالة.
+function settleCard(stl, s) {
+  const { body } = frame('founder', 'sys');
+  body.append(el('div', 'card-kicker', `الشهر ${s.month} · حسم الشهر`));
+  body.append(el('p', 'card-headline', stl.title));
+  body.append(el('p', 'card-sub', stl.sub));
+  const list = el('div', 'opt-list');
+  stl.branches.forEach((b, i) => {
+    const btn = el('button', `big-btn opt-${'abc'[i % 3]}`); btn.type = 'button';
+    const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', b.label), tagRow(null, b.tags));
+    btn.append(el('span', 'opt-ico', String(i + 1)), col);
+    btn.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); act(() => api.settle(b.label)); });
+    list.append(btn);
+  });
+  body.append(list);
 }
 
 function showMore(body, btn, fromKeyboard, shown = [], shownStage = []) {
@@ -466,5 +485,9 @@ export function render() {
   if (!root || busy || queue.length) return;
   const s = S();
   if (!s || s.gameOver) { root.textContent = ''; return; }
-  if (s.pendingCrisis) crisisCard(); else decisionCard();
+  if (s.pendingCrisis) { crisisCard(); return; }
+  // V2 طور 8: بطاقة حسم الشهر تُعرض مرة واحدة في الشهر المستحق، قبل قرار الشهر.
+  const stl = monthSettlement(s);
+  if (stl && (!s.flags || s.flags.settleDone !== s.month)) { settleCard(stl, s); return; }
+  decisionCard();
 }

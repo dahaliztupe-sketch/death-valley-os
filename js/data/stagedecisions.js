@@ -14,21 +14,26 @@ const emp = (s) => (s.employees || []).length;
 export const STAGE_DECISIONS = {
   idea: [
     { id: 'sd_interviews', label: 'قابل 20 عميلًا محتملًا قبل أي كود', ico: '🗣', tags: 'pmf↑ health↓',
+      alt: [{ when: (s) => s.pmf >= 35, label: 'قابل عشرة عملاء يدفعون فعلًا لا عشرين متحمسًا', tags: 'pmf↑ cash↓' }],
       want: (s) => s.pmf < 35 ? 30 : 8,
       run: gamble((s) => 0.5 + sk(s, 'sales') / 30, { pmf: 7, health: -3 }, { pmf: 3, mental: -2 },
         'عشرون محادثة. ثلاثة منهم قالوا نفس الجملة بنفس الغضب، وهذا هو المشكلة الحقيقية. بدأت تعرف ما تبنيه.',
         'عشرون محادثة مجاملة. الناس يقولون «فكرة ممتازة» ولا يدفعون. جمعت ثناءً لا معلومات.') },
     { id: 'sd_cofounder', label: 'وقّع اتفاقية مؤسسين وحصصًا مكتوبة', ico: '📝', tags: 'reputation↑ cash↓ mental↑',
+      alt: [{ when: (s) => (s.employees || []).length > 0, label: 'حوّل أول موظف إلى شريك بحصص مكتوبة', tags: 'morale↑ reputation↑ cash↓' }],
       want: (s) => (s.decisionsLog || []).length < 6 ? 22 : 6,
       run: gamble(0.75, { cash: -400, mental: 6, reputation: 3 }, { cash: -400, mental: -2 },
         'ورقة واحدة وحصص واضحة ومدة استحقاق. الخلاف الذي كان سيأتي بعد سنتين قُتل الآن بتكلفة تافهة.',
         'المحامي طلب أتعابًا وقدّم نموذجًا عامًا لا يناسب وضعكم. دفعت وبقيت الأسئلة الصعبة معلقة.') },
     { id: 'sd_landing', label: 'ابنِ صفحة هبوط واشترِ إعلانًا بسيطًا', ico: '🧪', tags: 'pmf± cash↓',
+      alt: [{ when: (s) => s.cash < 2500, label: 'اصنع صفحة الهبوط بيدك وبلا إعلان مدفوع', tags: 'pmf↑ cash↓' }],
       want: (s) => s.cash > 2000 ? 18 : 2,
       run: gamble(0.55, { pmf: 5, cash: -300, reputation: 1 }, { pmf: 0, cash: -300 },
         'مئتا زائر وأربعة وعشرون سجّلوا بريدهم. ليس إيرادًا، لكنه أول رقم صادق منذ بدأت.',
         'ألف نقرة وصفر تسجيلات. إما الرسالة خاطئة أو الفكرة. اعرف أيهما قبل أن تصرف أكثر.') },
     { id: 'sd_register', label: 'سجّل الشركة وافتح حسابًا بنكيًا', ico: '🏛', tags: 'cash↓ reputation↑',
+      requires: (s) => !(s.flags && s.flags.registered),
+      alt: [{ when: (s) => (s.reputation || 0) > 8, label: 'سجّل فرعًا للشركة في سوقك الثاني', tags: 'cash↓ reputation↑' }],
       want: (s) => (s.flags && s.flags.registered) ? 0 : 20,
       run: (s) => { s.flags = s.flags || {}; s.flags.registered = 1;
         return { deltas: { cash: -400, reputation: 3, mental: 4 }, severity: 'neutral',
@@ -36,11 +41,13 @@ export const STAGE_DECISIONS = {
   ],
   mvp: [
     { id: 'sd_ship_ugly', label: 'أطلق النسخة القبيحة اليوم', ico: '🚀', tags: 'pmf↑ techDebt↑ reputation↓',
+      alt: [{ when: (s) => s.techDebt > 40, label: 'نظّف أسبوعًا ثم أطلق ما لديك نظيفًا', tags: 'techDebt↓ pmf↑' }],
       want: (s) => s.features.length < 2 ? 30 : 8,
       run: gamble((s) => 0.55 + sk(s, 'dev') / 40, { pmf: 5, techDebt: 5, mrr: 150 }, { pmf: 1, techDebt: 6, reputation: -3 },
         'خرجت بأخطاء وبخط سيئ. ومع ذلك دخل أول غريب وأنهى مهمته. من يستخدم نسخة قبيحة يثبت لك أن الحاجة حقيقية.',
         'خرجت قبل أن تعمل الأزرار. أول عشرة مستخدمين لم يعودوا. الاطلاق المبكر لا يعني الاطلاق الأعمى.') },
     { id: 'sd_beta', label: 'ادعُ 30 مستخدمًا تجريبيًا بالاسم', ico: '🎟', tags: 'pmf↑ mental↓',
+      alt: [{ when: (s) => s.pmf > 45, label: 'ارفع التجربة إلى مئة مستخدم واختر عشرة مراجع', tags: 'pmf↑ reputation↑ mental↓' }],
       want: (s) => s.pmf < 45 ? 24 : 8,
       run: gamble(0.65, { pmf: 6, mental: -3 }, { pmf: 2, mental: -6 },
         'كتبت لهم واحدًا واحدًا. تسعة ردّوا، وستة كتبوا ملاحظات مؤلمة ومفيدة. هذه أرخص أبحاث سوق ستحصل عليها.',
@@ -58,11 +65,13 @@ export const STAGE_DECISIONS = {
   ],
   revenue: [
     { id: 'sd_charge_first', label: 'اطلب الدفع من أول مستخدمين', ico: '💵', tags: 'mrr↑ pmf± mental↓',
+      alt: [{ when: (s) => (s.mrr || 0) > 500, label: 'ارفع سعر المشتركين الحاليين بلطف', tags: 'mrr↑ reputation↓' }],
       want: (s) => s.mrr < 1500 ? 30 : 6,
       run: gamble((s) => 0.5 + s.pmf / 200, { mrr: 400, pmf: 2, mental: -3 }, { mrr: 60, pmf: -3, mental: -6 },
         'ثلاثة من خمسة دفعوا دون جدال. الحاجز النفسي سقط: لديك الآن عملاء لا مجرد مستخدمين.',
         'قلت لهم إن النسخة المجانية انتهت. غادر نصفهم بصمت. الخوف من السؤال لم يكن مبالغًا فيه كليًا.') },
     { id: 'sd_pricing', label: 'اختبر ثلاث خطط سعرية', ico: '🏷', tags: 'mrr± pmf±',
+      alt: [{ when: (s) => (s.employees || []).length >= 2, label: 'اختبر ثلاث خطط على ستين حسابًا مع الفريق', tags: 'mrr↑ pmf↑' }],
       want: (s) => s.mrr > 800 ? 22 : 8,
       run: gamble(0.6, { mrr: 500, pmf: 1 }, { mrr: -100, pmf: -2, mental: -3 },
         'الخطة الوسطى سحبت معظم الناس وتجاوزت توقعك بنسبة ثلث. السعر كان رسالة وليس رقمًا.',
@@ -73,6 +82,7 @@ export const STAGE_DECISIONS = {
         'قلّلت الخطوات من تسع إلى أربع. الذين يكملون التسجيل تضاعفوا تقريبًا. الأرقام لا تكذب.',
         'أعدت التصميم وانخفض الإكمال شهرًا كاملًا قبل أن تكتشف أن زرًا اختفى على الهاتف. التغيير بلا قياس رهان.') },
     { id: 'sd_collect', label: 'حصّل الفواتير المتأخرة بنفسك', ico: '📬', tags: 'cash↑ reputation± mental↓',
+      alt: [{ when: (s) => s.cash < 2500, label: 'اطلب الدفعات المتأخرة بنفسك اليوم', tags: 'cash↑ health↓' }],
       want: (s) => s.mrr > 2500 ? 16 : 3,
       run: gamble(0.65, { cash: 1800, mental: -3 }, { cash: 400, reputation: -3, mental: -5 },
         'ثلاث مكالمات مهذبة وتذكيرات منظمة. دخل مال كان قد نُسي في بريد شخص ما.',
@@ -80,6 +90,7 @@ export const STAGE_DECISIONS = {
   ],
   team: [
     { id: 'sd_hire_eng', label: 'وظّف مهندسًا أقوى منك', ico: '🧑‍💻', tags: 'techDebt↓ cash↓ morale±',
+      alt: [{ when: (s) => s.cash > 15000, label: 'وظّف مهندسين اثنين معًا بدل واحد', tags: 'techDebt↓ cash↓' }],
       want: (s) => emp(s) < 4 ? 28 : 10,
       run: gamble(0.65, { cash: -1500, techDebt: -6, pmf: 2 }, { cash: -1000, morale: -2, mental: -2 },
         'جاءك بخبرة لا تملكها وكتب في أسبوعين ما كنت ستكتبه في شهرين. توظيف من هو أفضل منك أرخص قرار هندسي.',
@@ -95,6 +106,7 @@ export const STAGE_DECISIONS = {
         'سلّمته المهمة وذهبت إلى النوم. عاد بنتيجة أفضل مما كنت ستفعل بعد ثلاث ليال بلا نوم.',
         'سلّمت دون وضوح فعاد بشيء مختلف عما أردت. الخطأ منك وليس منه، والدين التقني يعرف الفرق.') },
     { id: 'sd_equity', label: 'خصّص حصصًا للفريق', ico: '🧩', tags: 'morale↑ reputation↑ cash±',
+      alt: [{ when: (s) => (s.morale || 0) < 45, label: 'أعطِ حصصًا لمن بقي بدل زيادة راتب', tags: 'morale↑ cash↓' }],
       want: (s) => emp(s) >= 2 && !(s.flags && s.flags.equityPool) ? 20 : 0,
       run: (s) => { s.flags = s.flags || {}; s.flags.equityPool = 1;
         return { deltas: { morale: 8, mental: 4, reputation: 2, cash: 300 }, severity: 'good',
@@ -102,6 +114,7 @@ export const STAGE_DECISIONS = {
   ],
   fit: [
     { id: 'sd_churn_calls', label: 'اتصل بكل من ألغى اشتراكه', ico: '☎️', tags: 'pmf↑ mrr↑ mental↓',
+      alt: [{ when: (s) => (s.mrr || 0) < 800, label: 'اتصل بمن دفع ولم يستخدم المنتج منذ شهر', tags: 'pmf↑ mrr↑' }],
       want: (s) => s.mrr > 6000 ? 26 : 10,
       run: gamble(0.65, { pmf: 5, mrr: 600, mental: -3 }, { pmf: 1, mental: -6 },
         'اتصلت بعشرين. اثنا عشر ردّوا. سبعة قالوا السبب نفسه، وسبب واحد يكفي ليقلب أولوياتك كلها.',
@@ -124,6 +137,7 @@ export const STAGE_DECISIONS = {
   ],
   runway: [
     { id: 'sd_deck', label: 'جهّز غرفة بيانات وعرضًا للمستثمرين', ico: '📁', tags: 'cash± reputation↑ mental↓',
+      alt: [{ when: (s) => (s.reputation || 0) > 20, label: 'اذهب للمستثمرين بعرض جاهز لا بمسودة', tags: 'cash↑ reputation↑' }],
       want: (s) => s.mrr > 15000 ? 24 : 8,
       run: gamble(0.5, { cash: 6000, reputation: 4, mental: -4 }, { cash: -400, mental: -3 },
         'أرقام نظيفة وغرفة بيانات مرتبة. الحديث مع المستثمرين صار شهرًا بدل ستة. من يعرف أرقامه لا يتوسل.',
@@ -134,6 +148,7 @@ export const STAGE_DECISIONS = {
         'البنك وافق لأن حساباتك تبدو سليمة، وهذا هو الوقت الوحيد الذي يوافق فيه. الائتمان يُطلب في الصحة لا في المرض.',
         'رفضوا لقلة سنوات التشغيل. الرفض يُسجَّل، ومحاولتك التالية ستكون أصعب.') },
     { id: 'sd_profit', label: 'شهر كامل لهامش الربح لا للنمو', ico: '⚖️', tags: 'cash↑ pmf↓ morale±',
+      alt: [{ when: (s) => s.cash < 3000, label: 'أوقف النمو واقتل كل مصروف شهرًا كاملًا', tags: 'cash↑ pmf↓' }],
       want: (s) => s.mrr > 10000 ? 22 : 6,
       run: gamble(0.7, { cash: 3500, mental: 5, pmf: -1 }, { cash: 900, pmf: -2, morale: -2 },
         'أوقفت ثلاثة مشاريع هامشية وخفضت الإنفاق على الإعلانات. الخزينة تنفست، ولم يلحظ أحد من العملاء.',
@@ -146,6 +161,7 @@ export const STAGE_DECISIONS = {
   ],
   scale: [
     { id: 'sd_gulf', label: 'افتح سوق الخليج بوكيل محلي', ico: '🌍', tags: 'mrr↑ cash↓ reputation±',
+      alt: [{ when: (s) => (s.employees || []).length >= 3, label: 'افتح الخليج بفريق محلي من ثلاثة', tags: 'mrr↑ cash↓' }],
       want: (s) => s.mrr > 30000 ? 28 : 12,
       run: gamble(0.55, { mrr: 2500, cash: -3000, reputation: 3, pmf: 2 }, { cash: -3000, mental: -3, reputation: -1 },
         'الوكيل يعرف من يوقّع. أول عقد خليجي وصل في ستة أسابيع، والسوق الجديد لم يأخذ من انتباهك أكثر من ساعة يوميًا.',
@@ -161,6 +177,7 @@ export const STAGE_DECISIONS = {
         'ثلاثة شركاء بنوا فوق منتجك في أسبوع. المنصة تعمل لصالحك بينما تنام.',
         'الواجهة أُطلقت بوثائق ناقصة وتغيّرت مرتين. الشركاء غضبوا، وأنفقت أسبوعين على دعم لا ينتهي.') },
     { id: 'sd_acquire', label: 'استحوذ على منافس صغير يتعثر', ico: '🧲', tags: 'mrr↑ cash↓ techDebt↑',
+      alt: [{ when: (s) => s.cash > 30000, label: 'اشتر منافسًا متعثرًا بأقل من قيمته', tags: 'mrr↑ cash↓' }],
       want: (s) => s.cash > 25000 ? 22 : 0,
       run: gamble(0.55, { mrr: 2200, cash: -8000, techDebt: 6, pmf: 3 }, { cash: -8000, techDebt: 7, morale: -3, mental: -4 },
         'اشتريت عملاءه وفريقه ومنتجه بسعر أقل من قيمة قاعدة المستخدمين وحدها. الدمج مؤلم لكنه نجح.',
@@ -173,6 +190,7 @@ export const STAGE_DECISIONS = {
   ],
   exit: [
     { id: 'sd_board', label: 'شكّل مجلس إدارة بمقعد مستقل', ico: '🪑', tags: 'reputation↑ mental↑',
+      alt: [{ when: (s) => (s.reputation || 0) > 25, label: 'شكّل مجلسًا بمقعدين مستقلين لا مقعد واحد', tags: 'reputation↑ mental↑' }],
       want: (s) => !(s.flags && s.flags.board) ? 28 : 6,
       run: (s) => { s.flags = s.flags || {}; s.flags.board = 1;
         return { deltas: { reputation: 5, mental: 4, morale: 2 }, severity: 'good',
@@ -188,6 +206,7 @@ export const STAGE_DECISIONS = {
         'ثلاثة مهتمين وعرضان مكتوبان. سواء بعت أو لم تبع، صرت تعرف قيمتك بالرقم لا بالإحساس.',
         'التسريبات خرجت إلى السوق قبل أن تقرر. الفريق قلق والعملاء يسألون. الاستكشاف ليس بريئًا دائمًا.') },
     { id: 'sd_dividend', label: 'وزّع جزءًا من الأرباح على الشركاء', ico: '💸', tags: 'cash↓ morale↑ mental↑',
+      alt: [{ when: (s) => s.cash > 40000, label: 'وزّع أرباحًا كبيرة وأغلق ملف التمويل', tags: 'cash↓ morale↑ mental↑' }],
       want: (s) => s.cash > 40000 ? 20 : 0,
       run: gamble(0.8, { cash: -6000, morale: 5, mental: 6 }, { cash: -6000, mental: 2 },
         'أول توزيع نقدي في تاريخ الشركة. من صبر ثلاث سنوات رأى المال أخيرًا، والفريق فهم أن البقاء له معنى.',
@@ -207,15 +226,25 @@ for (const [stage, list] of Object.entries(STAGE_DECISIONS)) for (const d of lis
   STAGE_BY_ID.set(d.id, d);
   STAGE_INTENT_BY_TEXT.set(d.label, d.id);
   STAGE_TEXTS.push(d.label);
+  // V2 طور 8: نص بديل بحسب الحالة — يُسجَّل بنفس المعرّف حتى يصل القرار إلى ناتجه.
+  if (d.alt) for (const v of d.alt) { STAGE_INTENT_BY_TEXT.set(v.label, d.id); STAGE_TEXTS.push(v.label); }
 }
 
 // نواتج القرارات بنفس شكل OUTCOMES (ثابتة النص، تقرأ الحالة)
 export const STAGE_OUTCOMES = {};
 for (const d of STAGE_BY_ID.values()) STAGE_OUTCOMES[d.id] = { bookTag: null, apply: d.run };
 
+// V2 طور 8: نص القرار حسب حالة الشركة. أول بديل يتحقق شرطه يفوز، وإلا النص الأساسي.
+export function stageView(d, state) {
+  if (d && d.alt) for (const v of d.alt) {
+    if (!v.when || v.when(state)) return { label: v.label, ico: v.ico || d.ico, tags: v.tags || d.tags };
+  }
+  return { label: d.label, ico: d.ico, tags: d.tags };
+}
+
 // قائمة الشهر: قراران من حوض المرحلة (تدور شهريًا، لا تكرر ما اختير في آخر ثلاثة أشهر)، حتميًا بلا rng.
 export function stageMenu(state, stageId, count = 2) {
-  const pool = STAGE_DECISIONS[stageId] || [];
+  const pool = (STAGE_DECISIONS[stageId] || []).filter(d => !d.requires || d.requires(state));
   const recent = new Set((state.decisionsLog || []).slice(-3).map(x => x.intent));
   const k = state.month || 1;
   return pool.map((d, i) => ({ d, sc: (d.want ? d.want(state) : 10) * 0.5 + ((((i - 2 * k) % pool.length) + pool.length) % pool.length) * 9 + 1 - (recent.has(d.id) ? 40 : 0) }))

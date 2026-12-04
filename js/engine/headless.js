@@ -3,6 +3,7 @@ import { newGame, rngFor, syncRng, computeRunway, avgLoyalty, computeBurn } from
 import { classify } from './parser.js';
 import { STAGE_INTENT_BY_TEXT } from '../data/stagedecisions.js';
 import { OUTCOMES, SUGGESTIONS } from '../data/decisions.js';
+import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES, monthSettlement } from '../data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './sim.js';
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { SKILLS, TOOLS, canBuy, buy } from '../data/skills.js';
@@ -72,6 +73,15 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
     const outcome = OUTCOMES[intent].apply(state, rng);
     applyDecisionDeltas(state, outcome.deltas, { intent });
     state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
+    // V2 طور 8: بطاقة حسم الشهر لا تستهلك قرار الشهر — تُطبق فوقه.
+    { const stl = monthSettlement(state);
+      if (stl) {
+        const b = stl.branches[Math.floor(state.month / 3) % stl.branches.length];
+        const o = SETTLE_OUTCOMES[b.id].apply(state, rng);
+        applyDecisionDeltas(state, o.deltas, { intent: b.id });
+        state.decisionsLog.push({ month: state.month, text: b.label, intent: b.id, deltas: o.deltas });
+        state.flags = state.flags || {}; state.flags.settleDone = state.month;
+      } }
     if (state.cash > 8000 && state.candidates[0] && state.employees.length < 4 && state.cash > state.candidates[0].salary * 5) {
       state.employees.push({ ...state.candidates[0] }); state.candidates.shift();
       onHire(state, state.employees[state.employees.length - 1]);
