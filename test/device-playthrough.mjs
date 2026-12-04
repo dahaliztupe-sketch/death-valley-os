@@ -54,6 +54,12 @@ async function attach() {
         await c.ready();
         await c.send('Page.enable');
         await c.send('Runtime.enable');
+        // فحص حياة: بعد إعادة التشغيل قد يبقى هدف قديم ميت في القائمة — لا نُعلّق عليه
+        const alive = await Promise.race([
+          c.eval('location.href').catch(() => null),
+          new Promise((r) => setTimeout(() => r(null), 8000)),
+        ]);
+        if (!alive) { c.close(); lastErr = 'هدف ميت (لا يستجيب)'; await sleep(1500); continue; }
         await c.send('Log.enable').catch(() => {});
         c.on('Runtime.exceptionThrown', (p) => errors.push('exception: ' + (p.exceptionDetails?.text || '') + ' ' + (p.exceptionDetails?.exception?.description || '')));
         c.on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error') errors.push('console: ' + (p.args || []).map((a) => a.value ?? a.description ?? '').join(' ')); });
