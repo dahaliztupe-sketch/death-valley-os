@@ -64,6 +64,10 @@ jobs:
         run: node tools/apply-android-signing.mjs
 
       - name: بناء APK (debug)
+        env:
+          DVOS_KEYSTORE_PASS: ${{ secrets.DVOS_KEYSTORE_PASS }}
+          DVOS_KEY_ALIAS: ${{ secrets.DVOS_KEY_ALIAS }}
+          DVOS_KEY_PASS: ${{ secrets.DVOS_KEY_PASS }}
         run: |
           cd android
           chmod +x gradlew
