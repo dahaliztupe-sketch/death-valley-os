@@ -1,11 +1,28 @@
 // الموظفون: الأدوار، السمات، توليد المرشحين، والوجوه التوليدية SVG.
 
+// V2: مسميات العصر الحالي. الرواتب مضبوطة بحيث يبقى متوسط القائمة 810$ كما كان،
+// فإضافة المسميات لا ترفع كتلة الرواتب ولا تُحرّك المعايرة.
 export const ROLES = [
   { id: 'dev', name: 'مطور', baseSalary: 900 },
   { id: 'design', name: 'مصمم', baseSalary: 750 },
   { id: 'marketing', name: 'تسويق', baseSalary: 700 },
   { id: 'sales', name: 'مبيعات', baseSalary: 700 },
   { id: 'legal', name: 'قانوني', baseSalary: 1000 },
+  { id: 'ai', name: 'مهندس ذكاء اصطناعي', baseSalary: 1200 },
+  { id: 'data', name: 'عالم بيانات', baseSalary: 1100 },
+  { id: 'analyst', name: 'محلل بيانات', baseSalary: 800 },
+  { id: 'devops', name: 'مهندس DevOps', baseSalary: 1000 },
+  { id: 'security', name: 'أمن سيبراني', baseSalary: 1050 },
+  { id: 'product', name: 'مدير منتج', baseSalary: 1150 },
+  { id: 'ux', name: 'باحث تجربة مستخدم', baseSalary: 800 },
+  { id: 'growth', name: 'نمو', baseSalary: 750 },
+  { id: 'cs', name: 'نجاح عملاء', baseSalary: 650 },
+  { id: 'ops', name: 'عمليات', baseSalary: 700 },
+  { id: 'accounting', name: 'محاسب', baseSalary: 700 },
+  { id: 'recruiting', name: 'توظيف', baseSalary: 700 },
+  { id: 'qa', name: 'ضمان جودة', baseSalary: 700 },
+  { id: 'content', name: 'محتوى', baseSalary: 550 },
+  { id: 'intern', name: 'متدرب', baseSalary: 300 },
 ];
 
 export const TRAITS = [
