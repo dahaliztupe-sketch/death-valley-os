@@ -16,6 +16,7 @@ import {
 import { classify } from './engine/parser.js';
 import { STAGE_INTENT_BY_TEXT } from './data/stagedecisions.js';
 import { autoAssignTasks } from './data/tasks.js';
+import { applyMarketAction } from './data/market.js';
 import { OUTCOMES } from './data/decisions.js';
 import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES } from './data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
@@ -527,6 +528,18 @@ async function settleSubmit(text) {
   syncRng(state, rng); saveGame(state); renderAll();
 }
 
+// V2 طور 11: فعل على منافس — فوري، بكلفة معلنة، ولا يستهلك الشهر.
+function marketAction(compId, actionId) {
+  if (!state) return null;
+  const res = applyMarketAction(state, compId, actionId);
+  if (!res) return null;
+  applyDecisionDeltas(state, res.deltas, { intent: 'market_' + actionId });
+  printInstant(res.narrative, res.severity === 'bad' ? 'term-bad' : 'term-good');
+  saveGame(state);
+  renderAll();
+  return res;
+}
+
 // ---------- بدء ----------
 
 function persistAndRender() { saveGame(state); renderAll(); }
@@ -551,7 +564,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initTerminal(handleDecision);
   const classic = new URLSearchParams(location.search).has('classic');
-  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i), settle: (t) => settleSubmit(t), assign: (id, who) => handlers.onAssign(id, who), autoAssign: (silent) => handlers.onAutoAssign(silent) }); }
+  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i), settle: (t) => settleSubmit(t), assign: (id, who) => handlers.onAssign(id, who), autoAssign: (silent) => handlers.onAutoAssign(silent), marketAct: (cid, aid) => marketAction(cid, aid) }); }
 
   // تبويبات بانتقال تشويش تلفزيوني
   qsa('.tab-btn').forEach(btn => {

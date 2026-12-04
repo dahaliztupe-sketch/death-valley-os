@@ -128,7 +128,7 @@ export function initCards(opts) {
   gear.addEventListener('click', () => { sfx.click(); openSettings(S); });
   const mkt = el('button', 'bar-btn', 'السوق'); mkt.type = 'button';
   mkt.setAttribute('aria-label', 'السوق: من ينافسك الآن');
-  mkt.addEventListener('click', () => { sfx.click(); vib(8); openMarket(S); });
+  mkt.addEventListener('click', () => { sfx.click(); vib(8); openMarket(S, { onAction: (cid, aid) => api.marketAct(cid, aid) }); });
   bar.append(gear, mkt, open);
   const head = el('div', 'drawer-head');
   const close = el('button', 'bar-btn', '✕ إغلاق'); close.type = 'button';

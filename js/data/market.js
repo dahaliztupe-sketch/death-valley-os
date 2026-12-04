@@ -138,3 +138,76 @@ export function marketSnapshot(state) {
   rows.sort((a, b) => b.share - a.share);
   return { playerShare: Math.round((m.playerShare || 0) * 1000) / 10, rows, alive: rows.length, deaths: m.deaths, births: m.births };
 }
+
+// V2 طور 11 (النصف الثالث): أفعال على المنافسين — بضغطة، بكلفة معلنة، ومرة واحدة لكل منافس في الشهر.
+// لا rng: النجاح محسوب من حالة الشركة، حتى لا يتغير مجرى العشوائية المحايرة.
+export const COMP_ACTIONS = [
+  {
+    id: 'copy',
+    label: 'انسخ ميزتهم',
+    tags: 'pmf↑ techDebt↑ cash↓',
+    cost: (s, c) => 600 + Math.round(c.quality * 12),
+    why: (s, c) => (c.quality > 60 ? '' : 'جودتهم متوسطة: لا شيء يستحق النسخ'),
+    apply: (s, c) => ({ deltas: { cash: -(600 + Math.round(c.quality * 12)), pmf: 2, techDebt: 3 }, severity: 'neutral',
+      narrative: `فكّكت ما يفعله «${c.name}» وأعدت بناءه في منتجك. صار عندك ما عندهم، وصار عندك دين تقني جديد.` }),
+  },
+  {
+    id: 'undercut',
+    label: 'سعّر أرخص منهم',
+    tags: 'mrr↓ pmf↑ cash↓',
+    cost: () => 500,
+    why: (s, c) => (c.price > 60 ? '' : 'سعرهم منخفض أصلًا: التسعير تحته انتحار'),
+    apply: (s, c) => { c.share = Math.max(0.004, c.share - 0.008);
+      return { deltas: { cash: -500, mrr: -80, pmf: 1 }, severity: 'neutral',
+        narrative: `نزلت تحت سعر «${c.name}» بعشرة بالمئة. أخذت منهم عملاء، وأخذت من نفسك هامشًا.` }; },
+  },
+  {
+    id: 'partner',
+    label: 'اعرض شراكة',
+    tags: 'mrr↑ reputation↑ cash↓',
+    cost: () => 1200,
+    why: () => '',
+    apply: (s, c) => {
+      const ok = (s.reputation || 0) >= 20;
+      if (ok) { c.share = Math.max(0.004, c.share - 0.004);
+        return { deltas: { cash: -1200, mrr: 150, reputation: 2 }, severity: 'good',
+          narrative: `«${c.name}» قبلت التكامل. عملاؤهم صاروا يرون اسمك داخل منتجهم، وهذا أرخص من أي إعلان.` }; }
+      return { deltas: { cash: -1200, reputation: -1 }, severity: 'bad',
+        narrative: `«${c.name}» قرأت عرضك ولم تجب. سمعتك لم تكن كافية بعد، والمكالمة كلّفتك وقتًا ومالًا.` };
+    },
+  },
+];
+
+export function compActionById(id) {
+  for (const a of COMP_ACTIONS) if (a.id === id) return a;
+  return null;
+}
+
+// يطبّق الفعل إن كان مسموحًا. يعيد null إن رُفض، وإلا نتيجة الفعل.
+export function applyMarketAction(state, compId, actionId) {
+  const m = initMarket(state);
+  const c = m.competitors.find((x) => x.id === compId && x.alive);
+  const a = compActionById(actionId);
+  if (!c || !a) return null;
+  state.flags = state.flags || {};
+  state.flags.marketAct = state.flags.marketAct || {};
+  const used = state.flags.marketAct[compId];
+  if (used === state.month) return null;
+  const cost = a.cost(state, c);
+  if ((state.cash || 0) < cost) return null;
+  if (a.why(state, c)) return null;
+  const res = a.apply(state, c);
+  state.flags.marketAct[compId] = state.month;
+  return res;
+}
+
+// ما هو متاح الآن لكل منافس (للعرض فقط): الكلفة والسبب إن كان ممنوعًا.
+export function actionState(state, c) {
+  const m = state.flags && state.flags.marketAct ? state.flags.marketAct[c.id] : 0;
+  const used = m === state.month;
+  return COMP_ACTIONS.map((a) => {
+    const cost = a.cost(state, c);
+    const why = used ? 'استُخدم هذا الشهر' : (a.why(state, c) || ((state.cash || 0) < cost ? 'السيولة لا تكفي' : ''));
+    return { id: a.id, label: a.label, tags: a.tags, cost, disabled: !!why, why };
+  });
+}

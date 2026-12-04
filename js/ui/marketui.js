@@ -1,13 +1,14 @@
 // V2 طور 11 (النصف الثاني): شاشة السوق — عالم كبير يُبنى بنفسه، بلا خادم وبلا بيانات لاعبين.
-// قراءة فقط في هذه الخطوة: الأرقام تُحسب من محاكاة محلية حتمية في js/data/market.js.
+// قراءة وأفعال: الأرقام تُحسب من محاكاة محلية حتمية في js/data/market.js.
 
 import { el } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
-import { marketSnapshot } from '../data/market.js';
+import { marketSnapshot, actionState } from '../data/market.js';
 
-export function openMarket(getState, onClose) {
+export function openMarket(getState, opts) {
   const s = getState();
   if (!s) return null;
+  const o = opts || {};
   const snap = marketSnapshot(s);
   const ov = el('div', 'mkt-overlay');
   ov.id = 'market-screen';
@@ -19,7 +20,7 @@ export function openMarket(getState, onClose) {
   const close = el('button', 'mkt-close', '✕');
   close.type = 'button';
   close.setAttribute('aria-label', 'إغلاق السوق');
-  close.addEventListener('click', () => { sfx.click(); ov.remove(); if (onClose) onClose(); });
+  close.addEventListener('click', () => { sfx.click(); ov.remove(); if (o.onClose) o.onClose(); });
   head.append(close);
   ov.append(head);
 
@@ -40,6 +41,8 @@ export function openMarket(getState, onClose) {
     const row = el('div', 'mkt-row');
     const top = el('div', 'mkt-row-top');
     top.append(el('span', 'mkt-name', r.name));
+    const mv = r.move > 0.4 ? `▲ ${r.move}` : r.move < -0.4 ? `▼ ${Math.abs(r.move)}` : '—';
+    top.append(el('span', 'mkt-move' + (r.move > 0.4 ? ' up' : r.move < -0.4 ? ' down' : ''), mv));
     top.append(el('span', 'mkt-num', r.share + '%'));
     row.append(top);
     row.append(el('div', 'mkt-meta', `${r.founder} · ${r.segment} · سعر ${r.price} · جودة ${r.quality}`));
@@ -48,9 +51,22 @@ export function openMarket(getState, onClose) {
     rf.style.width = Math.min(100, r.share * 2.2) + '%';
     rb.append(rf);
     row.append(rb);
-    const mv = r.move > 0.4 ? `▲ ${r.move}` : r.move < -0.4 ? `▼ ${Math.abs(r.move)}` : '—';
-    const tag = el('span', 'mkt-move' + (r.move > 0.4 ? ' up' : r.move < -0.4 ? ' down' : ''), mv);
-    top.append(tag);
+    const acts = el('div', 'mkt-acts');
+    for (const a of actionState(s, r)) {
+      const b = el('button', 'mkt-act' + (a.disabled ? ' off' : ''));
+      b.type = 'button';
+      b.append(el('span', 'mkt-act-lbl', a.label));
+      b.append(el('span', 'mkt-act-cost', `$${a.cost}`));
+      if (a.disabled) { b.disabled = true; b.title = a.why; }
+      else b.addEventListener('click', () => {
+        sfx.deal();
+        if (o.onAction) o.onAction(r.id, a.id);
+        ov.remove();
+        openMarket(getState, o);
+      });
+      acts.append(b);
+    }
+    row.append(acts);
     list.append(row);
   }
   ov.append(list);

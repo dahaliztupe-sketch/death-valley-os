@@ -1,5 +1,5 @@
 // V2 طور 11: السوق المحلي الحتمي — بذرة واحدة تعطي سوقًا واحدًا، ولا يمس اقتصاد اللاعب.
-import { initMarket, tickMarket, marketSnapshot, playerShare, SEGMENTS } from '../js/data/market.js';
+import { initMarket, tickMarket, marketSnapshot, playerShare, SEGMENTS, applyMarketAction, actionState, COMP_ACTIONS } from '../js/data/market.js';
 import { newGame } from '../js/engine/state.js';
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.error('FAIL', m); } };
 
@@ -59,6 +59,28 @@ const mk = (seed) => newGame({ founderName: 'ا', companyName: 'ب', backgroundI
   s.pmf = 80; s.mrr = 5000; const high = playerShare(s);
   ok(high > low, 'الحصة ترتفع مع PMF والإيراد');
   ok(high <= 0.42, 'الحصة محدودة بسقف');
+}
+
+// أفعال المنافسين: كلفة معلنة، رفض بلا سيولة، ومرة واحدة في الشهر
+{
+  const s = mk('ETA');
+  s.month = 4; s.cash = 50000; s.reputation = 40;
+  const m = initMarket(s);
+  const c = m.competitors.find((x) => x.alive);
+  const st = actionState(s, c);
+  ok(st.length === COMP_ACTIONS.length, 'ثلاثة أفعال لكل منافس');
+  ok(st.every((a) => a.cost > 0), 'لكل فعل كلفة معلنة');
+  const r1 = applyMarketAction(s, c.id, 'partner');
+  ok(r1 && typeof r1.narrative === 'string', 'الشراكة تُطبّق بسمعة كافية');
+  ok(s.flags.marketAct[c.id] === s.month, 'الفعل مسجّل لهذا الشهر');
+  ok(applyMarketAction(s, c.id, 'partner') === null, 'لا يتكرر الفعل في نفس الشهر');
+  const poor = mk('THETA'); poor.month = 5; poor.cash = 10;
+  const m2 = initMarket(poor); const c2 = m2.competitors.find((x) => x.alive);
+  ok(applyMarketAction(poor, c2.id, 'undercut') === null, 'لا فعل بلا سيولة');
+  const weak = mk('IOTA'); weak.month = 6; weak.cash = 50000;
+  const m3 = initMarket(weak);
+  const low = m3.competitors.find((x) => x.quality <= 60);
+  if (low) ok(applyMarketAction(weak, low.id, 'copy') === null, 'لا نسخ من جودة متوسطة');
 }
 if (bad) process.exit(1);
 console.log('market ok');
