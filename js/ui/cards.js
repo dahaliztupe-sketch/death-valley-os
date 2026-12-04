@@ -8,6 +8,8 @@ import { computeRunway, avgLoyalty } from '../engine/state.js';
 import { portraitHTML, PORTRAIT_POS } from '../data/employees.js';
 import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
+import { STAGE_DECISIONS, stageMenu } from '../data/stagedecisions.js';
+import { journeyPosition } from '../data/journey.js';
 
 const OPTS = {
   launch_feature: ['أطلق الميزة المطلوبة', 0, '🚀'], marketing: ['احرق ميزانية على التسويق', 1, '📣'],
@@ -30,6 +32,10 @@ function scoreOpts(s) {
     layoff: emp > 2 && rw < 3 ? 30 : 0,
     rival_talk: (s.rivals || []).some(r => (r.relation || 0) >= 15) ? 25 : ((s.rivals || []).length ? 4 : 0),
   };
+  // V2 طور 5: قرارات لا تناسب المرحلة تُخفى من القائمة الأولى (تبقى في «قرارات أخرى»)
+  const idx = journeyPosition(s).index;
+  if (idx < 4) { sc.partnership = -50; sc.fundraise = Math.min(sc.fundraise, rw < 3 ? 40 : -50); }
+  if (idx >= 4) { sc.pivot = Math.min(sc.pivot, -50); }
   const keys = Object.keys(sc), k = s.month || 1;
   return keys.map((x, i) => [x, sc[x] + ((i * 7 + k * 13) % 11)]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
 }
@@ -377,17 +383,22 @@ function bindSwipe(card, choices, pick) {
 function decisionCard() {
   const s = S(), rw = computeRunway(s);
   const { body } = frame('founder', 'sys');
-  body.append(el('div', 'card-kicker', `الشهر ${s.month}`));
+  const pos = journeyPosition(s);
+  body.append(el('div', 'card-kicker', pos.current ? `الشهر ${s.month} · المرحلة: ${pos.current.name}` : `الشهر ${s.month}`));
   const rwt = rw === Infinity ? 'بلا حرق' : `${Math.max(0, Math.floor(rw))} شهر من السيولة`;
   body.append(el('p', 'card-headline', 'ما قرارك لهذا الشهر؟'));
   body.append(el('p', 'card-sub', `${fmtMoney(s.cash)} في الخزينة. ${rwt}.`));
+  if (pos.current) body.append(el('p', 'card-sub stage-goal', pos.current.goal));
   ftueTip(body, s);
   const list = el('div', 'opt-list');
-  const shown = scoreOpts(s).slice(0, 3);
-  shown.forEach((k, i) => list.append(optBtn(k, i)));
+  const sd = pos.current ? stageMenu(s, pos.current.id, 2) : [];
+  const gen = scoreOpts(s).slice(0, 3 - sd.length);
+  let n = 0;
+  sd.forEach(d => list.append(stageBtn(d, n++)));
+  gen.forEach(k => list.append(optBtn(k, n++)));
   body.append(list);
   const more = el('button', 'ghost-btn', 'قرارات أخرى أو اكتب قرارك ▾'); more.type = 'button';
-  more.addEventListener('click', (ev) => { sfx.click(); showMore(body, more, ev.detail === 0, shown); });
+  more.addEventListener('click', (ev) => { sfx.click(); showMore(body, more, ev.detail === 0, gen, sd); });
   body.append(more);
 }
 
@@ -412,9 +423,18 @@ function optBtn(k, i) {
   return b;
 }
 
-function showMore(body, btn, fromKeyboard, shown = []) {
+function stageBtn(d, i) {
+  const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
+  const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', d.label), tagRow(null, d.tags));
+  b.append(el('span', 'opt-ico', d.ico || String(i + 1)), col);
+  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); act(() => api.submit(d.label)); });
+  return b;
+}
+
+function showMore(body, btn, fromKeyboard, shown = [], shownStage = []) {
   btn.remove();
   const sheet = el('div', 'more-sheet');
+  { const pos = journeyPosition(S()); const rest = pos.current ? (STAGE_DECISIONS[pos.current.id] || []).filter(d => !shownStage.includes(d)) : []; rest.forEach((d, i) => sheet.append(stageBtn(d, i))); }
   Object.keys(OPTS).filter(k => !shown.includes(k)).forEach((k, i) => sheet.append(optBtn(k, i)));
   const row = el('div', 'free-row'); const inp = el('input', 'free-input'); inp.id = 'free-input'; inp.placeholder = 'أو اكتب قرارك بجملة'; inp.maxLength = 200;
   const go = el('button', 'big-btn', 'نفّذ'); go.type = 'button';

@@ -1,6 +1,7 @@
 // نتائج القرارات: كل نية لها منطق مشروط بحالة الشركة وسرد قاسٍ بلا مجاملة.
 // deltas المفاتيح: cash, mrr, pmf, techDebt, health, mental, morale(يخصم من ولاء الجميع), reputation
 import { remember } from '../engine/relations.js';
+import { STAGE_OUTCOMES } from './stagedecisions.js';
 
 function collectBuffs(state) {
   const b = {};
@@ -458,3 +459,6 @@ export const OUTCOMES = {
     },
   },
 };
+
+// V2 طور 5: قرارات المراحل (تُحدَّد بالمعرّف لا بالمحلل اللغوي)
+Object.assign(OUTCOMES, STAGE_OUTCOMES);

@@ -1,6 +1,7 @@
 // تشغيل لعبة كاملة بلا واجهة (للمعايرة والتدريب والاختبارات). لا يستخدم DOM ولا localStorage.
 import { newGame, rngFor, syncRng, computeRunway, avgLoyalty, computeBurn } from './state.js';
 import { classify } from './parser.js';
+import { STAGE_INTENT_BY_TEXT } from '../data/stagedecisions.js';
 import { OUTCOMES, SUGGESTIONS } from '../data/decisions.js';
 import { endMonth, applyDecisionDeltas } from './sim.js';
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
@@ -67,7 +68,7 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
   for (let m = 0; m < maxMonths && !ending; m++) {
     trace.push({ month: state.month, f: features(state) });
     const text = pol(state, rng);
-    const { intent } = classify(text);
+    const intent = STAGE_INTENT_BY_TEXT.get(text) || classify(text).intent;
     const outcome = OUTCOMES[intent].apply(state, rng);
     applyDecisionDeltas(state, outcome.deltas, { intent });
     state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });

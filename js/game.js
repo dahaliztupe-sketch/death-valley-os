@@ -14,6 +14,7 @@ import {
   rngFor, syncRng, computeValuation, computeBurn, computeRunway, avgLoyalty,
 } from './engine/state.js';
 import { classify } from './engine/parser.js';
+import { STAGE_INTENT_BY_TEXT } from './data/stagedecisions.js';
 import { OUTCOMES } from './data/decisions.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
 import { bookForIntent } from './data/books.js';
@@ -377,7 +378,7 @@ async function handleDecision(text) {
   printInstant(`— الشهر ${state.month} · الأسبوع 1: قرارك —`, 'term-delta');
   midSnap = null;
 
-  const { intent } = classify(text);
+  const intent = STAGE_INTENT_BY_TEXT.get(text) || classify(text).intent;
   const rng = rngFor(state);
   const outcome = OUTCOMES[intent].apply(state, rng);
   applyDecisionDeltas(state, outcome.deltas, { intent });
