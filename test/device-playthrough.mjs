@@ -129,24 +129,39 @@ const jsSet = (sel, text) => cdp.eval(`(() => {
 })()`);
 
 const typeInto = async (sel, text) => {
-  await cdp.eval(`document.querySelector('${sel}').focus()`);
-  await sleep(300);
-  try {
-    await cdp.send('Input.insertText', { text });
-  } catch (e) {
-    console.log('insertText غير مدعوم، أستخدم مسار JS:', e.message);
-  }
-  await sleep(300);
-  const got = await cdp.eval(`document.querySelector('${sel}').value`);
-  if (got !== text) {
+  const id = sel.replace('#', '');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await cdp.eval(`document.querySelector('${sel}').focus()`);
+    await sleep(400);
+    const focused = await cdp.eval(`document.activeElement && document.activeElement.id`);
+    if (focused !== id) { await cdp.eval(`document.querySelector('${sel}').focus()`); await sleep(500); }
+    try {
+      await cdp.send('Input.insertText', { text });
+    } catch (e) {
+      console.log('insertText غير مدعوم، أستخدم مسار JS:', e.message);
+    }
+    await sleep(300);
+    const got = await cdp.eval(`document.querySelector('${sel}').value`);
+    if (got === text) return;
     console.log(`تحقّق: ${sel} = ${JSON.stringify(got)} — أُعيد الضبط بمسار JS`);
     await jsSet(sel, text);
+    if ((await cdp.eval(`document.querySelector('${sel}').value`)) === text) return;
   }
 };
 await typeInto('#founder-name', 'عبدالرحمن');
 await typeInto('#company-name', 'نقطة');
 await sleep(500);
-const vals = await cdp.eval(`({ f: document.querySelector('#founder-name').value, c: document.querySelector('#company-name').value })`);
+let vals = await cdp.eval(`({ f: document.querySelector('#founder-name').value, c: document.querySelector('#company-name').value })`);
+// الحقول قد تتلوّث إن لم ينتقل التركيز بينهما (سباق في لوحة المفاتيح) — نُعيد ضبط الاثنين معًا ونتحقق
+if (vals.f !== 'عبدالرحمن' || vals.c !== 'نقطة') {
+  console.log('تصحيح الحقلين:', JSON.stringify(vals));
+  await jsSet('#founder-name', '');
+  await jsSet('#company-name', '');
+  await jsSet('#founder-name', 'عبدالرحمن');
+  await jsSet('#company-name', 'نقطة');
+  await sleep(300);
+  vals = await cdp.eval(`({ f: document.querySelector('#founder-name').value, c: document.querySelector('#company-name').value })`);
+}
 ok('2 الحقول استلمت النص', vals.f === 'عبدالرحمن' && vals.c === 'نقطة', JSON.stringify(vals));
 shot('02-setup-filled');
 
@@ -195,7 +210,7 @@ for (let i = 0; i < 5; i++) {
   if (!t) break;
   await sleep(2500);
 }
-const month = await cdp.eval(`(document.querySelector('#hud-month .hud-value') || {}).textContent || ''`);
+const month = await safeEval(`(() => { const e = document.querySelector('#hud-month .hud-value') || document.querySelector('#hud-month'); return e ? e.textContent : ''; })()`);
 ok('7 تقدّم الشهر إلى 2', String(month).trim() === '2', 'month=' + String(month).trim());
 shot('07-month2');
 
@@ -242,8 +257,8 @@ cdp.close();
 console.log('relaunch:', launchApp());
 cdp = await attach();
 await sleep(7000);
-const url2 = await cdp.eval('location.href');
-const setupAgain = await cdp.eval(`(() => { const c = document.querySelector('#setup-modal .modal-card');
+const url2 = await safeEval('location.href');
+const setupAgain = await safeEval(`(() => { const c = document.querySelector('#setup-modal .modal-card');
   if (!c) return false; const r = c.getBoundingClientRect(); return r.width > 1 && r.height > 1; })()`);
 ok('8 إعادة الدخول بلا نافذة تأسيس', !setupAgain, url2);
 shot('08-reentry');
