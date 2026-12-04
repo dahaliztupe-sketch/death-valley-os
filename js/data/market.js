@@ -210,14 +210,14 @@ COMP_ACTIONS.push({
   id: 'acquire',
   label: 'استحوذ على الشركة',
   tags: 'cash↓↓ mrr↑',
-  cost: (s, c) => Math.round((c.share * 900000 + c.quality * 900) / 100) * 100,
+  cost: (s, c) => Math.round((c.share * 600000 + c.quality * 250) / 100) * 100,
   why: (s, c) => {
     if (c.stance === 'hostile') return 'عدوّ لك: لن يبيع';
     if (c.tier === 'big') return 'كبيرة جدًا على استحواذك الآن';
     return '';
   },
   apply: (s, c) => {
-    const price = Math.round((c.share * 900000 + c.quality * 900) / 100) * 100;
+    const price = Math.round((c.share * 600000 + c.quality * 250) / 100) * 100;
     const m = initMarket(s);
     const gained = Math.round(c.share * 5000) / 10000;
     m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + gained);
