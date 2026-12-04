@@ -885,3 +885,9 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - Card-mode weeks: the first settlement line of each week is now prefixed "الأسبوع N:" because card mode drops lines starting with a dash.
 - Weakness: stages 1 to 3 pass in about 3 to 4 months, so they work as onboarding, not as a long arc. The bots cap at 4 hires, so the "scale" gate is bot-limited. From month 20 to 48 a prudent run sits in "scale" with no new mechanic yet: stage gates exist, stage mechanics (hiring pipeline, funding rounds, board) do not.
 - Revert: `git revert` the phase-3a commit on design/v2-phase3.
+
+## 2026-12-04 V2 phase 3b: seed round as a real decision with a cap table
+- Decision: `js/data/funding.js` adds the event `seed-offer` (chain event, so it appears reliably once eligible): PMF >= 40, MRR >= $2,000, month >= 8, no round yet, 6-month cooldown after a refusal or a failed negotiation. Three choices: accept 15% for cash computed as pre*15/85 (pre = max($150k, valuation)); negotiate 10% (50% the investor accepts, 50% walks away with a cooldown); refuse. The cap table (`state.equity.rounds`, no schema bump, old saves read as founder 100%) shows in the company tab.
+- Measured: with random crisis picks the prudent bot's survival at month 60 moved from 55% to 54% (600 runs), so calibration holds. 256 of 300 prudent runs were offered a round and 224 took one at some point (re-offers after a refusal count).
+- Weakness: the investor has no ongoing pressure yet (no growth expectation, no board vote), and the founder's equity does not change what an exit pays. So the round is mostly free cash minus a label; the real cost of dilution is missing. Also tested by unit tests only, not yet seen rendered as a card in a browser.
+- Revert: `git revert` the 3b commit on design/v2-phase3b (or remove FUNDING_EVENTS from events.js to disable the event only).

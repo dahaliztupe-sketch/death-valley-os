@@ -27,6 +27,7 @@ import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/eve
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES, echoFor } from './data/reactions.js';
 import { bookById } from './data/books.js';
 import { logoSvg } from './data/logo.js';
+import { capTable } from './data/funding.js';
 import { JOURNEY, journeyPosition } from './data/journey.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
@@ -176,7 +177,7 @@ function renderCompany() {
   const items = [
     ['التقييم التقديري', fmtMoney(valuation)],
     ['أعلى تقييم تاريخي', fmtMoney(state.highestValuation)],
-    ['جدول الحصص', 'المؤسس 100%'],
+    ['جدول الحصص', `المؤسس ${capTable(state).founder}%` + (capTable(state).investors ? ` · مستثمرون ${capTable(state).investors}%` : '')],
     ['الأشهر المتبقية', runway === Infinity ? 'مكتفية ذاتيًا' : `${runway.toFixed(1)} شهر`],
     ['ميزات منجزة', String(state.features.length)],
     ['وظّفت / طردت', `${state.stats.hired} / ${state.stats.fired}`],

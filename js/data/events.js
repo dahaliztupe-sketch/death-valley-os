@@ -17,6 +17,7 @@ import { CAMPAIGN_EVENTS } from './campaign.js';
 import { OPENING_EVENTS } from './openings.js';
 import { DARK_EVENTS } from './dark.js';
 import { LIVING_EVENTS } from './living.js';
+import { FUNDING_EVENTS } from './funding.js';
 
 export const CHAOS_EVENTS = [
   {
@@ -1678,6 +1679,7 @@ CHAOS_EVENTS.push(...LATE_EVENTS);
 CHAOS_EVENTS.push(...CAMPAIGN_EVENTS);
 CHAOS_EVENTS.push(...OPENING_EVENTS);
 CHAOS_EVENTS.push(...DARK_EVENTS);
+CHAOS_EVENTS.push(...FUNDING_EVENTS);
 CHAOS_EVENTS.push(...LIVING_EVENTS);
 
 // معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
