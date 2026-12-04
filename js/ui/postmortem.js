@@ -28,7 +28,7 @@ export function showPostmortem(state, report, handlers) {
       <p>${report.fatalMistake ? `شهر ${report.fatalMistake.month}: «${report.fatalMistake.text}»` : 'لم يكن خطأ واحدًا؛ كان موتًا بألف قرار صغير.'}</p>
     </div>`}
     <div class="pm-section">
-      <h3>أقسى ثلاثة قرارات غيّرت المصير</h3>
+      <h3>${report.pivotal.length >= 3 ? 'أقسى ثلاثة قرارات غيّرت المصير' : 'أقسى القرارات التي غيّرت المصير'}</h3>
       ${report.pivotal.length ? `<ol>${report.pivotal.map(p => `<li>شهر ${p.month}: ${p.text}</li>`).join('')}</ol>` : '<p>لم تتخذ قرارات كبيرة تُذكر، وهذا قرار أيضًا.</p>'}
     </div>
     <div class="pm-section">

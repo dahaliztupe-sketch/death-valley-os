@@ -86,8 +86,19 @@ export function buildPostmortem(state, ending, valuation) {
     ...d,
     impact: Math.abs(d.deltas.cash || 0) + Math.abs((d.deltas.mrr || 0) * 12) + Math.abs(d.deltas.pmf || 0) * 500 + Math.abs(d.deltas.health || 0) * 100 + Math.abs(d.deltas.mental || 0) * 100,
   }));
-  scored.sort((a, b) => b.impact - a.impact);
-  const pivotal = scored.slice(0, 3).filter(d => d.impact > 0);
+  // قرار واحد يظهر مرة واحدة فقط في التقرير، بشهر أول حدوث له وبأقصى أثر له.
+  // اللاعب الحقيقي قد يكرر نفس القرار شهورًا، فبدون ذلك تخرج «أقسى ثلاثة» ثلاثة أسطر متطابقة.
+  const byText = new Map();
+  for (const d of log) {
+    const text = String(d.text || '').trim();
+    if (!text) continue;
+    const impact = Math.abs(d.deltas.cash || 0) + Math.abs((d.deltas.mrr || 0) * 12) + Math.abs(d.deltas.pmf || 0) * 500 + Math.abs(d.deltas.health || 0) * 100 + Math.abs(d.deltas.mental || 0) * 100;
+    const prev = byText.get(text);
+    if (!prev) byText.set(text, { month: d.month, text, impact });
+    else if (impact > prev.impact) prev.impact = impact;
+  }
+  const distinct = [...byText.values()].sort((a, b) => b.impact - a.impact);
+  const pivotal = distinct.slice(0, 3).filter(d => d.impact > 0);
   const fatalMistake = [...log].sort((a, b) => (a.deltas.cash || 0) - (b.deltas.cash || 0))[0] || null;
 
   const fired = (state.stats && state.stats.fired) || 0;

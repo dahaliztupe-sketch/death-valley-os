@@ -876,5 +876,22 @@ check('newGame stamps schemaVersion', newGame({ founderName: 'ا', companyName: 
   check('echo queue cleared', g.echoes.length === 0);
 }
 
+// تقرير النهاية: القرار المتكرر يظهر مرة واحدة، بشهر أول حدوث له
+{
+  const { buildPostmortem } = await import('../js/data/endings.js');
+  const st = newGame({ founderName: 'x', companyName: 'y', seed: 1 });
+  st.month = 9;
+  st.decisionsLog = [
+    { month: 2, text: 'أطلق الميزة التي يطلبها العملاء', deltas: { cash: -1000, mrr: 50 } },
+    { month: 5, text: 'أطلق الميزة التي يطلبها العملاء', deltas: { cash: -900, mrr: 40 } },
+    { month: 6, text: 'أطلق الميزة التي يطلبها العملاء', deltas: { cash: -800, mrr: 30 } },
+    { month: 3, text: 'وظّف مهندسًا أول', deltas: { cash: -4000 } },
+  ];
+  const pm = buildPostmortem(st, { title: 'الإفلاس', narrative: '', type: 'bankruptcy' }, '$1');
+  const texts = pm.pivotal.map((p) => p.text);
+  check('postmortem: لا قرار مكرر', new Set(texts).size === texts.length, texts.join(' | '));
+  check('postmortem: القرار المتكرر بشهر أول حدوث', pm.pivotal.find((p) => p.text.includes('أطلق الميزة')).month === 2);
+}
+
 console.log(failures ? `\n${failures} FAILURES` : '\nALL PASS');
 process.exit(failures ? 1 : 0);
