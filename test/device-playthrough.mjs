@@ -35,6 +35,7 @@ function launchApp() {
 }
 
 const errors = [];
+const envNotes = [];
 async function attach() {
   let pid = '';
   for (let i = 0; i < 60 && !pid; i++) { pid = pkgPid(); if (!pid) await sleep(1000); }
@@ -60,6 +61,9 @@ async function attach() {
           const t = p.entry?.text || '';
           // المتصفح يمنع الاهتزاز لأن النقر برمجي لا لمسي — ليس عيبًا في اللعبة
           if (/navigator\.vibrate/.test(t)) return;
+          // داخل WebView لا يُسجَّل عامل الخدمة (موجود في الموقع الحي: مُفعّل ويتحكم بالصفحة)،
+          // والأصول في التطبيق محلية أصلًا — يُسجَّل كمعلومة بيئة لا كخطأ لعبة
+          if (/fetching the script/i.test(t)) { envNotes.push(t); return; }
           if (p.entry?.level === 'error') errors.push('log: ' + t);
         });
         console.log('attached:', t.url);
@@ -201,13 +205,14 @@ ok('8 إعادة الدخول بلا نافذة تأسيس', !setupAgain, url2);
 shot('08-reentry');
 
 ok('9 بلا أخطاء console', errors.length === 0, errors.slice(0, 3).join(' | '));
+if (envNotes.length) console.log('معلومة بيئة (عامل الخدمة داخل WebView):', envNotes.length, 'سجل');
 
 try { writeFileSync(`${SHOTS}/device-screen.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'])); } catch {}
 cdp.close();
 writeFileSync(`${SHOTS}/summary.txt`, (fails.length ? 'FAILED: ' + fails.join(', ') : 'ALL PASS') + '\n');
 if (fails.length) {
   try { writeFileSync(`${SHOTS}/logcat.txt`, adb('logcat', '-d', '-t', '400')); } catch {}
-  writeFileSync(`${SHOTS}/console-errors.txt`, errors.join('\n'));
+  writeFileSync(`${SHOTS}/console-errors.txt`, errors.join('\n') + (envNotes.length ? '\n\nENV (غير قاتل):\n' + envNotes.join('\n') : ''));
 }
 console.log(fails.length ? `\nFAILED: ${fails.join(', ')}` : '\nALL PASS');
 process.exit(fails.length ? 1 : 0);
