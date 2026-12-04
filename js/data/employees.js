@@ -86,6 +86,8 @@ const MALE_NAMES = ['كريم', 'يوسف', 'عمر', 'طارق', 'مازن', '�
 const FEMALE_NAMES = ['ليلى', 'سارة', 'نور', 'مريم', 'هدى', 'جنى', 'ريم', 'سلمى', 'دانا', 'ياسمين', 'فرح', 'ملك'];
 const SURNAMES = ['الحداد', 'منصور', 'الشاذلي', 'عبد النور', 'السيد', 'قنديل', 'حلمي', 'بركات', 'الزيات', 'فوزي', 'عاشور', 'نصار'];
 
+export function levelName(id) { return levelById(id).name; }
+
 export function roleName(roleId) {
   return (ROLES.find(r => r.id === roleId) || ROLES[0]).name;
 }
@@ -106,6 +108,8 @@ export function genCandidate(rng, month, candidateCostMult = 1) {
     name: `${first} ${rng.pick(SURNAMES)}`,
     female,
     role: role.id,
+    // المستوى من المهارة وقت التوظيف: متدرب/موظف/موظف أول. القائد يُرقّى لاحقًا بقرار اللاعب.
+    level: skill >= 8 ? 'senior' : (skill >= 5 ? 'junior' : 'intern'),
     trait: trait.id,
     salary,
     skill,
@@ -206,4 +210,43 @@ export function chatLines(emp, avgSalaryForRole) {
   if (emp.ego > 70) lines.push('«نصف ما يعمل في هذا المنتج بسببي، وربما أكثر. أتمنى أن تلاحظ ذلك.»');
   if (t) lines.push(`«الناس يصفونني بـ"${t.name}"... ولهم في ذلك حديث طويل.»`);
   return lines;
+}
+
+// V2: برامج التدريب — الموظف يغيب عن العمل مدة البرنامج، ويعود بمهارة أعلى.
+export const TRAINING = [
+  { id: 'internal', name: 'تدريب داخلي على يد قائد', cost: 400, months: 1, gain: 1 },
+  { id: 'institute', name: 'معهد متخصص (4 أسابيع)', cost: 1500, months: 1, gain: 2 },
+  { id: 'corporate', name: 'برنامج شركة كبيرة (3 أشهر)', cost: 4000, months: 3, gain: 3 },
+  { id: 'conference', name: 'مؤتمر دولي وورشة', cost: 2200, months: 1, gain: 1, reputation: 1 },
+];
+
+export function trainingById(id) { return TRAINING.find((t) => t.id === id) || null; }
+
+// يرسل موظفًا للتدريب: يدفع الآن، ويغيب حتى الشهر المحدد، ويعود بمهارة أعلى.
+export function sendToTraining(state, empId, programId) {
+  const prog = trainingById(programId);
+  const emp = (state.employees || []).find((e) => e.id === empId);
+  if (!prog || !emp) return { ok: false, reason: 'not-found' };
+  if (emp.trainingUntil && emp.trainingUntil > state.month) return { ok: false, reason: 'already' };
+  if ((state.cash || 0) < prog.cost) return { ok: false, reason: 'cash' };
+  state.cash -= prog.cost;
+  emp.trainingUntil = state.month + prog.months;
+  emp.trainingGain = prog.gain;
+  emp.trainingName = prog.name;
+  if (prog.reputation) state.reputation = (state.reputation || 0) + prog.reputation;
+  return { ok: true, emp, prog };
+}
+
+// يُنادى في نهاية الشهر: من انتهى تدريبه يعود بمهارته الجديدة.
+export function tickTraining(state) {
+  const done = [];
+  for (const e of (state.employees || [])) {
+    if (e.trainingUntil && state.month >= e.trainingUntil) {
+      e.skill = Math.min(10, (e.skill || 5) + (e.trainingGain || 1));
+      e.level = e.skill >= 8 ? 'senior' : (e.skill >= 5 ? 'junior' : 'intern');
+      done.push(e);
+      delete e.trainingUntil; delete e.trainingGain; delete e.trainingName;
+    }
+  }
+  return done;
 }

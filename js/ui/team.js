@@ -1,7 +1,7 @@
 // لوحتا الفريق وسوق العمل + المحادثة الفردية.
 
 import { el, qs, fmtMoney } from '../lib/dom.js';
-import { portraitHTML, chatLines, roleName, traitById, ROLES, FOUNDER_PORTRAIT } from '../data/employees.js';
+import { portraitHTML, chatLines, roleName, levelName, traitById, ROLES, FOUNDER_PORTRAIT, TRAINING, sendToTraining } from '../data/employees.js';
 import { sfx } from '../lib/sfx.js';
 import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
 import { styleProfile } from '../engine/style.js';
@@ -56,7 +56,7 @@ export function renderTeam(state, handlers) {
     card.innerHTML = `
       <div class="face">${portraitHTML(emp.face, emp.stress)}</div>
       <h3>${emp.name}</h3>
-      <div class="emp-role">${roleName(emp.role)} — منذ ${emp.months} شهر</div>
+      <div class="emp-role">${roleName(emp.role)} · ${levelName(emp.level)} — منذ ${emp.months} شهر</div>
       <span class="trait-badge" title="${t ? t.desc : ''}">${t ? t.name : ''}</span>
       ${statBar('مهارة', emp.skill * 10)}
       ${statBar('ولاء', emp.loyalty)}
@@ -66,13 +66,33 @@ export function renderTeam(state, handlers) {
       ${memoryLines(emp).shown.map(l => `<div class="emp-memory">${l}</div>`).join('')}
       ${memoryLines(emp).more > 0 ? `<details class="emp-archive"><summary>+${memoryLines(emp).more} ذكريات أقدم في هذا المكان — افتح الأرشيف</summary>${memoryEntries(emp).map(archLine).join('')}</details>` : ''}
       ${relationshipLine(state, emp) ? `<div class="emp-relation">${relationshipLine(state, emp)}</div>` : ''}
-      ${founderLine(state, emp) ? `<div class="emp-memory">${founderLine(state, emp)}</div>` : ''}`;
+      ${founderLine(state, emp) ? `<div class="emp-memory">${founderLine(state, emp)}</div>` : ''}
+      ${emp.trainingUntil ? `<div class="emp-memory">في ${emp.trainingName} حتى الشهر ${emp.trainingUntil} — غائب عن المهام.</div>` : ''}`;
     const actions = el('div', 'emp-actions');
     const chat = el('button', 'mini-btn', 'محادثة 1:1');
     chat.addEventListener('click', () => { sfx.click(); handlers.onChat(emp); });
     const fire = el('button', 'mini-btn danger', `اطرد (${fmtMoney(emp.salary)})`);
     fire.addEventListener('click', () => { sfx.click(); handlers.onFire(emp); });
-    actions.append(chat, fire);
+    const train = el('button', 'mini-btn', 'درّب');
+    train.addEventListener('click', () => {
+      sfx.click();
+      if (card.querySelector('.emp-train-menu')) return;
+      const menu = el('div', 'emp-train-menu');
+      for (const p of TRAINING) {
+        const b = el('button', 'mini-btn', `${p.name} · ${fmtMoney(p.cost)} · ${p.months} شهر · مهارة +${p.gain}`);
+        b.addEventListener('click', () => {
+          const r = sendToTraining(state, emp.id, p.id);
+          menu.remove();
+          const note = el('div', 'emp-memory', r.ok
+            ? `${emp.name} بدأ ${p.name}، يعود بعد ${p.months} شهر بمهارة أعلى.`
+            : (r.reason === 'cash' ? 'السيولة لا تكفي لهذا البرنامج.' : (r.reason === 'already' ? 'هو في تدريب بالفعل.' : 'تعذر إرساله.')));
+          card.append(note);
+        });
+        menu.append(b);
+      }
+      card.append(menu);
+    });
+    actions.append(chat, train, fire);
     card.appendChild(actions);
     grid.appendChild(card);
   }
@@ -91,7 +111,7 @@ export function renderMarket(state, handlers) {
     card.innerHTML = `
       <div class="face">${portraitHTML(cand.face, cand.stress)}</div>
       <h3>${cand.name}</h3>
-      <div class="emp-role">${roleName(cand.role)}</div>
+      <div class="emp-role">${roleName(cand.role)} · ${levelName(cand.level)}</div>
       <span class="trait-badge" title="${t ? t.desc : ''}">${t ? t.name : ''}</span>
       ${statBar('مهارة', cand.skill * 10)}
       ${statBar('ولاء', cand.loyalty)}

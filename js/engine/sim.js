@@ -9,6 +9,7 @@ import { updateJourney } from '../data/journey.js';
 import { investorMeeting } from '../data/funding.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { tickMarket } from '../data/market.js';
+import { tickTraining } from '../data/employees.js';
 
 // معامل ربط حصة السوق بالإيراد: القيم الافتراضية هي المعتمدة، وأدوات القياس تغيّرها مؤقتًا.
 export const SHARE_LINK = { factor: 11000, cap: 110 };
@@ -236,6 +237,9 @@ export function endMonth(state, rng) {
       const bump = Math.max(-SHARE_LINK.cap, Math.min(SHARE_LINK.cap, Math.round(dm * SHARE_LINK.factor)));
       if (bump) { applyDeltas(state, { mrr: bump }); log.push(bump > 0 ? `السوق: حصتك زادت، ودخل معها ${bump}$ إيراد.` : `السوق: حصتك نزلت، وخرج معها ${Math.abs(bump)}$ إيراد.`); }
     } }
+  // V2: من انتهى تدريبه يعود بمهارته الجديدة (ويُكتب في السجل).
+  { const back = tickTraining(state);
+    for (const e of back) log.push(`عاد ${e.name} من ${e.trainingName || 'التدريب'} بمهارة ${e.skill}.`); }
   state.tasks = state.tasks.slice(-7);
 
   // 8) التقييم والمرحلة

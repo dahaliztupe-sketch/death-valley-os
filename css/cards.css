@@ -320,3 +320,4 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .wo-sub{font-size:10px;color:#d8a877}
 .wo-row{display:flex;gap:6px}
 .wo-btn{flex:1 1 0;height:30px;border-radius:8px;border:1px solid rgba(255,170,90,.5);background:rgba(60,30,8,.9);color:#ffe6c9;font-size:11px;font-family:inherit}
+.emp-train-menu{display:flex;flex-direction:column;gap:4px;margin-top:6px}
