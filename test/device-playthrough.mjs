@@ -239,15 +239,25 @@ for (let guard = 0; guard < TARGET * 14; guard++) {
     const crs = all('.crisis-choices .crisis-btn');
     const cr = crs.length ? crs[BAD ? crs.length - 1 : 0] : null;
     if (cr) { cr.click(); return 'crisis'; }
-    const cont = all('.card .big-btn, .ftue-skip').filter(function (b) { return /^(التالي|تابع|حسنًا|فهمت|استمر|تخطّ)/.test(b.textContent.trim()); })[0];
-    if (cont) { cont.click(); return 'continue'; }
+    const cont = all('.card .big-btn, .ftue-skip').filter(function (b) { return /^(التالي|تابع|حسنًا|فهمت|استمر|تخطّ|نفّذ|أكّد|تأكيد)/.test(b.textContent.trim()); })[0];
+    if (cont) { cont.click(); return 'continue:' + cont.textContent.trim().slice(0, 18); }
     const opts = all('.opt-list .big-btn, .more-sheet .big-btn');
     const opt = opts.length ? opts[BAD ? opts.length - 1 : 0] : null;
-    if (opt) { opt.click(); return 'decide'; }
+    if (opt) { opt.click(); return 'decide:' + opt.textContent.trim().slice(0, 24); }
+    // احتياط أخير: أي زر كبير داخل شاشة البطاقة غير أزرار التنقّل — يسجّل نصه في السجل
+    const any = all('.card-screen .big-btn').filter(function (b) { return !/الشركة|موسيقى|⚙/.test(b.textContent); })[0];
+    if (any) { any.click(); return 'fallback:' + any.textContent.trim().slice(0, 24); }
     return '';
   })()`);
-  if (action) stall = 0; else stall++;
-  if (stall >= 10) { console.log('توقّف التقدّم: لا زر قابل للنقر 10 مرات متتالية'); break; }
+  if (action) { stall = 0; if (!/^decide|^continue/.test(action) || guard % 5 === 0) console.log('  action:', action); }
+  else stall++;
+  if (stall >= 12) {
+    console.log('توقّف التقدّم: لا زر قابل للنقر 12 مرة متتالية');
+    const dbg = await safeEval(`(() => { const b = Array.prototype.slice.call(document.querySelectorAll('button')).filter(function (e) { return e.offsetParent; }).map(function (e) { return e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 22); }); return JSON.stringify(b.slice(0, 14)); })()`);
+    console.log('  أزرار الشاشة عند التوقّف:', String(dbg));
+    shot('07b-stall');
+    break;
+  }
   await sleep(action ? 2500 : 1500);
 }
 const reachedMonth = await monthNum();
