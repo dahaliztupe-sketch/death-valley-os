@@ -121,8 +121,10 @@ export function tickMarket(state) {
   }
   m.births += entrants;
 
+  // مكافأة الحصة المكتسبة بالأفعال تتلاشى 10% شهريًا: الشراء يبقى أثرًا، ولا يتراكم للأبد.
+  m.shareBoost = Math.max(0, Math.min(0.12, (m.shareBoost || 0) * 0.9));
   const alive = m.competitors.filter((c) => c.alive);
-  const ps = playerShare(state);
+  const ps = playerShare(state) + m.shareBoost;
   let total = ps;
   for (const c of alive) total += c.share;
   if (total > 0) { for (const c of alive) c.share = c.share / total; state.market.playerShare = ps / total; }
@@ -162,8 +164,9 @@ export const COMP_ACTIONS = [
     tags: 'pmf↑ techDebt↑ cash↓',
     cost: (s, c) => 600 + Math.round(c.quality * 12),
     why: (s, c) => (c.quality > 60 ? '' : 'جودتهم متوسطة: لا شيء يستحق النسخ'),
-    apply: (s, c) => ({ deltas: { cash: -(600 + Math.round(c.quality * 12)), pmf: 2, techDebt: 3 }, severity: 'neutral',
-      narrative: `فكّكت ما يفعله «${c.name}» وأعدت بناءه في منتجك. صار عندك ما عندهم، وصار عندك دين تقني جديد.` }),
+    apply: (s, c) => { const m = initMarket(s); m.shareBoost = Math.min(0.12, (m.shareBoost || 0) + 0.008);
+      return { deltas: { cash: -(600 + Math.round(c.quality * 12)), pmf: 2, techDebt: 3 }, severity: 'neutral',
+      narrative: `فكّكت ما يفعله «${c.name}» وأعدت بناءه في منتجك. صار عندك ما عندهم، وصار عندك دين تقني جديد.` }; },
   },
   {
     id: 'undercut',
@@ -171,7 +174,7 @@ export const COMP_ACTIONS = [
     tags: 'mrr↓ pmf↑ cash↓',
     cost: () => 500,
     why: (s, c) => (c.price > 60 ? '' : 'سعرهم منخفض أصلًا: التسعير تحته انتحار'),
-    apply: (s, c) => { c.share = Math.max(0.004, c.share - 0.008);
+    apply: (s, c) => { const m = initMarket(s); m.shareBoost = Math.min(0.12, (m.shareBoost || 0) + 0.012); c.share = Math.max(0.004, c.share - 0.008);
       return { deltas: { cash: -500, mrr: -80, pmf: 1 }, severity: 'neutral',
         narrative: `نزلت تحت سعر «${c.name}» بعشرة بالمئة. أخذت منهم عملاء، وأخذت من نفسك هامشًا.` }; },
   },
@@ -183,7 +186,7 @@ export const COMP_ACTIONS = [
     why: () => '',
     apply: (s, c) => {
       const ok = (s.reputation || 0) >= 20;
-      if (ok) { c.share = Math.max(0.004, c.share - 0.004);
+      if (ok) { const m = initMarket(s); m.shareBoost = Math.min(0.12, (m.shareBoost || 0) + 0.010); c.share = Math.max(0.004, c.share - 0.004);
         return { deltas: { cash: -1200, mrr: 150, reputation: 2 }, severity: 'good',
           narrative: `«${c.name}» قبلت التكامل. عملاؤهم صاروا يرون اسمك داخل منتجهم، وهذا أرخص من أي إعلان.` }; }
       return { deltas: { cash: -1200, reputation: -1 }, severity: 'bad',

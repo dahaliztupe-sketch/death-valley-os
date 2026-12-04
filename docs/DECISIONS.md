@@ -919,3 +919,17 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - Measured (300 prudent runs, tools/stage-events-reach.mjs): 93% of runs meet at least one; late-stage cards are met by 20 to 73% of runs; launch-day bug, copycat, niche whisper and churn spike by only 1 to 2% because a bot passes the early stage gates within a month or two. Survival curve at months 6/12/24/36/48/60: prudent 95/78/73/70/65/59 (was 94/78/70/66/64/54), random 89/64/46/34/20/8. Calibration test passes unchanged.
 - Weakness: the early-stage gates are cheap (bots clear idea, launch, revenue almost together), so those stage cards are rare. Tightening the gates is the fix, but it changes pacing and I did not do it without a human playtest. Narratives are plain Arabic written by me, not reviewed by the owner. Not rendered in a browser (same card pipeline as other crises).
 - Revert: `git revert` the phase-6 commit on design/v2-phase6.
+
+## قرار: مكافأة حصة دائمة لأفعال السوق (4 ديسمبر 2026)
+
+القياس أولًا (tools/market-actions.mjs، 400 بذرة × سياسة prudent):
+- بلا أفعال: بقاء 51.3% · حصة 27.2%
+- فعّال بمحافظ: بقاء 55.0% · حصة 27.0% — أي أن 10,133 فعلًا صرفت 12.1 مليون دولار ولم تُحرّك الحصة.
+السبب: أثر الفعل على حصة المنافس كان يُبتلع في نفس الشهر (إعادة التطبيع + تعافي المنافس)، فلم يبقَ منه شيء.
+
+القرار: كل فعل ناجح يضيف مكافأة حصة صغيرة تدوم وتتلاشى 10% شهريًا (سقف 12%):
+انسخ +0.8 نقطة · سعّر أرخص +1.2 · شراكة +1.0.
+النتيجة بعد التعديل: الحصة 27.2% → 29.1% (فعّال) و31.7% (متهور)، والبقاء 51.3% → 55.3%.
+المعايرة لم تتغير (44.8% / 67.8% · بقاء 9.5% / 51.3%) لأن سياسة المعايرة لا تستخدم الأفعال.
+
+revert: git revert <hash of this commit> (يعيد js/data/market.js وسجّل القرار هنا).
