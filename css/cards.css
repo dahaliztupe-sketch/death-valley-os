@@ -300,3 +300,5 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .wt-btn{width:38px;height:34px;border-radius:9px;border:1px solid rgba(0,255,196,.35);background:rgba(4,26,21,.9);color:#9ff0da;font-size:14px}
 .wt-speed{width:44px;font-size:11px}
 .wt-end{padding:0 14px;height:34px;border-radius:9px;border:1px solid rgba(125,255,207,.6);background:linear-gradient(180deg,rgba(20,90,72,.9),rgba(8,40,33,.95));color:#e8fff7;font-size:12.5px}
+.wm-canvas{width:100%;height:100%;display:block;touch-action:none}
+.world-map{display:flex;align-items:center;justify-content:center;padding:6px 0}

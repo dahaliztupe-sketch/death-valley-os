@@ -2,7 +2,7 @@
 // اللعب نصف تلقائي: التشغيل يقدّم الشهور، ويتوقف عند أي شيء يحتاج قرارًا (بطاقة الشهر أو حارس المهام).
 import { el } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
-import { LAND } from '../data/worldmap.js';
+import { createGlobe } from './globe.js';
 import { marketSnapshot } from '../data/market.js';
 
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -47,42 +47,14 @@ export function openWorld(getState, opts) {
   hud.append(co, nums);
   ov.append(hud);
 
-  // ── الخريطة
+  // ── الكوكب (كرة أورثوغرافية على Canvas)
   const mapWrap = el('div', 'world-map');
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 360 180');
-  svg.setAttribute('class', 'wm-svg');
-  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-  const grid = document.createElementNS(svg.namespaceURI, 'g');
-  for (let lon = -150; lon <= 150; lon += 30) {
-    const l = document.createElementNS(svg.namespaceURI, 'line');
-    l.setAttribute('x1', String(x(lon))); l.setAttribute('x2', String(x(lon)));
-    l.setAttribute('y1', '0'); l.setAttribute('y2', '180'); l.setAttribute('class', 'wm-grid');
-    grid.append(l);
-  }
-  for (let lat = -60; lat <= 60; lat += 30) {
-    const l = document.createElementNS(svg.namespaceURI, 'line');
-    l.setAttribute('y1', String(y(lat))); l.setAttribute('y2', String(y(lat)));
-    l.setAttribute('x1', '0'); l.setAttribute('x2', '360'); l.setAttribute('class', 'wm-grid');
-    grid.append(l);
-  }
-  svg.append(grid);
-  const landG = document.createElementNS(svg.namespaceURI, 'g');
-  for (const poly of LAND) {
-    const p = document.createElementNS(svg.namespaceURI, 'path');
-    let d = '';
-    for (let i = 0; i < poly.length; i++) d += (i ? 'L' : 'M') + x(poly[i][0]).toFixed(1) + ' ' + y(poly[i][1]).toFixed(1);
-    p.setAttribute('d', d + 'Z');
-    p.setAttribute('class', 'wm-land');
-    landG.append(p);
-  }
-  svg.append(landG);
-  const nodesG = document.createElementNS(svg.namespaceURI, 'g');
-  svg.append(nodesG);
-  mapWrap.append(svg);
-  const legend = el('div', 'wm-legend', 'شركتك ◆ · المنافسون ● · حجم الحلقة = حصتهم');
-  mapWrap.append(legend);
+  const canvas = document.createElement('canvas');
+  canvas.className = 'wm-canvas';
+  mapWrap.append(canvas);
+  mapWrap.append(el('div', 'wm-legend', 'شركتك ◆ · المنافسون ● · اسحب الكرة لتدويرها'));
   ov.append(mapWrap);
+  const globe = createGlobe(canvas, { lon: 30, lat: 22 });
 
   // ── شريط الزمن
   const bar = el('div', 'world-time');
@@ -115,7 +87,7 @@ export function openWorld(getState, opts) {
   speed.addEventListener('click', () => { sfx.click(); mult = mult === 1 ? 2 : 1; speed.textContent = '×' + mult; if (playing) { clearTimeout(timer); timer = setTimeout(tick, 200); } });
   end.addEventListener('click', () => { sfx.click(); stop(); if (o.onEndMonth) o.onEndMonth(); });
   const close = el('button', 'world-close', '✕'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق العالم');
-  close.addEventListener('click', () => { stop(); ov.remove(); if (o.onClose) o.onClose(); });
+  close.addEventListener('click', () => { stop(); globe.stop(); ov.remove(); if (o.onClose) o.onClose(); });
   bar.append(close);
 
   function render() {
@@ -129,29 +101,13 @@ export function openWorld(getState, opts) {
     const st = ov.querySelector('.wh-stage');
     const HQ = { garage: 'المرآب', cowork: 'مساحة عمل مشتركة', office: 'مكتب خاص', tower: 'برج المقر' };
     if (st) st.textContent = s.stage ? 'المقر: ' + (HQ[s.stage] || s.stage) : '';
-    while (nodesG.firstChild) nodesG.removeChild(nodesG.firstChild);
-    // شركتك: القاهرة
-    const me = document.createElementNS(svg.namespaceURI, 'g');
-    const meC = document.createElementNS(svg.namespaceURI, 'circle');
-    meC.setAttribute('cx', String(x(31.2))); meC.setAttribute('cy', String(y(30.0)));
-    meC.setAttribute('r', String(1.6 + Math.min(6, snap.playerShare / 6)));
-    meC.setAttribute('class', 'wm-me');
-    me.append(meC);
-    nodesG.append(me);
-    snap.rows.forEach((r, i) => {
-      const pos = spotFor(r.id, i);
-      const g = document.createElementNS(svg.namespaceURI, 'g');
-      const c = document.createElementNS(svg.namespaceURI, 'circle');
-      c.setAttribute('cx', String(x(pos[0]))); c.setAttribute('cy', String(y(pos[1])));
-      c.setAttribute('r', String(0.8 + Math.min(4.5, r.share / 7)));
-      c.setAttribute('class', 'wm-co');
-      g.append(c);
-      nodesG.append(g);
-    });
+    const list = [{ lon: 31.2, lat: 30.0, me: true, size: snap.playerShare }];
+    snap.rows.forEach((r, i) => { const pos = spotFor(r.id, i); list.push({ lon: pos[0], lat: pos[1], me: false, size: r.share }); });
+    globe.setNodes(list);
   }
   render();
   const repaint = setInterval(render, 900);
-  const cleanup = () => clearInterval(repaint);
+  const cleanup = () => { clearInterval(repaint); globe.stop(); };
   ov.addEventListener('dvos-world-close', cleanup);
   return ov;
 }

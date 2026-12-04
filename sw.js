@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '207a34dc041d';
+const VERSION = '7ebed8938685';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -106,6 +106,7 @@ const FILES = [
  "js/ui/cards.js",
  "js/ui/codex.js",
  "js/ui/gauges.js",
+ "js/ui/globe.js",
  "js/ui/hud.js",
  "js/ui/marketui.js",
  "js/ui/postmortem.js",
