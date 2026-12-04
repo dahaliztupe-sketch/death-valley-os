@@ -133,7 +133,12 @@ export function initCards(opts) {
   const world = el('button', 'bar-btn', 'العالم'); world.type = 'button';
   world.setAttribute('aria-label', 'العالم: خريطة المنافسين والزمن');
   world.addEventListener('click', () => { sfx.click(); vib(8);
-    const ov = openWorld(S, { onEndMonth: () => { const b = document.querySelector('#card-screen button.big-btn'); if (b) b.click(); } });
+    const ov = openWorld(S, {
+      onEndMonth: () => { const b = document.querySelector('#card-screen button.big-btn'); if (b) b.click(); },
+      onCompany: () => toggleDrawer(true),
+      onTeam: () => { toggleDrawer(true); const t = [...document.querySelectorAll('#drawer nav.tabs button')].find((x) => /فريق/.test(x.textContent || '')); if (t) t.click(); },
+      onMarket: () => openMarket(S, { onAction: (cid, aid) => api.marketAct(cid, aid) }),
+    });
     document.body.append(ov); });
   bar.append(gear, world, mkt, open);
   const head = el('div', 'drawer-head');

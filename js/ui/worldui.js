@@ -64,6 +64,19 @@ export function openWorld(getState, opts) {
   const end = el('button', 'wt-end', 'أنهِ الشهر'); end.type = 'button';
   bar.append(date, play, speed, end);
   ov.append(bar);
+  const tabs = el('nav', 'world-tabs');
+  const mk = (label, fn, active) => {
+    const b = el('button', 'wt-tab' + (active ? ' on' : ''), label); b.type = 'button';
+    if (fn) b.addEventListener('click', () => { sfx.click(); fn(); });
+    return b;
+  };
+  tabs.append(
+    mk('العالم', null, true),
+    mk('الشركة', o.onCompany),
+    mk('الفريق', o.onTeam),
+    mk('السوق', o.onMarket)
+  );
+  ov.append(tabs);
 
   let playing = false, mult = 1, timer = null;
   const needsPlayer = () => /ما قرارك لهذا الشهر/.test(document.body.innerText || '');
