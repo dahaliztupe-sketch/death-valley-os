@@ -116,6 +116,24 @@ export function createGlobe(canvas, opts) {
     if (e.cancelable) e.preventDefault();
   };
   const up = () => { drag = false; };
+  // ضغطة قصيرة على عقدة تفتح بطاقتها (ولا تُحسب سحبًا إن تحركت الإصبع قليلًا).
+  let downAt = null;
+  canvas.addEventListener('click', (e) => {
+    if (!o.onNode) return;
+    const w = canvas.clientWidth || 320, h = canvas.clientHeight || 320;
+    const R = Math.min(w, h) * 0.46, cx = w / 2, cy = h / 2;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    let best = null, bestD = 26;
+    for (const n of nodes) {
+      if (n.me) continue;
+      const p = project(n.lon, n.lat, lon0, lat0);
+      if (p.z <= 0.02) continue;
+      const d = Math.hypot(cx + p.x * R - mx, cy - p.y * R - my);
+      if (d < bestD) { bestD = d; best = n; }
+    }
+    if (best) o.onNode(best);
+  });
   canvas.addEventListener('mousedown', down); canvas.addEventListener('mousemove', move);
   window.addEventListener('mouseup', up);
   canvas.addEventListener('touchstart', down, { passive: true });

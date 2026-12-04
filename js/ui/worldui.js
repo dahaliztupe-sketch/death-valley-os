@@ -3,7 +3,7 @@
 import { el } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
 import { createGlobe } from './globe.js';
-import { marketSnapshot } from '../data/market.js';
+import { marketSnapshot, actionState, compActionById } from '../data/market.js';
 
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const START_YEAR = 2026;
@@ -54,7 +54,34 @@ export function openWorld(getState, opts) {
   mapWrap.append(canvas);
   mapWrap.append(el('div', 'wm-legend', 'شركتك ◆ · المنافسون ● · اسحب الكرة لتدويرها'));
   ov.append(mapWrap);
-  const globe = createGlobe(canvas, { lon: 30, lat: 22 });
+  const card = el('div', 'world-co-card');
+  mapWrap.append(card);
+  const showCompany = (n) => {
+    const s2 = getState(); if (!s2) return;
+    const rows = marketSnapshot(s2).rows;
+    const row = rows.find((r) => r.id === n.id); if (!row) return;
+    const comp = { id: row.id, name: row.name, share: row.share / 100, quality: row.quality, price: row.price, tier: row.tier, stance: row.stance };
+    const TIER = { big: 'كبيرة', mid: 'متوسطة', startup: 'ناشئة' };
+    const ST = { friendly: 'صديقة', neutral: 'محايدة', hostile: 'عدوّة' };
+    card.innerHTML = '';
+    card.append(el('b', 'wcc-name', row.name));
+    card.append(el('span', 'wcc-meta', `${TIER[row.tier] || row.tier} · ${ST[row.stance] || row.stance} · حصة ${row.share}% · جودة ${row.quality}`));
+    const acts = el('div', 'wcc-acts');
+    for (const a of actionState(s2, comp)) {
+      const b = el('button', 'wcc-btn' + (a.disabled ? ' off' : ''), a.label + ' · $' + a.cost);
+      b.type = 'button'; b.disabled = !!a.disabled; if (a.disabled) b.title = a.why;
+      b.addEventListener('click', () => {
+        if (a.disabled) return;
+        const res = o.onAction ? o.onAction(row.id, a.id) : null;
+        if (res && res.narrative) card.append(el('p', 'wcc-note', res.narrative));
+        render();
+      });
+      acts.append(b);
+    }
+    card.append(acts);
+    card.classList.add('on');
+  };
+  const globe = createGlobe(canvas, { lon: 30, lat: 22, onNode: showCompany });
   const feed = el('div', 'world-feed');
   mapWrap.prepend(feed);
 
@@ -117,7 +144,7 @@ export function openWorld(getState, opts) {
     const HQ = { garage: 'المرآب', cowork: 'مساحة عمل مشتركة', office: 'مكتب خاص', tower: 'برج المقر' };
     if (st) st.textContent = s.stage ? 'المقر: ' + (HQ[s.stage] || s.stage) : '';
     const list = [{ lon: 31.2, lat: 30.0, me: true, size: snap.playerShare }];
-    snap.rows.forEach((r, i) => { const pos = spotFor(r.id, i); list.push({ lon: pos[0], lat: pos[1], me: false, size: r.share, tier: r.tier, stance: r.stance }); });
+    snap.rows.forEach((r, i) => { const pos = spotFor(r.id, i); list.push({ id: r.id, name: r.name, lon: pos[0], lat: pos[1], me: false, size: r.share, tier: r.tier, stance: r.stance }); });
     globe.setNodes(list);
     // الأخبار: أكبر حركة هذا الشهر + من دخل ومن خرج، بلغة اللاعب لا بلغة الأرقام.
     const movers = snap.rows.slice().sort((a, b) => (b.move || 0) - (a.move || 0)).slice(0, 2);

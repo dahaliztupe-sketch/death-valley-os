@@ -43,12 +43,13 @@ function makeCompetitor(r, id, taken) {
   do { name = CO_NAMES[Math.floor(r() * CO_NAMES.length)]; tries += 1; } while (taken.indexOf(name) >= 0 && tries < 40);
   const seg = SEGMENTS[Math.floor(r() * SEGMENTS.length)];
   const cash0 = Math.round(20000 + r() * 200000);
+  const share0 = 0.03 + r() * 0.06;
   return {
     id: 'c' + id,
     name,
     founder: FOUNDER_NAMES[Math.floor(r() * FOUNDER_NAMES.length)],
     segment: seg.id,
-    share: 0.03 + r() * 0.06,
+    share: share0,
     price: Math.round(seg.pay * (0.7 + r() * 0.9)),
     quality: 30 + Math.floor(r() * 50),
     cash: cash0,
@@ -58,7 +59,7 @@ function makeCompetitor(r, id, taken) {
     note: '',
     stance: 'neutral', // صديق/محايد/عدو: تتغير بالأفعال لا بالعشوائية
     // الفئة من رأس مالها: كبيرة/متوسطة/ناشئة تظهر من الشهر الأول ولا تمسّ حساب الإيراد.
-    tier: cash0 >= 150000 ? 'big' : (cash0 >= 60000 ? 'mid' : 'startup'),
+    tier: (share0 >= 0.12 || cash0 >= 250000) ? 'big' : ((share0 >= 0.06 || cash0 >= 90000) ? 'mid' : 'startup'),
   };
 }
 
@@ -96,7 +97,8 @@ export function tickMarket(state) {
     c.share = clamp01(c.share + pull + (r() * 0.004 - 0.002));
     // الحركة تُقاس قبل التطبيع، وإلا محاها إعادة القياس الجماعي.
     c.lastMoveRaw = c.share - (before[c.id] || 0);
-    c.tier = c.cash >= 150000 ? 'big' : (c.cash >= 60000 ? 'mid' : 'startup');
+    // الفئة: الحصة أو رأس المال، حتى لا تُقرأ «كبيرة» على شركة حصتها 4%.
+    c.tier = (c.share >= 0.12 || c.cash >= 250000) ? 'big' : ((c.share >= 0.06 || c.cash >= 90000) ? 'mid' : 'startup');
     if (c.cash <= 0 || c.share < 0.006) { c.alive = false; c.note = c.cash <= 0 ? 'نفد رأس مالها' : 'ذابت حصتها'; c.share = 0; }
   }
 
@@ -201,6 +203,30 @@ export const COMP_ACTIONS = [
     },
   },
 ];
+
+// V2 طور 12: الاستحواذ — تبتلع منافسًا فتدخل حصته إليك ويختفي من السوق.
+// السعر من حصته وجودته؛ والشرط: سيولة كافية وعلاقة ليست عداءً صريحًا (العدو لا يبيع لك).
+COMP_ACTIONS.push({
+  id: 'acquire',
+  label: 'استحوذ على الشركة',
+  tags: 'cash↓↓ mrr↑',
+  cost: (s, c) => Math.round((c.share * 900000 + c.quality * 900) / 100) * 100,
+  why: (s, c) => {
+    if (c.stance === 'hostile') return 'عدوّ لك: لن يبيع';
+    if (c.tier === 'big') return 'كبيرة جدًا على استحواذك الآن';
+    return '';
+  },
+  apply: (s, c) => {
+    const price = Math.round((c.share * 900000 + c.quality * 900) / 100) * 100;
+    const m = initMarket(s);
+    const gained = Math.round(c.share * 5000) / 10000;
+    m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + gained);
+    c.share = 0; c.alive = false; c.note = 'استحوذت عليها'; c.replaced = true;
+    m.deaths += 1;
+    return { deltas: { cash: -price, reputation: 2 }, severity: 'good',
+      narrative: `وقّعت شراء «${c.name}». فريقها وأرقامها صارت لك، وخرج اسم من السوق إلى الأبد.` };
+  },
+});
 
 export function compActionById(id) {
   for (const a of COMP_ACTIONS) if (a.id === id) return a;
