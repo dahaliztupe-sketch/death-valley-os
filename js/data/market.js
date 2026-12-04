@@ -42,6 +42,7 @@ function makeCompetitor(r, id, taken) {
   let name = CO_NAMES[0], tries = 0;
   do { name = CO_NAMES[Math.floor(r() * CO_NAMES.length)]; tries += 1; } while (taken.indexOf(name) >= 0 && tries < 40);
   const seg = SEGMENTS[Math.floor(r() * SEGMENTS.length)];
+  const cash0 = Math.round(20000 + r() * 200000);
   return {
     id: 'c' + id,
     name,
@@ -50,13 +51,14 @@ function makeCompetitor(r, id, taken) {
     share: 0.03 + r() * 0.06,
     price: Math.round(seg.pay * (0.7 + r() * 0.9)),
     quality: 30 + Math.floor(r() * 50),
-    cash: Math.round(20000 + r() * 200000),
+    cash: cash0,
     alive: true,
     months: 0,
     lastMove: 0,
     note: '',
     stance: 'neutral', // صديق/محايد/عدو: تتغير بالأفعال لا بالعشوائية
-    tier: 'startup',
+    // الفئة من رأس مالها: كبيرة/متوسطة/ناشئة تظهر من الشهر الأول ولا تمسّ حساب الإيراد.
+    tier: cash0 >= 150000 ? 'big' : (cash0 >= 60000 ? 'mid' : 'startup'),
   };
 }
 
@@ -94,7 +96,7 @@ export function tickMarket(state) {
     c.share = clamp01(c.share + pull + (r() * 0.004 - 0.002));
     // الحركة تُقاس قبل التطبيع، وإلا محاها إعادة القياس الجماعي.
     c.lastMoveRaw = c.share - (before[c.id] || 0);
-    c.tier = c.share >= 0.15 ? 'big' : (c.share >= 0.07 ? 'mid' : 'startup');
+    c.tier = c.cash >= 150000 ? 'big' : (c.cash >= 60000 ? 'mid' : 'startup');
     if (c.cash <= 0 || c.share < 0.006) { c.alive = false; c.note = c.cash <= 0 ? 'نفد رأس مالها' : 'ذابت حصتها'; c.share = 0; }
   }
 
