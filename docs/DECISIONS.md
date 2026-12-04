@@ -891,3 +891,9 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - Measured: with random crisis picks the prudent bot's survival at month 60 moved from 55% to 54% (600 runs), so calibration holds. 256 of 300 prudent runs were offered a round and 224 took one at some point (re-offers after a refusal count).
 - Weakness: the investor has no ongoing pressure yet (no growth expectation, no board vote), and the founder's equity does not change what an exit pays. So the round is mostly free cash minus a label; the real cost of dilution is missing. Also tested by unit tests only, not yet seen rendered as a card in a browser.
 - Revert: `git revert` the 3b commit on design/v2-phase3b (or remove FUNDING_EVENTS from events.js to disable the event only).
+
+## 2026-12-04 V2 phase 3c: investor pressure and founder stake in the post-mortem
+- Decision: after a round the investor meets the founder every 6 months (`investorMeeting` in funding.js, deterministic, no RNG). Revenue growth >= 25% per half-year (design assumption, not sourced) gives reputation +1 and mental +1; less gives reputation -2 and mental -4. The negotiation outcome note is now shown in the month log. The post-mortem adds a card "your stake" (founder % and its value at the highest valuation) when investors exist.
+- Measured: prudent survival at month 60 stays 54% (600 runs); random 8%.
+- Weakness: the pressure only costs mood and reputation. No board vote, no forced pivot, no down round, no later rounds (Series A) yet, so dilution still isn't a deep decision. The 25% bar is a guess. The post-mortem card is covered only by the es-compat and unit checks, not seen rendered.
+- Revert: `git revert` the 3c commit on design/v2-phase3c.

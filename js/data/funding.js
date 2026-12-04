@@ -23,6 +23,8 @@ function takeRound(state, pct, label) {
   state.equity = state.equity && typeof state.equity === 'object' ? state.equity : { rounds: [] };
   if (!Array.isArray(state.equity.rounds)) state.equity.rounds = [];
   state.equity.rounds.push({ name: label, pct, cash: o.cash, month: state.month, post: o.post });
+  state.equity.checkMrr = state.mrr;
+  state.equity.nextCheck = state.month + 6;
   state.flags.fundingCooldown = 0;
   return o;
 }
@@ -64,3 +66,26 @@ export const FUNDING_EVENTS = [
     },
   },
 ];
+
+// V2 طور 3ج: اجتماع المستثمر كل 6 أشهر بعد الجولة. يتوقع نموًا في الإيراد (افتراض تصميمي: +25% كل نصف سنة).
+// حتمي بلا rng. يعيد { deltas, line } أو null. يُستدعى من endMonth.
+export const INVESTOR_GROWTH = 0.25;
+export function investorMeeting(state) {
+  const eq = state.equity;
+  if (!eq || !Array.isArray(eq.rounds) || !eq.rounds.length) return null;
+  if (!Number.isFinite(eq.nextCheck) || state.month < eq.nextCheck) return null;
+  const base = Math.max(1, Number(eq.checkMrr) || 1);
+  const growth = state.mrr / base - 1;
+  eq.checkMrr = state.mrr;
+  eq.nextCheck = state.month + 6;
+  const pct = Math.round(growth * 100);
+  if (growth >= INVESTOR_GROWTH) {
+    return { deltas: { reputation: 1, mental: 1 }, line: `اجتماع المستثمر: نما إيرادك ${pct}% في ستة أشهر. قال: «هذا ما دفعت من أجله». ارتحت قليلًا.` };
+  }
+  return { deltas: { reputation: -2, mental: -4 }, line: `اجتماع المستثمر: نما إيرادك ${pct}% فقط في ستة أشهر، وهو ينتظر ${Math.round(INVESTOR_GROWTH * 100)}%. لم يصرخ. سأل فقط: «ما الخطة؟» وخرجت بصدر أثقل.` };
+}
+
+// حصة المؤسس من تقييم معين (للتقرير النهائي)
+export function founderStakeValue(state, valuation) {
+  return Math.round(valuation * capTable(state).founder / 100);
+}

@@ -27,7 +27,7 @@ import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/eve
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES, echoFor } from './data/reactions.js';
 import { bookById } from './data/books.js';
 import { logoSvg } from './data/logo.js';
-import { capTable } from './data/funding.js';
+import { capTable, founderStakeValue } from './data/funding.js';
 import { JOURNEY, journeyPosition } from './data/journey.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
@@ -468,6 +468,7 @@ async function handleDecision(text) {
     try { const t = res.ending.type; stinger(t === 'survivor' || t === 'acquired' ? 'ok' : (t === 'death' || t === 'family' || t === 'threat') ? 'dark' : 'sad'); } catch {}
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
     report.endingType = res.ending.type;
+    { const ct = capTable(state); if (ct.investors) report.stake = { founder: ct.founder, value: founderStakeValue(state, state.highestValuation) }; }
     report.reality = realityComparison(report.months, report.victory);
     { const cf = closestFounder(state); if (cf && report.reality) report.reality.push(cf); }
     const pmState = state;

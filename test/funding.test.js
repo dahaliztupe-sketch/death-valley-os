@@ -1,4 +1,4 @@
-import { FUNDING_EVENTS, capTable, offerFor } from '../js/data/funding.js';
+import { FUNDING_EVENTS, capTable, offerFor, investorMeeting, founderStakeValue } from '../js/data/funding.js';
 import { CHAOS_EVENTS, resolveCrisisChoice } from '../js/data/events.js';
 import { createRng } from '../js/lib/rng.js';
 import { newGame, rngFor } from '../js/engine/state.js';
@@ -27,4 +27,14 @@ for (let i = 0; i < 100; i++) { const t = mk(); const rg = createRng(1000 + i * 
 ok(got.win > 20 && got.lose > 20, 'التفاوض خطر حقيقي: ' + JSON.stringify(got));
 // حفظ قديم بلا equity
 ok(capTable(mk()).founder === 100, 'بلا equity = 100%');
+// اجتماع المستثمر
+s = mk(); ok(investorMeeting(s) === null, 'لا اجتماع بلا جولة');
+resolveCrisisChoice(s, rngFor(s), 'seed-offer', 0);
+ok(investorMeeting(s) === null, 'لا اجتماع قبل ستة أشهر');
+s.month += 6; s.mrr = 3000 * 1.3; let m = investorMeeting(s);
+ok(m && m.deltas.mental > 0, 'نمو 30% يرضيه');
+ok(investorMeeting(s) === null, 'الاجتماع التالي بعد ستة أشهر أخرى');
+s.month += 6; s.mrr = s.mrr * 1.05; m = investorMeeting(s);
+ok(m && m.deltas.mental < 0 && m.deltas.reputation < 0, 'نمو 5% يخيّبه');
+ok(founderStakeValue(s, 1000000) === 850000, 'حصة المؤسس 85% من مليون');
 if (bad) process.exit(1); console.log('funding ok', JSON.stringify(got));

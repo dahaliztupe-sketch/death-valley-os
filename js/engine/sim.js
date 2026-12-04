@@ -6,6 +6,7 @@ import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
 import { computeBurn, computeValuation, avgLoyalty, founderLivingCost } from './state.js';
 import { rollScaleShock } from './difficulty.js';
 import { updateJourney } from '../data/journey.js';
+import { investorMeeting } from '../data/funding.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { genCandidate, traitById } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
@@ -179,6 +180,10 @@ export function endMonth(state, rng) {
   // 4b) العواقب المؤجلة (ميزة 2)
   scheduleEcho(state);
   for (const ec of dueEchoes(state)) { applyDeltas(state, ec.deltas); log.push(ec.line); }
+
+  // 4c) المستثمر (V2 طور 3ج): يراجع النمو كل ستة أشهر بعد الجولة
+  { if (state.flags.lastFundingNote) { log.push(state.flags.lastFundingNote); delete state.flags.lastFundingNote; }
+    const im = investorMeeting(state); if (im) { applyDeltas(state, im.deltas); log.push(im.line); } }
 
   // 5) المنافسون
   ticker.push(...rivalsTurn(state, rng));
