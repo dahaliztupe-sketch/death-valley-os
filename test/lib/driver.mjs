@@ -13,7 +13,9 @@ export function buildDriver(bad) {
     const cont = all('.card .big-btn, .ftue-skip').filter(function (b) { return /^(التالي|تابع|حسنًا|فهمت|استمر|تخطّ|نفّذ|أكّد|تأكيد)/.test(b.textContent.trim()); })[0];
     if (cont) { cont.click(); return 'continue:' + cont.textContent.trim().slice(0, 18); }
     const opts = all('.opt-list .big-btn, .more-sheet .big-btn');
-    const opt = opts.length ? opts[${optIdx}] : null;
+    // في وضع bad نُفضّل الخيار الذي يستنزف النقد أو يزيد الدين، لأنه الأقرب للإفلاس
+    const drain = opts.filter(function (b) { return /نقد ↓|دين ↑/.test(b.textContent); })[0];
+    const opt = drain || (opts.length ? opts[${optIdx}] : null);
     if (opt) { opt.click(); return 'decide:' + opt.textContent.trim().slice(0, 24); }
     const any = all('.card-screen .big-btn').filter(function (b) { return !/الشركة|موسيقى|⚙/.test(b.textContent); })[0];
     if (any) { any.click(); return 'fallback:' + any.textContent.trim().slice(0, 24); }
