@@ -25,6 +25,20 @@ export const ROLES = [
   { id: 'intern', name: 'متدرب', baseSalary: 300 },
 ];
 
+// V2: مستويات الهيكل. المتدرب رخيص وبطيء ويتعلم، والقائد يرفع إنتاجية من حوله ويكلّف أكثر.
+// multiplier على الراتب الأساسي، speed على سرعة إنجاز المهام، leadBonus أثر على الفريق كله.
+export const LEVELS = [
+  { id: 'intern', name: 'متدرب', salaryMult: 0.55, speed: 0.55, learns: 0.9, leadBonus: 0 },
+  { id: 'junior', name: 'موظف', salaryMult: 1.0, speed: 1.0, learns: 0.4, leadBonus: 0 },
+  { id: 'senior', name: 'موظف أول', salaryMult: 1.45, speed: 1.3, learns: 0.2, leadBonus: 0 },
+  { id: 'lead', name: 'قائد فريق', salaryMult: 1.9, speed: 1.15, learns: 0.1, leadBonus: 0.12 },
+  { id: 'manager', name: 'مدير', salaryMult: 2.6, speed: 0.9, learns: 0.05, leadBonus: 0.2 },
+];
+
+export function levelById(id) {
+  return LEVELS.find(l => l.id === id) || LEVELS[1];
+}
+
 export const TRAITS = [
   {
     id: 'toxic-genius', name: 'العبقري السام',
