@@ -27,7 +27,13 @@ const RUNTIME = 'dvos-runtime-v1';
 const FILES = ${JSON.stringify(shell, null, 1)};
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' يتجاوز ذاكرة HTTP المؤقتة — بدونه تُخزَّن نسخة قديمة بعد كل نشر
+  e.waitUntil(caches.open(SHELL).then(async (c) => {
+    await Promise.all(FILES.map((f) => fetch(new Request(f, { cache: 'reload' }))
+      .then((r) => (r && r.ok ? c.put(f, r) : null))
+      .catch(() => null)));
+    return self.skipWaiting();
+  }));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('dvos-shell-') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
