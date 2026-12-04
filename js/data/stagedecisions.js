@@ -213,6 +213,90 @@ export const STAGE_DECISIONS = {
         'وزّعت قبل أن يستقر الربع الأخير. السيولة ضاقت قليلًا، وخسرت راحة كانت في الخزينة.') },
   ],
 };
+// V2 طور 8ب: قرار إضافي لكل مرحلة — يخفض تكرار القائمة من 55% ويضيف طريقًا لم يكن موجودًا.
+STAGE_DECISIONS.idea.push({ id: 'sd_presell', label: 'بِع قبل أن تبني: اطلب دفعة مقدّمة', ico: '💰', tags: 'cash↑ pmf↑ reputation↓',
+  want: (s) => s.pmf < 40 ? 24 : 8,
+  run: gamble((s) => 0.45 + sk(s, 'sales') / 35, { cash: 1200, pmf: 5, reputation: -2 }, { cash: 0, pmf: 1, mental: -4 },
+    'عميل واحد دفع مقدّمًا على وعد. المال ليس كبيرًا، لكنه أثقل دليل حصلت عليه: أحدهم خاطر بماله على كلامك.',
+    'طلبت دفعة مقدّمة فاعتذر الجميع بأدب. الفكرة التي لا يدفع أحد ثمنها مقدّمًا ليست فكرة بعد.') });
+STAGE_DECISIONS.mvp.push({ id: 'sd_cut_half', label: 'احذف نصف الميزات المخططة قبل الإطلاق', ico: '✂️', tags: 'pmf↑ techDebt↓ mental↓',
+  want: (s) => s.techDebt > 25 || s.features.length < 2 ? 22 : 8,
+  run: gamble(0.7, { pmf: 4, techDebt: -6, mental: -3 }, { pmf: -1, mental: -4 },
+    'شطبت نصف الخطة. النسخة التي بقيت يفهمها المستخدم من أول دقيقة، وهذا وحده يستحق كل ما حذفته.',
+    'حذفت ميزات كان الناس يطلبونها فعليًا. الاقتصار ليس فضيلة في حد ذاته؛ الاقتصار على الصحيح هو الفضيلة.') });
+STAGE_DECISIONS.revenue.push({ id: 'sd_raise_big', label: 'ارفع السعر على أكبر عميل وأخبره بصراحة', ico: '📈', tags: 'mrr↑ reputation±',
+  want: (s) => (s.mrr || 0) > 600 ? 20 : 6,
+  run: gamble(0.6, { mrr: 260, reputation: 2 }, { mrr: -180, reputation: -3, mental: -3 },
+    'قلت له الرقم الجديد وسببه. وافق لأنه يحسب كلفة تغييرك، وهي أغلى من الزيادة.',
+    'رفض الزيادة وهدد بالرحيل، فتراجعت. صار يعرف أن سعرك قابل للتفاوض إلى الأبد.') });
+STAGE_DECISIONS.team.push({ id: 'sd_playbook', label: 'اكتب دليل عمل من صفحتين لأي مهمة جديدة', ico: '📘', tags: 'techDebt↓ morale↑ cash↓',
+  want: (s) => emp(s) >= 1 ? 18 : 4,
+  run: gamble(0.8, { techDebt: -3, morale: 4, cash: -200 }, { techDebt: 0, mental: -2 },
+    'صفحتان: كيف تبدأ، ومتى تسأل. أول من ينضم بعدها لن يكلّفك أسبوعين من الشرح.',
+    'كتبت دليلًا لا يقرأه أحد. العملية التي تُفرض من فوق تصير ورقًا، لا عادة.') });
+STAGE_DECISIONS.fit.push({ id: 'sd_goto', label: 'اذهب حيث يتجمع عملاؤك واعمل من هناك أسبوعًا', ico: '🚶', tags: 'pmf↑ health↓ cash↓',
+  want: (s) => s.pmf < 60 ? 20 : 8,
+  run: gamble(0.65, { pmf: 6, health: -4, cash: -300 }, { pmf: 1, health: -5, cash: -300 },
+    'أسبوع بينهم: تعرف كيف يتكلمون وكيف يشتكون. خرجت بثلاث جمل تبيع أكثر من كل نسخك الإعلانية.',
+    'أسبوع بعيد عن الشاشة ولم يخرج بشيء. السوق لا يعطيك إجابات لأنك جئت؛ يعطيها لمن سأل بشكل صحيح.') });
+STAGE_DECISIONS.runway.push({ id: 'sd_cut_own', label: 'خفّض راتبك أنت بدل تسريح أحد', ico: '⚖️', tags: 'cash↑ morale↑ health↓',
+  want: (s) => s.cash < 6000 ? 22 : 6,
+  run: (s) => { s.flags = s.flags || {}; s.flags.cutOwn = 1;
+    return { deltas: { cash: 900, morale: 5, health: -3 }, severity: 'neutral',
+      narrative: 'أعلنت تخفيض راتبك أمام الفريق. لم يصفق أحد، لكن أحدًا لم يستقل، والجميع عرف أنك تدفع الثمن أولًا.' }; } });
+STAGE_DECISIONS.scale.push({ id: 'sd_say_no', label: 'ارفض عميلًا كبيرًا لا يشبه عملاءك', ico: '🚫', tags: 'pmf↑ reputation↑ mrr↓',
+  want: (s) => (s.mrr || 0) > 1200 ? 18 : 6,
+  run: gamble(0.7, { pmf: 4, reputation: 3, mrr: -150 }, { mrr: 0, reputation: -1, mental: -2 },
+    'قلت لا لعقد كبير كان سيسحبك إلى سوق لا تريده. الألم الآن أرخص من التحول الكامل بعد سنة.',
+    'رفضته ثم رأيت منافسك يأخذه. أحيانًا تكون كلفة الانضباط عالية جدًا، وتعرف ذلك بعد فوات الأوان.') });
+STAGE_DECISIONS.exit.push({ id: 'sd_money_plan', label: 'اكتب ما ستفعله بالمال قبل أن يصل', ico: '🗺', tags: 'mental↑ reputation↑',
+  want: (s) => (s.reputation || 0) > 15 ? 16 : 6,
+  run: (s) => { s.flags = s.flags || {}; s.flags.exitPlan = 1;
+    return { deltas: { mental: 6, reputation: 2 }, severity: 'good',
+      narrative: 'كتبت الخطة قبل العرض: كم تأخذ، ولمن، وماذا تفعل في أول سنة بعده. الوضوح لا ينقص السعر، بل يمنعك من قرار تتذكره بالسوء.' }; } });
+
+// V2 طور 8ج: القرار السادس لكل مرحلة — ستة خيارات في كل مرحلة بدل أربعة.
+STAGE_DECISIONS.idea.push({ id: 'sd_shadow', label: 'اعمل أسبوعًا في وظيفة عميلك المستهدف', ico: '🧾', tags: 'pmf↑ health↓ cash↓',
+  want: (s) => s.pmf < 45 ? 20 : 6,
+  run: gamble(0.7, { pmf: 6, health: -4, cash: -250 }, { pmf: 2, health: -5, cash: -250 },
+    'قفت خلف الكاونتر أسبوعًا. رأيت بعينك اللحظة التي يتوقف فيها العمل، وهي غير التي كنت تظنها.',
+    'أسبوع كامل في مكان لا يشبه ما تتوقعه. ما تعلمته أن سؤالك الأول كان خاطئًا، وهذه ليست خسارة صغيرة.') });
+STAGE_DECISIONS.mvp.push({ id: 'sd_five_users', label: 'أطلقها لخمسة أشخاص واجلس معهم واحدًا واحدًا', ico: '🪑', tags: 'pmf↑ mental↓',
+  want: (s) => s.features.length < 2 ? 18 : 6,
+  run: gamble(0.75, { pmf: 5, mental: -3 }, { pmf: 2, mental: -5 },
+    'خمسة أشخاص، خمس جلسات، وسبع نقاط ألم لم تكن في أي خطة. هذه أرخص أبحاث ستحصل عليها في حياتك.',
+    'جلسات قصيرة ومجاملة. أحدهم قال إنه سيعود ولم يعد. الصمت بعد التجربة أثقل من أي انتقاد.') });
+STAGE_DECISIONS.revenue.push({ id: 'sd_no_discount', label: 'أوقف كل الخصومات شهرًا كاملًا', ico: '🚫', tags: 'mrr↑ pmf↓',
+  want: (s) => (s.mrr || 0) > 400 ? 18 : 6,
+  run: gamble(0.6, { mrr: 180, pmf: -2 }, { mrr: -220, pmf: -3, mental: -2 },
+    'بعت بسعرك الكامل لمن جاء. البعض مشى، والباقي دفع ولم يسأل عن خصم مرة أخرى.',
+    'توقف الداخلون بعد إغلاق الخصم. كنت تبيع السعر لا القيمة، وهذا درس مكلف.') });
+STAGE_DECISIONS.team.push({ id: 'sd_weekly', label: 'اعقد مراجعة أسبوعية قصيرة وثابتة', ico: '📅', tags: 'morale↑ techDebt↓',
+  want: (s) => emp(s) >= 2 ? 16 : 4,
+  run: gamble(0.8, { morale: 4, techDebt: -2 }, { morale: -2, mental: -2 },
+    'خمس عشرة دقيقة كل أحد: ما تحرك، وما عطّل، وما يحتاج قرارًا. المشاكل صارت تُقال قبل أن تنفجر.',
+    'الاجتماع صار قراءة تقارير. من عنده مشكلة يعرف أن الوقت لا يكفي لقولها، فيسكت.') });
+STAGE_DECISIONS.fit.push({ id: 'sd_one_customer', label: 'اختر عميلًا واحدًا وابنِ ما يطلبه حرفيًا', ico: '🎯', tags: 'pmf↑ mrr↓',
+  want: (s) => s.pmf < 55 ? 18 : 6,
+  run: gamble(0.65, { pmf: 5, mrr: -120 }, { pmf: 1, mrr: -120, techDebt: 2 },
+    'بنيت له وحده. صار يستخدم المنتج كل يوم ويقول اسمك لغيره، وهذا أصدق من أي حملة.',
+    'بنيت طلبه حرفيًا فصار منتجًا لا يناسب أحدًا سواه. طلب عميل واحد ليس سوقًا.') });
+STAGE_DECISIONS.runway.push({ id: 'sd_sell_stuff', label: 'بِع ما لا تحتاجه من أصول الشركة', ico: '📦', tags: 'cash↑ reputation↓',
+  want: (s) => s.cash < 5000 ? 20 : 4,
+  run: gamble(0.85, { cash: 800, reputation: -1, mental: -2 }, { cash: 200, mental: -3 },
+    'طاولة زائدة وجهازان ومقعد. بِعتهم بثلث الثمن، ودفعت راتبًا كاملًا بالفرق.',
+    'لم يشتر أحد شيئًا. السوق المستعمل مليء بمن يفعل ما تفعله الآن.') });
+STAGE_DECISIONS.scale.push({ id: 'sd_train_manager', label: 'درّب مديرًا من داخل الفريق بدل توظيف خارجي', ico: '🧑‍🏫', tags: 'morale↑ techDebt↓ cash↓',
+  want: (s) => emp(s) >= 2 ? 18 : 5,
+  run: gamble(0.65, { morale: 5, techDebt: -3, cash: -400 }, { morale: -3, cash: -400, mental: -3 },
+    'أعطيت أحدهم الإدارة وتابعت معه أسبوعًا. صار يفكّ عنك ما كنت تحمله وحدك.',
+    'درّبته ثم وجدت أنه لا يريدها. المهارة لا تُصنع بالتدريب إن لم يكن هناك رغبة.') });
+STAGE_DECISIONS.exit.push({ id: 'sd_refuse_offer', label: 'ارفض أول عرض شراء سريع', ico: '🛑', tags: 'reputation↑ mental↓',
+  want: (s) => (s.reputation || 0) > 25 ? 16 : 5,
+  run: gamble(0.6, { reputation: 4, mental: -4 }, { reputation: -2, mrr: -200, mental: -2 },
+    'قلت لا لعرض سريع. من كان جادًا عاد برقم أفضل، ومن كان يصطاد ذهب. صار عندك وقت.',
+    'قلت لا فعرضوا على منافسك. أحيانًا تكون الفرصة الأولى هي الوحيدة، والانتظار قرار بثمن.') });
+
 function computeRunwaySafe(s) {
   const burn = Math.max(0, (s.lastBurn || 0) - (s.mrr || 0));
   return burn <= 0 ? 99 : s.cash / burn;
