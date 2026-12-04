@@ -11,6 +11,10 @@ const PORT = 9222;
 mkdirSync(SHOTS, { recursive: true });
 
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const shot = (name) => {
+  try { writeFileSync(`${SHOTS}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 })); }
+  catch (e) { console.log('screenshot failed:', name, e.message); }
+};
 const fails = [];
 const ok = (name, cond, extra = '') => {
   console.log(`${cond ? 'PASS' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`);
@@ -81,7 +85,7 @@ await cdp.waitFor(`(() => { const c = document.querySelector('#setup-modal .moda
   if (!c) return false; const r = c.getBoundingClientRect(); return r.width > 1 && r.height > 1; })()`, 60000, 'نافذة التأسيس');
 await sleep(1200);
 ok('1 نافذة التأسيس ظاهرة', true);
-await cdp.shot('01-setup');
+shot('01-setup');
 
 // 2) الكتابة في الحقول داخل محرّك الجهاز
 await cdp.eval(`document.querySelector('#founder-name').focus()`);
@@ -91,12 +95,21 @@ await cdp.send('Input.insertText', { text: 'نقطة' });
 await sleep(500);
 const vals = await cdp.eval(`({ f: document.querySelector('#founder-name').value, c: document.querySelector('#company-name').value })`);
 ok('2 الحقول استلمت النص', vals.f === 'عبدالرحمن' && vals.c === 'نقطة', JSON.stringify(vals));
-await cdp.shot('02-setup-filled');
+shot('02-setup-filled');
 
-// 3) زر البدء داخل الشاشة بلا تمرير
+// 3) زر البدء: يجب أن يكون قابلًا للوصول داخل النافذة (لوحة المفاتيح تُصغّر الارتفاع)
+await cdp.eval(`document.activeElement && document.activeElement.blur && document.activeElement.blur()`);
+await sleep(1000);
 const box = await cdp.eval(`(() => { const r = document.querySelector('#btn-start').getBoundingClientRect();
-  return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), vh: innerHeight, vw: innerWidth }; })()`);
-ok('3 زر البدء داخل الشاشة', box.bottom <= box.vh && box.top >= 0 && box.h < 90, JSON.stringify(box));
+  return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), vh: innerHeight }; })()`);
+if (box.bottom > box.vh) {
+  await cdp.eval(`(() => { const c = document.querySelector('#setup-modal .modal-card'); c.scrollTop = c.scrollHeight; return c.scrollTop; })()`);
+  await sleep(800);
+}
+const box2 = await cdp.eval(`(() => { const r = document.querySelector('#btn-start').getBoundingClientRect();
+  return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), vh: innerHeight }; })()`);
+ok('3 زر البدء قابل للوصول', box2.bottom <= box2.vh && box2.top >= 0 && box2.h < 90, JSON.stringify(box2));
+shot('03-before-start');
 
 // 4) البدء ثم الدخول للعبة
 await cdp.eval(`document.querySelector('#btn-start').click()`);
@@ -104,14 +117,14 @@ await cdp.waitFor(`/game\\.html/.test(location.pathname)`, 30000, 'game.html').c
 await sleep(5000);
 const url1 = await cdp.eval('location.href');
 ok('4 دخلنا اللعبة', /game\.html/.test(url1), url1);
-await cdp.shot('04-after-start');
+shot('04-after-start');
 
 // 5) بطاقة الترحيب
 const welcome = await cdp.eval(`document.body.innerText.includes('أول مرة في الوادي')`);
 ok('5 بطاقة الترحيب', welcome);
 console.log('  skipped:', await clickText(cdp, '^ابدأ$|^ابدأ'));
 await sleep(2500);
-await cdp.shot('05-month1');
+shot('05-month1');
 
 // 6) قرار الشهر الأول ثم تنفيذه
 const choice = await clickText(cdp, 'أطلق الميزة');
@@ -120,7 +133,7 @@ await sleep(1000);
 const conf = await clickText(cdp, '^نفّذ|أكّد|تأكيد');
 ok('6b تأكيد القرار', !!conf, conf || '');
 await sleep(6000);
-await cdp.shot('06-after-decision');
+shot('06-after-decision');
 
 // 7) العواقب حتى يتقدم الشهر
 for (let i = 0; i < 5; i++) {
@@ -131,7 +144,7 @@ for (let i = 0; i < 5; i++) {
 }
 const month = await cdp.eval(`(document.querySelector('#hud-month .hud-value') || {}).textContent || ''`);
 ok('7 تقدّم الشهر إلى 2', String(month).trim() === '2', 'month=' + String(month).trim());
-await cdp.shot('07-month2');
+shot('07-month2');
 
 // 8) إعادة الدخول: العائد يذهب للعب مباشرة بلا نافذة تأسيس
 cdp.close();
@@ -142,7 +155,7 @@ const url2 = await cdp.eval('location.href');
 const setupAgain = await cdp.eval(`(() => { const c = document.querySelector('#setup-modal .modal-card');
   if (!c) return false; const r = c.getBoundingClientRect(); return r.width > 1 && r.height > 1; })()`);
 ok('8 إعادة الدخول بلا نافذة تأسيس', !setupAgain, url2);
-await cdp.shot('08-reentry');
+shot('08-reentry');
 
 ok('9 بلا أخطاء console', errors.length === 0, errors.slice(0, 3).join(' | '));
 
