@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const files = ['test/device-playthrough.mjs', 'test/lib/cdp.mjs'];
+const files = ['test/device-playthrough.mjs', 'test/lib/cdp.mjs', 'test/lib/driver.mjs'];
 for (const f of files) {
   execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
   console.log('syntax OK', f);
@@ -18,3 +18,16 @@ for (const id of ['PORT', 'SHOTS', 'APP_ID']) {
   if (used && !declared) throw new Error(`cdp.mjs: ${id} مستخدم بلا تعريف`);
 }
 console.log('cdp exports OK');
+
+// سكربت التحكم يُبنى في Node ويُنفَّذ داخل الصفحة: أي اسم Node غير مُدرج فيه
+// يفشل في الجهاز بصمت ويُسقط الجولة كاملة — نُصرّفه هنا ونتحقق من محتواه.
+const { buildDriver } = await import('./lib/driver.mjs');
+for (const bad of [false, true]) {
+  const src = buildDriver(bad);
+  new Function('return ' + src);
+  if (/\bBAD\b/.test(src)) throw new Error('driver.mjs: سكربت التحكم يشير إلى BAD غير مُدرج');
+  if (!src.includes('.opt-list .big-btn')) throw new Error('driver.mjs: لا يبحث عن أزرار القرار');
+}
+if (!buildDriver(true).includes('opts.length - 1')) throw new Error('driver.mjs: وضع bad لا يختار آخر خيار');
+if (!buildDriver(false).includes('opts[0]')) throw new Error('driver.mjs: الوضع العادي لا يختار أول خيار');
+console.log('driver-src OK');

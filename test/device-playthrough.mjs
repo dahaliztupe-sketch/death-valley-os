@@ -4,6 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { CDP, getJson, sleep } from './lib/cdp.mjs';
+import { buildDriver } from './lib/driver.mjs';
 
 const APP_ID = 'com.dahaliztupe.deathvalleyos';
 const SHOTS = process.env.SHOTS_DIR || 'e2e-shots';
@@ -233,24 +234,10 @@ for (let guard = 0; guard < TARGET * 14; guard++) {
   const m = await monthNum();
   if (m && monthsSeen[monthsSeen.length - 1] !== m) { monthsSeen.push(m); console.log('month:', m); }
   if (m >= TARGET) break;
-  const action = await safeEval(`(() => {
-    const vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().height > 10;
-    const all = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel)).filter(vis);
-    const crs = all('.crisis-choices .crisis-btn');
-    const cr = crs.length ? crs[BAD ? crs.length - 1 : 0] : null;
-    if (cr) { cr.click(); return 'crisis'; }
-    const cont = all('.card .big-btn, .ftue-skip').filter(function (b) { return /^(التالي|تابع|حسنًا|فهمت|استمر|تخطّ|نفّذ|أكّد|تأكيد)/.test(b.textContent.trim()); })[0];
-    if (cont) { cont.click(); return 'continue:' + cont.textContent.trim().slice(0, 18); }
-    const opts = all('.opt-list .big-btn, .more-sheet .big-btn');
-    const opt = opts.length ? opts[BAD ? opts.length - 1 : 0] : null;
-    if (opt) { opt.click(); return 'decide:' + opt.textContent.trim().slice(0, 24); }
-    // احتياط أخير: أي زر كبير داخل شاشة البطاقة غير أزرار التنقّل — يسجّل نصه في السجل
-    const any = all('.card-screen .big-btn').filter(function (b) { return !/الشركة|موسيقى|⚙/.test(b.textContent); })[0];
-    if (any) { any.click(); return 'fallback:' + any.textContent.trim().slice(0, 24); }
-    return '';
-  })()`);
-  if (action) { stall = 0; if (!/^decide|^continue/.test(action) || guard % 5 === 0) console.log('  action:', action); }
-  else stall++;
+  const action = await safeEval(buildDriver(BAD));
+  if (action === null) { console.log('  خطأ في سكربت التحكم — لا يُحسب تقدّمًا'); stall++; }
+  else if (action) { stall = 0; if (!/^decide|^continue/.test(action) || guard % 5 === 0) console.log('  action:', action); }
+  else if (action === '') stall++;
   if (stall >= 12) {
     console.log('توقّف التقدّم: لا زر قابل للنقر 12 مرة متتالية');
     const dbg = await safeEval(`(() => { const b = Array.prototype.slice.call(document.querySelectorAll('button')).filter(function (e) { return e.offsetParent; }).map(function (e) { return e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 22); }); return JSON.stringify(b.slice(0, 14)); })()`);
