@@ -100,12 +100,26 @@ export function tickMarket(state) {
   for (const c of dead) {
     m.deaths += 1; c.replaced = true;
     notable = `«${c.name}» خرج من السوق: ${c.note}.`;
+  }
+  // السوق يتقلص ويتوسع: يُعوَّض النقص حتى الأرضية، ووافد جديد يظهر أحيانًا مع نمو الشرائح.
+  const FLOOR = 8, CAP = 16;
+  const aliveNow = () => m.competitors.filter((x) => x.alive).length;
+  let entrants = 0;
+  while (aliveNow() < FLOOR) {
+    const taken = m.competitors.map((x) => x.name);
+    const fresh = makeCompetitor(r, m.nextId++, taken);
+    fresh.share = 0.03 + r() * 0.03;
+    m.competitors.push(fresh); entrants += 1;
+    if (!notable) notable = `دخل «${fresh.name}» السوق بمنتج في ${segmentById(fresh.segment).name}.`;
+  }
+  if (aliveNow() < CAP && r() < 0.1) {
     const taken = m.competitors.map((x) => x.name);
     const fresh = makeCompetitor(r, m.nextId++, taken);
     fresh.share = 0.02 + r() * 0.03;
-    m.competitors.push(fresh);
-    if (!notable) notable = `دخل «${fresh.name}» السوق بمنتج في ${segmentById(fresh.segment).name}.`;
+    m.competitors.push(fresh); entrants += 1;
+    if (!notable) notable = `وافد جديد: «${fresh.name}» في ${segmentById(fresh.segment).name}.`;
   }
+  m.births += entrants;
 
   const alive = m.competitors.filter((c) => c.alive);
   const ps = playerShare(state);
