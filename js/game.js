@@ -27,6 +27,7 @@ import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/eve
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES, echoFor } from './data/reactions.js';
 import { bookById } from './data/books.js';
 import { logoSvg } from './data/logo.js';
+import { JOURNEY, journeyPosition } from './data/journey.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
@@ -145,12 +146,31 @@ function renderCompanyBrief(host) {
   host.appendChild(box);
 }
 
+function renderJourney(host) {
+  const pos = journeyPosition(state);
+  const box = el('div', 'panel journey');
+  box.appendChild(el('h3', '', 'رحلتك كمؤسس'));
+  JOURNEY.forEach((st, i) => {
+    const done = pos.done.indexOf(st.id) >= 0;
+    const cur = !done && i === pos.index;
+    const row = el('div', 'jr-row' + (done ? ' done' : cur ? ' cur' : ''));
+    row.appendChild(el('b', '', (done ? '✓ ' : cur ? '◂ ' : '· ') + st.name));
+    if (cur) {
+      row.appendChild(el('p', '', st.goal));
+      row.appendChild(el('p', 'jr-need', 'البوابة: ' + st.need + ' (التقدم ' + Math.round(st.prog(state) * 100) + '%)'));
+    }
+    box.appendChild(row);
+  });
+  host.appendChild(box);
+}
+
 function renderCompany() {
   const host = qs('#tab-company');
   const valuation = computeValuation(state);
   const runway = computeRunway(state);
   host.innerHTML = '';
   renderCompanyBrief(host);
+  renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
   const items = [
@@ -416,7 +436,7 @@ async function handleDecision(text) {
       await weekPause(w === 0 ? 350 : 650);
       const wk = 5 - (beats.length - w); // آخر دفعة دائمًا الأسبوع 4
       printInstant(w === beats.length - 1 ? `— الأسبوع ${wk}: الحسم —` : `— الأسبوع ${wk} —`, 'term-delta');
-      for (const l of beats[w]) printInstant(l, 'term-sys');
+      beats[w].forEach((l, k) => printInstant(k === 0 ? `الأسبوع ${wk}: ${l}` : l, 'term-sys'));
     } }
   if (res.ticker.length) pushTicker(res.ticker);
   else if (state.month % 3 === 0) pushTicker([REAL_TICKER[(state.month / 3) % REAL_TICKER.length | 0]]);

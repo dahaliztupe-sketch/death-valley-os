@@ -5,6 +5,7 @@ import { founderTicker } from '../data/founders.js';
 import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
 import { computeBurn, computeValuation, avgLoyalty, founderLivingCost } from './state.js';
 import { rollScaleShock } from './difficulty.js';
+import { updateJourney } from '../data/journey.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { genCandidate, traitById } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
@@ -226,6 +227,7 @@ export function endMonth(state, rng) {
     log.push(`انتقلت الشركة إلى: ${names[state.stage]}.`);
   }
 
+  for (const st of updateJourney(state)) log.push(`مرحلة جديدة في رحلتك: «${st.name}» أنجزتها. ${st.goal}`);
   checkAchievements(state, log);
   state.month += 1;
   // انتقال الفصول: مكافأة صغيرة وهدف جديد

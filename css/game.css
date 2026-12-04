@@ -552,3 +552,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 .co-brief-row { margin: 8px 0; }
 .co-brief-row b { color: var(--neon, #3dffa0); font-size: 0.85rem; }
 .co-brief-row p { margin: 2px 0 0; font-size: 0.88rem; line-height: 1.6; }
+.journey { margin-bottom: 14px; }
+.jr-row { margin: 6px 0; font-size: 0.9rem; }
+.jr-row.done b { color: var(--neon, #3dffa0); }
+.jr-row.cur b { color: #ffb03d; }
+.jr-row p { margin: 2px 0 0; font-size: 0.82rem; opacity: 0.85; }
+.jr-need { color: #ffb03d; }

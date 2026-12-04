@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Death Valley OS - محاكاة قاسية لريادة الأعمال",
   "scripts": {
-    "test": "node tools/validate-content.mjs && node test/sim.test.js && node test/parser.test.js && node test/dark.test.js && node test/save-robust.test.js && node test/cloud-delete.test.js && node test/cloud-session.test.js && node test/storage-safe.test.js && node test/apk-bundle.test.js && node test/e2e-syntax.test.js && node test/guard.test.js && node test/calibration.test.js && node test/playermodel.test.js && node test/npc.test.js && node test/es-compat.test.js && node test/logo.test.js && node test/weeks.test.js && node tools/legacy-test.mjs && node tools/campaign-test.mjs && node tools/audio-smoke.mjs && node tools/accounts-test.mjs && node tools/ach-test.mjs && node tools/echo-test.mjs",
+    "test": "node tools/validate-content.mjs && node test/sim.test.js && node test/parser.test.js && node test/dark.test.js && node test/save-robust.test.js && node test/cloud-delete.test.js && node test/cloud-session.test.js && node test/storage-safe.test.js && node test/apk-bundle.test.js && node test/e2e-syntax.test.js && node test/guard.test.js && node test/calibration.test.js && node test/playermodel.test.js && node test/npc.test.js && node test/es-compat.test.js && node test/logo.test.js && node test/weeks.test.js && node test/journey.test.js && node tools/legacy-test.mjs && node tools/campaign-test.mjs && node tools/audio-smoke.mjs && node tools/accounts-test.mjs && node tools/ach-test.mjs && node tools/echo-test.mjs",
     "build:content": "node tools/build-content.mjs",
     "train": "node tools/train-risk.mjs 900",
     "build:sw": "node tools/build-sw.mjs",
