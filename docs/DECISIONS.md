@@ -897,3 +897,9 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 - Measured: prudent survival at month 60 stays 54% (600 runs); random 8%.
 - Weakness: the pressure only costs mood and reputation. No board vote, no forced pivot, no down round, no later rounds (Series A) yet, so dilution still isn't a deep decision. The 25% bar is a guess. The post-mortem card is covered only by the es-compat and unit checks, not seen rendered.
 - Revert: `git revert` the 3c commit on design/v2-phase3c.
+
+## 2026-12-04 V2 phase 4: short sessions, return summary, checkpoints, old-save compatibility test
+- Decision: `js/engine/session.js` marks each open of the game as a session (state.session: start month, cash, MRR, count; local only, no timestamps sent anywhere). On return the log prints what changed since the last session (months, cash delta, MRR delta), the current journey stage and next gate, and a pending crisis if any. A "checkpoint" line appears every 3 completed months ("saved, you can close and return"). A single save slot is kept (multiple slots cut, see plan).
+- Compatibility: no schema bump. `test/oldsave-compat.test.js` runs a main-version save (without logo, journey, equity, session) through migration and 40 months of play in the V2 engine.
+- Weakness: the summary and checkpoint lines are text in the log; I did not render them in a browser and card mode merges log lines, so they may be easy to miss. "Short sessions" is a structure (checkpoints) not a measured session length; no human has timed it. Multiple save slots were not built.
+- Revert: `git revert` the phase-4 commit on design/v2-phase4.

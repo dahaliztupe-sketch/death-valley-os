@@ -27,6 +27,7 @@ import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/eve
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES, echoFor } from './data/reactions.js';
 import { bookById } from './data/books.js';
 import { logoSvg } from './data/logo.js';
+import { beginSession, touchSession, checkpointLine } from './engine/session.js';
 import { capTable, founderStakeValue } from './data/funding.js';
 import { JOURNEY, journeyPosition } from './data/journey.js';
 import { renderScene } from './ui/scene.js';
@@ -458,6 +459,7 @@ async function handleDecision(text) {
     }
   }
 
+  { const cp = checkpointLine(state); if (cp && !res.ending) printInstant(cp, 'term-good'); touchSession(state, Date.now()); }
   saveGame(state);
   renderAll();
   autoSave(state).then((r) => { const cs = document.querySelector('#cloud-status'); if (cs && r && !r.skipped) cs.textContent = r.ok ? '☁ تم الحفظ' : '☁ تعذر الحفظ (اللعبة محلية)'; renderCloudPanel(); }).catch(() => { const cs = document.querySelector('#cloud-status'); if (cs) cs.textContent = '☁ تعذر الحفظ (اللعبة محلية)'; });
@@ -555,6 +557,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
   if (state.month === 1 && !state.decisionsLog.length) {
+    try { beginSession(state, Date.now()); } catch { /* تجاهل */ }
     await print(`النظام يعمل. أنت ${state.founder.name}، مؤسس «${state.founder.company}».`, 'term-sys');
     await print(`في جيبك ${fmtMoney(state.cash)}، منتج ناقص، وملاءمة سوق ${Math.round(state.pmf)}%. الحرق بدأ منذ اللحظة الأولى.`, 'term-sys');
     { const sk = skillById(ensureProg(state).startSkill); if (sk) await print(`مهارتك الابتدائية: «${sk.name}» (${TIERS[sk.tier].name}). ${sk.real}. تجدها في تبويب المهارات مع المتجر.`, 'term-sys'); }
@@ -562,6 +565,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await print('اكتب قرار شهرك الأول في الأسفل، أو المس اقتراحًا جاهزًا. لا إجابات خاطئة هنا؛ عواقب فقط.', 'term-sys');
   } else {
     printInstant(`عدت. الشهر ${state.month}، والسيولة ${fmtMoney(state.cash)}. الوادي لم يشتاق إليك.`, 'term-sys');
+    try { const ses = beginSession(state, Date.now()); for (const l of ses.lines) printInstant(l, 'term-sys'); saveGame(state); } catch { /* الملخص اختياري */ }
   }
   // أزمة معلقة من جلسة سابقة: أعد عرض خياريها
   if (state.pendingCrisis) {
