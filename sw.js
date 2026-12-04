@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = 'b5770bf755fe';
+const VERSION = '71d947f805d8';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -82,6 +82,7 @@ const FILES = [
  "js/lib/clip.js",
  "js/lib/dom.js",
  "js/lib/music.js",
+ "js/lib/polyfill.js",
  "js/lib/rng.js",
  "js/lib/safe-storage.js",
  "js/lib/search.js",

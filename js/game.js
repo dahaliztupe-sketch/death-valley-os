@@ -1,5 +1,6 @@
 // متحكم شاشة اللعب الرئيسية.
 
+import './lib/polyfill.js';
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
 import { restoreIfMissing } from './engine/storage.js';
 import { showStorageNotice } from './ui/storage-notice.js';

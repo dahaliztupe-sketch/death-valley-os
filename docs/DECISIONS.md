@@ -740,3 +740,10 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 **السبب (دليل):** `git show 476ab46:www/js/lib/dom.js` أثبت أن www/ خارج Git — www/ ناتج بناء (tools/build-web.mjs، مذكور في .gitignore) يُعاد توليده في CI من المصدر الجذري، فلم تصل الإصلاحات للمحاكيات وبقي خطأ dom.js:16 في الجولة 8. الدرس: كل تحقق محلي على www/ يجب أن يسبقه `node tools/build-web.mjs` من المصدر المعدّل، وإلا فالاختبار يقيس ملفات ستُمحى.
 **التحقق بعد التصحيح:** أُعيد بناء www/ من المصدر، ثم npm test أخضر ومسار اللعب الكامل نظيف وزر الغلاف مرئي عند 320×533.
 **العكس:** `git revert <this>` — يعيد أعطال WebView القديمة المؤكدة.
+
+## 2026-12-04 — حشوة Object.fromEntries/globalThis + إيداع IME في اختبار Maestro
+
+**القرار:** (1) وحدة جديدة `js/lib/polyfill.js` (globalThis عبر defineProperty، وfromEntries يدوي) تُستورد أولًا في landing.js وgame.js. (2) في maestro/play-game.yaml: `pressKey: enter` بعد كل inputText (يُودع نص IME في WebView القديم)، `hideKeyboard` قبل لقطة 02، واستبدال scrollUntilVisible+نقر نص «ابدأ في المرآب» بـ swipe UP + `tapOn id: btn-start`.
+**السبب (دليل):** الجولة 9 على api26: بعد نجاح الإقلاع ظهر `Uncaught TypeError: Object.fromEntries is not a function` في js/engine/legacy.js:7 و`/` سطر 824 — أي Chrome < 73. وعلى api29: وصل الاختبار إلى خطوة 017 (شاشة «تأسيس شركة») لأول مرة، لكن لقطة 02-setup-filled تُظهر «نقطة» مُسطّرة داخل حقل الشركة (حالة تأليف IME) وحقل المؤسس فارغًا، فالتحقق رفض الإقلاع. وعلى api34: تكرر تعليق scrollUntilVisible عند زر الإقلاع داخل تمرير النافذة الداخلية.
+**التحقق:** npm test أخضر، مسار لعب كامل بلا أخطاء console، www/ أُعيد بناؤه من المصدر.
+**العكس:** `git revert <this>` — تعود حاجة WebView <73 غير المخدومة وتعليق الاختبار على الأجهزة الحديثة.

@@ -28,16 +28,19 @@ appId: com.dahaliztupe.deathvalleyos
 - tapOn:
     id: "founder-name"
 - inputText: "عبدالرحمن"
+# WebView القديم يبقي النص في حالة تأليف IME بلا إيداع — Enter يُودعه
+- pressKey: enter
 - tapOn:
     id: "company-name"
 - inputText: "نقطة"
+- pressKey: enter
+- hideKeyboard
 - takeScreenshot: 02-setup-filled
-# زر الإقلاع قد يكون تحت طيّة النافذة الداخلية على الشاشات الصغيرة
-- scrollUntilVisible:
-    element:
-      text: "ابدأ في المرآب"
-    direction: DOWN
-- tapOn: "ابدأ في المرآب"
+# أظهر زر الإقلاع داخل النافذة ثم انقره بمعرّفه (النص يُلتقط مقصوصًا على بعض الأجهزة)
+- swipe:
+    direction: UP
+- tapOn:
+    id: "btn-start"
 
 # بطاقة الترحيب بعد الإقلاع — الشاشة السوداء تفشل هنا
 - extendedWaitUntil:
