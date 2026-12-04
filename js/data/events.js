@@ -19,6 +19,7 @@ import { DARK_EVENTS } from './dark.js';
 import { LIVING_EVENTS } from './living.js';
 import { FUNDING_EVENTS } from './funding.js';
 import { STAGE_EVENTS } from './stageevents.js';
+import { TEAM_EVENTS } from './teamevents.js';
 
 export const CHAOS_EVENTS = [
   {
@@ -1683,6 +1684,7 @@ CHAOS_EVENTS.push(...DARK_EVENTS);
 CHAOS_EVENTS.push(...FUNDING_EVENTS);
 CHAOS_EVENTS.push(...STAGE_EVENTS);
 CHAOS_EVENTS.push(...LIVING_EVENTS);
+CHAOS_EVENTS.push(...TEAM_EVENTS);
 
 // معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
 let directorFn = null;
@@ -1755,6 +1757,11 @@ export function rollChaos(state, rng) {
   if (!picked) {
     const stPool = CHAOS_EVENTS.filter(e => e.journeyStage && eligible(state, e));
     if (stPool.length && rng.chance(0.35)) picked = weightedPick(stPool, state, rng);
+  }
+  // قصص الفريق (V2 طور 7): موظف باسمه ووجهه وسببه — 40% كل شهر حين يوجد فريق، فلا تمر الأشهر بلا إنسان
+  if (!picked) {
+    const teamPool = CHAOS_EVENTS.filter(e => e.team && eligible(state, e));
+    if (teamPool.length && rng.chance(0.32)) picked = weightedPick(teamPool, state, rng);
   }
   if (!picked) {
     const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);

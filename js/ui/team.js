@@ -79,7 +79,7 @@ export function renderTeam(state, handlers) {
       if (card.querySelector('.emp-train-menu')) return;
       const menu = el('div', 'emp-train-menu');
       for (const p of TRAINING) {
-        const b = el('button', 'mini-btn', `${p.name} · ${fmtMoney(p.cost)} · ${p.months} شهر · مهارة +${p.gain}`);
+        const b = el('button', 'mini-btn', `${p.name} — ${fmtMoney(p.cost)}، غياب ${p.months} شهر، مهارة +${p.gain}`);
         b.addEventListener('click', () => {
           const r = sendToTraining(state, emp.id, p.id);
           menu.remove();

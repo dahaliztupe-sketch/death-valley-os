@@ -1,4 +1,5 @@
 // الموظفون: الأدوار، السمات، توليد المرشحين، والوجوه التوليدية SVG.
+import { remember } from '../engine/relations.js';
 
 // V2: مسميات العصر الحالي. الرواتب مضبوطة بحيث يبقى متوسط القائمة 810$ كما كان،
 // فإضافة المسميات لا ترفع كتلة الرواتب ولا تُحرّك المعايرة.
@@ -230,6 +231,7 @@ export function sendToTraining(state, empId, programId) {
   if (emp.trainingUntil && emp.trainingUntil > state.month) return { ok: false, reason: 'already' };
   if ((state.cash || 0) < prog.cost) return { ok: false, reason: 'cash' };
   state.cash -= prog.cost;
+  if (typeof remember === 'function') remember(emp, 'trained', state.month);
   emp.trainingUntil = state.month + prog.months;
   emp.trainingGain = prog.gain;
   emp.trainingName = prog.name;
@@ -243,7 +245,10 @@ export function tickTraining(state) {
   for (const e of (state.employees || [])) {
     if (e.trainingUntil && state.month >= e.trainingUntil) {
       e.skill = Math.min(10, (e.skill || 5) + (e.trainingGain || 1));
-      e.level = e.skill >= 8 ? 'senior' : (e.skill >= 5 ? 'junior' : 'intern');
+      // الترقية من المهارة لا تُنزل من رُقّي إلى قائد أو مدير بقرار اللاعب
+      const bySkill = e.skill >= 8 ? 'senior' : (e.skill >= 5 ? 'junior' : 'intern');
+      if (LEVELS.findIndex(l => l.id === bySkill) > LEVELS.findIndex(l => l.id === e.level)) e.level = bySkill;
+      e.justReturned = state.month;
       done.push(e);
       delete e.trainingUntil; delete e.trainingGain; delete e.trainingName;
     }

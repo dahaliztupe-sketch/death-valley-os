@@ -158,7 +158,9 @@ for (const ev of choiceEvents) {
     st.employees.push(genCandidate(rngFor(st), 2, 2));
     // أهلية أحداث العالم الحي المبنية: منافس دافئ العلاقة، رابط مؤسس قوي، ذاكرة موظف ممتلئة، زوج متخاصم، وذاكرة مؤسس قيادية
     const emp0 = st.employees[0];
-    if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win', 'returned-defector']; }
+    if (emp0) { st.relations = st.relations || {}; st.relations[[emp0.id, 'founder'].sort().join('|')] = 60; emp0.memory = ['hired-early', 'overworked', 'big-win', 'returned-defector'];
+      // قصص الفريق تحتاج موظفًا له تاريخ: أشهر، توتر، وعودة من تدريب
+      emp0.months = 6; emp0.stress = 70; emp0.justReturned = st.month; emp0.trainingName = 'معهد متخصص'; }
     if (emp0 && st.employees[1]) st.relations[[emp0.id, st.employees[1].id].sort().join('|')] = -30;
     if (st.founder) st.founder.memory = [{ t: 'led-honor', m: 6 }];
     if (st.rivals && st.rivals[0]) { st.rivals[0].relation = 40; st.rivals[0].betrayed = st.month; st.defectors = [{ id: 'e9', name: 'ليان', face: { seed: 2 }, role: 'eng', rivalId: st.rivals[0].id, month: st.month - 4, faced: 0 }, { id: 'e10', name: 'سامر', face: { seed: 3 }, role: 'eng', salary: 2000, skill: 6, trait: 'team-glue', rivalId: st.rivals[0].id, month: st.month - 9, faced: 1 }]; } // دفء وغدر ومنشق جاهز للأحداث المبنية (جديد لم يُواجَه + قديم واجهته)
