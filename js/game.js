@@ -15,6 +15,7 @@ import {
 } from './engine/state.js';
 import { classify } from './engine/parser.js';
 import { STAGE_INTENT_BY_TEXT } from './data/stagedecisions.js';
+import { autoAssignTasks } from './data/tasks.js';
 import { OUTCOMES } from './data/decisions.js';
 import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES } from './data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
@@ -289,6 +290,12 @@ const handlers = {
     task.assignee = assignee;
     persistAndRender();
   },
+  onAutoAssign(silent) {
+    const n = autoAssignTasks(state);
+    if (n && !silent) printInstant(`أُسندت ${n} مهام تلقائيًا: الأقرب لدورها والأقل حملًا.`, 'term-good');
+    persistAndRender();
+    return n;
+  },
 };
 
 // ---------- أزمة معلقة بخيارين ----------
@@ -544,7 +551,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initTerminal(handleDecision);
   const classic = new URLSearchParams(location.search).has('classic');
-  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i), settle: (t) => settleSubmit(t) }); }
+  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i), settle: (t) => settleSubmit(t), assign: (id, who) => handlers.onAssign(id, who), autoAssign: (silent) => handlers.onAutoAssign(silent) }); }
 
   // تبويبات بانتقال تشويش تلفزيوني
   qsa('.tab-btn').forEach(btn => {

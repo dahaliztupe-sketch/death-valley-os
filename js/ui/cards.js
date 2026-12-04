@@ -10,6 +10,7 @@ import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
 import { STAGE_DECISIONS, stageMenu, stageView } from '../data/stagedecisions.js';
 import { monthSettlement } from '../data/settlements.js';
+import { bestAssignee, autoAssignTasks, unassignedTasks } from '../data/tasks.js';
 import { journeyPosition } from '../data/journey.js';
 import { logoSvg } from '../data/logo.js';
 
@@ -407,6 +408,7 @@ function decisionCard() {
   body.append(el('p', 'card-headline', 'ما قرارك لهذا الشهر؟'));
   body.append(el('p', 'card-sub', `${fmtMoney(s.cash)} في الخزينة. ${rwt}.`));
   if (pos.current) body.append(el('p', 'card-sub stage-goal', pos.current.goal));
+  taskBlock(body, s);
   ftueTip(body, s);
   const list = el('div', 'opt-list');
   const sd = pos.current ? stageMenu(s, pos.current.id, 2) : [];
@@ -437,7 +439,7 @@ function optBtn(k, i) {
   const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
   const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', label), tagRow(k));
   b.append(el('span', 'opt-ico', String(i + 1)), col);
-  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); const why = whyFor(k, S()); act(() => api.submit(SUGGESTIONS[idx]), why); });
+  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); const why = whyFor(k, S()); submitWithGuard(SUGGESTIONS[idx], why); });
   return b;
 }
 
@@ -446,11 +448,72 @@ function stageBtn(d, i) {
   const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
   const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', v.label), tagRow(null, v.tags));
   b.append(el('span', 'opt-ico', v.ico || String(i + 1)), col);
-  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); act(() => api.submit(v.label)); });
+  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); submitWithGuard(v.label); });
   return b;
 }
 
-// V2 طور 8: بطاقة حسم الشهر — ثلاثة فروع، لكل فرع ثمنه، وتظهر كل ثلاثة أشهر بحسب الحالة.
+// V2 طور 7: مهام الشهر داخل تدفق البطاقة نفسها، لا خلف درج جانبي.
+// كل مهمة بضغطة واحدة تغيّر مسؤولها، وزر واحد يسند كل شيء.
+function taskBlock(body, s) {
+  const tasks = s.tasks || [];
+  if (!tasks.length) return;
+  const box = el('div', 'task-mini');
+  const done = tasks.filter((t) => t.assignee).length;
+  const head = el('div', 'task-mini-head');
+  head.append(el('span', 'task-mini-title', `مهام الشهر · ${done}/${tasks.length} مسندة`));
+  if (done < tasks.length) {
+    const auto = el('button', 'mini-btn', 'وزّع تلقائيًا');
+    auto.type = 'button';
+    auto.addEventListener('click', () => { sfx.click(); vib(12); api.autoAssign(); });
+    head.append(auto);
+  }
+  box.append(head);
+  const people = [{ id: 'founder', name: s.founder ? s.founder.name : 'المؤسس' }].concat((s.employees || []).map((e) => ({ id: e.id, name: e.name })));
+  for (const t of tasks) {
+    const row = el('div', 'task-mini-row');
+    row.append(el('span', 'task-mini-name', t.name));
+    const who = people.find((p) => p.id === t.assignee);
+    const btn = el('button', 'task-mini-who' + (who ? ' on' : ''), who ? who.name : 'بلا مسؤول');
+    btn.type = 'button';
+    btn.title = t.assignee ? 'المس لتغيير المسؤول' : 'المس لإسناد المهمة';
+    btn.addEventListener('click', () => {
+      sfx.click(); vib(10);
+      const ids = [null].concat(people.map((p) => p.id));
+      const next = ids[(ids.indexOf(t.assignee) + 1) % ids.length];
+      api.assign(t.id, next);
+    });
+    row.append(btn);
+    box.append(row);
+  }
+  body.append(box);
+}
+
+// V2 طور 7: لا ينهي الشهر ومهامك بلا مسؤول من غير سؤال. الحارس بطاقة، لا تحذير نصي.
+function submitWithGuard(text, why) {
+  const s = S();
+  const left = unassignedTasks(s);
+  if (!left.length) { act(() => api.submit(text), why); return; }
+  guardCard(text, left, why);
+}
+
+function guardCard(text, left, why) {
+  const s = S();
+  const { body } = frame('founder', 'bad');
+  body.append(el('div', 'card-kicker', `الشهر ${s.month} · تحقّق`));
+  body.append(el('p', 'card-headline', 'مهام بلا مسؤول'));
+  body.append(el('p', 'card-sub', `${left.length} مهام لن تتقدّم هذا الشهر إن مررته الآن. من يعملها؟`));
+  const list = el('div', 'task-mini');
+  for (const t of left) list.append(el('div', 'task-mini-row', t.name));
+  body.append(list);
+  const opts = el('div', 'opt-list');
+  const a = el('button', 'big-btn opt-a'); a.type = 'button';
+  { const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', 'وزّع تلقائيًا وواصل'), tagRow(null, 'morale↑ health↓')); a.append(el('span', 'opt-ico', '1'), col); }
+  a.addEventListener('click', () => { sfx.deal(); vib(20); act(() => { api.autoAssign(true); api.submit(text); }, why); });
+  const b = el('button', 'big-btn opt-b'); b.type = 'button';
+  { const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', 'أنهِ الشهر كما هو'), tagRow(null, 'pmf↓')); b.append(el('span', 'opt-ico', '2'), col); }
+  b.addEventListener('click', () => { sfx.deal(); vib(20); act(() => api.submit(text), why); });
+  opts.append(a, b); body.append(opts);
+}
 function settleCard(stl, s) {
   const { body } = frame('founder', 'sys');
   body.append(el('div', 'card-kicker', `الشهر ${s.month} · حسم الشهر`));

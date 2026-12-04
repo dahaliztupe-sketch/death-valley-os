@@ -237,3 +237,14 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 @media (prefers-reduced-motion: reduce) { .card.enter .co-mark { animation: none; } }
 .face-pair .face-cell.founder-cell { display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #0b1719, #060c0e); }
 .face-pair .face-cell.founder-cell .co-mark-name, .face-pair .face-cell.founder-cell .co-mark-stage { display: none; }
+
+/* V2 طور 7: مهام الشهر داخل البطاقة نفسها — لا خلف درج جانبي */
+.task-mini { border: 1px solid rgba(61,255,160,.22); border-radius: 14px; background: rgba(6,14,16,.72); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.task-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.task-mini-title { font-size: 11.5px; font-weight: 800; color: #9fe8c4; letter-spacing: .02em; }
+.mini-btn { font: inherit; font-size: 11px; font-weight: 800; color: #061014; background: #3dffa0; border: 0; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.mini-btn:active { transform: translateY(1px); }
+.task-mini-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #cfe9df; }
+.task-mini-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-mini-who { font: inherit; font-size: 11px; font-weight: 800; color: #f0c98a; background: rgba(240,162,42,.12); border: 1px solid rgba(240,162,42,.45); border-radius: 999px; padding: 2px 9px; cursor: pointer; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-mini-who.on { color: #061014; background: #ffd28a; border-color: #f0a22a; }
