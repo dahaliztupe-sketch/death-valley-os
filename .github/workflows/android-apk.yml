@@ -55,6 +55,14 @@ jobs:
       - name: تطبيق أيقونات العلامة وشاشة الإقلاع
         run: node tools/apply-android-icons.mjs
 
+      - name: ضبط التوقيع الثابت للحزمة
+        env:
+          DVOS_KEYSTORE_B64: ${{ secrets.DVOS_KEYSTORE_B64 }}
+          DVOS_KEYSTORE_PASS: ${{ secrets.DVOS_KEYSTORE_PASS }}
+          DVOS_KEY_ALIAS: ${{ secrets.DVOS_KEY_ALIAS }}
+          DVOS_KEY_PASS: ${{ secrets.DVOS_KEY_PASS }}
+        run: node tools/apply-android-signing.mjs
+
       - name: بناء APK (debug)
         run: |
           cd android
@@ -65,6 +73,20 @@ jobs:
         run: |
           ls -l android/app/build/outputs/apk/debug/
           test -s android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: التحقق من ثبات توقيع الحزمة
+        if: env.DVOS_KEYSTORE_B64 != ''
+        env:
+          DVOS_KEYSTORE_B64: ${{ secrets.DVOS_KEYSTORE_B64 }}
+        run: |
+          FP=$(keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')
+          echo "بصمة توقيع الحزمة: $FP"
+          EXPECTED="46:C2:C2:6B:9A:7E:F8:4C:41:64:C2:9E:15:80:B1:97:98:25:C7:81:73:5C:0F:2A:7F:06:68:78:34:D1:47:94"
+          if [ "$FP" != "$EXPECTED" ]; then
+            echo "خطأ: توقيع الحزمة تغيّر. التحديثات لن تُثبَّت فوق النسخ السابقة وسيمسح التثبيت تقدّم اللاعب."
+            exit 1
+          fi
+          echo "التوقيع مطابق للمفتاح الثابت."
 
       - uses: actions/upload-artifact@v4
         with:
