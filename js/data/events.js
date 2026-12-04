@@ -18,6 +18,7 @@ import { OPENING_EVENTS } from './openings.js';
 import { DARK_EVENTS } from './dark.js';
 import { LIVING_EVENTS } from './living.js';
 import { FUNDING_EVENTS } from './funding.js';
+import { STAGE_EVENTS } from './stageevents.js';
 
 export const CHAOS_EVENTS = [
   {
@@ -1680,6 +1681,7 @@ CHAOS_EVENTS.push(...CAMPAIGN_EVENTS);
 CHAOS_EVENTS.push(...OPENING_EVENTS);
 CHAOS_EVENTS.push(...DARK_EVENTS);
 CHAOS_EVENTS.push(...FUNDING_EVENTS);
+CHAOS_EVENTS.push(...STAGE_EVENTS);
 CHAOS_EVENTS.push(...LIVING_EVENTS);
 
 // معدل الأحداث يُعدَّل من «مخرج القصة» (director) إن وُجد: دالة (state, event) => معامل وزن
@@ -1749,10 +1751,15 @@ export function rollChaos(state, rng) {
     const openPool = CHAOS_EVENTS.filter(e => e.opening && eligible(state, e));
     if (openPool.length && rng.chance(0.3)) picked = weightedPick(openPool, state, rng);
   }
+  // أزمات المرحلة (V2 طور 5/6): 35% كل شهر حين تكون إحداها مؤهلة، فلا تمر المرحلة القصيرة بلا مشكلتها الخاصة
+  if (!picked) {
+    const stPool = CHAOS_EVENTS.filter(e => e.journeyStage && eligible(state, e));
+    if (stPool.length && rng.chance(0.35)) picked = weightedPick(stPool, state, rng);
+  }
   if (!picked) {
     const baseChance = Math.min(0.12 + state.month * 0.012, 0.34);
     if (!rng.chance(baseChance)) return null;
-    const pool = CHAOS_EVENTS.filter(e => !e.arc && eligible(state, e));
+    const pool = CHAOS_EVENTS.filter(e => !e.arc && !e.journeyStage && eligible(state, e));
     if (!pool.length) return null;
     picked = weightedPick(pool, state, rng);
   }

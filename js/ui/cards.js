@@ -316,6 +316,10 @@ const CRISIS_CATS = [
 ];
 // explicit overrides where the first-match regex order misfiles an event
 const CAT_OVERRIDE = {
+  'st-name-clash': 'legal', 'st-free-advice': 'people', 'st-launch-day-bug': 'product', 'st-copycat-launch': 'product',
+  'st-late-payer': 'money', 'st-discount-trap': 'money', 'st-first-resign': 'people', 'st-contract-clash': 'people',
+  'st-niche-whisper': 'product', 'st-big-churn': 'product', 'st-bank-call': 'money', 'st-profit-vs-growth': 'money',
+  'st-market-agent-trap': 'money', 'st-scale-break': 'people', 'st-board-rift': 'people', 'st-legacy-letter': 'people',
   'open-dropout': 'people', 'open-corporate': 'money', 'open-rich-kid': 'money',
   'payment-gateway-down': 'money', 'key-client-delay': 'money',
   'community-answer': 'product', 'karma-door': 'money',
