@@ -52,7 +52,7 @@ export function openWorld(getState, opts) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 360 180');
   svg.setAttribute('class', 'wm-svg');
-  svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   const grid = document.createElementNS(svg.namespaceURI, 'g');
   for (let lon = -150; lon <= 150; lon += 30) {
     const l = document.createElementNS(svg.namespaceURI, 'line');
@@ -116,7 +116,7 @@ export function openWorld(getState, opts) {
   end.addEventListener('click', () => { sfx.click(); stop(); if (o.onEndMonth) o.onEndMonth(); });
   const close = el('button', 'world-close', '✕'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق العالم');
   close.addEventListener('click', () => { stop(); ov.remove(); if (o.onClose) o.onClose(); });
-  hud.append(close);
+  bar.append(close);
 
   function render() {
     const s = getState(); if (!s) return;
@@ -127,7 +127,8 @@ export function openWorld(getState, opts) {
     nShare.textContent = 'حصتك ' + snap.playerShare + '%';
     date.textContent = monthLabel(s.month);
     const st = ov.querySelector('.wh-stage');
-    if (st) st.textContent = s.stage ? 'المرحلة: ' + s.stage : '';
+    const HQ = { garage: 'المرآب', cowork: 'مساحة عمل مشتركة', office: 'مكتب خاص', tower: 'برج المقر' };
+    if (st) st.textContent = s.stage ? 'المقر: ' + (HQ[s.stage] || s.stage) : '';
     while (nodesG.firstChild) nodesG.removeChild(nodesG.firstChild);
     // شركتك: القاهرة
     const me = document.createElementNS(svg.namespaceURI, 'g');
