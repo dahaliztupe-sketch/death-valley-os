@@ -15,6 +15,15 @@ export const REAL = {
     scope: '431 شركة ناشئة مدعومة برأس مال جريء أغلقت منذ 2023 (385 منها أمكن تحديد أسبابها)؛ الأسباب متعددة فمجموعها يتجاوز 100%',
     reasons: { capital: 70, pmf: 43, timing: 29, unitEconomics: 19 },
     reasonsNote: 'الأسباب التسعة موزعة في رسم بياني (صورة) لا يُقرأ نصيًا؛ الأربعة أعلاه هي الظاهرة في متن الصفحة فقط. لا تخترع الباقي.',
+    // الخمسة الباقية من رسم CB Insights نفسه، منقولة نصًا في صفحة ثانوية (انظر reasonsFullSource).
+    reasonsFull: { capital: 70, pmf: 43, timing: 29, unitEconomics: 19, pivot: 6, outcompeted: 6, operations: 5, technical: 3, fraud: 3 },
+    reasonsFullSource: {
+      url: 'https://asksami.app/stats/why-startups-fail',
+      publisher: 'AskSami — «Why do startups fail, according to the surveys?» (نقلًا عن رسم CB Insights، 2026)',
+      note: 'الأربعة الأولى مقروءة نصًا في صفحة CB Insights نفسها؛ الخمسة الباقية نقل ثانوي لأن الرسم صورة لا نص. الأسباب متعددة فمجموعها يتجاوز 100%.',
+    },
+    teamTarget: 5,
+    teamTargetNote: 'أقرب فئة في قائمة CBI إلى ضغط الفريق في اللعبة هي «operational or leadership challenges» 5%. الربط فضفاض: اللعبة تقيس إجهادًا داخليًا (ولاء منخفض أو تمرد) لا سبب إغلاق مصنَّفًا، فنسجّله ولا نضبط نحوه.',
     warningSigns: {
       mosaicDecline: '72% من الشركات الميتة هبط مؤشر صحتها في السنة السابقة لموتها (متوسط الهبوط 15%)',
       partnershipDrop: 'نشاط الشراكات هبط 44% في الأشهر الاثني عشر الأخيرة قبل الإغلاق',
