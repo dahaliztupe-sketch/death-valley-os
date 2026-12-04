@@ -7,6 +7,7 @@ import { initRivals } from '../data/rivals.js';
 import { ensureProg } from '../data/skills.js';
 import { migrateState, isPlayableState, CURRENT_SCHEMA } from './migrations.js';
 import { mirrorSave, clearMirror } from './storage.js';
+import { scaleOverhead } from './difficulty.js';
 import { normalizeLogo } from '../data/logo.js';
 
 const SAVE_KEY = 'dvos_save_v1';
@@ -80,6 +81,10 @@ export function rngFor(state) {
 
 export function syncRng(state, rng) { state.rngState = rng.state(); }
 
+export function founderLivingCost(state) {
+  return state.stage === 'garage' ? 1800 : state.stage === 'cowork' ? 2700 : state.stage === 'office' ? 3500 : 4300;
+}
+
 export function computeBurn(state) {
   // تضخم الأجور في الفصول المتأخرة: سوق المواهب يشتد (حتى +40% عند الشهر 60)
   const wageInfl = state.month > 24 ? 1 + Math.min(0.5, (state.month - 24) * 0.014) : 1;
@@ -92,7 +97,8 @@ export function computeBurn(state) {
   // معيشة المؤسس: الفرق بين راتب وحقيقية التضحية
   const founderLiving = state.stage === 'garage' ? 1800 : state.stage === 'cowork' ? 2700 : state.stage === 'office' ? 3500 : 4300;
   // الفصول المتأخرة: دعم ومبيعات وامتثال تتبع حجم الإيراد (تكلفة النمو)
-  const growthOverhead = state.month > 24 ? Math.round(state.mrr * Math.min(0.6, 0.22 + (state.month - 24) * 0.012)) : 0;
+  const lateOverhead = state.month > 24 ? Math.round(state.mrr * Math.min(0.6, 0.22 + (state.month - 24) * 0.012)) : 0;
+  const growthOverhead = Math.max(lateOverhead, scaleOverhead(state)); // V2 طور 2: العبء يتبع المرحلة لا الشهر فقط
   let burn = salaries + server + office + founderLiving + growthOverhead;
   if (state.flags.costCut) burn = Math.round(burn * 0.85);
   if (state.flags.psychBuff) burn = Math.round(burn * 0.97);

@@ -320,6 +320,27 @@ async function pickCrisisChoice(idx) {
 
 // ---------- دورة القرار ----------
 
+// يقسم سطور الحسم على n أسبوع بالتساوي مع إبقاء سطر الحرق/الإيراد (الذي يبدأ بـ «الحرق») في الأسبوع الأخير.
+export function weekBeats(lines, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) out.push([]);
+  const burnIdx = lines.findIndex(l => typeof l === 'string' && l.indexOf('الحرق') === 0);
+  const head = lines.filter((_, i) => i !== burnIdx);
+  const per = Math.max(1, Math.ceil(head.length / (n - 1 || 1)));
+  head.forEach((l, i) => out[Math.min(n - 2 < 0 ? 0 : n - 2, Math.floor(i / per))].push(l));
+  if (burnIdx >= 0) out[n - 1].unshift(lines[burnIdx]);
+  return out.filter(b => b.length);
+}
+
+function weekPause(ms) {
+  return new Promise((resolve) => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; document.removeEventListener('pointerdown', fin); resolve(); };
+    document.addEventListener('pointerdown', fin, { once: true });
+    setTimeout(fin, ms);
+  });
+}
+
 async function handleDecision(text) {
   if (state.gameOver) return;
   // أزمة معلقة: رقم الخيار يحسمها قبل أي قرار شهري جديد
@@ -331,6 +352,7 @@ async function handleDecision(text) {
     return;
   }
   printInstant(`> ${text}`, 'term-user');
+  printInstant(`— الشهر ${state.month} · الأسبوع 1: قرارك —`, 'term-delta');
   midSnap = null;
 
   const { intent } = classify(text);
@@ -388,8 +410,14 @@ async function handleDecision(text) {
   const res = endMonth(state, rng);
   syncRng(state, rng);
 
-  await print('— حسم الشهر —', 'term-delta');
-  for (const l of res.log) printInstant(l, 'term-sys');
+  // V2 طور 2: الشهر أربعة أسابيع. القرار في الأسبوع 1، وما يأتي بعده يُعرض على الأسابيع 2 إلى 4 بوقفات قصيرة (المس الشاشة لتجاوز الوقفة).
+  { const beats = weekBeats(res.log, 3);
+    for (let w = 0; w < beats.length; w++) {
+      await weekPause(w === 0 ? 350 : 650);
+      const wk = 5 - (beats.length - w); // آخر دفعة دائمًا الأسبوع 4
+      printInstant(w === beats.length - 1 ? `— الأسبوع ${wk}: الحسم —` : `— الأسبوع ${wk} —`, 'term-delta');
+      for (const l of beats[w]) printInstant(l, 'term-sys');
+    } }
   if (res.ticker.length) pushTicker(res.ticker);
   else if (state.month % 3 === 0) pushTicker([REAL_TICKER[(state.month / 3) % REAL_TICKER.length | 0]]);
 

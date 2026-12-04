@@ -3,7 +3,8 @@
 import { checkAchievements, causeLine } from '../data/progress.js';
 import { founderTicker } from '../data/founders.js';
 import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
-import { computeBurn, computeValuation, avgLoyalty } from './state.js';
+import { computeBurn, computeValuation, avgLoyalty, founderLivingCost } from './state.js';
+import { rollScaleShock } from './difficulty.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { genCandidate, traitById } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
@@ -181,6 +182,9 @@ export function endMonth(state, rng) {
   // 5) المنافسون
   ticker.push(...rivalsTurn(state, rng));
   { const ft = founderTicker(state.month, levelOf(state.prog ? state.prog.xp : 0)); if (ft) ticker.push(ft); }
+
+  // 5b) صدمة الحجم (V2 طور 2): كلما كبرت الشركة زاد التعرض
+  { const sh = rollScaleShock(state, rng, founderLivingCost(state)); if (sh) { log.push(sh); ticker.push(sh); } }
 
   // 6) الفوضى
   const crisis = rollChaos(state, rng);
