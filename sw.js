@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '2746da1e2ca4';
+const VERSION = '7a498e0c6384';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [

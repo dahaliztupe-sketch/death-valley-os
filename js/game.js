@@ -564,7 +564,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initTerminal(handleDecision);
   const classic = new URLSearchParams(location.search).has('classic');
-  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i), settle: (t) => settleSubmit(t), assign: (id, who) => handlers.onAssign(id, who), autoAssign: (silent) => handlers.onAutoAssign(silent), marketAct: (cid, aid) => marketAction(cid, aid) }); }
+  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i), settle: (t) => settleSubmit(t), assign: (id, who) => handlers.onAssign(id, who), autoAssign: (silent) => handlers.onAutoAssign(silent), marketAct: (cid, aid) => marketAction(cid, aid), hire: (id) => { const c = (state.candidates || []).find(x => x.id === id); if (c) handlers.onHire(c); } }); }
 
   // تبويبات بانتقال تشويش تلفزيوني
   qsa('.tab-btn').forEach(btn => {

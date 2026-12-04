@@ -5,7 +5,7 @@ import { sfx } from '../lib/sfx.js';
 import { hapticsOn } from '../lib/settings.js';
 import { openSettings } from './settings-ui.js';
 import { computeRunway, avgLoyalty } from '../engine/state.js';
-import { portraitHTML, PORTRAIT_POS } from '../data/employees.js';
+import { portraitHTML, PORTRAIT_POS, roleName } from '../data/employees.js';
 import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
 import { STAGE_DECISIONS, stageMenu, stageView } from '../data/stagedecisions.js';
@@ -548,6 +548,34 @@ function showMore(body, btn, fromKeyboard, shown = [], shownStage = []) {
   if (fromKeyboard) { const first = sheet.querySelector('button.big-btn'); if (first) first.focus({ preventScroll: false }); }
 }
 
+// V2 طور 7ب: مرشح للتوظيف يظهر في تدفق الشهر نفسه، لا خلف درج الفريق. مرة واحدة في الشهر.
+function hireOffer(s) {
+  const cands = s.candidates || [];
+  if (!cands.length) return null;
+  if ((s.employees || []).length >= 4) return null;
+  const f = s.flags || {};
+  if (f.hireOfferMonth === s.month) return null;
+  const c = cands[0];
+  if ((s.cash || 0) < c.salary * 4) return null;
+  return c;
+}
+
+function hireCard(cand, s) {
+  const { body } = frame('founder', 'good');
+  body.append(el('div', 'card-kicker', `الشهر ${s.month} · فريق`));
+  body.append(el('p', 'card-headline', 'مرشح على الطاولة'));
+  body.append(el('p', 'card-sub', `${cand.name} · ${roleName(cand.role)} · مهارة ${cand.skill}/10 · راتب ${fmtMoney(cand.salary)}/شهر`));
+  body.append(el('p', 'card-sub', `لديك ${fmtMoney(s.cash)}. الراتب يُخصم كل شهر، والتوظيف بلا عمل يُسند يحرق سيولة.`));
+  const opts = el('div', 'opt-list');
+  const a = el('button', 'big-btn opt-a'); a.type = 'button';
+  { const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', 'وظّفه الآن'), tagRow(null, 'cash↓ morale↑')); a.append(el('span', 'opt-ico', '1'), col); }
+  a.addEventListener('click', () => { s.flags = s.flags || {}; s.flags.hireOfferMonth = s.month; sfx.deal(); vib(20); api.hire(cand.id); });
+  const b = el('button', 'big-btn opt-b'); b.type = 'button';
+  { const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', 'ليس الآن'), tagRow(null, 'cash↑')); b.append(el('span', 'opt-ico', '2'), col); }
+  b.addEventListener('click', () => { s.flags = s.flags || {}; s.flags.hireOfferMonth = s.month; sfx.click(); render(); });
+  opts.append(a, b); body.append(opts);
+}
+
 export function render() {
   if (!root || busy || queue.length) return;
   const s = S();
@@ -556,5 +584,7 @@ export function render() {
   // V2 طور 8: بطاقة حسم الشهر تُعرض مرة واحدة في الشهر المستحق، قبل قرار الشهر.
   const stl = monthSettlement(s);
   if (stl && (!s.flags || s.flags.settleDone !== s.month)) { settleCard(stl, s); return; }
+  const cand = hireOffer(s);
+  if (cand) { hireCard(cand, s); return; }
   decisionCard();
 }
