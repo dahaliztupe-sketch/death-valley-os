@@ -761,3 +761,10 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 **السبب (دليل):** ثلاث جولات متتالية أثبتت أن Maestro لا يصلح لهذا التطبيق: (1) inputText يترك النص في حالة تأليف IME بلا إيداع داخل WebView — جولة 13: حقلا api29 فارغان في لقطة الخطوة 020 رغم نجاح التمرير؛ (2) hideKeyboard يعمل بزر الرجوع فيُغلق التطبيق على أندرويد 10+ (لقطتا api29/api34 على شاشة الرئيسية)؛ (3) swipe من أسفل الشاشة يُفعّل إيماءة الرئيسية. القيادة عبر CDP تتجاوز لوحة المفاتيح كليًا وتختبر المحرّك الحقيقي للجهاز.
 **التحقق:** npm test أخضر، و`node --check` نظيف، وتشغيل الوركفلو يُثبت الباقي.
 **العكس:** `git revert <this>` — يعيد Maestro بعلله الثلاث المعروفة.
+
+## 2026-12-04 — عميل CDP مباشر بدل puppeteer في اختبار الأجهزة
+
+**القرار:** `test/lib/cdp.mjs` (عميل CDP صغير: evaluate، waitFor، insertText، captureScreenshot، التقاط أخطاء console) و`test/device-playthrough.mjs` يستخدمه. لا puppeteer ولا Maestro في مسار الأجهزة؛ الوركفلو على Node 22 لتوفير WebSocket عالميًا.
+**السبب (دليل):** الجولة 16 وصلت إلى مقبس `webview_devtools_remote_<pid>` بنجاح (‏/‏json يعمل) لكن puppeteer فشل عند `Target.getBrowserContexts: Not supported` — WebView لا يطبّق واجهة المتصفح كاملة. العميل المباشر يتجاوز ذلك.
+**التحقق:** اختبار محلي للعميل على صفحة حقيقية: eval يقرأ النص، insertText يُدخل «عبدالرحمن» في حقل، click يعمل، waitFor ينجح، ولقطة PNG تُكتب (5158 بايت).
+**العكس:** `git revert <this>`.
