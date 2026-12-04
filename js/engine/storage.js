@@ -89,3 +89,45 @@ export async function restoreIfMissing() {
     return true;
   } catch { return false; }
 }
+
+// V2: خانات حفظ مسمّاة على الجهاز نفسه — بلا حساب ولا شبكة. الحفظ التلقائي يبقى في مكانه،
+// والخانات نسخ يسمّيها اللاعب ويعود إليها متى شاء.
+const SLOT_PREFIX = 'dvos_slot_v1_';
+
+export function listSlots() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(SLOT_PREFIX) !== 0) continue;
+      try {
+        const rec = JSON.parse(localStorage.getItem(k));
+        if (rec && rec.state) out.push({ id: k.slice(SLOT_PREFIX.length), name: rec.name || 'خانة', savedAt: rec.savedAt || 0, month: rec.state.month || 1 });
+      } catch { /* خانة تالفة: نتجاهلها ولا نمسحها */ }
+    }
+  } catch { /* تخزين محظور */ }
+  return out.sort((a, b) => b.savedAt - a.savedAt);
+}
+
+export function writeSlot(id, name, stateJson) {
+  try {
+    const state = typeof stateJson === 'string' ? JSON.parse(stateJson) : stateJson;
+    if (!state || typeof state.month !== 'number') return { ok: false, reason: 'bad-state' };
+    localStorage.setItem(SLOT_PREFIX + id, JSON.stringify({ name: String(name || 'خانة').slice(0, 40), savedAt: Date.now(), state }));
+    return { ok: true };
+  } catch { return { ok: false, reason: 'storage' }; }
+}
+
+export function readSlot(id) {
+  try {
+    const rec = JSON.parse(localStorage.getItem(SLOT_PREFIX + id));
+    if (!rec || !rec.state) return null;
+    const st = migrateState(rec.state);
+    if (!isPlayableState(st)) return null;
+    return { name: rec.name, savedAt: rec.savedAt, state: st };
+  } catch { return null; }
+}
+
+export function deleteSlot(id) {
+  try { localStorage.removeItem(SLOT_PREFIX + id); return true; } catch { return false; }
+}
