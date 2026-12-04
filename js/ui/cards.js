@@ -10,6 +10,7 @@ import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
 import { STAGE_DECISIONS, stageMenu } from '../data/stagedecisions.js';
 import { journeyPosition } from '../data/journey.js';
+import { logoSvg } from '../data/logo.js';
 
 const OPTS = {
   launch_feature: ['أطلق الميزة المطلوبة', 0, '🚀'], marketing: ['احرق ميزانية على التسويق', 1, '📣'],
@@ -180,17 +181,29 @@ let faceActors = null; // faceActors: معرّفات موظفين هم أطرا�
 let faceRival = null; // faceRival: معرّف المنافس طرف الأزمة الحالية، يُعرض وجه مؤسسه بشارة شركته
 let faceDefector = null; // faceDefector: موظف سابق يظهر بوجهه وشارة شركته الجديدة
 let faceWithFounder = false; // faceWithFounder: طرف واحد يقف مع المؤسس في بطاقة الأزمة (ثنائي)
+// V2 م9: هوية الشركة بدل وجه المؤسس. شعار اللاعب + شارة المرحلة، لا وجه ثابت.
+function esc(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function companyMark(tone) {
+  const s = S(), f = s.founder || {};
+  const pos = journeyPosition(s);
+  const stage = pos.current ? ('مرحلة ' + (pos.index + 1)) : 'ما بعد الرحلة';
+  const cls = tone === 'good' ? 'good' : tone === 'bad' ? 'bad' : 'sys';
+  return '<div class="co-mark co-mark-' + cls + '">' +
+    '<div class="co-mark-ring"></div>' +
+    '<div class="co-mark-logo">' + logoSvg(f.logo, 128) + '</div>' +
+    '<div class="co-mark-name">' + esc(f.company || 'شركتك') + '</div>' +
+    '<div class="co-mark-stage">' + esc(stage) + '</div>' +
+    '</div>';
+}
 function founderFace(tone) {
   const s = S();
   if (faceWho === 'all') return '<div class="face-quad">' + ['salma', 'tariq', 'rania', 'amin'].map(w => `<img src="assets/portraits/${w}.jpg" alt="">`).join('') + '</div>';
   if (faceWho) return `<img src="assets/portraits/${faceWho}.jpg" alt="" style="object-position:${PORTRAIT_POS[faceWho] || '50% 25%'}" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
-  let x = 'neutral';
-  if (tone === 'bad' && faceHint === 'legal' && !(s.mental < 25)) x = 'determined';
-  else if (tone === 'bad' && faceHint === 'product' && !(s.mental < 25)) x = 'neutral';
-  else if (tone === 'bad') x = (s.mental != null && s.mental < 25) ? 'broken' : 'stressed';
-  else if (tone === 'good') x = (s.mrr || 0) >= 5000 ? 'proud' : 'relieved';
-  else if ((s.mental != null && s.mental < 35) || (s.cash != null && s.cash < 3000)) x = 'determined';
-  return `<img src="assets/expr/founder-${x}.webp" alt="المؤسس" style="object-position:50% 42%" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
+  return companyMark(tone);
 }
 
 function portrait(kind, tone) {
@@ -216,7 +229,7 @@ function portrait(kind, tone) {
     const emps = faceActors.map(id => (s.employees || []).find(e => e.id === id)).filter(Boolean);
     if (emps.length === 1) {
       if (faceWithFounder) {
-        html = '<div class="face-pair">' + `<div class="face-cell founder-cell" title="أنت">${founderFace('bad')}</div>` + `<div class="face-cell" title="${emps[0].name}">${portraitHTML(emps[0].face || { seed: 1 }, emps[0].stress || 20)}</div>` + '</div>' + `<div class="rival-tag actor-tag">أنت و${emps[0].name}</div>`;
+        html = '<div class="face-pair">' + `<div class="face-cell founder-cell" title="شركتك">${companyMark('bad')}</div>` + `<div class="face-cell" title="${emps[0].name}">${portraitHTML(emps[0].face || { seed: 1 }, emps[0].stress || 20)}</div>` + '</div>' + `<div class="rival-tag actor-tag">أنت و${emps[0].name}</div>`;
         box.dataset.who = `أنت و${emps[0].name}`;
         box.innerHTML = html; return box;
       }

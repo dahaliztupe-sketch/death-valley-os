@@ -224,3 +224,16 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 @media (max-height:700px){.hud-help{top:112px}}
 .face-pair .face-cell.founder-cell img { filter: grayscale(.35) contrast(1.05) brightness(.9); }
 @media (max-width:340px){body.card-mode .hud{gap:3px;padding:8px 6px 6px}body.card-mode .hud-label{font-size:9.5px}body.card-mode .hud-value{font-size:14px}}
+
+/* V2 م9: هوية الشركة في رأس البطاقة (شعار اللاعب + شارة المرحلة) بدل وجه المؤسس الثابت */
+.card-portrait .co-mark { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: radial-gradient(120% 100% at 50% 0%, rgba(61,255,160,.10), transparent 62%), linear-gradient(180deg, #0b1719, #060c0e); }
+.card-portrait .co-mark-ring { position: absolute; width: min(60%, 148px); aspect-ratio: 1 / 1; border-radius: 50%; border: 1px solid var(--tone, #3dffa0); opacity: .22; box-shadow: 0 0 0 12px rgba(255,255,255,.02), inset 0 0 34px var(--tone-g, rgba(61,255,160,.12)); }
+.card-portrait .co-mark-logo { position: relative; display: flex; align-items: center; justify-content: center; }
+.card-portrait .co-mark-logo svg { width: clamp(38px, 34%, 72px); height: auto; filter: drop-shadow(0 0 12px var(--tone-g, rgba(61,255,160,.4))); }
+.card-portrait .co-mark-name { position: relative; font-size: 14px; font-weight: 800; color: #e8f0ee; letter-spacing: .02em; max-width: 88%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-portrait .co-mark-stage { position: relative; font-size: 11px; font-weight: 800; color: #061014; background: var(--tone, #3dffa0); padding: 2px 10px; border-radius: 999px; }
+.card.enter .co-mark { animation: markIn .5s ease-out both; }
+@keyframes markIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card.enter .co-mark { animation: none; } }
+.face-pair .face-cell.founder-cell { display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #0b1719, #060c0e); }
+.face-pair .face-cell.founder-cell .co-mark-name, .face-pair .face-cell.founder-cell .co-mark-stage { display: none; }
