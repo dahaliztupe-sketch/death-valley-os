@@ -134,7 +134,8 @@
     radial-gradient(ellipse at 50% 0%, rgba(61,255,160,0.06), transparent 60%),
     linear-gradient(180deg, var(--screen-2), var(--screen) 30%);
   padding: 1.7rem;
-  max-height: 90vh; overflow-y: auto;
+  /* --vvh يُحدّثه js/lib/vvh.js من visualViewport: يمنع دفن الأزرار تحت لوحة المفاتيح */
+  max-height: calc(var(--vvh, 90vh) * 0.96); overflow-y: auto;
 }
 .modal-card h2 {
   font-family: var(--font-head); font-weight: 700; color: var(--neon);

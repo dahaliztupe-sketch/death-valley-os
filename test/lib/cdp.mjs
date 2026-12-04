@@ -49,7 +49,7 @@ class CDP {
       this.ws.send(JSON.stringify({ id, method, params }));
       setTimeout(() => {
         if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('مهلة ' + method)); }
-      }, 30000);
+      }, 90000);
     });
   }
   async eval(expression) {

@@ -88,10 +88,25 @@ ok('1 نافذة التأسيس ظاهرة', true);
 shot('01-setup');
 
 // 2) الكتابة في الحقول داخل محرّك الجهاز
-await cdp.eval(`document.querySelector('#founder-name').focus()`);
-await cdp.send('Input.insertText', { text: 'عبدالرحمن' });
-await cdp.eval(`document.querySelector('#company-name').focus()`);
-await cdp.send('Input.insertText', { text: 'نقطة' });
+// WebView قبل Chrome 68 لا يعرف Input.insertText — نسقط إلى ضبط القيمة مع أحداث input/change
+const typeInto = async (sel, text) => {
+  await cdp.eval(`document.querySelector('${sel}').focus()`);
+  try {
+    await cdp.send('Input.insertText', { text });
+  } catch (e) {
+    console.log('insertText غير مدعوم، أستخدم مسار JS:', e.message);
+    await cdp.eval(`(() => {
+      const el = document.querySelector('${sel}');
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      set.call(el, ${JSON.stringify(text)});
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return el.value;
+    })()`);
+  }
+};
+await typeInto('#founder-name', 'عبدالرحمن');
+await typeInto('#company-name', 'نقطة');
 await sleep(500);
 const vals = await cdp.eval(`({ f: document.querySelector('#founder-name').value, c: document.querySelector('#company-name').value })`);
 ok('2 الحقول استلمت النص', vals.f === 'عبدالرحمن' && vals.c === 'نقطة', JSON.stringify(vals));

@@ -1,6 +1,7 @@
 // صفحة الهبوط وإعداد الشركة.
 
 import './lib/polyfill.js';
+import './lib/vvh.js';
 import { qs, el } from './lib/dom.js';
 import { initAudio, sfx } from './lib/sfx.js';
 import { makeClip } from './lib/clip.js';
