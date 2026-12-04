@@ -199,6 +199,38 @@ const month = await cdp.eval(`(document.querySelector('#hud-month .hud-value') |
 ok('7 تقدّم الشهر إلى 2', String(month).trim() === '2', 'month=' + String(month).trim());
 shot('07-month2');
 
+// 7ب) مواصلة اللعب أشهرًا أطول: نفس محرّك اللعبة، بلا تدخل خارجي
+const TARGET = Number(process.env.MONTHS || 6);
+const monthNum = async () => Number(String(await safeEval(`(() => { const e = document.querySelector('#hud-month .hud-value') || document.querySelector('#hud-month'); return e ? e.textContent : ''; })()`)).replace(/[^0-9]/g, '')) || 0;
+const gameOver = async () => !!(await safeEval(`!!document.querySelector('.postmortem, #postmortem') || /انتهت اللعبة|نهاية الشركة|أرشيف الشركة|انتهت الرحلة/.test(document.body.innerText)`));
+let stall = 0;
+const monthsSeen = [];
+for (let guard = 0; guard < TARGET * 14; guard++) {
+  if (await gameOver()) { console.log('بلغنا نهاية اللعبة'); break; }
+  const m = await monthNum();
+  if (m && monthsSeen[monthsSeen.length - 1] !== m) { monthsSeen.push(m); console.log('month:', m); }
+  if (m >= TARGET) break;
+  const action = await safeEval(`(() => {
+    const vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().height > 10;
+    const all = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel)).filter(vis);
+    const cr = all('.crisis-choices .crisis-btn')[0];
+    if (cr) { cr.click(); return 'crisis'; }
+    const cont = all('.card .big-btn, .ftue-skip').filter(function (b) { return /^(التالي|تابع|حسنًا|فهمت|استمر|تخطّ)/.test(b.textContent.trim()); })[0];
+    if (cont) { cont.click(); return 'continue'; }
+    const opt = all('.opt-list .big-btn, .more-sheet .big-btn')[0];
+    if (opt) { opt.click(); return 'decide'; }
+    return '';
+  })()`);
+  if (action) stall = 0; else stall++;
+  if (stall >= 10) { console.log('توقّف التقدّم: لا زر قابل للنقر 10 مرات متتالية'); break; }
+  await sleep(action ? 2500 : 1500);
+}
+const reachedMonth = await monthNum();
+const ended = await gameOver();
+ok('7ب تقدّم إلى الشهر ' + TARGET + ' أو نهاية اللعبة', reachedMonth >= TARGET || ended, 'month=' + reachedMonth + (ended ? ' (نهاية)' : ''));
+console.log('  months seen:', monthsSeen.join(','));
+shot('07b-late-month');
+
 // 8) إعادة الدخول: العائد يذهب للعب مباشرة بلا نافذة تأسيس
 cdp.close();
 console.log('relaunch:', launchApp());

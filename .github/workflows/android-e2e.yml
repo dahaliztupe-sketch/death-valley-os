@@ -2,6 +2,15 @@
 name: android-e2e
 on:
   workflow_dispatch:
+    inputs:
+      apk_source:
+        description: 'build = ابنِ من هذا الالتزام · release = نزّل أحدث حزمة منشورة واختبرها كما ينزّلها اللاعب'
+        type: choice
+        options: [build, release]
+        default: build
+      months:
+        description: 'عدد الأشهر التي يلعبها الاختبار في كل جهاز'
+        default: '6'
   push:
     branches: [main]
     paths:
@@ -29,23 +38,47 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PUPPETEER_SKIP_DOWNLOAD: '1'
+      APK_SOURCE: ${{ github.event.inputs.apk_source || 'build' }}
     steps:
       - uses: actions/checkout@v4
+      - name: تنزيل أحدث حزمة منشورة (النسخة التي ينزّلها اللاعب فعلًا)
+        if: env.APK_SOURCE == 'release'
+        run: |
+          set -euo pipefail
+          curl -s "https://api.github.com/repos/${{ github.repository }}/releases/latest" -o rel.json
+          TAG=$(jq -r .tag_name rel.json)
+          URL=$(jq -r '.assets[] | select(.name=="app-debug.apk") | .browser_download_url' rel.json)
+          test -n "$URL"
+          echo "الحزمة المنشورة: $TAG"
+          curl -sL -o app-debug.apk "$URL"
+          ls -l app-debug.apk
+          echo "APK_TAG=$TAG" >> $GITHUB_ENV
       - uses: actions/setup-node@v4
+        if: env.APK_SOURCE == 'build'
         with: { node-version: '20' }
       - uses: actions/setup-java@v5
+        if: env.APK_SOURCE == 'build'
         with:
           distribution: temurin
           java-version: '21'
       - run: npm install --no-audit --no-fund
+        if: env.APK_SOURCE == 'build'
       - run: npm run build:web
+        if: env.APK_SOURCE == 'build'
       - run: npx cap add android
+        if: env.APK_SOURCE == 'build'
       - run: node tools/apply-android-icons.mjs
+        if: env.APK_SOURCE == 'build'
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+        if: env.APK_SOURCE == 'build'
+      - name: تجهيز أصل الحزمة للرفع
+        run: |
+          if [ "$APK_SOURCE" = "build" ]; then cp android/app/build/outputs/apk/debug/app-debug.apk app-debug.apk; fi
+          ls -l app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: app-debug.apk
           if-no-files-found: error
 
   play:
@@ -61,6 +94,8 @@ jobs:
           - { api: 29, profile: 'Nexus 5X',   label: 'متوسط-api29', gpu: 'swiftshader_indirect' }
           # حديث كبير عالي الكثافة
           - { api: 34, profile: 'pixel_6',    label: 'حديث-api34', gpu: 'guest' }
+          # رابع: إصدار WebView أحدث من api29 وأقدم من api34، ونسبة عرض مختلفة
+          - { api: 31, profile: 'pixel_4',    label: 'رابع-api31', gpu: 'guest' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -88,7 +123,8 @@ jobs:
           disable-animations: true
           script: |
             adb install -r app-debug.apk
-            node test/device-playthrough.mjs
+            echo "APK_SOURCE=$APK_SOURCE TAG=${APK_TAG:-build}"
+            MONTHS=${{ github.event.inputs.months || 6 }} node test/device-playthrough.mjs
       - name: رفع اللقطات والنتائج
         if: always()
         uses: actions/upload-artifact@v4
