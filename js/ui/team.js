@@ -1,7 +1,7 @@
 // لوحتا الفريق وسوق العمل + المحادثة الفردية.
 
 import { el, qs, fmtMoney } from '../lib/dom.js';
-import { portraitHTML, chatLines, roleName, levelName, traitById, ROLES, FOUNDER_PORTRAIT, TRAINING, sendToTraining } from '../data/employees.js';
+import { portraitHTML, chatLines, roleName, levelName, traitById, ROLES, FOUNDER_PORTRAIT, TRAINING, sendToTraining, promoteEmployee, LEVELS } from '../data/employees.js';
 import { sfx } from '../lib/sfx.js';
 import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
 import { styleProfile } from '../engine/style.js';
@@ -73,6 +73,20 @@ export function renderTeam(state, handlers) {
     chat.addEventListener('click', () => { sfx.click(); handlers.onChat(emp); });
     const fire = el('button', 'mini-btn danger', `اطرد (${fmtMoney(emp.salary)})`);
     fire.addEventListener('click', () => { sfx.click(); handlers.onFire(emp); });
+    const li = LEVELS.findIndex((l) => l.id === emp.level);
+    if (li >= 0 && li < LEVELS.length - 1) {
+      const nxt = LEVELS[li + 1];
+      const promo = el('button', 'mini-btn', `رقّي إلى ${nxt.name}`);
+      promo.addEventListener('click', () => {
+        sfx.click();
+        const r = promoteEmployee(state, emp.id);
+        renderTeam(state, handlers);
+        if (!r.ok) return;
+        const host2 = qs('#tab-team');
+        host2.insertBefore(el('p', 'empty-note', `${emp.name} صار ${nxt.name} براتب ${fmtMoney(r.salary)}. القائد يرفع من حوله، والراتب الشهري ارتفع معه.`), host2.firstChild);
+      });
+      actions.append(promo);
+    }
     const train = el('button', 'mini-btn', 'درّب');
     train.addEventListener('click', () => {
       sfx.click();

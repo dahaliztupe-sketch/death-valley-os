@@ -223,6 +223,22 @@ export const TRAINING = [
 
 export function trainingById(id) { return TRAINING.find((t) => t.id === id) || null; }
 
+// ترقية بقرار اللاعب: المستوى التالي يرفع الراتب بنسبة فرق المعامل، ويغيّر علاقته بك.
+export function promoteEmployee(state, empId) {
+  const emp = (state.employees || []).find((e) => e.id === empId);
+  if (!emp) return { ok: false, reason: 'not-found' };
+  const i = LEVELS.findIndex((l) => l.id === emp.level);
+  if (i < 0 || i >= LEVELS.length - 1) return { ok: false, reason: 'top' };
+  const from = LEVELS[i], to = LEVELS[i + 1];
+  emp.salary = Math.round((emp.salary * (to.salaryMult / from.salaryMult)) / 10) * 10;
+  emp.level = to.id;
+  emp.loyalty = Math.max(0, Math.min(100, emp.loyalty + 12));
+  emp.ego = Math.max(0, Math.min(100, emp.ego + 8));
+  emp.stress = Math.max(0, Math.min(100, emp.stress + 4));
+  remember(emp, 'promoted', state.month);
+  return { ok: true, level: to.id, salary: emp.salary };
+}
+
 // يرسل موظفًا للتدريب: يدفع الآن، ويغيب حتى الشهر المحدد، ويعود بمهارة أعلى.
 export function sendToTraining(state, empId, programId) {
   const prog = trainingById(programId);

@@ -14,7 +14,7 @@ import { tickTraining } from '../data/employees.js';
 // معامل ربط حصة السوق بالإيراد: القيم الافتراضية هي المعتمدة، وأدوات القياس تغيّرها مؤقتًا.
 export const SHARE_LINK = { factor: 11000, cap: 110 };
 export function setShareLink(factor, cap) { SHARE_LINK.factor = factor; SHARE_LINK.cap = cap; }
-import { genCandidate, traitById } from '../data/employees.js';
+import { genCandidate, traitById, levelById } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
 import { carryMonthly } from '../data/carry.js';
@@ -70,7 +70,15 @@ export function endMonth(state, rng) {
       if (!emp) { task.assignee = null; continue; }
       skill = emp.skill;
       const trait = traitById(emp.trait);
+      // السرعة الفردية من السمة والمهارة فقط: معامل سرعة المستوى كان يعاقب المتدربين مرتين
+      // (المهارة المنخفضة أصلًا تُبطئهم)، فأوقع المعايرة خارج نطاقها. المستوى يعمل عبر قيادة الفريق.
       speedMult = trait ? trait.speedMult : 1;
+      // قائد الفريق يرفع من حوله: أفضل قائد حاضر يضيف معموله لكل موظف آخر
+      const leadBoost = (state.employees || []).reduce((mx, x) => {
+        if (x.id === emp.id || (x.trainingUntil && x.trainingUntil > state.month)) return mx;
+        return Math.max(mx, levelById(x.level).leadBonus || 0);
+      }, 0);
+      speedMult *= 1 + leadBoost;
       emp.stress = clamp(emp.stress + task.difficulty * 3, 0, 100);
       if (emp.stress > 85) remember(emp, 'overworked', state.month);
     }
