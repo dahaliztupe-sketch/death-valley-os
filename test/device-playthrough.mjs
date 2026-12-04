@@ -189,7 +189,8 @@ ok('4 دخلنا اللعبة', /game\.html/.test(url1), url1);
 shot('04-after-start');
 
 // 5) بطاقة الترحيب
-const welcome = await cdp.eval(`document.body.innerText.includes('أول مرة في الوادي')`);
+// بطاقة الترحيب تظهر بعد تحميل المحرّك — ننتظرها بدل قراءة فورية بعد مدة ثابتة
+const welcome = await cdp.waitFor(`document.body.innerText.includes('أول مرة في الوادي')`, 25000, 'بطاقة الترحيب').then(() => true).catch(() => false);
 ok('5 بطاقة الترحيب', welcome);
 console.log('  skipped:', await clickText(cdp, '^ابدأ$|^ابدأ'));
 await sleep(2500);
