@@ -34,11 +34,15 @@ appId: com.dahaliztupe.deathvalleyos
     id: "company-name"
 - inputText: "نقطة"
 - pressKey: enter
-- hideKeyboard
+# إغلاق لوحة المفاتيح بنقر عنوان النافذة: زر الرجوع (hideKeyboard) يُغلق التطبيق نفسه على أندرويد 10+
+- tapOn: "تأسيس شركة"
 - takeScreenshot: 02-setup-filled
-# أظهر زر الإقلاع داخل النافذة ثم انقره بمعرّفه (النص يُلتقط مقصوصًا على بعض الأجهزة)
-- swipe:
-    direction: UP
+# مرّر داخل النافذة حتى يظهر زر البدء (لا swipe عام: من أسفل الشاشة يُفعّل إيماءة الرئيسية)
+- scrollUntilVisible:
+    element:
+      id: "btn-start"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: "btn-start"
 

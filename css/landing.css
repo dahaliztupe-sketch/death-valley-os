@@ -166,7 +166,15 @@
 .bg-option h3 { font-family: var(--font-head); font-size: 1rem; color: var(--text); }
 .bg-option p { font-size: 0.82rem; color: var(--text-dim); margin-top: 0.2rem; line-height: 1.6; }
 
-.modal-actions { display: flex; gap: 0.7rem; margin-top: 0.4rem; }
+.modal-actions { display: flex; gap: 0.7rem; margin-top: 0.4rem; flex-wrap: wrap; }
+.modal-actions .btn-3d { flex: 1 1 auto; min-width: 0; }
+/* على الشاشات الضيقة (320px) كان الزرّان يلتفّان على ثلاثة أسطر ويرتفعان 140px */
+@media (max-width: 380px) {
+  .modal-actions { flex-direction: column; }
+  .modal-actions .btn-3d { width: 100%; }
+  .btn-3d.btn-primary { font-size: 1.05rem; padding: 0.7rem 1rem; }
+}
+
 .setup-error { color: var(--red); font-size: 0.85rem; margin-top: 0.6rem; min-height: 1.2em; }
 
 .credits {
