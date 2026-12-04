@@ -261,3 +261,47 @@ export function actionState(state, c) {
     return { id: a.id, label: a.label, tags: a.tags, cost, disabled: !!why, why };
   });
 }
+
+// V2 طور 12 (الاتجاه الثاني): شركة أكبر تريد أن تلتهمك.
+// لا rng: الشروط من حالة الشركة، فتكون حتمية وقابلة للقياس.
+export function takeoverOffer(state) {
+  const m = initMarket(state);
+  if (state.flags && state.flags.acceptedBuyout) return null;
+  if ((state.month || 1) < 6) return null;
+  if (state.flags && state.flags.buyoutAskedMonth && state.month - state.flags.buyoutAskedMonth < 6) return null;
+  const ps = playerShare(state);
+  const mine = Math.max(0.01, ps);
+  const bigs = m.competitors.filter((c) => c.alive && c.share >= mine * 3 && c.share >= 0.09);
+  if (!bigs.length) return null;
+  const weak = mine < 0.05 || (state.cash || 0) < 4000;
+  if (!weak) return null;
+  const c = bigs.sort((a, b) => b.share - a.share)[0];
+  const price = Math.round(((state.mrr || 0) * 18 + (state.cash || 0) + (state.pmf || 0) * 900) / 100) * 100;
+  return { id: c.id, name: c.name, share: Math.round(c.share * 1000) / 10, price: Math.max(2000, price) };
+}
+
+// قرار اللاعب في العرض: بيع (نهاية الاستحواذ)، رفض (سمعة وعقل)، أو مفاوضة (تنجح بسمعة 30+).
+export function resolveTakeover(state, choice, offer) {
+  const o = offer || takeoverOffer(state);
+  if (!o) return null;
+  state.flags = state.flags || {};
+  state.flags.buyoutAskedMonth = state.month;
+  if (choice === 'sell') {
+    state.cash = (state.cash || 0) + o.price;
+    state.flags.acceptedBuyout = true;
+    return { ok: true, sold: true, price: o.price, line: `وقّعت البيع لـ«${o.name}» بـ${o.price}$. الشركة ليست لك بعد الآن، والنهاية تُحسب استحواذًا.` };
+  }
+  if (choice === 'counter') {
+    if ((state.reputation || 0) >= 30) {
+      const better = Math.round(o.price * 1.25 / 100) * 100;
+      state.cash = (state.cash || 0) + better;
+      state.flags.acceptedBuyout = true;
+      return { ok: true, sold: true, price: better, line: `فاوضت فرفعوا العرض إلى ${better}$. وقعت.` };
+    }
+    state.reputation = Math.max(0, (state.reputation || 0) - 1);
+    return { ok: true, sold: false, line: 'طلبت أكثر فسحبوا العرض. سمعة أقل من 30 لا تفاوض.' };
+  }
+  state.reputation = Math.max(0, (state.reputation || 0) - 2);
+  state.mental = Math.max(1, (state.mental || 0) - 6);
+  return { ok: true, sold: false, line: `رفضت «${o.name}». سمعتك دفعت الثمن، والضغط سيبقى.` };
+}

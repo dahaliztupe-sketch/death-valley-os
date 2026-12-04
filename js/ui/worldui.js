@@ -3,7 +3,7 @@
 import { el } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
 import { createGlobe } from './globe.js';
-import { marketSnapshot, actionState, compActionById } from '../data/market.js';
+import { marketSnapshot, actionState, compActionById, takeoverOffer, resolveTakeover } from '../data/market.js';
 
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const START_YEAR = 2026;
@@ -82,6 +82,8 @@ export function openWorld(getState, opts) {
     card.classList.add('on');
   };
   const globe = createGlobe(canvas, { lon: 30, lat: 22, onNode: showCompany });
+  const offerBar = el('div', 'world-offer');
+  mapWrap.append(offerBar);
   const feed = el('div', 'world-feed');
   mapWrap.prepend(feed);
 
@@ -146,6 +148,26 @@ export function openWorld(getState, opts) {
     const list = [{ lon: 31.2, lat: 30.0, me: true, size: snap.playerShare }];
     snap.rows.forEach((r, i) => { const pos = spotFor(r.id, i); list.push({ id: r.id, name: r.name, lon: pos[0], lat: pos[1], me: false, size: r.share, tier: r.tier, stance: r.stance }); });
     globe.setNodes(list);
+    // عرض شراء من شركة أكبر: شريط فوق الكرة، والقرار بيد اللاعب.
+    const offer = takeoverOffer(s);
+    offerBar.innerHTML = '';
+    if (offer) {
+      offerBar.append(el('b', 'wo-title', `«${offer.name}» تريد شراءك بـ${offer.price}$`));
+      offerBar.append(el('span', 'wo-sub', `حصتها ${offer.share}% · عرض واحد كل ستة أشهر`));
+      const row = el('div', 'wo-row');
+      const mk = (label, choice) => {
+        const b = el('button', 'wo-btn', label); b.type = 'button';
+        b.addEventListener('click', () => {
+          const r = resolveTakeover(s, choice, offer);
+          if (r && r.line) feed.textContent = r.line;
+          render();
+        });
+        return b;
+      };
+      row.append(mk('بِع الشركة', 'sell'), mk('فاوض', 'counter'), mk('ارفض', 'refuse'));
+      offerBar.append(row);
+      offerBar.classList.add('on');
+    } else offerBar.classList.remove('on');
     // الأخبار: أكبر حركة هذا الشهر + من دخل ومن خرج، بلغة اللاعب لا بلغة الأرقام.
     const movers = snap.rows.slice().sort((a, b) => (b.move || 0) - (a.move || 0)).slice(0, 2);
     const bits = [];
