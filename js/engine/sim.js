@@ -8,6 +8,7 @@ import { rollScaleShock } from './difficulty.js';
 import { updateJourney } from '../data/journey.js';
 import { investorMeeting } from '../data/funding.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
+import { tickMarket } from '../data/market.js';
 import { genCandidate, traitById } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
@@ -220,6 +221,8 @@ export function endMonth(state, rng) {
     log.push('المهندس البارز ظهر في سوق العمل: مهارة 9 وسعر أعلى 40%. الفرصة لهذا الشهر فقط.');
   }
   state.tasks.push(...genTaskOffers(state, rng));
+  // V2 طور 11: السوق يبني نفسه كل شهر. لا يمس اقتصاد اللاعب ولا يستهلك rng اللعبة.
+  { const mk = tickMarket(state); if (mk && mk.line) log.push(mk.line); }
   state.tasks = state.tasks.slice(-7);
 
   // 8) التقييم والمرحلة

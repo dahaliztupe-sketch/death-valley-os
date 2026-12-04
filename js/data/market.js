@@ -1,0 +1,138 @@
+// V2 طور 11 (النصف الأول): سوق محلي حتمي يبني نفسه.
+// لا خادم، لا شبكة، لا بيانات لاعبين: كل شيء يُحسب من بذرة اللعبة ورقم الشهر.
+// لا يستهلك rng اللعبة إطلاقًا (مولّد مستقل)، حتى لا تتغير المعايرة القائمة.
+
+export const SEGMENTS = [
+  { id: 'cafes', name: 'مقاهي ومطاعم صغيرة', size: 4200, pay: 35, growth: 12 },
+  { id: 'shops', name: 'متاجر تجزئة', size: 6100, pay: 60, growth: 8 },
+  { id: 'clinics', name: 'عيادات ومراكز طبية', size: 1800, pay: 120, growth: 20 },
+  { id: 'agencies', name: 'وكالات ودور تصميم', size: 900, pay: 210, growth: 16 },
+  { id: 'schools', name: 'مراكز تعليمية', size: 1400, pay: 90, growth: 10 },
+];
+
+const CO_NAMES = ['بيّاع', 'دفتر', 'كاشير بلس', 'ميزان', 'حسابك', 'فاتورة', 'رِبح', 'صندوق', 'مخزني', 'طلباتي', 'سوقي', 'خطوة', 'أساس', 'مدار'];
+const FOUNDER_NAMES = ['هدى', 'كريم', 'منى', 'طارق', 'سلمى', 'أنس', 'ليلى', 'زياد', 'نور', 'حسن', 'ريم', 'خالد', 'أمل', 'باسل'];
+
+function hashStr(s) {
+  let h = 2166136261;
+  const t = String(s || 'DVOS');
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function lcg(seed) {
+  let s = seed >>> 0;
+  return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+export function marketSeed(state) {
+  return hashStr((state && state.seedCode ? state.seedCode : 'DVOS') + ':' + ((state && state.month) || 1));
+}
+
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+// حصة اللاعب من السوق: من ملاءمة المنتج والإيراد. قراءة فقط في هذا النصف.
+export function playerShare(state) {
+  const pmf = Math.max(0, Math.min(100, state.pmf || 0));
+  const mrr = Math.max(0, state.mrr || 0);
+  return Math.min(0.42, (pmf / 100) * 0.24 + Math.min(0.18, mrr / 70000));
+}
+
+function makeCompetitor(r, id, taken) {
+  let name = CO_NAMES[0], tries = 0;
+  do { name = CO_NAMES[Math.floor(r() * CO_NAMES.length)]; tries += 1; } while (taken.indexOf(name) >= 0 && tries < 40);
+  const seg = SEGMENTS[Math.floor(r() * SEGMENTS.length)];
+  return {
+    id: 'c' + id,
+    name,
+    founder: FOUNDER_NAMES[Math.floor(r() * FOUNDER_NAMES.length)],
+    segment: seg.id,
+    share: 0.03 + r() * 0.06,
+    price: Math.round(seg.pay * (0.7 + r() * 0.9)),
+    quality: 30 + Math.floor(r() * 50),
+    cash: Math.round(20000 + r() * 200000),
+    alive: true,
+    months: 0,
+    lastMove: 0,
+    note: '',
+  };
+}
+
+export function initMarket(state) {
+  if (state.market && state.market.competitors && state.market.competitors.length) return state.market;
+  const r = lcg(hashStr(state.seedCode || 'DVOS'));
+  const n = 10 + Math.floor(r() * 5);
+  const comps = [];
+  const taken = [];
+  for (let i = 0; i < n; i++) { const c = makeCompetitor(r, i, taken); taken.push(c.name); comps.push(c); }
+  state.market = { competitors: comps, month: state.month || 1, births: 0, deaths: 0, nextId: n };
+  return state.market;
+}
+
+export function segmentById(id) {
+  for (const s of SEGMENTS) if (s.id === id) return s;
+  return SEGMENTS[0];
+}
+
+// خطوة شهر: جودة تنجرف، سعر ينجرف، حصة تتحرك، من يخرج يُستبدل. حتمية تمامًا.
+export function tickMarket(state) {
+  const m = initMarket(state);
+  const r = lcg(marketSeed(state));
+  const before = {};
+  for (const c of m.competitors) before[c.id] = c.share;
+
+  for (const c of m.competitors) {
+    if (!c.alive) continue;
+    const seg = segmentById(c.segment);
+    c.months += 1;
+    c.quality = Math.max(5, Math.min(98, c.quality + (r() * 6 - 2.2)));
+    c.price = Math.max(5, Math.round(c.price * (0.97 + r() * 0.08)));
+    c.cash = Math.max(0, c.cash + Math.round((c.share * 400000 * (seg.pay / 60)) / 100 - 3000 - c.quality * 20));
+    const pull = ((c.quality - 45) / 100 - (c.price - seg.pay) / (seg.pay * 2)) * 0.012;
+    c.share = clamp01(c.share + pull + (r() * 0.004 - 0.002));
+    if (c.cash <= 0 || c.share < 0.006) { c.alive = false; c.note = c.cash <= 0 ? 'نفد رأس مالها' : 'ذابت حصتها'; c.share = 0; }
+  }
+
+  let notable = '';
+  const dead = m.competitors.filter((c) => !c.alive && !c.replaced);
+  for (const c of dead) {
+    m.deaths += 1; c.replaced = true;
+    notable = `«${c.name}» خرج من السوق: ${c.note}.`;
+    const taken = m.competitors.map((x) => x.name);
+    const fresh = makeCompetitor(r, m.nextId++, taken);
+    fresh.share = 0.02 + r() * 0.03;
+    m.competitors.push(fresh);
+    if (!notable) notable = `دخل «${fresh.name}» السوق بمنتج في ${segmentById(fresh.segment).name}.`;
+  }
+
+  const alive = m.competitors.filter((c) => c.alive);
+  const ps = playerShare(state);
+  let total = ps;
+  for (const c of alive) total += c.share;
+  if (total > 0) { for (const c of alive) c.share = c.share / total; state.market.playerShare = ps / total; }
+  else state.market.playerShare = 0;
+
+  let top = null, topGain = 0;
+  for (const c of alive) {
+    const gain = c.share - (before[c.id] || 0);
+    c.lastMove = gain;
+    if (gain > topGain) { topGain = gain; top = c; }
+  }
+  if (!notable && top && topGain > 0.012) notable = `«${top.name}» كسب أكبر حصة هذا الشهر (${Math.round(topGain * 100)} نقطة).`;
+
+  m.month = state.month || m.month;
+  m.alive = alive.length;
+  return { line: notable, notable: !!notable, deaths: dead.length, births: dead.length, alive: alive.length };
+}
+
+// لقطة للعرض: مرتّبة بالحصة، مع اسم الشريحة ونسبة الحصة.
+export function marketSnapshot(state) {
+  const m = initMarket(state);
+  const rows = m.competitors.filter((c) => c.alive).map((c) => ({
+    id: c.id, name: c.name, founder: c.founder, segment: segmentById(c.segment).name,
+    share: Math.round(c.share * 1000) / 10, price: c.price, quality: Math.round(c.quality),
+    move: Math.round((c.lastMove || 0) * 1000) / 10, months: c.months,
+  }));
+  rows.sort((a, b) => b.share - a.share);
+  return { playerShare: Math.round((m.playerShare || 0) * 1000) / 10, rows, alive: rows.length, deaths: m.deaths, births: m.births };
+}
