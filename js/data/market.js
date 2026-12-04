@@ -90,6 +90,8 @@ export function tickMarket(state) {
     c.cash = Math.max(0, c.cash + Math.round((c.share * 400000 * (seg.pay / 60)) / 100 - 3000 - c.quality * 20));
     const pull = ((c.quality - 45) / 100 - (c.price - seg.pay) / (seg.pay * 2)) * 0.012;
     c.share = clamp01(c.share + pull + (r() * 0.004 - 0.002));
+    // الحركة تُقاس قبل التطبيع، وإلا محاها إعادة القياس الجماعي.
+    c.lastMoveRaw = c.share - (before[c.id] || 0);
     if (c.cash <= 0 || c.share < 0.006) { c.alive = false; c.note = c.cash <= 0 ? 'نفد رأس مالها' : 'ذابت حصتها'; c.share = 0; }
   }
 
@@ -114,7 +116,7 @@ export function tickMarket(state) {
 
   let top = null, topGain = 0;
   for (const c of alive) {
-    const gain = c.share - (before[c.id] || 0);
+    const gain = c.lastMoveRaw || 0;
     c.lastMove = gain;
     if (gain > topGain) { topGain = gain; top = c; }
   }

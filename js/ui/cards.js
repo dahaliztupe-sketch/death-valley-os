@@ -11,6 +11,7 @@ import { SUGGESTIONS } from '../data/decisions.js';
 import { STAGE_DECISIONS, stageMenu, stageView } from '../data/stagedecisions.js';
 import { monthSettlement } from '../data/settlements.js';
 import { bestAssignee, autoAssignTasks, unassignedTasks } from '../data/tasks.js';
+import { openMarket } from './marketui.js';
 import { journeyPosition } from '../data/journey.js';
 import { logoSvg } from '../data/logo.js';
 
@@ -125,7 +126,10 @@ export function initCards(opts) {
   const mus = qs('#music-btn'); if (mus) bar.append(mus);
   const gear = el('button', 'bar-btn', '⚙'); gear.type = 'button'; gear.setAttribute('aria-label', 'الإعدادات');
   gear.addEventListener('click', () => { sfx.click(); openSettings(S); });
-  bar.append(gear, open);
+  const mkt = el('button', 'bar-btn', 'السوق'); mkt.type = 'button';
+  mkt.setAttribute('aria-label', 'السوق: من ينافسك الآن');
+  mkt.addEventListener('click', () => { sfx.click(); vib(8); openMarket(S); });
+  bar.append(gear, mkt, open);
   const head = el('div', 'drawer-head');
   const close = el('button', 'bar-btn', '✕ إغلاق'); close.type = 'button';
   close.addEventListener('click', () => { sfx.click(); toggleDrawer(false); });
