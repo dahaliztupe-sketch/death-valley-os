@@ -80,11 +80,17 @@ export function createGlobe(canvas, opts) {
       const p = project(n.lon, n.lat, lon0, lat0);
       if (p.z <= 0.02) continue;
       const X = cx + p.x * R, Y = cy - p.y * R;
-      const r = n.me ? 4 + Math.min(6, n.size / 6) : 2 + Math.min(5, n.size / 7);
+      // الحجم من فئة الشركة (ناشئة/متوسطة/كبيرة)، واللون من العلاقة (صديق/محايد/عدو).
+      const tierMult = n.tier === 'big' ? 1.9 : (n.tier === 'mid' ? 1.35 : 1);
+      const r = (n.me ? 4 + Math.min(6, n.size / 6) : 2.2 + Math.min(4.5, n.size / 8)) * tierMult;
+      const pal = n.stance === 'friendly' ? ['rgba(120,255,190,0.35)', 'rgba(150,255,205,0.9)']
+        : (n.stance === 'hostile' ? ['rgba(255,110,110,0.35)', 'rgba(255,130,130,0.9)']
+          : ['rgba(200,215,220,0.25)', 'rgba(215,230,235,0.75)']);
       ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2);
       if (n.me) { ctx.fillStyle = 'rgba(125,255,207,0.95)'; ctx.fill(); ctx.strokeStyle = 'rgba(234,255,247,0.9)'; }
-      else { ctx.fillStyle = 'rgba(255,120,120,0.30)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,140,140,0.8)'; }
+      else { ctx.fillStyle = pal[0]; ctx.fill(); ctx.strokeStyle = pal[1]; }
       ctx.lineWidth = 1.2; ctx.stroke();
+      if (n.tier === 'big') { ctx.beginPath(); ctx.arc(X, Y, r + 2.4, 0, Math.PI * 2); ctx.strokeStyle = pal[1]; ctx.lineWidth = 0.8; ctx.stroke(); }
     }
     // حد الكوكب
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);

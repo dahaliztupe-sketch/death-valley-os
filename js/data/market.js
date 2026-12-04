@@ -55,6 +55,8 @@ function makeCompetitor(r, id, taken) {
     months: 0,
     lastMove: 0,
     note: '',
+    stance: 'neutral', // صديق/محايد/عدو: تتغير بالأفعال لا بالعشوائية
+    tier: 'startup',
   };
 }
 
@@ -92,6 +94,7 @@ export function tickMarket(state) {
     c.share = clamp01(c.share + pull + (r() * 0.004 - 0.002));
     // الحركة تُقاس قبل التطبيع، وإلا محاها إعادة القياس الجماعي.
     c.lastMoveRaw = c.share - (before[c.id] || 0);
+    c.tier = c.share >= 0.15 ? 'big' : (c.share >= 0.07 ? 'mid' : 'startup');
     if (c.cash <= 0 || c.share < 0.006) { c.alive = false; c.note = c.cash <= 0 ? 'نفد رأس مالها' : 'ذابت حصتها'; c.share = 0; }
   }
 
@@ -150,6 +153,7 @@ export function marketSnapshot(state) {
     id: c.id, name: c.name, founder: c.founder, segment: segmentById(c.segment).name,
     share: Math.round(c.share * 1000) / 10, price: c.price, quality: Math.round(c.quality),
     move: Math.round((c.lastMove || 0) * 1000) / 10, months: c.months,
+    tier: c.tier || 'startup', stance: c.stance || 'neutral',
   }));
   rows.sort((a, b) => b.share - a.share);
   return { playerShare: Math.round((m.playerShare || 0) * 1000) / 10, rows, alive: rows.length, deaths: m.deaths, births: m.births };
@@ -164,7 +168,7 @@ export const COMP_ACTIONS = [
     tags: 'pmf↑ techDebt↑ cash↓',
     cost: (s, c) => 600 + Math.round(c.quality * 12),
     why: (s, c) => (c.quality > 60 ? '' : 'جودتهم متوسطة: لا شيء يستحق النسخ'),
-    apply: (s, c) => { const m = initMarket(s); m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + 0.016);
+    apply: (s, c) => { const m = initMarket(s); m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + 0.016); c.stance = 'hostile';
       return { deltas: { cash: -(600 + Math.round(c.quality * 12)), pmf: 2, techDebt: 3 }, severity: 'neutral',
       narrative: `فكّكت ما يفعله «${c.name}» وأعدت بناءه في منتجك. صار عندك ما عندهم، وصار عندك دين تقني جديد.` }; },
   },
@@ -174,7 +178,7 @@ export const COMP_ACTIONS = [
     tags: 'mrr↓ pmf↑ cash↓',
     cost: () => 500,
     why: (s, c) => (c.price > 60 ? '' : 'سعرهم منخفض أصلًا: التسعير تحته انتحار'),
-    apply: (s, c) => { const m = initMarket(s); m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + 0.025); c.share = Math.max(0.004, c.share - 0.008);
+    apply: (s, c) => { const m = initMarket(s); m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + 0.025); c.stance = 'hostile'; c.share = Math.max(0.004, c.share - 0.008);
       return { deltas: { cash: -500, mrr: -80, pmf: 1 }, severity: 'neutral',
         narrative: `نزلت تحت سعر «${c.name}» بعشرة بالمئة. أخذت منهم عملاء، وأخذت من نفسك هامشًا.` }; },
   },
@@ -186,9 +190,10 @@ export const COMP_ACTIONS = [
     why: () => '',
     apply: (s, c) => {
       const ok = (s.reputation || 0) >= 20;
-      if (ok) { const m = initMarket(s); m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + 0.020); c.share = Math.max(0.004, c.share - 0.004);
+      if (ok) { const m = initMarket(s); m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + 0.020); c.stance = 'friendly'; c.share = Math.max(0.004, c.share - 0.004);
         return { deltas: { cash: -1200, mrr: 150, reputation: 2 }, severity: 'good',
           narrative: `«${c.name}» قبلت التكامل. عملاؤهم صاروا يرون اسمك داخل منتجهم، وهذا أرخص من أي إعلان.` }; }
+      c.stance = 'hostile';
       return { deltas: { cash: -1200, reputation: -1 }, severity: 'bad',
         narrative: `«${c.name}» قرأت عرضك ولم تجب. سمعتك لم تكن كافية بعد، والمكالمة كلّفتك وقتًا ومالًا.` };
     },

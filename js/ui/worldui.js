@@ -55,6 +55,8 @@ export function openWorld(getState, opts) {
   mapWrap.append(el('div', 'wm-legend', 'شركتك ◆ · المنافسون ● · اسحب الكرة لتدويرها'));
   ov.append(mapWrap);
   const globe = createGlobe(canvas, { lon: 30, lat: 22 });
+  const feed = el('div', 'world-feed');
+  mapWrap.prepend(feed);
 
   // ── شريط الزمن
   const bar = el('div', 'world-time');
@@ -115,8 +117,17 @@ export function openWorld(getState, opts) {
     const HQ = { garage: 'المرآب', cowork: 'مساحة عمل مشتركة', office: 'مكتب خاص', tower: 'برج المقر' };
     if (st) st.textContent = s.stage ? 'المقر: ' + (HQ[s.stage] || s.stage) : '';
     const list = [{ lon: 31.2, lat: 30.0, me: true, size: snap.playerShare }];
-    snap.rows.forEach((r, i) => { const pos = spotFor(r.id, i); list.push({ lon: pos[0], lat: pos[1], me: false, size: r.share }); });
+    snap.rows.forEach((r, i) => { const pos = spotFor(r.id, i); list.push({ lon: pos[0], lat: pos[1], me: false, size: r.share, tier: r.tier, stance: r.stance }); });
     globe.setNodes(list);
+    // الأخبار: أكبر حركة هذا الشهر + من دخل ومن خرج، بلغة اللاعب لا بلغة الأرقام.
+    const movers = snap.rows.slice().sort((a, b) => (b.move || 0) - (a.move || 0)).slice(0, 2);
+    const bits = [];
+    if (movers[0] && movers[0].move > 0.5) bits.push(`«${movers[0].name}» كسب ${movers[0].move} نقطة حصة هذا الشهر`);
+    const bigs = snap.rows.filter((r) => r.tier === 'big').length;
+    const foes = snap.rows.filter((r) => r.stance === 'hostile').length;
+    bits.push(`${bigs} شركة كبيرة في السوق · ${foes} تعاديك الآن`);
+    if (snap.deaths) bits.push(`${snap.deaths} شركة خرجت من السوق`); else if (snap.births) bits.push(`${snap.births} ناشئة دخلت السوق`);
+    feed.textContent = bits.join(' · ');
   }
   render();
   const repaint = setInterval(render, 900);

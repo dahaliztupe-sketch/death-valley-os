@@ -305,3 +305,4 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .world-tabs{display:flex;gap:6px;padding:0 10px 10px;background:rgba(1,10,8,.9)}
 .wt-tab{flex:1 1 0;height:34px;border-radius:9px;border:1px solid rgba(0,255,196,.22);background:rgba(3,20,16,.85);color:#79c9b6;font-size:12px;font-family:inherit}
 .wt-tab.on{border-color:rgba(125,255,207,.75);background:linear-gradient(180deg,rgba(18,80,64,.95),rgba(6,32,26,.95));color:#e8fff7}
+.world-feed{position:absolute;top:6px;right:10px;left:10px;font-size:10.5px;color:#7fd8c2;text-align:center;background:rgba(2,18,14,.72);border:1px solid rgba(0,255,196,.16);border-radius:8px;padding:5px 8px;line-height:1.5;z-index:2}
