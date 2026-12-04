@@ -9,6 +9,10 @@ import { updateJourney } from '../data/journey.js';
 import { investorMeeting } from '../data/funding.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
 import { tickMarket } from '../data/market.js';
+
+// معامل ربط حصة السوق بالإيراد: القيم الافتراضية هي المعتمدة، وأدوات القياس تغيّرها مؤقتًا.
+export const SHARE_LINK = { factor: 11000, cap: 110 };
+export function setShareLink(factor, cap) { SHARE_LINK.factor = factor; SHARE_LINK.cap = cap; }
 import { genCandidate, traitById } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
@@ -229,7 +233,7 @@ export function endMonth(state, rng) {
     const after = (state.market && state.market.playerShare) || 0;
     const dm = after - before;
     if (Math.abs(dm) > 0.004) {
-      const bump = Math.max(-110, Math.min(110, Math.round(dm * 11000)));
+      const bump = Math.max(-SHARE_LINK.cap, Math.min(SHARE_LINK.cap, Math.round(dm * SHARE_LINK.factor)));
       if (bump) { applyDeltas(state, { mrr: bump }); log.push(bump > 0 ? `السوق: حصتك زادت، ودخل معها ${bump}$ إيراد.` : `السوق: حصتك نزلت، وخرج معها ${Math.abs(bump)}$ إيراد.`); }
     } }
   state.tasks = state.tasks.slice(-7);
