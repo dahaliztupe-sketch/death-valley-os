@@ -40,3 +40,21 @@ export function goalsDelta(state) {
     independence: num(now.independence) - num(prev.independence),
   };
 }
+
+// المسارات الثلاثة كما تُعرض عند النهاية: اسم وهينت ودرجة 0-100 وأقرب مسار.
+// لا رقم جديد: كل درجة من goalScores، وهذه الدالة تنسّق فقط.
+export const PATHS = [
+  { id: 'exit', name: 'المخرج', hint: 'التقييم مقابل 8 ملايين' },
+  { id: 'impact', name: 'الأثر', hint: 'الملاءمة والسمعة والميزات' },
+  { id: 'independence', name: 'الاستقلال', hint: 'المدرج والإيراد' },
+];
+
+export function pathSummary(state) {
+  const s = goalScores(state || {});
+  const rows = PATHS.map((p) => {
+    const score = pct(s[p.id]);
+    return { id: p.id, name: p.name, hint: p.hint, score, reached: score >= 100 };
+  });
+  const top = rows.slice().sort((a, b) => b.score - a.score)[0] || null;
+  return { rows, closest: top && top.score > 0 ? top.id : null, anyReached: rows.some((r) => r.reached) };
+}

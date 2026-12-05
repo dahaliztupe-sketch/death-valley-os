@@ -426,6 +426,16 @@
 .pm-section h3 { font-family: var(--font-head); color: var(--amber); font-size: 1.05rem; margin-bottom: 0.4rem; }
 .pm-section p, .pm-section li { color: var(--text-dim); font-size: 0.9rem; line-height: 1.95; }
 .pm-section ol { padding-inline-start: 1.2rem; }
+/* المسارات الثلاثة: شريط لكل مسار ودرجته، والأقرب وحده مميّز */
+.pm-path-list { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 8px; }
+.pm-path { display: grid; grid-template-columns: 74px minmax(0, 1fr) 34px; align-items: center; gap: 8px; }
+.pm-path-name { font-size: 0.82rem; color: var(--text); }
+.pm-path-bar { height: 8px; border-radius: 999px; background: rgba(115, 168, 154, .16); overflow: hidden; }
+.pm-path-fill { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
+.pm-path.reached .pm-path-fill { background: var(--neon); }
+.pm-path-score { font-family: var(--mono); font-size: 0.8rem; color: var(--text-dim); text-align: left; direction: ltr; }
+.pm-path.reached .pm-path-score { color: var(--neon); }
+.pm-path-note { font-size: 0.82rem; color: var(--text-dim); }
 .pm-seed { font-family: var(--mono); text-align: center; color: var(--blue); margin: 0.8rem 0; font-size: 0.9rem; }
 .pm-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
 
