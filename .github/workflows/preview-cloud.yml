@@ -1,0 +1,40 @@
+# نشر قناة معاينة لاختبار السحابة فقط — العلم مفعّل في القناة، والإنتاج يبقى مطفأ.
+# تشغيل يدوي فقط. القناة تنتهي تلقائيًا بعد 7 أيام. لا تلمس النطاق الحقيقي.
+name: preview-cloud
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: preview-cloud
+  cancel-in-progress: true
+
+env:
+  PROJECT_ID: new-project-96549
+  SERVICE_ACCOUNT: hosting-deploy@new-project-96549.iam.gserviceaccount.com
+  WIF_PROVIDER: projects/800713103689/locations/global/workloadIdentityPools/github-pool/providers/github-actions
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تفعيل العلم في نسخة الوركفلو فقط (لا في المستودع)
+        run: |
+          sed -i 's/export const CLOUD_ENABLED = false;/export const CLOUD_ENABLED = true;/' js/cloud-config.js
+          grep -n 'CLOUD_ENABLED' js/cloud-config.js
+          git diff --stat
+
+      - name: مصادقة Google بلا مفتاح (OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+
+      - name: نشر قناة المعاينة (تنتهي بعد 7 أيام)
+        run: npx --yes firebase-tools@15 hosting:channel:deploy cloud-test --expires 7d --config firebase.json --project "$PROJECT_ID" --non-interactive
