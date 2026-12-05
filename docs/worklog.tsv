@@ -3,3 +3,7 @@ ts	kind	label
 1796482393	stop	
 1796482480	start	push: token + two refs + delete
 1796482934	stop	push: token + two refs + delete
+1796483115	start	rival log + goals snapshot + mount fixes
+1796483385	stop	rival log + goals snapshot + mount fixes
+1796483390	start	push attempt (aborted before token)
+1796483560	stop	push attempt (aborted before token)
