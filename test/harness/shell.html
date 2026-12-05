@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هيكل الشاشة — معاينة</title>
+<link rel="stylesheet" href="../../css/shell.css">
+<style>
+  html, body { margin: 0; background: #04080a; color: #cfe9e2; font-family: system-ui, sans-serif; }
+  .fake-map { position: fixed; inset: 0; background:
+      radial-gradient(circle at 30% 35%, rgba(115,168,154,.16), transparent 45%),
+      radial-gradient(circle at 70% 65%, rgba(115,168,154,.10), transparent 40%),
+      #061014; }
+  .fake-content { position: relative; padding: calc(var(--shell-top) + 16px) 16px calc(var(--shell-bottom) + 16px); }
+  .fake-card { border: 1px solid rgba(115,168,154,.18); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: rgba(9,20,23,.7); }
+  .fake-card h3 { margin: 0 0 6px; font-size: 14px; }
+  .fake-card p { margin: 0; font-size: 12px; color: #8fa5a1; line-height: 1.7; }
+</style>
+</head>
+<body class="shell-mounted">
+  <div class="fake-map"></div>
+  <div class="fake-content">
+    <div class="fake-card"><h3>القيادة — الخريطة خلف الهيكل</h3><p>هذه معاينة للهيكل فقط: الرأس وشريط الموارد والشريط السفلي فوق خلفية تشبه الخريطة. المحتوى الحقيقي يبقى كما هو.</p></div>
+    <div class="fake-card"><h3>الشهر 7</h3><p>المحتوى هنا مكان شاغر لقياس المساحة المتاحة بين الشريطين على شاشة 360.</p></div>
+    <div class="fake-card"><h3>ملاحظة</h3><p>لوحة الحصاد، السجل، المقاعد، والتوزيع تُركّب فوق هذه المساحة لاحقاً.</p></div>
+  </div>
+<script type="module">
+  import { mountShell } from '../../js/ui/shell.js';
+  const state = {
+    month: 7,
+    cash: 48200,
+    mrr: 9400,
+    runway: 5.4,
+    reputation: 38,
+    mental: 62,
+    founder: { name: 'عبدالرحمن مصطفى', company: 'وادي الموت' },
+  };
+  mountShell({ getState: () => state, onTab: (id) => console.log('tab', id), active: 'command', iconBase: '../../assets/icons/' });
+</script>
+</body>
+</html>
