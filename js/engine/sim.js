@@ -14,7 +14,7 @@ import { tickTraining } from '../data/employees.js';
 // معامل ربط حصة السوق بالإيراد: القيم الافتراضية هي المعتمدة، وأدوات القياس تغيّرها مؤقتًا.
 export const SHARE_LINK = { factor: 11000, cap: 110 };
 export function setShareLink(factor, cap) { SHARE_LINK.factor = factor; SHARE_LINK.cap = cap; }
-import { genCandidate, traitById, levelById } from '../data/employees.js';
+import { genCandidate, traitById, levelById, trainingDrift } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
 import { carryMonthly } from '../data/carry.js';
@@ -248,6 +248,8 @@ export function endMonth(state, rng) {
   // V2: من انتهى تدريبه يعود بمهارته الجديدة (ويُكتب في السجل).
   { const back = tickTraining(state);
     for (const e of back) log.push(`عاد ${e.name} من ${e.trainingName || 'التدريب'} بمهارة ${e.skill}.`); }
+  // مخاطرة التدريب: من عاد ولم يُرقَّ ولم يُزَد راتبه يفقد الثقة، وقد يستقيل.
+  for (const line of trainingDrift(state)) log.push(line);
   state.tasks = state.tasks.slice(-7);
 
   // 8) التقييم والمرحلة

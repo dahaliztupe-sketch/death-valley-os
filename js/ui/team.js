@@ -68,7 +68,8 @@ export function renderTeam(state, handlers) {
       ${memoryLines(emp).more > 0 ? `<details class="emp-archive"><summary>+${memoryLines(emp).more} ذكريات أقدم في هذا المكان — افتح الأرشيف</summary>${memoryEntries(emp).map(archLine).join('')}</details>` : ''}
       ${relationshipLine(state, emp) ? `<div class="emp-relation">${relationshipLine(state, emp)}</div>` : ''}
       ${founderLine(state, emp) ? `<div class="emp-memory">${founderLine(state, emp)}</div>` : ''}
-      ${emp.trainingUntil ? `<div class="emp-memory">في ${emp.trainingName} حتى الشهر ${emp.trainingUntil} — غائب عن المهام.</div>` : ''}`;
+      ${emp.trainingUntil ? `<div class="emp-memory">في ${emp.trainingName} حتى الشهر ${emp.trainingUntil} — غائب عن المهام.</div>` : ''}
+      ${emp.returnedAt && !emp.trainingUntil ? `<div class="emp-memory emp-warn">عاد من التدريب في الشهر ${emp.returnedAt} وينتظر ترقية أو زيادة — كل شهر بلا مقابل يأخذ من ولائه.</div>` : ''}`;
     const actions = el('div', 'emp-actions');
     const chat = el('button', 'mini-btn', 'محادثة 1:1');
     chat.addEventListener('click', () => { sfx.click(); handlers.onChat(emp); });

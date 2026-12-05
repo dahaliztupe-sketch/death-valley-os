@@ -255,6 +255,28 @@ export function sendToTraining(state, empId, programId) {
   return { ok: true, emp, prog };
 }
 
+// مخاطرة التدريب الشهرية: عائد من تدريب بلا ترقية ولا زيادة يفقد الثقة تدريجيًا، وقد يرحل.
+// تُنادى في نهاية كل شهر. تعيد قائمة الرسائل للسجل.
+export function trainingDrift(state) {
+  const out = [];
+  for (const e of [...(state.employees || [])]) {
+    if (!e.returnedAt) continue;
+    const promoted = e.returnLevel && LEVELS.findIndex((l) => l.id === e.level) > LEVELS.findIndex((l) => l.id === e.returnLevel);
+    const paid = typeof e.returnSalary === 'number' && e.salary > e.returnSalary;
+    if (promoted || paid) { delete e.returnedAt; delete e.returnLevel; delete e.returnSalary; continue; }
+    const waited = state.month - e.returnedAt;
+    if (waited < 2) continue;
+    e.loyalty = Math.max(0, e.loyalty - 6);
+    e.stress = Math.min(100, e.stress + 4);
+    if (waited === 2) out.push(`${e.name} عاد من التدريب ولا زيادة ولا ترقية — بدأ يسأل عن جدوى ما تعلّمه.`);
+    if (e.loyalty <= 22) {
+      state.employees = state.employees.filter((x) => x.id !== e.id);
+      out.push(`${e.name} استقال: دفع شهرًا من عمره في تدريب دفعته أنت، ولم يجد بعده ما يستحق البقاء.`);
+    }
+  }
+  return out;
+}
+
 // يُنادى في نهاية الشهر: من انتهى تدريبه يعود بمهارته الجديدة.
 export function tickTraining(state) {
   const done = [];
@@ -265,6 +287,12 @@ export function tickTraining(state) {
       const bySkill = e.skill >= 8 ? 'senior' : (e.skill >= 5 ? 'junior' : 'intern');
       if (LEVELS.findIndex(l => l.id === bySkill) > LEVELS.findIndex(l => l.id === e.level)) e.level = bySkill;
       e.justReturned = state.month;
+      // مخاطرة التدريب: يعود بمهارة أعلى، وبتوقع أعلى معها. من دفع ثمن مهارته ينتظر أن تُقرأ.
+      e.returnedAt = state.month;
+      e.returnLevel = e.level;
+      e.returnSalary = e.salary;
+      e.ego = Math.min(100, (e.ego || 0) + 8);
+      e.stress = Math.min(100, (e.stress || 0) + 8);
       done.push(e);
       delete e.trainingUntil; delete e.trainingGain; delete e.trainingName;
     }
