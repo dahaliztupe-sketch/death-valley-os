@@ -328,6 +328,9 @@
 .stat-fill.mid { background: var(--amber); box-shadow: 0 0 7px rgba(255,179,71,0.5); }
 .stat-fill.low { background: var(--red); box-shadow: 0 0 7px rgba(255,70,85,0.5); }
 .emp-salary { font-family: var(--mono); font-size: 0.78rem; color: var(--blue); margin-top: 0.35rem; }
+/* معاينة المقعد: القوة التي يضيفها المرشح قبل الدفع، بجانب الراتب لا في tooltip */
+.emp-power { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.2rem; }
+.emp-power .power-plus { font-family: var(--mono); color: var(--neon); direction: ltr; unicode-bidi: isolate; }
 .emp-actions { display: flex; gap: 0.4rem; justify-content: center; margin-top: 0.5rem; }
 .mini-btn {
   font-size: 0.72rem; font-family: var(--font); padding: 0.25rem 0.7rem; border-radius: 6px;

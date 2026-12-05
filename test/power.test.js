@@ -1,5 +1,6 @@
 // اختبار ميزان القوى: جمع الرؤوس، حدود النسب، وثبات الحساب بلا حالة.
-import { FUNCTIONS, functionOf, employeePower, distributionOf, teamPower, rivalPower, balance, comparison, PLANS, planById, setPlan, consumePlan, CAMPAIGN, startCampaign, campaignOf, campaignPower } from '../js/engine/power.js';
+import { ROLES } from '../js/data/employees.js';
+import { FUNCTIONS, functionOf, employeePower, distributionOf, teamPower, rivalPower, balance, comparison, hirePreview, PLANS, planById, setPlan, consumePlan, CAMPAIGN, startCampaign, campaignOf, campaignPower } from '../js/engine/power.js';
 
 let pass = 0, fail = 0;
 const check = (name, ok) => { if (ok) { pass++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name); } };
@@ -7,6 +8,17 @@ const check = (name, ok) => { if (ok) { pass++; console.log('PASS ' + name); } e
 check('خمس وظائف', FUNCTIONS.length === 5);
 check('الدور غير المعروف يقع في العمليات', functionOf('x') === 'ops');
 check('كل دور معروف يقع في وظيفة واحدة', FUNCTIONS.every((f) => f.roles.every((r) => functionOf(r) === f.id)));
+// لا دور يسقط في الافتراضي: القائمة في data/employees.js هي المصدر
+{
+  const ids = ROLES.map((r) => r.id);
+  const mapped = FUNCTIONS.flatMap((f) => f.roles);
+  const missing = ids.filter((id) => !mapped.includes(id));
+  const extra = mapped.filter((id) => !ids.includes(id));
+  check('كل دور في اللعبة له وظيفة صريحة: ' + (missing.join(',') || 'لا شيء'), missing.length === 0);
+  check('لا وظيفة لدور غير موجود: ' + (extra.join(',') || 'لا شيء'), extra.length === 0);
+  check('لا دور في وظيفتين', new Set(mapped).size === mapped.length);
+  check('ux في المنتج وcontent في النمو', functionOf('ux') === 'product' && functionOf('content') === 'growth');
+}
 
 const intern = { id: 'a', role: 'dev', level: 'intern', skill: 0 };
 const manager = { id: 'b', role: 'dev', level: 'manager', skill: 0 };
@@ -82,6 +94,13 @@ check('الملاءمة تقابل الجودة', cmp[1].mine === 40 && cmp[1].t
 check('السيولة من الطرفين', cmp[2].mine === 9000 && cmp[2].theirs === 30000);
 check('الفئة نصية من مرحلتك وفئة المنافس', cmp[3].mine === 'مساحة مشتركة' && cmp[3].theirs === 'متوسطة');
 check('بلا منافس لا صفوف', comparison(cmpState, null).length === 0);
+// معاينة المقعد: القوة نفسها التي ستُحسب بعد التوظيف، لا تقدير من الواجهة
+const cand = { role: 'dev', level: 'mid', skill: 6 };
+const pv = hirePreview(cand);
+check('معاينة المقعد = قوة الموظف نفسها', pv.power === employeePower(cand) && pv.power > 0);
+check('المعاينة تسمّي الوظيفة التي تُضاف إليها', pv.fn === 'tech' && pv.fnName === 'التقنية');
+check('معاينة تسويق تقع في النمو', hirePreview({ role: 'marketing', level: 'junior', skill: 3 }).fn === 'growth');
+check('بلا مرشح لا معاينة', hirePreview(null) === null);
 // صف بلا سيولة: null لا صفر — الواجهة تعرض «—» بدل أن تدّعي أنهم مفلسون
 const noCash = comparison(cmpState, { quality: 55, share: 12, tier: 'mid' })[2];
 check('صف بلا سيولة يعطي null لا صفرًا', noCash.theirs === null && noCash.mine === 9000);

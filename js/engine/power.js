@@ -3,12 +3,15 @@
 import { LEVELS, ROLES } from '../data/employees.js';
 import { computeBurn } from './state.js';
 
+// كل دور في data/employees.js له وظيفة صريحة. الأدوار التي كانت تسقط في الافتراضي
+// (ux, product, growth, content, cs, qa, ops, accounting, recruiting, intern) كانت تُعرض
+// «عمليات» خطأً، فصارت موزّعة حسب عملها. اختبار يضمن أن كل دور معروف له وظيفة واحدة.
 export const FUNCTIONS = [
-  { id: 'tech', name: 'التقنية', roles: ['dev', 'devops', 'security', 'ai'] },
-  { id: 'product', name: 'المنتج', roles: ['design'] },
-  { id: 'growth', name: 'النمو', roles: ['marketing', 'sales'] },
+  { id: 'tech', name: 'التقنية', roles: ['dev', 'devops', 'security', 'ai', 'qa'] },
+  { id: 'product', name: 'المنتج', roles: ['design', 'ux', 'product'] },
+  { id: 'growth', name: 'النمو', roles: ['marketing', 'sales', 'growth', 'content', 'cs'] },
   { id: 'data', name: 'البيانات', roles: ['data', 'analyst'] },
-  { id: 'ops', name: 'العمليات', roles: ['legal'] },
+  { id: 'ops', name: 'العمليات', roles: ['legal', 'ops', 'accounting', 'recruiting', 'intern'] },
 ];
 
 // أي وظيفة يقع فيها دور معيّن. الدور غير المعروف يُحسب عمليات (لا يُهمَل أحد).
@@ -63,6 +66,15 @@ export function startCampaign(state) {
   const month = Number(state.month) || 0;
   state.campaign = { id: CAMPAIGN.id, cost: CAMPAIGN.cost, power: CAMPAIGN.power, from: month, until: month + CAMPAIGN.months };
   return { ok: true, campaign: state.campaign };
+}
+
+// معاينة المقعد قبل التوظيف: كم قوة يضيف هذا المرشح، وإلى أي وظيفة.
+// كل شيء من employeePower وfunctionOf، فلا رقم جديد على الشاشة لا يفسّره المحرّك.
+export function hirePreview(cand) {
+  if (!cand) return null;
+  const fnId = functionOf(cand.role);
+  const fn = FUNCTIONS.find((f) => f.id === fnId);
+  return { power: employeePower(cand), fn: fnId, fnName: fn ? fn.name : fnId };
 }
 
 export function distributionOf(state) {
