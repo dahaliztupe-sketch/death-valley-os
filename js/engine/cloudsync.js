@@ -7,6 +7,7 @@ const KEY = 'dvos_cloud_sync';
 export const cloudAvailable = () => cloud.enabled;
 // افتراضيًا: متوقف. لا يخرج شيء من الجهاز حتى يفعّله اللاعب بنفسه (زر في لوحة الشركة).
 export function syncOn() { try { return cloud.enabled && localStorage.getItem(KEY) === '1'; } catch { return false; } }
+// العلم الرئيسي: لما يكون مطفأ، لا طلب شبكة ولا كتابة، واللوحة تختفي.
 export function setSync(on) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* تجاهل */ } }
 
 let lastMonth = -1;

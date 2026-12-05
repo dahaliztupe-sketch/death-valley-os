@@ -1,7 +1,7 @@
 // طبقة سحابية اختيارية عبر واجهات REST الخاصة بـ Firebase (دخول مجهول + Firestore). لا SDK، ولا بريد أو هاتف.
 // معطلة ما لم يُملأ js/cloud-config.js. أي فشل شبكة يترك اللعبة تعمل محليًا.
 // تنبيه صريح: القواعد المجانية لا تستطيع إثبات صحة النتيجة (لا Cloud Functions بلا فوترة). الإدخالات «غير موثقة».
-import { CLOUD_CONFIG } from '../cloud-config.js';
+import { CLOUD_CONFIG, CLOUD_ENABLED } from '../cloud-config.js';
 import { safeLocalStorage } from '../lib/safe-storage.js';
 
 export async function sha256Hex(text) {
@@ -28,8 +28,8 @@ const toFields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) =>
   [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }]));
 const fromFields = (f) => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, v.integerValue !== undefined ? Number(v.integerValue) : v.stringValue]));
 
-export function createCloud({ config = CLOUD_CONFIG, fetchFn = (...a) => fetch(...a), storage = safeLocalStorage() } = {}) {
-  const enabled = !!(config.apiKey && config.projectId);
+export function createCloud({ config = CLOUD_CONFIG, masterOn = CLOUD_ENABLED, fetchFn = (...a) => fetch(...a), storage = safeLocalStorage() } = {}) {
+  const enabled = !!(masterOn && config.apiKey && config.projectId);
   const base = `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents`;
   let auth = null;
 

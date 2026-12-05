@@ -822,7 +822,7 @@ check('newGame stamps schemaVersion', newGame({ founderName: 'ا', companyName: 
   const calls = [];
   const mem = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
   const mock = async (url, opt) => { calls.push(url); return { ok: true, status: 200, json: async () => url.includes('signUp') ? { localId: 'u1', idToken: 't', expiresIn: '3600' } : [{ document: { fields: { name: { stringValue: 'x' }, valuation: { integerValue: '5' } } } }] }; };
-  const on = createCloud({ config: { apiKey: 'k', projectId: 'p' }, fetchFn: mock, storage: mem });
+  const on = createCloud({ masterOn: true, config: { apiKey: 'k', projectId: 'p' }, fetchFn: mock, storage: mem }); // الاختبار للطبقة نفسها لا للعلم
   const fp = await runFingerprint(st);
   const e = scoreEntry(st, 'survivor', 'اسم', fp);
   check('fingerprint is sha256 hex', fp.length === 64 && e.fp === fp);

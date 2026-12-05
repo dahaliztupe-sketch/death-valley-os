@@ -10,12 +10,12 @@ const mock = async (url, opt = {}) => {
 let fails = 0; const t = (c, m) => { if (!c) { console.log('FAIL', m); fails++; } };
 const off = createCloud({ config: { apiKey: '', projectId: '' } });
 t((await off.deleteSlot()).ok === false, 'disabled returns not ok');
-const on = createCloud({ config: { apiKey: 'k', projectId: 'p' }, fetchFn: mock, storage: mem });
+const on = createCloud({ masterOn: true, config: { apiKey: 'k', projectId: 'p' }, fetchFn: mock, storage: mem });
 let r = await on.deleteSlot();
 t(r.ok && calls.some(([m, u]) => m === 'DELETE' && u.endsWith('/saves/u1')), 'DELETE saves/uid');
 status = 404; r = await on.deleteSlot(); t(r.ok, '404 counts as ok');
 status = 500; r = await on.deleteSlot(); t(!r.ok, '500 is not ok');
-const boom = createCloud({ config: { apiKey: 'k', projectId: 'p' }, fetchFn: async () => { throw new Error('net'); }, storage: { getItem: () => null, setItem() {} } });
+const boom = createCloud({ masterOn: true, config: { apiKey: 'k', projectId: 'p' }, fetchFn: async () => { throw new Error('net'); }, storage: { getItem: () => null, setItem() {} } });
 r = await boom.deleteSlot(); t(!r.ok, 'network error handled');
 // حذف إدخال لوحة الصدارة: DELETE leaderboard/uid، و404 نجاح، والفشل بلا استثناء
 t((await off.deleteScore()).ok === false, 'deleteScore disabled returns not ok');

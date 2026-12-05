@@ -5,7 +5,7 @@ const cfg = { apiKey: 'K', projectId: 'p' };
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };
 assert(typeof ACCOUNTS_ENABLED === 'boolean', 'flag exists');
 const off = createAccounts({ config: cfg, enabled: false, fetchFn, storage }); assert(!off.available() && (await off.signIn('a@b.co', '12345678')).reason === 'disabled' && calls.length === 0, 'disabled makes no network call');
-const on = createAccounts({ config: cfg, enabled: true, fetchFn, storage });
+const on = createAccounts({ config: cfg, masterOn: true, enabled: true, fetchFn, storage });
 assert((await on.link('a@b.co', '12345678')).reason === 'no-session', 'link needs an anonymous session');
 storage.setItem('dvos_cloud_auth', JSON.stringify({ uid: 'u1', token: 't1', exp: Date.now() + 1e6 }));
 assert((await on.link('bad', '12345678')).reason === 'invalid-input' && (await on.link('a@b.co', 'short')).reason === 'invalid-input', 'input validated');
