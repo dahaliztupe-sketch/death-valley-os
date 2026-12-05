@@ -13,6 +13,13 @@ function strongestRival(state) {
   } catch { return null; }
 }
 
+// المال في جملة عربية يُقلب: نعزله LTR حتى يظهر $600 لا 600$
+function money(n) {
+  const span = el('span', 'money', fmtMoney(n));
+  span.setAttribute('dir', 'ltr');
+  return span;
+}
+
 export function renderDistribution(state, handlers) {
   const h = handlers || {};
   const d = distributionOf(state);
@@ -62,7 +69,7 @@ export function renderDistribution(state, handlers) {
   bal.append(legend);
   root.append(bal);
 
-  // خطط التوزيع: كلفة معلنة وأثر واحد يُطبَّق عند حسم الشهر
+  // خطط التوزيع: الكلفة والأثر ظاهران قبل الدفع، لا في tooltip
   const plans = el('div', 'plans');
   const active = state.plan ? planById(state.plan.id) : null;
   plans.append(el('div', 'plans-title', active ? `خطة هذا الشهر: ${active.name} · ${active.effect}` : 'خطة الشهر: لا شيء، الوزن كما هو'));
@@ -70,13 +77,16 @@ export function renderDistribution(state, handlers) {
   for (const p of PLANS) {
     const isActive = !!(state.plan && state.plan.id === p.id);
     const affordable = (state.cash || 0) >= p.cost;
-    const btn = el('button', 'plan-btn' + (isActive ? ' on' : '') + (affordable || isActive ? '' : ' off'), `${p.name} · ${fmtMoney(p.cost)}`);
+    const item = el('div', 'plan-item' + (isActive ? ' on' : '') + (affordable || isActive ? '' : ' off'));
+    const btn = el('button', 'plan-btn');
     btn.type = 'button';
-    // خطة واحدة في الشهر: بعد إقرار خطة تُقفل البقية بدل أن تُرفض بصمت
+    btn.append(el('span', 'plan-name', p.name));
+    btn.append(money(p.cost));
     if (isActive || !!state.plan || !affordable || (state && state.gameOver)) btn.disabled = true;
-    btn.title = p.effect;
     btn.addEventListener('click', () => { if (typeof h.onPlan === 'function') h.onPlan(p.id); });
-    grid.append(btn);
+    item.append(btn);
+    item.append(el('div', 'plan-effect', p.effect));
+    grid.append(item);
   }
   plans.append(grid);
   plans.append(el('p', 'plans-note', 'الكلفة تُخصم الآن، والأثر يُطبَّق مرة واحدة عند حسم الشهر. خطة واحدة في الشهر.'));
