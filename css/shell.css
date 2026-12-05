@@ -1,0 +1,110 @@
+/* هيكل الشاشة: رأس ثابت + شريط موارد + شريط سفلي بستة أماكن. ألوان اللعبة الداكنة. */
+:root { --shell-top: 84px; --shell-bottom: 56px; }
+
+.shell { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+.shell-header, .shell-strip, .shell-bar { pointer-events: auto; }
+
+.shell-header {
+  position: fixed; top: 0; inset-inline: 0; height: 56px; direction: rtl;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 0 10px;
+  background: linear-gradient(180deg, rgba(4,8,10,.96), rgba(4,8,10,.78));
+  border-bottom: 1px solid rgba(115,168,154,.18);
+}
+
+.shell-founder { position: relative; width: 40px; height: 40px; flex: 0 0 auto; }
+.shell-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #0d1a1c; color: #cfe9e2;
+  border: 1px solid rgba(115,168,154,.5);
+  font: 600 13px/1 system-ui, sans-serif;
+}
+.shell-ring {
+  position: absolute; inset: -2px; border-radius: 50%;
+  background: conic-gradient(#73a89a var(--p, 0%), rgba(115,168,154,.15) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+}
+
+.shell-company { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.shell-logo {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: grid; place-items: center;
+  background: rgba(115,168,154,.14); color: #9ed0c4;
+  border: 1px solid rgba(115,168,154,.35);
+  font: 700 13px/1 system-ui, sans-serif;
+}
+.shell-company-name {
+  font: 600 12px/1.2 system-ui, sans-serif; color: #e6efec;
+  max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 10px;
+}
+
+.shell-month {
+  flex: 0 0 auto; display: flex; align-items: baseline; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(115,168,154,.10); color: #cfe9e2;
+  border: 1px solid rgba(115,168,154,.30);
+  font: 600 12px/1 system-ui, sans-serif;
+}
+.shell-month-label { font-size: 10px; opacity: .75; }
+.shell-month-value { font-size: 14px; color: #fff; }
+
+.shell-strip {
+  position: fixed; top: 56px; inset-inline: 0; height: 28px; direction: rtl;
+  display: flex; align-items: stretch; gap: 1px;
+  background: rgba(4,8,10,.92);
+  border-bottom: 1px solid rgba(115,168,154,.14);
+}
+.shell-chip {
+  flex: 1 1 0; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 0 4px;
+}
+.shell-chip-label { font: 500 9px/1 system-ui, sans-serif; color: #7f938f; }
+.shell-chip-value { font: 700 11px/1 system-ui, sans-serif; color: #dbe7e3; white-space: nowrap; }
+.shell-chip.is-known .shell-chip-value { color: #73a89a; }
+
+.shell-bar {
+  position: fixed; bottom: 0; inset-inline: 0; direction: rtl;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  background: linear-gradient(0deg, rgba(4,8,10,.98), rgba(4,8,10,.86));
+  border-top: 1px solid rgba(115,168,154,.20);
+}
+.shell-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; background: none; border: 0; padding: 4px 0; color: #7f938f;
+}
+.shell-tab-icon { width: 20px; height: 20px; display: block; }
+.shell-tab-icon svg { width: 20px; height: 20px; display: block; }
+.shell-tab-label { font: 600 9px/1 system-ui, sans-serif; }
+.shell-tab.is-active { color: #73a89a; }
+.shell-tab.is-active .shell-tab-label { color: #9ed0c4; }
+
+@media (max-width: 340px) {
+  .shell-tab-label { display: none; }
+}
+
+body.shell-mounted { padding-top: var(--shell-top); padding-bottom: var(--shell-bottom); }
+
+/* إخفاء شرائح المؤشرات القديمة: الهيكل يعرضها، فلا تتكرر */
+body.shell-mounted #hud .hud-stat,
+body.shell-mounted #hud .vitals { display: none; }
+
+/* مساحة أسفل المحتوى حتى لا يغطيه الشريط السفلي */
+body.shell-mounted .layout { padding-bottom: calc(var(--shell-bottom) + 10px); }
+
+/* حشو سفلي يتجاوز قواعد cards.css لأنها تُحمَّل بعد هذا الملف */
+body.shell-mounted .layout,
+body.shell-mounted.card-mode .layout { padding-bottom: calc(var(--shell-bottom) + 12px); }
+body.shell-mounted .card-screen {
+  padding-bottom: calc(var(--shell-bottom) + 44px);
+  scroll-padding-bottom: calc(var(--shell-bottom) + 44px);
+}
+/* 320px: أيقونات بلا نصوص حتى لا تزدحم الستة */
+@media (max-width: 340px) {
+  .shell-tab { gap: 0; padding: 6px 0; }
+  .shell-tab-icon, .shell-tab-icon svg { width: 22px; height: 22px; }
+}

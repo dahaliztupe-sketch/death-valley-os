@@ -4,6 +4,7 @@ import { el, qs, fmtMoney } from '../lib/dom.js';
 import { portraitHTML, chatLines, roleName, levelName, traitById, ROLES, FOUNDER_PORTRAIT, TRAINING, sendToTraining, promoteEmployee, LEVELS } from '../data/employees.js';
 import { sfx } from '../lib/sfx.js';
 import { computeBurn } from '../engine/state.js';
+import { hirePreview } from '../engine/power.js';
 import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
 import { styleProfile } from '../engine/style.js';
 import { memoryLine, memoryLines, memoryEntries, relationshipLine, founderLine, founderMemoryLine, founderMemoryEntries } from '../engine/relations.js';
@@ -141,11 +142,19 @@ export function renderTeam(state, handlers) {
 export function renderMarket(state, handlers) {
   const host = qs('#tab-market');
   host.innerHTML = '';
+  const cands = Array.isArray(state.candidates) ? state.candidates : [];
+  // شهر بلا مرشحين: لا عنوان معلّق بلا شيء تحته، بل سطر يقول الحقيقة
+  if (!cands.length) {
+    host.appendChild(el('h2', 'section-title', 'سوق العمل هذا الشهر'));
+    host.appendChild(el('p', 'market-empty', 'لا مرشحين هذا الشهر. السوق يرسل طلبات جديدة مع بداية كل شهر.'));
+    return;
+  }
   host.appendChild(el('h2', 'section-title', 'سوق العمل هذا الشهر'));
   const grid = el('div', 'cards-grid');
-  for (const cand of state.candidates) {
+  for (const cand of cands) {
     const t = traitById(cand.trait);
     const affordable = state.cash >= cand.salary;
+    const preview = hirePreview(cand);
     const card = el('div', 'panel emp-card');
     card.innerHTML = `
       <div class="face">${portraitHTML(cand.face, cand.stress)}</div>
@@ -156,7 +165,8 @@ export function renderMarket(state, handlers) {
       ${statBar('ولاء', cand.loyalty)}
       ${statBar('توتر', cand.stress)}
       ${statBar('غرور', cand.ego)}
-      <div class="emp-salary">${fmtMoney(cand.salary)}/شهر</div>`;
+      <div class="emp-salary">${fmtMoney(cand.salary)}/شهر</div>
+      <div class="emp-power" title="القوة التي يضيفها هذا المقعد إلى ميزان القوى"><span class="power-plus" dir="ltr">+${preview.power}</span> قوة · ${preview.fnName}</div>`;
     const actions = el('div', 'emp-actions');
     const hire = el('button', 'mini-btn', 'وظّف');
     hire.disabled = !affordable;

@@ -1,0 +1,16 @@
+import { countHeads, countNoun } from '../js/lib/ar.js';
+let pass = 0, fail = 0;
+const check = (n, ok) => { if (ok) { pass++; console.log('PASS ' + n); } else { fail++; console.log('FAIL ' + n); } };
+check('صفر', countHeads(0) === 'لا رؤوس');
+check('واحد', countHeads(1) === 'رأس واحد');
+check('اثنان', countHeads(2) === 'رأسان');
+check('ثلاثة', countHeads(3) === '3 رؤوس');
+check('عشرة', countHeads(10) === '10 رؤوس');
+check('أحد عشر', countHeads(11) === '11 رأسًا');
+check('سالب يصبح صفرًا', countHeads(-4) === 'لا رؤوس');
+check('معدود مخصص', countNoun(2, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا') === 'موظفان');
+check('صفر بصيغة خاصة', countNoun(0, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'لا موظفين') === 'لا موظفين');
+check('أحد عشر بالمفرد المنصوب', countNoun(11, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'لا موظفين') === '11 موظفًا');
+check('ثلاثة بالجمع', countNoun(3, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'لا موظفين') === '3 موظفين');
+console.log(fail ? `ar FAILED ${fail}` : `ar ok ${pass}`);
+if (fail) process.exit(1);

@@ -4,6 +4,8 @@ import { checkAchievements, causeLine } from '../data/progress.js';
 import { founderTicker } from '../data/founders.js';
 import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
 import { computeBurn, computeValuation, avgLoyalty, founderLivingCost } from './state.js';
+import { consumePlan } from './power.js';
+import { snapshotGoals } from './goals.js';
 import { rollScaleShock } from './difficulty.js';
 import { updateJourney } from '../data/journey.js';
 import { investorMeeting } from '../data/funding.js';
@@ -109,6 +111,13 @@ export function endMonth(state, rng) {
   }
 
   // 2) الاقتصاد
+  { const fx = consumePlan(state);
+    if (fx) {
+      if (fx.deltas && Object.keys(fx.deltas).length) applyDeltas(state, fx.deltas);
+      if (fx.mrrPct) state.mrr = Math.max(0, Math.round(state.mrr * (1 + fx.mrrPct)));
+      if (fx.burnCut) state.flags.planBurnCut = fx.burnCut;
+      log.push(fx.line);
+    } }
   const buffs = new Set(state.booksCollected || []);
   const driftUp = buffs.has('crossing-chasm') ? 0.5 : 0;
   const churnMult = buffs.has('hooked') ? 0.9 : 1;
@@ -132,13 +141,14 @@ export function endMonth(state, rng) {
   addXp(state, 25);
 
   // 3) انجراف المؤشرات الطبيعي
-  state.pmf = clamp(state.pmf - 1.25 - (state.month > 24 ? 0.9 : 0) + driftUp, 0, 100); // بعد السنتين: السوق يتحرك والمنتج يشيخ
+  state.pmf = clamp(state.pmf - 1.25 - (state.month > 24 ? 0.9 : 0) + driftUp + (state.advisor ? 2 : 0), 0, 100); // المستشار: +2 ملاءمة شهريًا مقابل كلفته // بعد السنتين: السوق يتحرك والمنتج يشيخ
   if (!state.flags.costCut) state.techDebt = clamp(state.techDebt + 1, 0, 100);
   if (state.flags.costCut) state.flags.costCut -= 1;
   if (state.flags.fundingWinter) state.flags.fundingWinter -= 1;
   if (state.month > 12) state.health = clamp(state.health + 0.7, 0, 100), state.mental = clamp(state.mental + 0.5, 0, 100); // جسم اعتاد الإيقاع: تعافٍ بطيء بعد السنة الأولى
   { const cf = carryMonthly(state); if (Object.keys(cf.deltas).length) applyDeltas(state, cf.deltas); log.push(...cf.lines); }
   state.flags.overworkBoost = 0;
+  state.flags.planBurnCut = 0;
   state.flags.resting = 0;
 
   // 4) الفريق: سمات وضغط وولاء
@@ -265,6 +275,7 @@ export function endMonth(state, rng) {
   for (const st of updateJourney(state)) log.push(`مرحلة جديدة في رحلتك: «${st.name}» أنجزتها. ${st.goal}`);
   checkAchievements(state, log);
   state.month += 1;
+  snapshotGoals(state); // لقطة أهداف الشهر الجديد تُحفظ مع الحفظ
   // انتقال الفصول: مكافأة صغيرة وهدف جديد
   { const act = ACTS.find(a => a.from === state.month);
     if (act && act.id > 1 && state.month <= HORIZON) {

@@ -50,6 +50,13 @@ export function newGame({ founderName, companyName, backgroundId, seedCode, why,
     candidates: [],
     tasks: [],
     features: [],
+    seats: {},        // مقعد وظيفي → معرّف الموظف (js/ui/seats.js)
+    advisor: null,    // مقعد المستشار المدفوع {name, cost, effect}
+    marketLog: [],    // سجل السوق (js/ui/marketlog.js)
+    plan: null,       // خطة التوزيع السارية لهذا الشهر (js/engine/power.js)
+    campaign: null,   // حملة النمو السارية
+    goals: null,      // لقطة أهداف الشهر {month, exit, impact, independence} (js/engine/goals.js)
+    goalsPrev: null,  // لقطة الشهر الماضي   // حملة النمو السارية {id, cost, power, from, until} (js/engine/power.js)
     booksCollected: [],
     rivals: initRivals(rng),
     decisionsLog: [],
@@ -99,9 +106,12 @@ export function computeBurn(state) {
   // الفصول المتأخرة: دعم ومبيعات وامتثال تتبع حجم الإيراد (تكلفة النمو)
   const lateOverhead = state.month > 24 ? Math.round(state.mrr * Math.min(0.6, 0.22 + (state.month - 24) * 0.012)) : 0;
   const growthOverhead = Math.max(lateOverhead, scaleOverhead(state)); // V2 طور 2: العبء يتبع المرحلة لا الشهر فقط
-  let burn = salaries + server + office + founderLiving + growthOverhead;
+  // مقعد المستشار المدفوع: كلفة شهرية ثابتة تُضاف للحرق (صفر بلا مستشار)
+  const advisorCost = state.advisor && Number.isFinite(Number(state.advisor.cost)) ? Number(state.advisor.cost) : 0;
+  let burn = salaries + server + office + founderLiving + growthOverhead + advisorCost;
   if (state.flags.costCut) burn = Math.round(burn * 0.85);
   if (state.flags.psychBuff) burn = Math.round(burn * 0.97);
+  if (state.flags.planBurnCut) burn = Math.round(burn * (1 - state.flags.planBurnCut));
   return burn;
 }
 

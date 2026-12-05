@@ -1,0 +1,29 @@
+ts	kind	label
+1796481830	start	phase0-close: drawer restructure + arrow + wiring
+1796482393	stop	
+1796482480	start	push: token + two refs + delete
+1796482934	stop	push: token + two refs + delete
+1796483115	start	rival log + goals snapshot + mount fixes
+1796483385	stop	rival log + goals snapshot + mount fixes
+1796483390	start	push attempt (aborted before token)
+1796483560	stop	push attempt (aborted before token)
+1796483605	start	compare card + empty-market line + drawer padding
+1796483720	stop	compare card + empty-market line + drawer padding
+1796483897	start	compare: rival cash from market row + 4 tests
+1796483901	stop	
+1796483911	start	item2: seat power preview before hiring
+1796484130	stop	
+1796484142	start	item3: market log filter + export
+1796484287	stop	
+1796484322	start	item3 fixes: tools row, note wrap, 360 chips + header
+1796484539	stop	
+1796484548	start	item4: victory paths in ending screen
+1796484900	stop	
+1796484917	start	item5: critical pass 5 panels at 360/390 + tab strip
+1796485205	stop	
+1796485292	start	hire->save->reload round trip (3 hires) + schema check
+1796485621	stop	
+1796486112	start	auto-seat: import fix + onHire/onFire wiring + 11 tests + 3 screenshots + calibration re-run
+1796486334	stop	
+1796486400	start	fixes: destructive btn style + shell strip runway live update (+5 tests)
+1796486484	stop	

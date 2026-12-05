@@ -8,10 +8,12 @@ export function renderTasks(state, handlers) {
   const host = qs('#tab-product');
   host.innerHTML = '';
   host.appendChild(el('h2', 'section-title', 'مهام هذا الشهر'));
-  if (!state.tasks.length) {
+  // حفظ بلا مهام (قديم أو تالف): لوحة فارغة لا انهيار في الرسم
+  const tasks = Array.isArray(state && state.tasks) ? state.tasks : [];
+  if (!tasks.length) {
     host.appendChild(el('p', 'empty-note', 'لا مهام مفتوحة. السوق سيرسل طلبات جديدة الشهر القادم.'));
   }
-  for (const task of state.tasks) {
+  for (const task of tasks) {
     const card = el('div', 'panel task-card');
     const pct = Math.min(100, Math.round((task.progress / task.need) * 100));
     card.innerHTML = `
@@ -40,11 +42,12 @@ export function renderTasks(state, handlers) {
   }
 
   host.appendChild(el('h2', 'section-title', 'الميزات المنجزة'));
-  if (!state.features.length) {
+  const features = Array.isArray(state && state.features) ? state.features : [];
+  if (!features.length) {
     host.appendChild(el('p', 'empty-note', 'لا ميزات مكتملة بعد. منتجك ما زال وعدًا لم يُوفَ.'));
   } else {
     const list = el('div', 'chat-lines');
-    for (const f of state.features) list.appendChild(el('div', 'chat-line', `✓ ${f}`));
+    for (const f of features) list.appendChild(el('div', 'chat-line', `✓ ${f}`));
     host.appendChild(list);
   }
 }

@@ -5,11 +5,16 @@ import { sfx } from '../lib/sfx.js';
 import { exportLog } from '../lib/sessionlog.js';
 import { makeClip } from '../lib/clip.js';
 import { createCloud, scoreEntry, runFingerprint } from '../engine/cloud.js';
+import { pathSummary } from '../engine/goals.js';
 
 export function showPostmortem(state, report, handlers) {
   const host = qs('#postmortem');
   host.innerHTML = '';
   host.dataset.ending = report.endingType || '';
+
+  // المسارات الثلاثة: نفس درجات لقطة الأهداف، معروضة عند النهاية بلا رقم جديد
+  const paths = pathSummary(state);
+  const closest = paths.closest ? paths.rows.find((r) => r.id === paths.closest) : null;
 
   const card = el('div', 'pm-card');
   card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'تقرير تشريح الشركة');
@@ -21,8 +26,19 @@ export function showPostmortem(state, report, handlers) {
       <div class="panel pm-stat"><div class="v">${report.months}</div><div class="k">شهرًا من الصمود</div></div>
       <div class="panel pm-stat"><div class="v">${fmtMoney(report.highestValuation)}</div><div class="k">أعلى تقييم</div></div>
       <div class="panel pm-stat"><div class="v">${fmtMoney(report.cashLeft)}</div><div class="k">سيولة متبقية</div></div>
-      <div class="panel pm-stat"><div class="v">${report.brokenDreams}</div><div class="k">موظفًا مروا من هنا</div></div>
+      <div class="panel pm-stat"><div class="v">${report.brokenDreams}</div><div class="k">من الفريق مرّوا من هنا</div></div>
       ${report.stake ? `<div class="panel pm-stat"><div class="v">${report.stake.founder}%</div><div class="k">حصتك: ${fmtMoney(report.stake.value)} من أعلى تقييم</div></div>` : ''}
+    </div>
+    <div class="pm-section pm-paths">
+      <h3>المسارات الثلاثة عند النهاية</h3>
+      <div class="pm-path-list">
+        ${paths.rows.map((r) => `<div class="pm-path${r.reached ? ' reached' : ''}">
+          <span class="pm-path-name" title="${r.hint}">${r.name}</span>
+          <span class="pm-path-bar"><span class="pm-path-fill" style="width:${r.score}%"></span></span>
+          <span class="pm-path-score">${r.score}</span>
+        </div>`).join('')}
+      </div>
+      <p class="pm-path-note">${closest ? `أقرب مسار إلى المئة: ${closest.name} — ${closest.score} من 100.` : 'لم يتحرك أي مسار عن الصفر.'} النهاية نفسها يحكمها المحرّك، لا هذه الأرقام.</p>
     </div>
     ${report.victory ? '' : `<div class="pm-section">
       <h3>الخطأ القاتل</h3>

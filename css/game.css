@@ -321,13 +321,19 @@
   display: inline-block; font-size: 0.68rem; margin-top: 0.25rem; padding: 0.1rem 0.55rem;
   border-radius: 12px; border: 1px solid var(--amber); color: var(--amber);
 }
+/* فريق على الرواتب بلا مقعد: يُقال بصراحة تحت ملخّص المقاعد */
+.seat-unseated { font-size: 0.72rem; color: var(--amber); line-height: 1.7; margin: 2px 0 6px; }
 .stat-row { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; font-size: 0.68rem; color: var(--text-dim); }
-.stat-row span { width: 34px; text-align: start; }
+/* عرض ثابت 34px كان يقصّ التسميات الطويلة («استقرارك العقلي»، «الاستقلال»): حد أدنى فقط */
+.stat-row span { flex: 0 0 auto; min-width: 34px; max-width: 45%; white-space: nowrap; text-align: start; }
 .stat-bar { flex: 1; height: 5px; background: #0a1410; border-radius: 3px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.8); }
 .stat-fill { height: 100%; background: var(--neon); box-shadow: 0 0 7px var(--neon-dim); transition: width 0.4s; }
 .stat-fill.mid { background: var(--amber); box-shadow: 0 0 7px rgba(255,179,71,0.5); }
 .stat-fill.low { background: var(--red); box-shadow: 0 0 7px rgba(255,70,85,0.5); }
 .emp-salary { font-family: var(--mono); font-size: 0.78rem; color: var(--blue); margin-top: 0.35rem; }
+/* معاينة المقعد: القوة التي يضيفها المرشح قبل الدفع، بجانب الراتب لا في tooltip */
+.emp-power { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.2rem; }
+.emp-power .power-plus { font-family: var(--mono); color: var(--neon); direction: ltr; unicode-bidi: isolate; }
 .emp-actions { display: flex; gap: 0.4rem; justify-content: center; margin-top: 0.5rem; }
 .mini-btn {
   font-size: 0.72rem; font-family: var(--font); padding: 0.25rem 0.7rem; border-radius: 6px;
@@ -335,7 +341,12 @@
   transition: all 0.12s;
 }
 .mini-btn:hover { background: rgba(61,255,160,0.1); box-shadow: 0 0 8px rgba(61,255,160,0.15); }
-.mini-btn.danger { border-color: rgba(255,70,85,0.4); color: var(--red); }
+.mini-btn.danger {
+  /* الزر التدميري لا يلبس خلفية مضيئة: نص أحمر على خلفية غامقة وإطار خافت */
+  background: rgba(28,8,10,0.92);
+  border: 1px solid rgba(255,70,85,0.45);
+  color: var(--red);
+}
 .mini-btn.danger:hover { background: rgba(255,70,85,0.1); }
 .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -423,6 +434,16 @@
 .pm-section h3 { font-family: var(--font-head); color: var(--amber); font-size: 1.05rem; margin-bottom: 0.4rem; }
 .pm-section p, .pm-section li { color: var(--text-dim); font-size: 0.9rem; line-height: 1.95; }
 .pm-section ol { padding-inline-start: 1.2rem; }
+/* المسارات الثلاثة: شريط لكل مسار ودرجته، والأقرب وحده مميّز */
+.pm-path-list { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 8px; }
+.pm-path { display: grid; grid-template-columns: 74px minmax(0, 1fr) 34px; align-items: center; gap: 8px; }
+.pm-path-name { font-size: 0.82rem; color: var(--text); }
+.pm-path-bar { height: 8px; border-radius: 999px; background: rgba(115, 168, 154, .16); overflow: hidden; }
+.pm-path-fill { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
+.pm-path.reached .pm-path-fill { background: var(--neon); }
+.pm-path-score { font-family: var(--mono); font-size: 0.8rem; color: var(--text-dim); text-align: left; direction: ltr; }
+.pm-path.reached .pm-path-score { color: var(--neon); }
+.pm-path-note { font-size: 0.82rem; color: var(--text-dim); }
 .pm-seed { font-family: var(--mono); text-align: center; color: var(--blue); margin: 0.8rem 0; font-size: 0.9rem; }
 .pm-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
 

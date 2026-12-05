@@ -1,0 +1,60 @@
+/* لوحة التوزيع: أشرطة أفقية + ميزان قوى. بلا ظلال ولا فلاتر. */
+.dist-panel { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px calc(var(--shell-bottom, 56px) + 56px); }
+.dist-panel .section-title { margin: 0; font-size: 15px; color: #dbe7e3; }
+.dist-summary, .dist-note { margin: 0; font-size: 12px; color: #8fa6a0; line-height: 1.5; }
+.dist-list { display: flex; flex-direction: column; gap: 8px; }
+.dist-row { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(115,168,154,.22); background: rgba(9,18,20,.82); }
+.dist-head { display: flex; align-items: baseline; justify-content: space-between; }
+.dist-name { font: 700 13px/1.2 system-ui, sans-serif; color: #dbe7e3; }
+.dist-count { font: 600 11px/1 system-ui, sans-serif; color: #8fa6a0; }
+.dist-track { height: 8px; border-radius: 999px; background: rgba(115,168,154,.14); overflow: hidden; }
+.dist-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2f6f5e, #73a89a); }
+.dist-power { font: 600 11px/1 system-ui, sans-serif; color: #9ed0c4; }
+.balance { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; margin-bottom: 18px; }
+.balance-title { font: 700 13px/1.2 system-ui, sans-serif; color: #dbe7e3; }
+.balance-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: rgba(115,168,154,.12); }
+.balance-mine { background: linear-gradient(90deg, #2f6f5e, #7dffb2); }
+.balance-theirs { background: linear-gradient(90deg, #8f1f2a, #ff5a5a); }
+.balance-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 6px; font: 600 10.5px/1.35 system-ui, sans-serif; color: #8fa6a0; }
+.bl-verdict { flex: 1 1 100%; order: -1; text-align: center; margin-bottom: 2px; }
+.bl-mine { color: #7dffb2; }
+.bl-theirs { color: #ff8f8f; text-align: left; }
+.bl-verdict { color: #dbe7e3; }
+
+/* خطط التوزيع: خمسة أزرار بكلفتها، والخطة السارية مميّزة */
+.plans { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding: 10px; border-radius: 14px; border: 1px solid rgba(115,168,154,.26); background: rgba(9,18,20,.72); }
+.plans-title { font: 700 12px/1.4 system-ui, sans-serif; color: #dbe7e3; }
+.plans-grid { display: flex; flex-direction: column; gap: 6px; }
+.plan-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; border-radius: 11px; border: 1px solid rgba(115,168,154,.22); background: rgba(6,14,16,.75); }
+.plan-item.on { border-color: #73a89a; background: rgba(18,40,34,.9); }
+.plan-item.off { opacity: .5; }
+.plan-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 30px; padding: 0; background: none; border: 0; color: #e6efec; font: 700 12.5px/1.2 system-ui, sans-serif; text-align: right; }
+.plan-btn .money { font: 700 12px/1 system-ui, sans-serif; color: #9ed0c4; direction: ltr; unicode-bidi: isolate; }
+.plan-effect { font: 500 11px/1.4 system-ui, sans-serif; color: #8fa6a0; }
+.plan-item.on .plan-effect { color: #b7d6cc; }
+.plans-note { margin: 0; font-size: 10.5px; line-height: 1.45; color: #7f938f; }
+
+/* حملة النمو: كلفة ومدة وقوة قبل الضغط، والمدة تنتهي وحدها */
+.campaign { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 10px; border-radius: 14px; border: 1px solid rgba(125, 255, 178, .28); background: rgba(10, 26, 21, .8); }
+.campaign-title { font: 700 12.5px/1.3 system-ui, sans-serif; color: #7dffb2; }
+.campaign-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font: 500 11px/1.5 system-ui, sans-serif; color: #9fb8b1; }
+.campaign-meta .money { font: 700 11.5px/1 system-ui, sans-serif; color: #d8f5e6; direction: ltr; unicode-bidi: isolate; }
+.campaign-power { color: #7dffb2; font-weight: 700; }
+.campaign-btn { min-height: 34px; border-radius: 11px; border: 1px solid #2f6f5e; background: linear-gradient(180deg, #1c4638, #123026); color: #d9fbe9; font: 700 12.5px/1 system-ui, sans-serif; }
+.campaign-btn:disabled { opacity: .55; }
+.campaign-note { margin: 0; font-size: 10.5px; line-height: 1.45; color: #7f938f; }
+.campaign-status { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 11px; border: 1px dashed rgba(125, 255, 178, .4); background: rgba(18, 40, 34, .55); color: #b9e7d2; font: 700 12px/1 system-ui, sans-serif; }
+.campaign-dot { color: #7dffb2; font-size: 9px; }
+
+/* مقارنة كاملة مع المنافس: أربعة صفوف، الفائز في كل صف ملوّن */
+.compare { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding: 9px 10px; border-radius: 13px; border: 1px solid rgba(115, 168, 154, .24); background: rgba(9, 18, 20, .72); }
+.compare-title { font: 700 11.5px/1.3 system-ui, sans-serif; color: #dbe7e3; margin-bottom: 2px; }
+.compare-row { display: grid; grid-template-columns: 1fr 62px 62px; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid rgba(115, 168, 154, .1); font: 500 11px/1.3 system-ui, sans-serif; color: #a8bdb7; }
+.compare-head { border-top: 0; color: #6f8a84; font-weight: 700; }
+.compare-mine, .compare-theirs { text-align: center; }
+.compare-mine.win { color: #7dffb2; font-weight: 700; }
+.compare-theirs.win { color: #ff8f8f; font-weight: 700; }
+.compare-mine.lose, .compare-theirs.lose { color: #9fb0ab; }
+.compare-mine .money, .compare-theirs .money { direction: ltr; unicode-bidi: isolate; }
+.market-empty { margin: 0; font: 500 11.5px/1.5 system-ui, sans-serif; color: #8fa6a0; }
+.harvest { padding-bottom: 14px; }

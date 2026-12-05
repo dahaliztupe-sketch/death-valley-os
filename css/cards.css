@@ -325,3 +325,54 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .emp-train-menu{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .emp-promo-confirm{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:8px;border:1px solid rgba(255,190,80,.45);border-radius:10px;background:rgba(60,40,10,.35)}
 .emp-warn{color:#ffb347;font-weight:700}
+
+/* سجل السوق: جدول من 12 صفًا في تبويب السوق، أول صفوفه أعلاه */
+.marketlog { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; padding: 10px; border-radius: 14px; border: 1px solid rgba(115, 168, 154, .26); background: rgba(9, 18, 20, .72); }
+.marketlog-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.marketlog-title .section-title { margin: 0; font-size: 13px; }
+.marketlog-month { font: 600 10.5px/1 system-ui, sans-serif; color: #7f938f; }
+.marketlog-row { display: grid; grid-template-columns: 58px 62px 34px 74px 1fr; gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid rgba(115, 168, 154, .12); font: 500 10.5px/1.3 system-ui, sans-serif; color: #b7c9c4; }
+.marketlog-head-row { border-top: 0; color: #6f8a84; font-weight: 700; }
+.marketlog-cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* الملاحظة أطول خلية: تلتف سطرين بدل أن تُقصّ بـ«…» */
+.marketlog-cell:last-child { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.marketlog-cell:nth-child(4) { direction: ltr; text-align: right; }
+.marketlog-hire .marketlog-cell:nth-child(2) { color: #7dffb2; }
+.marketlog-fire .marketlog-cell:nth-child(2) { color: #ff8f8f; }
+.marketlog-acquire .marketlog-cell:nth-child(2) { color: #ffd479; }
+.marketlog-rival .marketlog-cell:nth-child(2) { color: #9ed0c4; }
+/* صف الأدوات: التصدير وحده، زر واضح بمساحة نقر مريحة */
+.marketlog-tools { display: flex; justify-content: flex-start; gap: 6px; margin-top: 8px; }
+.marketlog-tools .mini-btn { min-height: 34px; padding: 0 12px; }
+/* المرشحات: شرائح صغيرة فوق الجدول، والعدّاد يظهر على الشريحة الفعّالة وحدها */
+.marketlog-filters { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }
+/* على الهواتف الضيقة: صف شرائح واحد قابل للتمرير أفقيًا بدل اللفّ على سطرين */
+@media (max-width: 420px) {
+  .marketlog-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .marketlog-filters::-webkit-scrollbar { display: none; }
+  .marketlog-chip { flex: 0 0 auto; }
+}
+@media (max-width: 380px) {
+  .marketlog-row { grid-template-columns: 44px 52px 26px 60px minmax(0, 1fr); gap: 4px; font-size: 10px; }
+  .marketlog-head-row { font-size: 9.5px; }
+  /* تسمية قصيرة وحشوة أضيق: الخمس شرائح في صف واحد داخل 310px بلا قصّ.
+     specificity أعلى من القاعدة الأساسية (.marketlog-chip .chip-label-short) كي لا تُلغى */
+  .marketlog-chip { padding: 5px 7px; font-size: 10px; }
+  .marketlog .marketlog-chip .chip-label { display: none; }
+  .marketlog .marketlog-chip .chip-label-short { display: inline; }
+  /* العدّاد يبقى في title الشريحة؛ على 360 مكانه يضيّق الصف فيقصّ آخره */
+  .marketlog .marketlog-chip .marketlog-count { display: none; }
+  .marketlog-filters { gap: 4px; }
+}
+.marketlog-chip { display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px/1 var(--font); color: #b7c9c4; background: rgba(61,255,160,.05); border: 1px solid rgba(115,168,154,.25); border-radius: 999px; padding: 5px 9px; cursor: pointer; }
+.marketlog-chip.on { color: #04120c; background: var(--neon); border-color: var(--neon); }
+.marketlog-chip .chip-label-short { display: none; }
+.marketlog-chip .marketlog-count { font: 500 9.5px/1 var(--mono); opacity: .85; }
+.marketlog-chip:not(.on) .marketlog-count { display: none; }
+.marketlog-chip:focus-visible { outline: 2px solid var(--neon-dim); outline-offset: 2px; }
+/* التصفية بـCSS: الصفوف غير المطابقة تُخفى، والرأس يبقى */
+.marketlog[data-filter="hire"] .marketlog-row:not(.marketlog-head-row):not(.marketlog-hire),
+.marketlog[data-filter="fire"] .marketlog-row:not(.marketlog-head-row):not(.marketlog-fire),
+.marketlog[data-filter="acquire"] .marketlog-row:not(.marketlog-head-row):not(.marketlog-acquire),
+.marketlog[data-filter="rival"] .marketlog-row:not(.marketlog-head-row):not(.marketlog-rival) { display: none; }
+.marketlog .empty-note { margin: 2px 0; font-size: 10.5px; color: #7f938f; }

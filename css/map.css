@@ -1,0 +1,79 @@
+/* الخريطة خلفية دائمة للقيادة + لوحات تنزلق من الأسفل تغطي 72%. */
+body.map-backdrop { background: #04080a; }
+#world-bg {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: calc(var(--shell-top, 84px) + 6px);
+  background:
+    radial-gradient(62% 42% at 50% 16%, rgba(0,255,196,.10), transparent 72%),
+    radial-gradient(90% 60% at 50% 110%, rgba(0,255,196,.05), transparent 70%),
+    #04080a;
+  pointer-events: none;
+  will-change: transform;
+}
+#world-bg .wb-holder { width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: center; }
+#world-bg .wb-canvas { display: block; filter: drop-shadow(0 0 22px rgba(0,255,196,.16)); pointer-events: auto; touch-action: none; }
+
+/* لوحة القيادة: ورقة من الأسفل على 72% من الشاشة، والخريطة ظاهرة فوقها */
+body.map-backdrop #card-screen {
+  position: fixed; inset-inline: 0; bottom: 0; top: auto;
+  height: 72dvh; max-height: 72dvh; min-height: 0;
+  margin: 0; padding: 12px 12px calc(var(--shell-bottom, 56px) + 14px);
+  border-radius: 22px 22px 0 0;
+  border: 0; border-top: 1px solid rgba(115,168,154,.34);
+  background: #0a1416;
+  box-shadow: 0 -20px 44px rgba(0,0,0,.62);
+  z-index: 52; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  transition: height .24s ease;
+}
+body.map-backdrop #card-screen .card { margin: 0 auto; }
+body.map-backdrop #card-screen::before {
+  content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  width: 42px; height: 4px; border-radius: 999px; background: rgba(115,168,154,.45);
+}
+/* الدرج نفسه ورقة 72% فوق الخريطة */
+body.map-backdrop #drawer.open {
+  top: auto; bottom: 0; height: 72dvh; max-height: 72dvh;
+  z-index: 58; background: #0a1416;
+  border-top: 1px solid rgba(115,168,154,.34);
+  border-radius: 22px 22px 0 0;
+}
+
+/* منطقة الخطر: آخر الدرج، لا في متناول الإبهام عند فتح اللوحة */
+.drawer-danger { margin: 18px 0 26px; padding-top: 12px; border-top: 1px dashed rgba(255,110,110,.28); }
+.danger-title { font: 700 11px/1 system-ui, sans-serif; color: #ff8f8f; opacity: .85; margin-bottom: 8px; }
+.danger-btn { min-height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,110,110,.35); color: #ffb3b3; background: rgba(40,10,10,.5); }
+.danger-btn.armed { background: rgba(120,20,20,.75); color: #fff; border-color: #ff5a5a; }
+/* صف التبويبات: لا يُقص أوله ولا آخره في RTL */
+#drawer .tabs { padding-inline: 6px; scroll-padding-inline: 6px; }
+#drawer .tabs::after { content: ""; flex: 0 0 6px; }
+#drawer .tabs .tab-btn { padding: 0 11px; font-size: 12px; }
+/* الشريط يبدأ ملتصقًا بالحافة اليمنى ويتمرر يسارًا فقط — بلا قصّ رمز */
+#drawer .tabs { padding-inline: 2px 8px; scroll-behavior: smooth; }
+#drawer .tabs .tab-btn:first-child { margin-inline-start: 0; }
+
+/* آخر عنصر في أي تبويب يجب أن يرتفع فوق الشريط السفلي */
+body.map-backdrop #drawer .drawer-body { padding-bottom: calc(var(--shell-bottom, 56px) + 72px); }
+
+/* صف التبويبات: قسمان + سهم «المزيد» يظهر حين يبقى تبويب خارج الحافة.
+   الشريط نفسه sticky بـ z-index 4، فالسهم يحتاج فوقه وإلا اختفى تحته. */
+.tabs-row { position: relative; display: flex; align-items: center; }
+.tabs-row nav.tabs { flex: 1 1 auto; min-width: 0; gap: 10px; }
+.tab-group { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.tab-sec { display: inline-flex; align-items: center; gap: 6px; font: 700 10px/1 system-ui, sans-serif; color: #6d8f88; letter-spacing: .04em; white-space: nowrap; }
+.tab-sec::after { content: ''; width: 1px; height: 12px; background: #1e3330; }
+.tabs-row.has-more .tabs-more { display: block; }
+
+/* حاوية الشريط الجانبي داخل تبويب الشركة: فاصل يفصله عن سجل الشركة */
+.company-side-slot { margin-top: 16px; padding-top: 12px; border-top: 1px solid #16241f; }
+
+/* سهمان صريحان على حافتي الشريط: شريحة معدنية لا تدرّج شفاف، فيُقرأ أن هناك المزيد */
+.tabs-more, .tabs-back { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 30px; height: 34px; display: none; align-items: center; justify-content: center; border: 1px solid #24413c; border-radius: 999px; background: #0a1412; color: #9fe3d2; font: 700 17px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
+/* موضع فيزيائي: الزر نفسه dir=ltr كي لا يُقلب السهم، فالخصائص المنطقية تنقلب معه */
+.tabs-more { left: 0; }
+.tabs-back { right: 0; }
+.tabs-more:active, .tabs-back:active { background: #12241f; }
+.tabs-row.has-more .tabs-more, .tabs-row.has-back .tabs-back { display: flex; }
+.tabs-row.has-more nav.tabs { -webkit-mask-image: linear-gradient(to left, #000 86%, transparent 100%); mask-image: linear-gradient(to left, #000 86%, transparent 100%); }
+.tabs-row.has-back nav.tabs { -webkit-mask-image: linear-gradient(to right, #000 86%, transparent 100%); mask-image: linear-gradient(to right, #000 86%, transparent 100%); }
+.tabs-row.has-more.has-back nav.tabs { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%); }

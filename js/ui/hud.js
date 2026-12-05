@@ -2,6 +2,7 @@
 
 import { qs, fmtMoney, clamp } from '../lib/dom.js';
 import { computeRunway, avgLoyalty } from '../engine/state.js';
+import { refreshShellStrip } from './shell.js';
 import { monthGoal } from '../data/progress.js';
 
 const prev = {};
@@ -41,6 +42,7 @@ export function updateHUD(state) {
     box.classList.toggle('low', v < 30); box.classList.toggle('mid', v >= 30 && v < 55);
   }
   const g = qs('#month-goal'); if (g) g.textContent = monthGoal(state);
+  refreshShellStrip(state);
 }
 
 export function pushTicker(items) {

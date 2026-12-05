@@ -5,6 +5,7 @@ import './lib/vvh.js';
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
 import { restoreIfMissing } from './engine/storage.js';
 import { showStorageNotice } from './ui/storage-notice.js';
+import { mountShell } from './ui/shell.js';
 import { initAudio, sfx, startAmbient, setAmbientPhase, getCtx } from './lib/sfx.js';
 import { commitRun } from './engine/legacy.js';
 import { evaluateAch } from './engine/achievements.js';
@@ -16,7 +17,7 @@ import {
 import { classify } from './engine/parser.js';
 import { STAGE_INTENT_BY_TEXT } from './data/stagedecisions.js';
 import { autoAssignTasks } from './data/tasks.js';
-import { applyMarketAction } from './data/market.js';
+import { applyMarketAction, marketSnapshot, compActionById } from './data/market.js';
 import { OUTCOMES } from './data/decisions.js';
 import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES } from './data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
@@ -37,6 +38,15 @@ import { JOURNEY, journeyPosition } from './data/journey.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
+import { renderSeats, seatLabel, autoSeatFor, freeSeatOf } from './ui/seats.js';
+import { pushMarketLog, renderMarketLog } from './ui/marketlog.js';
+import { roleName } from './data/employees.js';
+import { openDrawerTab } from './ui/cards.js';
+import { renderDistribution } from './ui/distribution.js';
+import { renderHarvest } from './ui/harvest.js';
+import { setPlan, startCampaign, CAMPAIGN } from './engine/power.js';
+import { renderRivalMenu } from './ui/rivalmenu.js';
+import { mountBackdrop, refreshBackdrop, setBackdropPaused } from './ui/backdrop.js';
 import { renderTasks } from './ui/tasksui.js';
 import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt } from './engine/cloudsync.js';
 import { createAccounts } from './engine/accounts.js';
@@ -174,8 +184,13 @@ function renderCompany() {
   const host = qs('#tab-company');
   const valuation = computeValuation(state);
   const runway = computeRunway(state);
+  // الشريط الجانبي للشركة يسكن هذا التبويب: نخرجه قبل التفريغ ونعيده في النهاية.
+  const sideSlot = host.querySelector('.company-side-slot');
+  if (sideSlot) sideSlot.remove();
   host.innerHTML = '';
   renderCompanyBrief(host);
+  // لوحة الحصاد مكانها تبويب الشركة: ثلاثة مسارات من 100 وأربعة ترتيبات
+  try { host.appendChild(renderHarvest(state, {})); } catch (e) { console.warn('harvest', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
@@ -210,6 +225,7 @@ function renderCompany() {
     host.appendChild(c);
   }
   renderCodex(host, state);
+  if (sideSlot) host.appendChild(sideSlot);
 }
 
 function renderCloudPanel() {
@@ -250,11 +266,118 @@ function renderAll() {
   renderLibrary();
   renderCompany();
   renderTeam(state, handlers);
+  mountSeats();
+  mountDistribution();
+  try { refreshBackdrop(); } catch { /* الخريطة ليست حرجة */ }
+  syncBackdropPause();
   renderMarket(state, handlers);
   renderTasks(state, handlers);
+  mountMarketLog(); // بعد renderMarket: هو من يفرّغ تبويب السوق
   renderCloudPanel();
   renderSkills(state, (msg) => { saveGame(state); printInstant(msg, 'term-sys'); renderAll(); });
   renderCards();
+}
+
+// ---------- المقاعد: معالجات منفصلة عن معالجات المهام ----------
+const ADVISOR = { name: 'مستشار خارجي', cost: 900, effect: '+2 ملاءمة سوق شهريًا مقابل كلفته' };
+
+const seatHandlers = {
+  onAssign(seatId, empId) {
+    const emp = state.employees.find((e) => e.id === empId);
+    if (!emp) return;
+    state.seats = state.seats || {};
+    state.seats[seatId] = emp.id;
+    printInstant(`${emp.name} جلس في مقعد ${seatLabel(seatId)}.`, 'term-sys');
+    persistAndRender();
+  },
+  onVacate(seatId) {
+    if (!state.seats || !state.seats[seatId]) return;
+    delete state.seats[seatId];
+    printInstant(`مقعد ${seatLabel(seatId)} صار فارغًا. الفراغ يعود إلى الأنظمة التي كان يسدّها.`, 'term-sys');
+    persistAndRender();
+  },
+  onHireAdvisor() {
+    if (state.advisor) return;
+    if (state.cash < ADVISOR.cost) {
+      printInstant(`المستشار يطلب ${fmtMoney(ADVISOR.cost)} شهريًا وسيولتك ${fmtMoney(state.cash)}. لا.`, 'term-bad');
+      return;
+    }
+    state.advisor = { ...ADVISOR };
+    printInstant(`استعنت بمستشار بـ${fmtMoney(ADVISOR.cost)}/شهر. ${ADVISOR.effect}.`, 'term-good');
+    persistAndRender();
+  },
+  onDismissAdvisor() {
+    if (!state.advisor) return;
+    state.advisor = null;
+    printInstant('أنهيت الاستعانة بالمستشار. الحرق نزل، والملاءمة ستتوقف عن الدعم الشهري.', 'term-sys');
+    persistAndRender();
+  },
+};
+
+// الكرة تُوقف الرسم فقط حين يغطيها شيء بالكامل (إعدادات، شاشة العالم، تقرير النهاية).
+// الورقة 72% تُبقي 28% ظاهرة، فالكرة تبقى تدور — وهي الحركة المطلوبة.
+function syncBackdropPause() {
+  const full = document.querySelector('#world-screen, .set-back, .postmortem-ov, #game-over');
+  setBackdropPaused(!!full);
+}
+
+// لوحة التوزيع: تبويب مستقل، وكل أرقامها من المحرك
+// قائمة المنافس: تُفتح من لمس علامة على الكرة، وتُغلق بزر أو بعد الفعل
+function closeRivalSheet() {
+  const old = qs('#rival-wrap');
+  if (old) old.remove();
+}
+
+function openRivalSheet(node) {
+  if (!node || node.me) return;
+  closeRivalSheet();
+  const wrap = el('div', 'rival-wrap');
+  wrap.id = 'rival-wrap';
+  const panel = renderRivalMenu(state, node, {
+    onClose: closeRivalSheet,
+    onAction: (compId, actionId) => { marketAction(compId, actionId); closeRivalSheet(); },
+  });
+  if (!panel) return;
+  wrap.append(panel);
+  document.body.append(wrap);
+}
+
+function mountMarketLog() {
+  const page = qs('#tab-market');
+  if (!page) return;
+  const old = page.querySelector('.marketlog');
+  if (old) old.remove();
+  try { page.prepend(renderMarketLog(state, {})); } catch (e) { console.warn('marketlog', e); }
+}
+
+function mountDistribution() {
+  const page = qs('#tab-distribution');
+  if (!page) return;
+  const old = page.querySelector('.dist-panel');
+  if (old) old.remove();
+  const distHandlers = {
+    onPlan(id) {
+      const r = setPlan(state, id);
+      if (!r.ok) { printInstant(`لم تُنفَّذ الخطة: ${r.reason}.`, 'term-bad'); persistAndRender(); return; }
+      printInstant(`خطة «${r.plan.name}» بـ${fmtMoney(r.plan.cost)}. أثرها يُطبَّق عند حسم الشهر.`, 'term-good');
+      persistAndRender();
+    },
+    onCampaign() {
+      const r = startCampaign(state);
+      if (!r.ok) { printInstant(`لم تُطلق الحملة: ${r.reason}.`, 'term-bad'); persistAndRender(); return; }
+      printInstant(`أطلقت «${CAMPAIGN.name}» بـ${fmtMoney(r.campaign.cost)}: قوة النمو +${r.campaign.power} حتى الشهر ${r.campaign.until}.`, 'term-good');
+      persistAndRender();
+    },
+  };
+  try { page.prepend(renderDistribution(state, distHandlers)); } catch (e) { console.warn('distribution', e); }
+}
+
+function mountSeats() {
+  const page = qs('#tab-team');
+  if (!page) return;
+  const old = page.querySelector('.seats-panel');
+  if (old) old.remove();
+  try { page.prepend(renderSeats(state, seatHandlers)); } catch (e) { console.warn('seats', e); }
 }
 
 // ---------- إجراءات الإدارة ----------
@@ -265,9 +388,16 @@ const handlers = {
     state.cash -= 0; // أول راتب يُخصم في حسم الشهر
     state.candidates = state.candidates.filter(c => c.id !== cand.id);
     state.employees.push({ ...cand });
-    onHire(state, state.employees[state.employees.length - 1]);
+    const hired = state.employees[state.employees.length - 1];
+    // قرار المستخدم 17:50: التوظيف يشغل أول مقعد فاضي وظيفته تطابق الدور.
+    // بلا مقعد مناسب يمر التوظيف ويبقى «بلا مقعد» — لا نمنع أحدًا.
+    const seatId = autoSeatFor(state, hired);
+    onHire(state, hired);
     state.stats.hired += 1;
-    printInstant(`انضم ${cand.name} (${cand.role === 'dev' ? 'مطور' : ''}) إلى الشركة براتب ${fmtMoney(cand.salary)}/شهر.`, 'term-good');
+    // سجل السوق يُكتب عند الحركة نفسها، لا عند عرض الشاشة.
+    pushMarketLog(state, { kind: 'hire', month: state.month, count: 1, cost: cand.salary, note: `${cand.name} · ${roleName(cand.role)}` });
+    printInstant(`انضم ${cand.name} (${cand.role === 'dev' ? 'مطور' : ''}) إلى الشركة براتب ${fmtMoney(cand.salary)}/شهر.`
+      + (seatId ? ` جلس في مقعد ${seatLabel(seatId)}.` : ' لم يجد مقعدًا يناسب دوره، فهو بلا مقعد.'), 'term-good');
     sfx.deal();
     persistAndRender();
   },
@@ -278,9 +408,11 @@ const handlers = {
     }
     state.cash -= emp.salary;
     state.employees = state.employees.filter(e => e.id !== emp.id);
+    freeSeatOf(state, emp.id); // التسريح يفرّغ مقعده
     for (const e of state.employees) e.loyalty = clamp(e.loyalty - 6, 0, 100);
     onFireWitness(state);
     state.stats.fired += 1;
+    pushMarketLog(state, { kind: 'fire', month: state.month, count: 1, cost: emp.salary, note: `${emp.name} · تعويض شهر` });
     printInstant(`طردت ${emp.name} بتعويض شهر. الفريق شاهد وسجّل.`, 'term-bad');
     persistAndRender();
   },
@@ -533,6 +665,17 @@ function marketAction(compId, actionId) {
   if (!state) return null;
   const res = applyMarketAction(state, compId, actionId);
   if (!res) return null;
+  const row = (marketSnapshot(state).rows || []).find(r => r.id === compId);
+  const spent = Math.abs(res.deltas && res.deltas.cash ? res.deltas.cash : 0);
+  if (actionId === 'acquire') {
+    pushMarketLog(state, { kind: 'acquire', month: state.month, count: 1, cost: spent,
+      note: row ? `${row.name} · ${res.severity === 'good' ? 'تم الشراء' : 'رفضت العرض'}` : (res.severity === 'good' ? 'تم الشراء' : 'رفضت العرض') });
+  } else {
+    // سجل أفعال المنافس: كل فعل غير الاستحواذ يُكتب باسم المنافس وفعله وكلفته.
+    const act = compActionById(actionId);
+    pushMarketLog(state, { kind: 'rival', month: state.month, count: 1, cost: spent,
+      note: `${row ? row.name : compId} · ${act ? act.label : actionId}` });
+  }
   applyDecisionDeltas(state, res.deltas, { intent: 'market_' + actionId });
   printInstant(res.narrative, res.severity === 'bad' ? 'term-bad' : 'term-good');
   saveGame(state);
@@ -575,6 +718,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       qsa('.tab-page').forEach(p => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
     });
   });
+
+  // هيكل الجوال: رأس وشريط سفلي بستة أماكن. الأماكن غير الموجودة بعد تُترك بلا فعل.
+  const SHELL_TAB_MAP = { command: 'terminal', company: 'company', team: 'team', distribution: 'distribution', market: 'market', growth: 'product' };
+  await mountShell({
+    getState: () => state,
+    active: 'command',
+    onTab: (id) => {
+      const target = SHELL_TAB_MAP[id];
+      if (!target) return;
+      // وضع البطاقات: الصفحات تعيش داخل الدرج، فلا بد من فتحه على التبويب المطلوب
+      if (openDrawerTab(target)) return;
+      const btn = qs(`.tab-btn[data-tab="${target}"]`);
+      if (btn) btn.click();
+    },
+  });
+  // الخريطة خلفية دائمة للقيادة: تُركَّب مرة واحدة ولا تُفتح ولا تُغلق
+  mountBackdrop(() => state, { onNode: openRivalSheet });
+  document.body.classList.add('shell-mounted');
 
   renderAll();
   await boot();

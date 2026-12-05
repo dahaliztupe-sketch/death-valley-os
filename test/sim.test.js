@@ -853,7 +853,7 @@ check('newGame stamps schemaVersion', newGame({ founderName: 'ا', companyName: 
   check('skill does not disturb rng', g.rngState === g2.rngState);
   const old = { v: 1, seedCode: 'CCCCCC', month: 5, schemaVersion: 2, flags: {}, stats: { tones: {} }, booksCollected: [], decisionsLog: [] };
   const mig = migrateState(old);
-  check('migration adds prog', mig && mig.prog && mig.prog.skills.length === 1 && mig.schemaVersion === 3);
+  check('migration adds prog', mig && mig.prog && mig.prog.skills.length === 1 && mig.schemaVersion === CURRENT_SCHEMA);
   g.cash = 100000; g.prog.xp = 0;
   check('shop level gate', !sk.canBuy(g, 'skill', 'crisis-mgmt').ok);
   g.prog.xp = 2000;
