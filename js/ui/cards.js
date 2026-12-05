@@ -180,6 +180,10 @@ export function initCards(opts) {
   drawer.append(body);
   body.append(danger);
   const t = tabs.querySelector('[data-tab=terminal]'); if (t) t.textContent = 'السجل';
+  // RTL: البداية عند الحافة اليمنى. أي تمرير لاحق يذهب يسارًا فقط.
+  const resetTabScroll = () => { tabs.scrollLeft = tabs.scrollWidth; };
+  resetTabScroll();
+  tabs.addEventListener('click', resetTabScroll);
   const main = qs('main.layout'); main.textContent = ''; main.append(root);
   document.body.append(bar, drawer);
   render();
