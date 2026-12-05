@@ -101,6 +101,14 @@ export const TEAM_EVENTS = [
               remember(e, 'raise-honest', s.month);
               return { morale: 1, mental: -2 };
             } },
+          { label: 'ارفض بحدّة: «لا أحد يبتزني بعرض في مكتبي»',
+            result: 'قلتها بصوت عالٍ، وسمعها من في الخارج. خرج بلا كلمة. أنت محق في المبدأ: العرض سلاح تفاوض، ومن يقبل الابتزاز يُبتز مرتين. لكنه سيحدّث نفسه الآن عن الرجل الذي رفض أن يسمعه، لا عن المبدأ.',
+            apply: (s) => {
+              const e = tgt(s, 'team-raise'); if (!e) return {};
+              e.loyalty = clamp(e.loyalty - 16, 0, 100); e.ego = clamp(e.ego - 12, 0, 100); e.stress = clamp(e.stress + 10, 0, 100);
+              remember(e, 'refused-harshly', s.month);
+              return { mental: 2 };
+            } },
         ],
       };
     },
@@ -189,6 +197,15 @@ export const TEAM_EVENTS = [
               remember(e, 'door-left-open', s.month);
               return { morale: 2, reputation: 1 };
             } },
+          { label: 'اطرده من مكتبك: «امشِ الآن، لا أفاوض من جاءني بعرض»',
+            result: 'فتحت له الباب بيدك. الفريق عرف الخبر قبل أن يصل بيته. أنت أرسلت رسالة واضحة: الولاء لا يُساوم. والرسالة التي وصلتهم فعلًا: من يفكر في الرحيل يُطرد قبل أن يرحل.',
+            apply: (s) => {
+              const e = tgt(s, 'team-poach'); if (!e) return {};
+              const severance = Math.round(e.salary);
+              s.employees = (s.employees || []).filter((x) => x.id !== e.id);
+              for (const x of s.employees) remember(x, 'saw-firing', s.month);
+              return { cash: -severance, morale: -7, reputation: -1, mental: -2 };
+            } },
         ],
       };
     },
@@ -269,6 +286,14 @@ export const TEAM_EVENTS = [
               const e = tgt(s, 'team-intern'); if (!e) return {};
               e.loyalty = clamp(e.loyalty + 6, 0, 100); e.stress = clamp(e.stress + 6, 0, 100);
               return { techDebt: -4, morale: 3, cash: -300 };
+            } },
+          { label: 'اصرخ فيه أمام الجميع',
+            result: 'ارتفع صوتك حتى سمع من في الغرفة المجاورة. لن يكرر الخطأ، هذا صحيح. لكنه لن يخبرك بالخطأ القادم أيضًا، وسيتعلم الفريق أن الاعتراف أولًا هو الطريق الأسرع إلى الإهانة.',
+            apply: (s) => {
+              const e = tgt(s, 'team-intern'); if (!e) return {};
+              e.loyalty = clamp(e.loyalty - 22, 0, 100); e.stress = clamp(e.stress + 25, 0, 100); e.skill = Math.min(10, e.skill + 1);
+              remember(e, 'humiliated', s.month);
+              return { morale: -8, reputation: -2, techDebt: 1 };
             } },
         ],
       };
@@ -364,6 +389,15 @@ export const TEAM_EVENTS = [
               if (lose) { lose.loyalty = clamp(lose.loyalty - 14, 0, 100); lose.stress = clamp(lose.stress + 10, 0, 100); remember(lose, 'sided-against', s.month); }
               return { morale: -2 };
             } },
+          { label: 'اقطع النقاش: «أول من يرفع صوته في اجتماعي يخرج منه»',
+            result: 'انتهى الصراع في عشر ثوانٍ. صار الاجتماع هادئًا ومنظمًا، وصار أيضًا بلا اعتراض واحد. الفريق تعلم أن الصوت العالي يُقصّ، فبدأ يخفض صوته حتى حين يكون محقًا.',
+            apply: (s) => {
+              const a = tgt(s, 'team-feud');
+              const bId = s.flags['teamTarget2:team-feud']; delete s.flags['teamTarget2:team-feud'];
+              const b = bId ? (s.employees || []).find((x) => x.id === bId) : null;
+              for (const e of [a, b]) if (e) { e.loyalty = clamp(e.loyalty - 12, 0, 100); e.stress = clamp(e.stress + 12, 0, 100); e.ego = clamp(e.ego - 8, 0, 100); remember(e, 'silenced', s.month); }
+              return { morale: -4 };
+            } },
         ],
       };
     },
@@ -448,6 +482,15 @@ export const TEAM_EVENTS = [
               const e = tgt(s, 'team-overtime'); if (!e) return {};
               e.loyalty = clamp(e.loyalty - 10, 0, 100); e.ego = clamp(e.ego - 8, 0, 100); e.stress = clamp(e.stress + 6, 0, 100);
               return { pmf: 1 };
+            } },
+          { label: 'أطفئه: «الشركة لا تدين لك بشيء، ولا تدين لي»',
+            gate: { tone: 'harsh', min: 2 },
+            result: 'قلتها بلا رفع صوت، وهذا ما جعلها أقسى. هو أغلق الحاسوب في السابعة تمامًا من ذلك اليوم، ولم يبقَ بعدها دقيقة واحدة. لن تطالبه بشيء إضافي، ولن يمنحك شيئًا لم تطلبه.',
+            apply: (s) => {
+              const e = tgt(s, 'team-overtime'); if (!e) return {};
+              e.loyalty = clamp(e.loyalty - 12, 0, 100); e.ego = clamp(e.ego - 10, 0, 100); e.stress = clamp(e.stress + 8, 0, 100);
+              remember(e, 'told-cold-truth', s.month);
+              return {};
             } },
         ],
       };
