@@ -5,19 +5,7 @@ name: android-apk
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'js/**'
-      - 'css/**'
-      - 'content/**'
-      - 'assets/**'
-      - '*.html'
-      - 'manifest.webmanifest'
-      - 'capacitor.config.json'
-      - 'tools/build-web.mjs'
-      - 'package.json'
-      - '.github/workflows/android-apk.yml'
+  # البناء يدوي فقط: لا يوجد مشغّل push، فلا يستطيع أي دفع عادي إلى main إنشاء إصدار.
 
 permissions:
   contents: write
