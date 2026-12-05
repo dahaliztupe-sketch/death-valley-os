@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* توكنات وادي الموت — المصدر الوحيد للألوان والمسافات والخطوط. */
+@theme {
+  --color-bg: #05090b;
+  --color-surface: #0b1416;
+  --color-surface2: #101c1f;
+  --color-line: #1c2a2d;
+  --color-text: #e6f1ee;
+  --color-textdim: #93a8a2;
+  --color-accent: #3dffa0;
+  --color-accentdim: #1f9a5a;
+  --color-warn: #f0a22a;
+  --color-danger: #ff5a5a;
+
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  --font-sans: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+}

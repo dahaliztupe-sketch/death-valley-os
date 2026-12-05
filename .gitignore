@@ -7,3 +7,5 @@ www/
 .brand-tmp-*
 .DS_Store
 *.log
+v2/node_modules/
+v2/dist/
