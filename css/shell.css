@@ -20,6 +20,8 @@
   border: 1px solid rgba(115,168,154,.5);
   font: 600 13px/1 system-ui, sans-serif;
 }
+.shell-avatar svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.shell-logo svg { width: 24px; height: 24px; display: block; }
 .shell-ring {
   position: absolute; inset: -2px; border-radius: 50%;
   background: conic-gradient(#73a89a var(--p, 0%), rgba(115,168,154,.15) 0);

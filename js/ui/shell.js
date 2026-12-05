@@ -2,6 +2,8 @@
 // لا يمس المحرّك: يقرأ الحالة ويعرضها، ويبلّغ عن لمس التبويب عبر onTab.
 import { el, fmtMoney, clamp } from '../lib/dom.js';
 import { computeRunway } from '../engine/state.js';
+import { avatarSvg } from '../data/avatars.js';
+import { logoSvg } from '../data/logo.js';
 
 export const SHELL_TABS = [
   { id: 'command', label: 'القيادة', icon: 'command' },
@@ -76,7 +78,9 @@ export async function mountShell(opts = {}) {
   header.setAttribute('dir', 'rtl');
 
   const founder = el('div', 'shell-founder');
-  const avatar = el('div', 'shell-avatar', initials((state.founder && state.founder.name) || ''));
+  // صورة المؤسس: SVG مختارة من منتقي الشخصيات، لا حرفان من الاسم.
+  const avatar = el('div', 'shell-avatar');
+  avatar.innerHTML = avatarSvg(state.founder && state.founder.avatar, 38);
   avatar.setAttribute('role', 'img');
   avatar.setAttribute('aria-label', 'صورة المؤسس');
   founder.appendChild(avatar);
@@ -85,8 +89,9 @@ export async function mountShell(opts = {}) {
   founder.appendChild(ring);
 
   const company = el('div', 'shell-company');
-  const logoText = state.founder && state.founder.company ? initials(state.founder.company).slice(0, 1) : 'د';
-  const logo = el('div', 'shell-logo', logoText);
+  // شعار الشركة: نفس الشعار الذي صمّمه اللاعب في التأسيس، لا أول حرف من الاسم.
+  const logo = el('div', 'shell-logo');
+  logo.innerHTML = logoSvg(state.founder && state.founder.logo, 26);
   company.appendChild(logo);
   company.appendChild(el('span', 'shell-company-name', (state.founder && state.founder.company) || 'شركتك'));
 

@@ -11,6 +11,7 @@ import { hasSave } from './engine/state.js';
 import { restoreIfMissing } from './engine/storage.js';
 import { showStorageNotice } from './ui/storage-notice.js';
 import { LOGO_SHAPES, LOGO_COLORS, LOGO_GLYPHS, DEFAULT_LOGO, logoSvg } from './data/logo.js';
+import { FOUNDER_AVATARS, DEFAULT_AVATAR, avatarSvg } from './data/avatars.js';
 
 let selectedBg = 'dropout';
 
@@ -50,6 +51,7 @@ function renderBgPicker() {
 }
 
 let logo = { shape: DEFAULT_LOGO.shape, color: DEFAULT_LOGO.color, glyph: DEFAULT_LOGO.glyph };
+let founderAvatar = DEFAULT_AVATAR;
 function renderLogoDesigner() {
   qs('#logo-preview').innerHTML = logoSvg(logo, 84);
   const defs = [['#logo-shapes', LOGO_SHAPES, 'shape'], ['#logo-glyphs', LOGO_GLYPHS, 'glyph'], ['#logo-colors', LOGO_COLORS, 'color']];
@@ -64,6 +66,22 @@ function renderLogoDesigner() {
       b.addEventListener('click', () => { sfx.click(); logo[d[2]] = it.id; renderLogoDesigner(); });
       host.appendChild(b);
     }
+  }
+}
+
+// منتقي شخصية المؤسس: أزرار SVG مضمّنة، والاختيار يُحفظ مع الإعداد.
+function renderAvatarPicker() {
+  const host = qs('#avatar-row');
+  if (!host) return;
+  host.textContent = '';
+  for (const a of FOUNDER_AVATARS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'logo-opt' + (founderAvatar === a.id ? ' selected' : '');
+    b.title = a.name; b.setAttribute('aria-label', a.name);
+    b.setAttribute('aria-pressed', founderAvatar === a.id ? 'true' : 'false');
+    b.innerHTML = avatarSvg(a.id, 34);
+    b.addEventListener('click', () => { sfx.click(); founderAvatar = a.id; renderAvatarPicker(); });
+    host.appendChild(b);
   }
 }
 
@@ -86,6 +104,7 @@ function start() {
     backgroundId: selectedBg,
     seedCode: seed || null,
     logo: logo,
+    founderAvatar: founderAvatar,
     why: (document.querySelector('input[name=why]:checked') || {}).value || 'problem',
   }));
   window.location.href = 'game.html';
@@ -96,6 +115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (hasSave()) qs('#btn-continue').classList.remove('hidden');
   renderBgPicker();
   renderLogoDesigner();
+  renderAvatarPicker();
   // الرابط الرئيسي يدخل اللعبة مباشرة: العائد يكمل من غرفة القيادة، والزائر الجديد يرى نافذة التأسيس فورًا.
   if (hasSave()) { window.location.replace('game.html'); return; }
   openModal();

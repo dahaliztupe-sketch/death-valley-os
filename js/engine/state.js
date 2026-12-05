@@ -9,11 +9,12 @@ import { migrateState, isPlayableState, CURRENT_SCHEMA } from './migrations.js';
 import { mirrorSave, clearMirror } from './storage.js';
 import { scaleOverhead } from './difficulty.js';
 import { normalizeLogo } from '../data/logo.js';
+import { normalizeAvatar } from '../data/avatars.js';
 
 const SAVE_KEY = 'dvos_save_v1';
 const SNAPS_KEY = 'dvos_snaps_v1';
 
-export function newGame({ founderName, companyName, backgroundId, seedCode, why, logo }) {
+export function newGame({ founderName, companyName, backgroundId, seedCode, why, logo, founderAvatar }) {
   let seed;
   if (seedCode) {
     seed = codeToSeed(seedCode);
@@ -40,6 +41,7 @@ export function newGame({ founderName, companyName, backgroundId, seedCode, why,
       name: founderName,
       company: companyName,
       logo: normalizeLogo(logo),
+      avatar: normalizeAvatar(founderAvatar),
       background: bg.id,
       backgroundName: bg.name,
       skills: { ...bg.skills },
