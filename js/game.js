@@ -22,7 +22,7 @@ import { OUTCOMES } from './data/decisions.js';
 import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES } from './data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
 import { bookForIntent } from './data/books.js';
-import { buildPostmortem } from './data/endings.js';
+import { buildPostmortem, endingByType, checkEndings } from './data/endings.js';
 import { updateHUD, pushTicker, initHudHelp, wireTickerHistory } from './ui/hud.js';
 import { renderGauges, renderRadar } from './ui/gauges.js';
 import { initCards, render as renderCards, sinkLine, snap as snapImpact } from './ui/cards.js';
@@ -77,6 +77,38 @@ import { REAL_TICKER, realityComparison } from './data/realdata.js';
 import { closestFounder } from './data/progress.js';
 
 let state = null;
+
+// تقرير النهاية: يُفتح فور حدوث النهاية، ويُعاد فتحه عند تحميل حفظ انتهى صاحبه.
+function openPostmortem(endingType, endingObj) {
+  if (!state) return;
+  const ending = endingObj || endingByType(endingType) || checkEndings(state);
+  if (!ending) return;
+  const report = buildPostmortem(state, ending, fmtMoney(state.highestValuation));
+  report.endingType = ending.type || endingType;
+  try { const ct = capTable(state); if (ct.investors) report.stake = { founder: ct.founder, value: founderStakeValue(state, state.highestValuation) }; } catch { /* بلا حصص لا سطر حصة */ }
+  report.reality = realityComparison(report.months, report.victory);
+  try { const cf = closestFounder(state); if (cf && report.reality) report.reality.push(cf); } catch { /* المقارنة إضافة لا شرط */ }
+  setTimeout(() => showPostmortem(state, report, {
+    onWhatIf() {
+      const snap = getSnapshot(3);
+      if (!snap) { window.location.href = 'start.html'; return; }
+      snap.state.gameOver = false;
+      snap.state.endingType = null;
+      snap.state.health = Math.max(snap.state.health, 30);
+      snap.state.mental = Math.max(snap.state.mental, 30);
+      snap.state.cash = Math.max(snap.state.cash, 2000);
+      state = snap.state;
+      saveGame(state);
+      qs('#postmortem').classList.add('hidden');
+      printInstant('عدت ثلاثة أشهر إلى الوراء. هذه المرة، طبّق الدرس.', 'term-good');
+      renderAll();
+    },
+    onNewGame() {
+      clearSave();
+      window.location.href = 'start.html';
+    },
+  }), 1200);
+}
 
 // ---------- تهيئة ----------
 
@@ -699,31 +731,9 @@ async function handleDecision(text) {
     logEvent('ending', { type: res.ending.type, month: state.month });
     try { const lg = commitRun(state, res.ending.type); const fresh = evaluateAch(state, res.ending.type, lg); if (fresh.length) pushTicker('🏅 إنجاز: ' + fresh.map(a => a.title).join('، ')); } catch {}
     try { const t = res.ending.type; stinger(t === 'survivor' || t === 'acquired' ? 'ok' : (t === 'death' || t === 'family' || t === 'threat') ? 'dark' : 'sad'); } catch {}
-    const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
-    report.endingType = res.ending.type;
-    { const ct = capTable(state); if (ct.investors) report.stake = { founder: ct.founder, value: founderStakeValue(state, state.highestValuation) }; }
-    report.reality = realityComparison(report.months, report.victory);
-    { const cf = closestFounder(state); if (cf && report.reality) report.reality.push(cf); }
-    const pmState = state;
-    setTimeout(() => showPostmortem(pmState, report, {
-      onWhatIf() {
-        const snap = getSnapshot(3);
-        if (!snap) { window.location.href = 'start.html'; return; }
-        snap.state.gameOver = false;
-        snap.state.health = Math.max(snap.state.health, 30);
-        snap.state.mental = Math.max(snap.state.mental, 30);
-        snap.state.cash = Math.max(snap.state.cash, 2000);
-        state = snap.state;
-        saveGame(state);
-        qs('#postmortem').classList.add('hidden');
-        printInstant('عدت ثلاثة أشهر إلى الوراء. هذه المرة، طبّق الدرس.', 'term-good');
-        renderAll();
-      },
-      onNewGame() {
-        clearSave();
-        window.location.href = 'start.html';
-      },
-    }), 1200);
+    state.endingType = res.ending.type;
+    saveGame(state);
+    openPostmortem(res.ending.type, res.ending);
   }
 }
 
@@ -847,7 +857,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (state.gameOver) {
-    printInstant('هذه الشركة انتهت. التقرير قادم.', 'term-bad');
+    // حفظ انتهت رحلته: يُعاد فتح تقريره بدل شاشة ميتة. النوع محفوظ مع الحفظ،
+    // وللحفظات القديمة يُستنتج من حالة الشركة نفسها.
+    printInstant('هذه الشركة انتهت. هذا تقريرها.', 'term-bad');
+    const et = state.endingType || (checkEndings(state) || {}).type;
+    if (et) openPostmortem(et);
+    else printInstant('لا تقرير محفوظ لهذه الجلسة. ابدأ رحلة جديدة من شاشة البداية.', 'term-sys');
     return;
   }
   if (state.month === 1 && !state.decisionsLog.length) {

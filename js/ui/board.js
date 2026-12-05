@@ -23,7 +23,16 @@ export function renderBoard(state, h = {}) {
   for (const s of seats) {
     const row = el('div', 'board-seat' + (s.kind === 'founder' ? ' is-founder' : ''));
     row.append(el('span', 'board-seat-name', s.name));
-    const tag = el('span', 'board-seat-tag', s.kind === 'founder' ? 'صوتك' : `مقعد · ${s.pct}%`);
+    const tag = el('span', 'board-seat-tag');
+    if (s.kind === 'founder') tag.textContent = 'صوتك';
+    else {
+      // النسبة تُعزل LTR وإلا قلبها العربي إلى «%20»
+      tag.append(document.createTextNode('مقعد · '));
+      const pct = el('span', '', `${s.pct}%`);
+      pct.setAttribute('dir', 'ltr');
+      pct.style.unicodeBidi = 'isolate';
+      tag.append(pct);
+    }
     row.append(tag);
     list.appendChild(row);
   }

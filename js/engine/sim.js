@@ -24,6 +24,7 @@ import { checkEndings, ACTS, actOf, HORIZON } from '../data/endings.js';
 import { boardReview } from './board.js';
 import { hostileReview } from './hostile.js';
 import { clamp } from '../lib/dom.js';
+import { createRng } from '../lib/rng.js';
 import { scheduleEcho, dueEchoes } from '../data/echoes.js';
 import { modifyDeltas, monthlyPassives, addXp, levelOf } from '../data/skills.js';
 import { INTENT_TONES } from '../data/reactions.js';
@@ -57,6 +58,8 @@ export function applyDecisionDeltas(state, deltas, ctx = {}) {
 
 // حسم شهر كامل بعد القرار. يعيد سجلًا بما حدث + أي فوضى + نهاية محتملة.
 export function endMonth(state, rng) {
+  // حارس: من ينادي endMonth بلا مولّد (أدوات، اختبارات) لا يجب أن ينهار داخل دور المنافسين
+  if (!rng || typeof rng.int !== 'function') rng = createRng(state.seed || 1);
   const log = [];
   const ticker = [];
 

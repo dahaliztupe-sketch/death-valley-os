@@ -79,6 +79,12 @@ export function checkEndings(state) {
   return null;
 }
 
+// نهاية بمعرّفها: تُستخدم عند إعادة فتح حفظ انتهى صاحبه بعد إغلاق اللعبة.
+export function endingByType(type) {
+  if (!type || !ENDING_TEXT[type]) return null;
+  return { type, ...ENDING_TEXT[type] };
+}
+
 const ADVICE = {
   bankruptcy: 'المال أكسجين الشركة. من يحسب الحرق أسبوعيًا لا يفاجأ بنهايته شهريًا.',
   burnout: 'الجدول المستدام يهزم البطولة المؤقتة. من يركض ماراثونًا بسرعة عدو يموت عند الكيلومتر الثالث.',
