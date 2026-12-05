@@ -14,7 +14,11 @@ import {
   rngFor, syncRng, computeValuation, computeBurn, computeRunway, avgLoyalty,
 } from './engine/state.js';
 import { classify } from './engine/parser.js';
+import { STAGE_INTENT_BY_TEXT } from './data/stagedecisions.js';
+import { autoAssignTasks } from './data/tasks.js';
+import { applyMarketAction } from './data/market.js';
 import { OUTCOMES } from './data/decisions.js';
+import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES } from './data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
 import { bookForIntent } from './data/books.js';
 import { buildPostmortem } from './data/endings.js';
@@ -26,6 +30,10 @@ import { setSink, initTerminal, print, printInstant, shakeTerminal, staticTransi
 import { resolveCrisisChoice, mitigateWithBooks, CHAOS_EVENTS } from './data/events.js';
 import { teamReaction, INTENT_TONES, CRISIS_CHOICE_TONES, PATTERN_LINES, echoFor } from './data/reactions.js';
 import { bookById } from './data/books.js';
+import { logoSvg } from './data/logo.js';
+import { beginSession, touchSession, checkpointLine } from './engine/session.js';
+import { capTable, founderStakeValue } from './data/funding.js';
+import { JOURNEY, journeyPosition } from './data/journey.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
@@ -92,6 +100,7 @@ function renderFounderPanel() {
   const f = state.founder;
   const burn = computeBurn(state);
   host.innerHTML = `
+    <div class="fp-logo">${logoSvg(f.logo, 44)}</div>
     <div class="fp-name">${f.name}</div>
     <div class="fp-company">${f.company} // ${f.backgroundName}</div>
     <div class="fp-row"><span>المرحلة</span><b>${{ garage: 'المرآب', cowork: 'مساحة مشتركة', office: 'مكتب خاص', tower: 'البرج' }[state.stage]}</b></div>
@@ -120,17 +129,60 @@ function renderLibrary() {
   });
 }
 
+// شرح «شركتك»: ماذا تنتج، أين يذهب المال، وماذا يغيّر قرارك. الأرقام حية من الحالة.
+function renderCompanyBrief(host) {
+  const burn = computeBurn(state);
+  const box = el('div', 'panel co-brief');
+  const head = el('div', 'co-brief-head');
+  head.innerHTML = logoSvg(state.founder.logo, 56);
+  const t = el('div', 'co-brief-title');
+  const nm = el('b'); nm.textContent = state.founder.company;
+  const sub = el('span', 'co-brief-sub', 'شعارك هوية فقط. ما يهم هو ما تُنتجه الشركة:');
+  t.append(nm, sub); head.appendChild(t); box.appendChild(head);
+  const rows = [
+    ['ما تنتجه', 'منتج يشتريه عملاء. كل ميزة تنجزها ترفع ملاءمة السوق (' + Math.round(state.pmf) + '%) وتجلب إيرادًا شهريًا. الآن: ' + fmtMoney(state.mrr) + ' في الشهر.'],
+    ['أين يذهب المال', 'الحرق الشهري ' + fmtMoney(burn) + ' (رواتب، خوادم، معيشتك). إن زاد عن الإيراد تنقص السيولة (' + fmtMoney(state.cash) + ') حتى تنتهي الشركة.'],
+    ['ماذا يغيّر قرارك', 'كل شهر قرار واحد يحرك هذه الأرقام وصحتك وولاء فريقك. بعده يأتي الحظ: خبر أو أزمة. لا قرار بلا ثمن.'],
+  ];
+  for (const r of rows) {
+    const row = el('div', 'co-brief-row');
+    row.append(el('b', '', r[0]), el('p', '', r[1]));
+    box.appendChild(row);
+  }
+  host.appendChild(box);
+}
+
+function renderJourney(host) {
+  const pos = journeyPosition(state);
+  const box = el('div', 'panel journey');
+  box.appendChild(el('h3', '', 'رحلتك كمؤسس'));
+  JOURNEY.forEach((st, i) => {
+    const done = pos.done.indexOf(st.id) >= 0;
+    const cur = !done && i === pos.index;
+    const row = el('div', 'jr-row' + (done ? ' done' : cur ? ' cur' : ''));
+    row.appendChild(el('b', '', (done ? '✓ ' : cur ? '◂ ' : '· ') + st.name));
+    if (cur) {
+      row.appendChild(el('p', '', st.goal));
+      row.appendChild(el('p', 'jr-need', 'البوابة: ' + st.need + ' (التقدم ' + Math.round(st.prog(state) * 100) + '%)'));
+    }
+    box.appendChild(row);
+  });
+  host.appendChild(box);
+}
+
 function renderCompany() {
   const host = qs('#tab-company');
   const valuation = computeValuation(state);
   const runway = computeRunway(state);
   host.innerHTML = '';
+  renderCompanyBrief(host);
+  renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
   const items = [
     ['التقييم التقديري', fmtMoney(valuation)],
     ['أعلى تقييم تاريخي', fmtMoney(state.highestValuation)],
-    ['جدول الحصص', 'المؤسس 100%'],
+    ['جدول الحصص', `المؤسس ${capTable(state).founder}%` + (capTable(state).investors ? ` · مستثمرون ${capTable(state).investors}%` : '')],
     ['الأشهر المتبقية', runway === Infinity ? 'مكتفية ذاتيًا' : `${runway.toFixed(1)} شهر`],
     ['ميزات منجزة', String(state.features.length)],
     ['وظّفت / طردت', `${state.stats.hired} / ${state.stats.fired}`],
@@ -239,6 +291,12 @@ const handlers = {
     task.assignee = assignee;
     persistAndRender();
   },
+  onAutoAssign(silent) {
+    const n = autoAssignTasks(state);
+    if (n && !silent) printInstant(`أُسندت ${n} مهام تلقائيًا: الأقرب لدورها والأقل حملًا.`, 'term-good');
+    persistAndRender();
+    return n;
+  },
 };
 
 // ---------- أزمة معلقة بخيارين ----------
@@ -294,6 +352,27 @@ async function pickCrisisChoice(idx) {
 
 // ---------- دورة القرار ----------
 
+// يقسم سطور الحسم على n أسبوع بالتساوي مع إبقاء سطر الحرق/الإيراد (الذي يبدأ بـ «الحرق») في الأسبوع الأخير.
+export function weekBeats(lines, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) out.push([]);
+  const burnIdx = lines.findIndex(l => typeof l === 'string' && l.indexOf('الحرق') === 0);
+  const head = lines.filter((_, i) => i !== burnIdx);
+  const per = Math.max(1, Math.ceil(head.length / (n - 1 || 1)));
+  head.forEach((l, i) => out[Math.min(n - 2 < 0 ? 0 : n - 2, Math.floor(i / per))].push(l));
+  if (burnIdx >= 0) out[n - 1].unshift(lines[burnIdx]);
+  return out.filter(b => b.length);
+}
+
+function weekPause(ms) {
+  return new Promise((resolve) => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; document.removeEventListener('pointerdown', fin); resolve(); };
+    document.addEventListener('pointerdown', fin, { once: true });
+    setTimeout(fin, ms);
+  });
+}
+
 async function handleDecision(text) {
   if (state.gameOver) return;
   // أزمة معلقة: رقم الخيار يحسمها قبل أي قرار شهري جديد
@@ -305,11 +384,12 @@ async function handleDecision(text) {
     return;
   }
   printInstant(`> ${text}`, 'term-user');
+  printInstant(`— الشهر ${state.month} · الأسبوع 1: قرارك —`, 'term-delta');
   midSnap = null;
 
-  const { intent } = classify(text);
+  const intent = STAGE_INTENT_BY_TEXT.get(text) || SETTLE_INTENT_BY_TEXT.get(text) || classify(text).intent;
   const rng = rngFor(state);
-  const outcome = OUTCOMES[intent].apply(state, rng);
+  const outcome = (OUTCOMES[intent] || SETTLE_OUTCOMES[intent]).apply(state, rng);
   applyDecisionDeltas(state, outcome.deltas, { intent });
   try { midSnap = snapImpact(state); } catch { midSnap = null; }
   state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
@@ -331,7 +411,7 @@ async function handleDecision(text) {
   try { const echo = echoFor(state, intent); if (echo) printInstant(echo, 'term-reaction'); } catch {}
 
   // درس الكتاب
-  const outcomeDef = OUTCOMES[intent];
+  const outcomeDef = OUTCOMES[intent] || SETTLE_OUTCOMES[intent] || {};
   if (outcomeDef.bookTag && intent !== 'unknown') {
     const book = bookForIntent(outcomeDef.bookTag, state.booksCollected, rng);
     if (book) {
@@ -362,8 +442,14 @@ async function handleDecision(text) {
   const res = endMonth(state, rng);
   syncRng(state, rng);
 
-  await print('— حسم الشهر —', 'term-delta');
-  for (const l of res.log) printInstant(l, 'term-sys');
+  // V2 طور 2: الشهر أربعة أسابيع. القرار في الأسبوع 1، وما يأتي بعده يُعرض على الأسابيع 2 إلى 4 بوقفات قصيرة (المس الشاشة لتجاوز الوقفة).
+  { const beats = weekBeats(res.log, 3);
+    for (let w = 0; w < beats.length; w++) {
+      await weekPause(w === 0 ? 350 : 650);
+      const wk = 5 - (beats.length - w); // آخر دفعة دائمًا الأسبوع 4
+      printInstant(w === beats.length - 1 ? `— الأسبوع ${wk}: الحسم —` : `— الأسبوع ${wk} —`, 'term-delta');
+      beats[w].forEach((l, k) => printInstant(k === 0 ? `الأسبوع ${wk}: ${l}` : l, 'term-sys'));
+    } }
   if (res.ticker.length) pushTicker(res.ticker);
   else if (state.month % 3 === 0) pushTicker([REAL_TICKER[(state.month / 3) % REAL_TICKER.length | 0]]);
 
@@ -383,6 +469,7 @@ async function handleDecision(text) {
     }
   }
 
+  { const cp = checkpointLine(state); if (cp && !res.ending) printInstant(cp, 'term-good'); touchSession(state, Date.now()); }
   saveGame(state);
   renderAll();
   autoSave(state).then((r) => { const cs = document.querySelector('#cloud-status'); if (cs && r && !r.skipped) cs.textContent = r.ok ? '☁ تم الحفظ' : '☁ تعذر الحفظ (اللعبة محلية)'; renderCloudPanel(); }).catch(() => { const cs = document.querySelector('#cloud-status'); if (cs) cs.textContent = '☁ تعذر الحفظ (اللعبة محلية)'; });
@@ -393,6 +480,7 @@ async function handleDecision(text) {
     try { const t = res.ending.type; stinger(t === 'survivor' || t === 'acquired' ? 'ok' : (t === 'death' || t === 'family' || t === 'threat') ? 'dark' : 'sad'); } catch {}
     const report = buildPostmortem(state, res.ending, fmtMoney(state.highestValuation));
     report.endingType = res.ending.type;
+    { const ct = capTable(state); if (ct.investors) report.stake = { founder: ct.founder, value: founderStakeValue(state, state.highestValuation) }; }
     report.reality = realityComparison(report.months, report.victory);
     { const cf = closestFounder(state); if (cf && report.reality) report.reality.push(cf); }
     const pmState = state;
@@ -416,6 +504,40 @@ async function handleDecision(text) {
       },
     }), 1200);
   }
+}
+
+// V2 طور 8: حسم الشهر — يُطبق فورًا ولا يستهلك قرار الشهر ولا ينهي الشهر.
+async function settleSubmit(text) {
+  const intent = SETTLE_INTENT_BY_TEXT.get(text);
+  if (!intent || !state) return;
+  const rng = rngFor(state);
+  const outcome = SETTLE_OUTCOMES[intent].apply(state, rng);
+  applyDecisionDeltas(state, outcome.deltas, { intent });
+  state.decisionsLog.push({ month: state.month, text, intent, deltas: outcome.deltas });
+  state.flags = state.flags || {}; state.flags.settleDone = state.month;
+  await print(outcome.narrative, outcome.severity === 'bad' ? 'term-bad' : 'term-sys');
+  const d = outcome.deltas || {}; const parts = [];
+  if (d.cash) parts.push(`سيولة ${d.cash > 0 ? '+' : ''}${fmtMoney(d.cash)}`);
+  if (d.mrr) parts.push(`إيراد ${d.mrr > 0 ? '+' : ''}$${d.mrr}`);
+  if (d.pmf) parts.push(`PMF ${d.pmf > 0 ? '+' : ''}${d.pmf}`);
+  if (d.techDebt) parts.push(`دين ${d.techDebt > 0 ? '+' : ''}${d.techDebt}`);
+  if (d.health) parts.push(`صحة ${d.health > 0 ? '+' : ''}${d.health}`);
+  if (d.mental) parts.push(`عقل ${d.mental > 0 ? '+' : ''}${d.mental}`);
+  if (d.reputation) parts.push(`سمعة ${d.reputation > 0 ? '+' : ''}${d.reputation}`);
+  if (parts.length) printInstant(parts.join(' | '), 'term-delta');
+  syncRng(state, rng); saveGame(state); renderAll();
+}
+
+// V2 طور 11: فعل على منافس — فوري، بكلفة معلنة، ولا يستهلك الشهر.
+function marketAction(compId, actionId) {
+  if (!state) return null;
+  const res = applyMarketAction(state, compId, actionId);
+  if (!res) return null;
+  applyDecisionDeltas(state, res.deltas, { intent: 'market_' + actionId });
+  printInstant(res.narrative, res.severity === 'bad' ? 'term-bad' : 'term-good');
+  saveGame(state);
+  renderAll();
+  return res;
 }
 
 // ---------- بدء ----------
@@ -442,7 +564,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initTerminal(handleDecision);
   const classic = new URLSearchParams(location.search).has('classic');
-  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i) }); }
+  if (!classic) { setSink(sinkLine, true); initCards({ getState: () => state, midSnap: () => midSnap, submit: (t) => handleDecision(t), pickCrisis: (i) => pickCrisisChoice(i), settle: (t) => settleSubmit(t), assign: (id, who) => handlers.onAssign(id, who), autoAssign: (silent) => handlers.onAutoAssign(silent), marketAct: (cid, aid) => marketAction(cid, aid), hire: (id) => { const c = (state.candidates || []).find(x => x.id === id); if (c) handlers.onHire(c); } }); }
 
   // تبويبات بانتقال تشويش تلفزيوني
   qsa('.tab-btn').forEach(btn => {
@@ -479,12 +601,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
   if (state.month === 1 && !state.decisionsLog.length) {
+    try { beginSession(state, Date.now()); } catch { /* تجاهل */ }
     await print(`النظام يعمل. أنت ${state.founder.name}، مؤسس «${state.founder.company}».`, 'term-sys');
     await print(`في جيبك ${fmtMoney(state.cash)}، منتج ناقص، وملاءمة سوق ${Math.round(state.pmf)}%. الحرق بدأ منذ اللحظة الأولى.`, 'term-sys');
     { const sk = skillById(ensureProg(state).startSkill); if (sk) await print(`مهارتك الابتدائية: «${sk.name}» (${TIERS[sk.tier].name}). ${sk.real}. تجدها في تبويب المهارات مع المتجر.`, 'term-sys'); }
+    await print('شركتك تنتج منتجًا يشتريه عملاء. المال يدخل من الإيراد ويخرج في الحرق. افتح تبويب «الشركة» لترى الأرقام وما تعنيه.', 'term-sys');
     await print('اكتب قرار شهرك الأول في الأسفل، أو المس اقتراحًا جاهزًا. لا إجابات خاطئة هنا؛ عواقب فقط.', 'term-sys');
   } else {
     printInstant(`عدت. الشهر ${state.month}، والسيولة ${fmtMoney(state.cash)}. الوادي لم يشتاق إليك.`, 'term-sys');
+    try { const ses = beginSession(state, Date.now()); for (const l of ses.lines) printInstant(l, 'term-sys'); saveGame(state); } catch { /* الملخص اختياري */ }
   }
   // أزمة معلقة من جلسة سابقة: أعد عرض خياريها
   if (state.pendingCrisis) {

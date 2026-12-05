@@ -865,3 +865,148 @@ mp4 fallbacks re-encoded (h264, 960 wide, crf 30, no audio): five clips 13.5 MB 
 **القراءة:** اللاعب الحذر قريب من أعلى نطاق الواقع (2.9 مقابل 1.3-2.6 استقالات)، فلا ضبط. المتهور والعشوائي أعلى بكثير وهذا مقصود: مؤسس يرهق فريقه. شبكة العلاقات تضيف نحو 0.2 نقطة استقالة عند prudent (≈8% نسبيًا) وأثرها على البقاء ضمن الضجيج: ليست قوة مهيمنة.
 **الحدود الصادقة:** JOLTS كل الشركات الأمريكية في القطاع، لا شركات ناشئة؛ والمقارنة بنسب شهرية متوسطة سنويًا. لا مرجع لتوزيع الاستقالات حسب سبب أو سمة، فلم يُعايَر نحو شيء أدق. النتيجة: العالم الحي لا يغيّر الأرقام كثيرًا، وجماله سردي لا إحصائي. لا أدّعي أنه يحاكي سلوك موظفين حقيقيين.
 **العكس:** `git revert <this>` (قياس واختبار ووثائق فقط).
+
+## 2026-12-04 V2 phase 1: company identity designer and "your company" explainer
+- Decision: player designs a logo (6 shapes x 8 glyphs x 6 colors, 288 combos) at setup; stored in state.founder.logo (device only, no schema bump, old saves fall back to the default via normalizeLogo). The company tab opens with a live-number explainer (what it produces, where money goes, what a decision changes), plus one month-1 terminal line pointing to it.
+- Weakness: the logo is cosmetic only (by design, stated in the UI). It is not yet shown in the post-mortem or the 3D scene. The explainer is text, not yet a guided tutorial.
+- Revert: `git revert <phase-1 commit>` (or delete branch design/v2-phase1). Main is untouched.
+
+## 2026-12-04 V2 phase 2: stage-scaled difficulty and four-week months
+- Decision A (engine): `js/engine/difficulty.js` adds (1) overhead proportional to MRR by stage (0/2/22/34%), (2) a monthly "scale shock" (competitor, key customer leaves, regulation, supplier) with chance by stage 0/1/28/45%, losing 15-35% of MRR and 1.5x living cost plus 15-45% of cash. Mitigation the player controls: a legal hire x0.7, reputation 60+ x0.8. All constants in one object, measured by `node tools/survival-curve.mjs [N]` (DIFF env overrides for tuning).
+- Measured (600 runs per policy, fixed seeds, % alive at months 6/12/24/36/48/60): before prudent 94/80/75/71/69/67, random 89/64/47/34/25/16, reckless 79/34/7/1/0/0. After prudent 94/78/71/67/63/55, random 89/65/43/32/19/11, reckless 78/31/5/1/0/0. Target was BLS 50.6% at 5 years: prudent is 55, closer but still easier.
+- Why the late hazard sits on the tower stage: the stage ladder is by valuation, and 121/124 surviving prudent runs reach "tower" by month 36, so stage is a proxy for company size here. (Weakness: this couples difficulty to the valuation ladder; stage thresholds were not changed.)
+- Guard changes (deliberate, not to make a test pass): prudent survival band 62-80 -> 48-66; prudent capital-pressure band 45-68 -> 45-80 (measured 76% vs CBI 70%: the old gap of -14.5 points flipped to +6); random capital 33-52 -> 33-62.
+- Decision B (UI only): the month is shown as 4 weeks (week 1 your decision; the settlement lines split across weeks 2 to 4 with short pauses; a tap skips the pause). No engine change, saves unaffected. Weakness: it is presentation, not a second decision; the real in-month decisions remain for the stage rebuild (phase 3).
+- Revert: `git revert` the phase-2 commit(s) on design/v2-phase2 or drop the branch. Fastest tuning revert: set shockChance to [0,0,0,0] and overheadRate to [0,0,0,0] in difficulty.js (restores the old curve).
+
+## 2026-12-04 V2 phase 3a: seven-stage founder journey (read-only over existing metrics) and week labels in card mode
+- Decision: `js/data/journey.js` defines 7 stages (idea, MVP, first revenue, fit and first team, sustainability or funding, scale, governance and exit) with gates computed from existing state (decisions, PMF, features, MRR, employees, cash vs burn, valuation, month). Progress is monotonic and sequential, stored in `state.journey` (no schema bump; old saves start at stage 1). It adds no RNG calls and no deltas, so the economy and calibration are unchanged. The company tab shows the journey and the next gate with progress.
+- Gate numbers are design assumptions (SOURCES.md says so), tuned with `node tools/journey-reach.mjs`: prudent bots reach (median month) idea 3, MVP 3, revenue 4, fit 9, runway 13, scale 20, exit 48 (exit gated by month 48 and $5M).
+- Card-mode weeks: the first settlement line of each week is now prefixed "الأسبوع N:" because card mode drops lines starting with a dash.
+- Weakness: stages 1 to 3 pass in about 3 to 4 months, so they work as onboarding, not as a long arc. The bots cap at 4 hires, so the "scale" gate is bot-limited. From month 20 to 48 a prudent run sits in "scale" with no new mechanic yet: stage gates exist, stage mechanics (hiring pipeline, funding rounds, board) do not.
+- Revert: `git revert` the phase-3a commit on design/v2-phase3.
+
+## 2026-12-04 V2 phase 3b: seed round as a real decision with a cap table
+- Decision: `js/data/funding.js` adds the event `seed-offer` (chain event, so it appears reliably once eligible): PMF >= 40, MRR >= $2,000, month >= 8, no round yet, 6-month cooldown after a refusal or a failed negotiation. Three choices: accept 15% for cash computed as pre*15/85 (pre = max($150k, valuation)); negotiate 10% (50% the investor accepts, 50% walks away with a cooldown); refuse. The cap table (`state.equity.rounds`, no schema bump, old saves read as founder 100%) shows in the company tab.
+- Measured: with random crisis picks the prudent bot's survival at month 60 moved from 55% to 54% (600 runs), so calibration holds. 256 of 300 prudent runs were offered a round and 224 took one at some point (re-offers after a refusal count).
+- Weakness: the investor has no ongoing pressure yet (no growth expectation, no board vote), and the founder's equity does not change what an exit pays. So the round is mostly free cash minus a label; the real cost of dilution is missing. Also tested by unit tests only, not yet seen rendered as a card in a browser.
+- Revert: `git revert` the 3b commit on design/v2-phase3b (or remove FUNDING_EVENTS from events.js to disable the event only).
+
+## 2026-12-04 V2 phase 3c: investor pressure and founder stake in the post-mortem
+- Decision: after a round the investor meets the founder every 6 months (`investorMeeting` in funding.js, deterministic, no RNG). Revenue growth >= 25% per half-year (design assumption, not sourced) gives reputation +1 and mental +1; less gives reputation -2 and mental -4. The negotiation outcome note is now shown in the month log. The post-mortem adds a card "your stake" (founder % and its value at the highest valuation) when investors exist.
+- Measured: prudent survival at month 60 stays 54% (600 runs); random 8%.
+- Weakness: the pressure only costs mood and reputation. No board vote, no forced pivot, no down round, no later rounds (Series A) yet, so dilution still isn't a deep decision. The 25% bar is a guess. The post-mortem card is covered only by the es-compat and unit checks, not seen rendered.
+- Revert: `git revert` the 3c commit on design/v2-phase3c.
+
+## 2026-12-04 V2 phase 4: short sessions, return summary, checkpoints, old-save compatibility test
+- Decision: `js/engine/session.js` marks each open of the game as a session (state.session: start month, cash, MRR, count; local only, no timestamps sent anywhere). On return the log prints what changed since the last session (months, cash delta, MRR delta), the current journey stage and next gate, and a pending crisis if any. A "checkpoint" line appears every 3 completed months ("saved, you can close and return"). A single save slot is kept (multiple slots cut, see plan).
+- Compatibility: no schema bump. `test/oldsave-compat.test.js` runs a main-version save (without logo, journey, equity, session) through migration and 40 months of play in the V2 engine.
+- Weakness: the summary and checkpoint lines are text in the log; I did not render them in a browser and card mode merges log lines, so they may be easy to miss. "Short sessions" is a structure (checkpoints) not a measured session length; no human has timed it. Multiple save slots were not built.
+- Revert: `git revert` the phase-4 commit on design/v2-phase4.
+
+## 2026-12-04 V2 phase 5 (priority change by the owner, 9:09 PM): stage-specific decisions, new stage order
+- Owner complaint (verbatim idea): the stages should follow the real order (start the company, launch the product, revenue, team ...), the game needs a comprehensive redesign, and the decisions and choices are the same in every stage and every month.
+- Cause found in code: the card showed the top 3 of the same 15 generic options every month (`scoreOpts` in cards.js, scores barely stage-dependent).
+- Decision 1: stages are now 8 in this order: تأسيس الشركة, إطلاق المنتج, أول إيراد, الفريق, ملاءمة السوق, الاستدامة أو التمويل, التوسع والتشغيل, الحوكمة والخروج. Team is its own stage (gate: 2 employees, or $15,000 MRR for a solo founder). Old saves keep working: if a later stage is done, earlier ones are marked done (test added).
+- Decision 2: `js/data/stagedecisions.js`: 33 new decisions, 4 to 5 per stage, each with its own success chance (reads founder skill, PMF, team size), costs and stage-flavored narrative. The decision card now shows 2 stage decisions plus 1 generic one; the stage name and goal show on the card. The 2 shown rotate every month; one picked is hidden for 3 months. "More decisions" lists the rest of the stage pool, then the generic ones. Generic options that do not fit the stage (partnership and fundraising before the Team stage, pivot after Funding) leave the first screen but stay in "more".
+- Expansion content: the Scale stage has Gulf agent, enterprise deal, partner API, small acquisition, operations manager.
+- Measured (tools/stage-each.mjs, 250 runs per option, prudent baseline, option used every 3rd month while in its stage, versus a no-op control): every option lands within about 8 points of the no-op control; none is dominant and none is poison. Mvp and revenue rows read 0 because the prudent bot leaves those stages fast. tools/stage-balance.mjs: a random bot that uses stage decisions every 2nd month survives more (13% to 29%); a prudent bot that does it loses (65% to 50%) because it gives up its tuned choices. Calibration test unchanged (bots do not use the menu).
+- Weakness: the deltas and chances are design assumptions, not sourced. Terminal mode chips are still the old static list. One emoji icon showed as an empty box in headless Chrome (fonts); not checked on the Oppo. Only month 1 was seen rendered; later stages were tested by logic only. Typed free text still goes through the old parser, so stage decisions cannot be typed.
+- Revert: `git revert` the phase-5 commit on design/v2-phase5, or delete the branch.
+
+## 2026-12-04 V2 phase 6: stage-specific crises
+- Decision: `js/data/stageevents.js`: 16 crisis cards, two per stage (name clash, a relative's advice, launch-day bug, copycat, late payer, discount trap, first resignation, contract clash, niche whisper, churn spike, bank call, profit vs growth, Gulf agent trap, scale break, board rift, a legacy letter). Each shows only while its stage (or, for the first four stages, the next one) is current, once per run. They use the existing crisis pipeline and tone system. `rollChaos` gives them a 35% chance per month when one is eligible (design assumption), and keeps them out of the generic pool.
+- Measured (300 prudent runs, tools/stage-events-reach.mjs): 93% of runs meet at least one; late-stage cards are met by 20 to 73% of runs; launch-day bug, copycat, niche whisper and churn spike by only 1 to 2% because a bot passes the early stage gates within a month or two. Survival curve at months 6/12/24/36/48/60: prudent 95/78/73/70/65/59 (was 94/78/70/66/64/54), random 89/64/46/34/20/8. Calibration test passes unchanged.
+- Weakness: the early-stage gates are cheap (bots clear idea, launch, revenue almost together), so those stage cards are rare. Tightening the gates is the fix, but it changes pacing and I did not do it without a human playtest. Narratives are plain Arabic written by me, not reviewed by the owner. Not rendered in a browser (same card pipeline as other crises).
+- Revert: `git revert` the phase-6 commit on design/v2-phase6.
+
+## قرار: مكافأة حصة دائمة لأفعال السوق (4 ديسمبر 2026)
+
+القياس أولًا (tools/market-actions.mjs، 400 بذرة × سياسة prudent):
+- بلا أفعال: بقاء 51.3% · حصة 27.2%
+- فعّال بمحافظ: بقاء 55.0% · حصة 27.0% — أي أن 10,133 فعلًا صرفت 12.1 مليون دولار ولم تُحرّك الحصة.
+السبب: أثر الفعل على حصة المنافس كان يُبتلع في نفس الشهر (إعادة التطبيع + تعافي المنافس)، فلم يبقَ منه شيء.
+
+القرار: كل فعل ناجح يضيف مكافأة حصة صغيرة تدوم وتتلاشى 10% شهريًا (سقف 12%):
+انسخ +0.8 نقطة · سعّر أرخص +1.2 · شراكة +1.0.
+النتيجة بعد التعديل: الحصة 27.2% → 29.1% (فعّال) و31.7% (متهور)، والبقاء 51.3% → 55.3%.
+المعايرة لم تتغير (44.8% / 67.8% · بقاء 9.5% / 51.3%) لأن سياسة المعايرة لا تستخدم الأفعال.
+
+revert: git revert <hash of this commit> (يعيد js/data/market.js وسجّل القرار هنا).
+
+## قرار: رفع سقف ربط الحصة بالإيراد مرفوض بالقياس (4 ديسمبر 2026)
+
+المطلوب: رفع سقف الربط (±110$) حتى تصبح أفعال السوق ذات وزن مالي، مع بقاء المعايرة داخل النطاقات.
+ما قِيس (tools/share-sweep.mjs، 200 بذرة لكل سياسة + 300 بذرة لذراع الشراء):
+- 11000/110 (الحالي): حذر رأس مال 63.3 · بقاء 52 | عشوائي 44.6 · 10 | لاعب يشتري: بقاء 56 · حصة 29.6
+- 20000/250: 57.5 · 57 | 43.9 · 12.5 | 51.7 · 30.3
+- 30000/400: 56.4 · 53.5 | 39.1 · 16 | 57.3 · 29.8
+- 45000/600: 52.4 · 52.5 | 36.6 · 11.5 | 57 · 30.3
+ثم بالاختبار الكامل (400 بذرة): 30000/400 كسر فحصين (ملاءمة السوق 19.9% والنطاق 28-50، اقتصاد الوحدة 7.1% والنطاق 22-48)، و15000/160 كسر واحدًا (اقتصاد الوحدة 19.3%)، و20000/250 كسر اقتصاد الوحدة (13.7%).
+السبب: الإيراد الإضافي من السوق يرفع إيراد الشركة فيقلّ فشل «ملاءمة السوق» و«اقتصاد الوحدة»، أي أن النموذج يتوقف عن مطابقة أسباب الفشل الواقعية.
+القرار: السقف يبقى 110. البديل المنفَّذ: مضاعفة وزن الفعل نفسه (مكافأة الحصة) بدل رفع السقف، فالفعل يشتري حصة أكبر دون أن يمسّ معايرة الاقتصاد.
+النتيجة: حصة اللاعب 27.2% إلى 30.9% (فعّال) و36.5% (متهور)، والبقاء 51.3% إلى 54.8%، والمعايرة كما هي بالحرف (44.8% / 67.8% · بقاء 9.5% / 51.3%).
+حدود هذا الحل: الحصة ترتفع لكن الإيراد لا يتحرك تقريبًا (60,338 إلى 58,998) لأن السقف هو القيد. إعطاء الأفعال وزنًا ماليًا حقيقيًا يحتاج إعادة تصميم: تكلفة تشغيل شهرية للسوق تعوّض الإيراد الإضافي، ثم إعادة معايرة كاملة.
+revert: git revert <hash of this commit> (يعيد js/data/market.js وjs/engine/sim.js).
+
+## قرار: قصص الفريق — موظف باسمه ووجهه وسببه (4 ديسمبر 2026)
+
+المطلوب من المستخدم: «اريد قصة واقعية». القصص الموجودة (20 قوسًا) تتكلم عن الشركة والسوق، ولا تتكلم عن إنسان يعمل عندك باسمه.
+ما بُني: js/data/teamevents.js — تسعة أحداث شخصية: طلب زيادة، انهيار موظف، عرض من منافس، فكرة من تحت، خطأ متدرب، سلفة على الراتب، نزاع بين اثنين، عائد من تدريب مع عرض خارجي، ساعات إضافية لا يراها أحد.
+كيف يعمل: كل حدث له محدد حتمي (الأقل ولاءً، الأعلى توترًا، المتدرب، الأقدم…) يُختار مرة عند العرض ويُثبَّت في state.flags (`teamTarget:<id>`) ثم يُقرأ عند الحسم — فالوجه والنص لا يتغيران بين البطاقة والنتيجة. كل خيار يترك أثرًا في ولاء/مهارة/راتب/مستوى الموظف نفسه، ويسجّل ذكرى تظهر في بطاقته.
+القياس (60 تشغيلًا × 60 شهرًا، /tmp/teamcheck.mjs): 3108 حدثًا، منها 301 حدث فريق (9.7%)، وتوزعت على الأحداث التسعة (28–59 لكل حدث).
+المعايرة بعد البناء: عشوائي 47.5% · حذر 70.1% (الواقع 70%) | بقاء 8.3% / 51.3% — داخل النطاقات.
+لماذا 0.32 وليس أكثر: باحتمال 0.45 صار ضغط رأس المال 74% (سقف النطاق 80) وباحتمال 0.38 كسر فحص البقاء (48.5%). 0.32 يعطي 70.1% بالحرف. الثمن: قصص الفريق تظهر نحو 5 مرات في تشغيل من 60 شهرًا، أي واحدة كل سنة تقريبًا — أقل مما يريده لاعب يبحث عن قصة إنسانية.
+موازنة: خُفّضت مكاسب ملاءمة السوق في الأحداث (3 → 2 و2 → 1) ورُفع الدين التقني، لأن النسخة الأولى أسقطت اقتصاد الوحدة إلى 20.8% (النطاق 22–48).
+إصلاح جانبي: tickTraining كان يعيد اشتقاق المستوى من المهارة، فكان يُنزل قائد الفريق إلى «موظف أول» بعد أي تدريب. صار يرفع فقط ولا ينزل.
+revert: git revert <hash of this commit> (يعيد js/data/teamevents.js وjs/data/events.js وjs/engine/relations.js وjs/data/employees.js وjs/ui/team.js وtest/sim.test.js).
+
+## قرار: الترقية بقرار اللاعب، والقائد يرفع من حوله (4 ديسمبر 2026)
+
+المشكلة: مستويات الهيكل (متدرب/موظف/موظف أول/قائد/مدير) كانت معروضة في البطاقة بلا أي أثر. زر الترقية غير موجود، ومعامل القائد (leadBonus 0.12) غير مقروء في محرك الشهر.
+ما بُني:
+- `promoteEmployee` في js/data/employees.js: يرفع المستوى درجة، ويعيد تسعير الراتب بنسبة فرق معامل المستويين (لا رقم مخترع)، ويزيد الولاء +12 والغرور +8 والتوتر +4، ويسجّل ذكرى «رقّيته بقرار منك».
+- زر «رقّي إلى <المستوى التالي>» في بطاقة الموظف، ويختفي عند أعلى مستوى.
+- js/engine/sim.js: أفضل قائد حاضر في الفريق يضيف leadBonus إلى سرعة كل موظف آخر (المدير 0.2، القائد 0.12)، والقائد الغائب في تدريب لا يمنحها.
+ما جُرّب ورُفض بالقياس: ربط سرعة الموظف نفسه بمعامل المستوى (متدرب 0.55) أنزل بقاء الحذر من 51.3% إلى 44.5% ورفع ضغط رأس المال إلى 81% (خارج النطاق 80). السبب: المتدرب منخفض المهارة أصلًا، فالمعامل كان يعاقبه مرتين. أُلغي، وبقيت السرعة الفردية من السمة والمهارة.
+المعايرة بعد القرار: عشوائي 47.5% · حذر 70.1% | بقاء 8.3% / 51.3% — كما كانت بالحرف، لأن سياسة المعايرة لا تُرقّي.
+حدود: الترقية بلا كلفة نقدية مقدمة، فثمنها الوحيد ارتفاع الراتب الشهري — لاعب بميزانية ضيقة قد يُرقّي الآن ويُفلس بعد شهرين بلا تحذير في الواجهة.
+revert: git revert <hash of this commit> (يعيد js/data/employees.js وjs/engine/sim.js وjs/ui/team.js وjs/engine/relations.js).
+
+## قرار: تحذير الراتب قبل الترقية (5 ديسمبر 2026)
+
+المشكلة: زر الترقية كان ينفّذ فورًا، والثمن الوحيد ارتفاع الراتب الشهري — لاعب بميزانية ضيقة كان يُرقّي ثلاثة ثم يفلس بعد شهرين بلا تحذير.
+ما بُني: الضغطة الأولى على «رقّي» تفتح تحذيرًا لا تنفيذًا: الراتب من كذا إلى كذا، والحرق الشهري من كذا إلى كذا، والأشهر المتبقية تنزل من كذا إلى كذا، مع سطر تحذير أحمر لو صارت المدة أقل من ثلاثة أشهر. التأكيد ضغطة ثانية، والإلغاء زر مستقل.
+كذلك: أزرار بطاقة الموظف صارت أقراصًا سطرية (كانت دوائر تكسر نص «رقّي إلى موظف أول» على ثلاثة أسطر).
+القياس: لا تغيير في المعايرة (47.5% · 70.1% | بقاء 8.3% / 51.3%) — الواجهة لا تدخل المحاكاة.
+revert: git revert <hash of this commit> (يعيد js/ui/team.js وcss/cards.css).
+
+## قرار: التدريب صار له مخاطرة من جهة التوقع لا المصروف (5 ديسمبر 2026)
+
+المشكلة: التدريب كان عملية شراء مهارة بلا مقابل سلبي: تدفع، يغيب، يعود أقوى. لا أحد يسأل ماذا يريد بعد أن دفع شهرًا من عمره.
+ما بُني: عند العودة يُسجَّل `returnedAt` و`returnLevel` و`returnSalary`، ويأخذ غرور +8 وتوتر +8. وبعد شهرين بلا ترقية ولا زيادة ينزل ولاؤه 6 كل شهر ويظهر سطر في السجل، وعند ولاء 22 يستقيل. أي ترقية أو زيادة تُلغي العدّاد.
+الواجهة: سطر تحذيري في بطاقة الموظف: «عاد من التدريب في الشهر X وينتظر ترقية أو زيادة — كل شهر بلا مقابل يأخذ من ولائه».
+الاختبار اليدوي (/tmp/tr.mjs): تدريب «معهد متخصص» من مهارة 5 إلى 7، غرور 55 → 63، توتر 27 → 35، وبعد شهرين ظهر سطر «بدأ يسأل عن جدوى ما تعلّمه» ونزل الولاء 60 → 48.
+المعايرة: لا تغيير (47.5% · 70.1% | بقاء 8.3% / 51.3%) — سياسة المعايرة لا تُدرّب.
+حدود: العتبة (ولاء 22) متساهلة؛ قد لا يستقيل أحد عمليًا قبل أن يفكر اللاعب في الأمر. تحتاج قياسًا على تشغيلات بشرية.
+revert: git revert <hash of this commit> (يعيد js/data/employees.js وjs/engine/sim.js وjs/ui/team.js).
+
+## قرار: خيارات عاطفية/غاضبة في قصص الفريق (5 ديسمبر 2026)
+
+المشكلة: كل خيارات قصص الفريق كانت عقلانية ومهذبة؛ لا خيار غاضب واحد، ولا مسار يفتح لاحقًا لأن اللاعب صار معروفًا بالصرامة.
+ما بُني: خيار رابع في أربعة أحداث (طلب زيادة، عرض منافس، خطأ متدرب، نزاع بين اثنين): رفض بحدّة، طرد من جاء بعرض، صراخ أمام الجميع، وإسكات النقاش. كل واحد يترك أثرًا على الشخص (ولاء/توتر/غرور) وذكرى تظهر في أرشيفه، وبعضها يكلف الشركة (تعويض طرد، دين تقني، سمعتها).
+وفتح مسار: حدث «ساعات لا يراها أحد» صار فيه خيار «أطفئه: الشركة لا تدين لك بشيء» لا يظهر إلا لمن سجّل نبرة صرامة مرتين على الأقل — أي أن الغضب المتكرر يفتح بابًا أقسى لاحقًا.
+القياس: المعايرة بقيت داخل النطاقات (عشوائي 47.2% · حذر 67.7% | بقاء 8% / 51.3%). لكن الطريق لم يكن مستقيمًا: في أثناء التجربة رفعت احتمال قصص الفريق إلى 0.36 ونسيت إرجاعه، فسقط فحص اقتصاد الوحدة (21.9% والنطاق 22-48) وأنا أظن أن السبب الخيارات الجديدة. بعد إرجاعه إلى 0.32 مرّ الفحص. الدرس: عند كسر المعايرة، راجع أولًا كل الأرقام التي لمستها في نفس الجلسة.
+حدود: الخيار الغاضب يُعرض بنفس لون ووزن الخيارات المهذبة، فلا يشعر اللاعب أنه يختار نوعًا آخر من الأفعال. يحتاج تمييزًا بصريًا (إطار أحمر) في الجولة القادمة.
+revert: git revert <hash of this commit> (يعيد js/data/teamevents.js وjs/data/reactions.js وjs/engine/relations.js).
+
+## قرار: تسعير الاستحواذ من الحجم، كلفة رفض، وفلتر عدو (5 ديسمبر 2026)
+
+ما كان: سعر = حصة × 600,000 + جودة × 250. ولأن الواجهة تمرّر الحصة كنسبة (8.9) لا ككسر (0.089)، كان السعر المعروض 11 مليون دولار بينما يُخصم فعلًا 100 ألف — أي أن اللاعب يرى رقمًا مستحيلًا ويُحاسب على غيره.
+ما بُني:
+- `acquirePrice`: ثلاث سنوات من إيرادك السنوي × (حجم الهدف ÷ حجمك) × مضاعف جودة (0.6-1.1). والتوحيد `norm(v) = v > 1 ? v/100 : v` يمنع فرق النسبة/الكسر. مثال من الشاشة: هدف بحصة 8.9% مقابل حصتك 13.1% صار 170,600$ بعد أن كان 11,376,500$.
+- كلفة الرفض: من يرفض عرضك (سمعة أقل من 25 مع هدف غير صديق، أو هدف عدوّ) تخرج من خزينتك أتعاب 2% من السعر (200$ حدًّا أدنى) وتنزل سمعتك نقطة، ويصير الهدف عدوًا صريحًا.
+- فلتر العدو: `actionState` صار يرجع `enemy: true`، وسبب الرفض مكتوب على الزر: «عدوّ لك: لن يبيع — وأي عرض يكلّفك أتعابًا وسمعة».
+- الصديق يقبل بخصم 10% على السعر.
+القياس: المعايرة كما هي (47.2% · 67.7% | بقاء 8% / 51.3%).
+revert: git revert <hash of this commit> (يعيد js/data/market.js).

@@ -9,6 +9,7 @@ import { createAccounts } from '../engine/accounts.js';
 import { createCloud } from '../engine/cloud.js';
 import { setSync } from '../engine/cloudsync.js';
 import { clearSave } from '../engine/state.js';
+import { listSlots, writeSlot, readSlot, deleteSlot } from '../engine/storage.js';
 import { renderScene } from './scene.js';
 
 const SAVE_KEY = 'dvos_save_v1';
@@ -114,6 +115,24 @@ export function openSettings(getState) {
     draw(); return sec;
   })();
   const got = new Set(loadAch());
+  const slotList = listSlots();
+  const slots = section('خانات الحفظ (على هذا الجهاز)',
+    el('p', 'set-note', 'الحفظ التلقائي يعمل بعد كل شهر. الخانات نسخ مسمّاة تعود إليها متى شئت، بلا حساب ولا شبكة.'),
+    actionBtn('احفظ تشغيلي الحالي في خانة', () => {
+      const raw = localStorage.getItem(SAVE_KEY); if (!raw) return say('لا يوجد تشغيل لحفظه بعد.');
+      const name = prompt('اسم الخانة (مثال: محاولة الخليج)'); if (!name) return;
+      const r = writeSlot('s' + Date.now(), name, raw);
+      say(r.ok ? 'تم حفظ الخانة.' : 'تعذر الحفظ على هذا المتصفح.');
+      draw();
+    }),
+    ...(slotList.length ? slotList.map((sl) => el('div', 'set-row',
+      actionBtn(`${sl.name} · شهر ${sl.month}`, () => {
+        const full = readSlot(sl.id); if (!full) return say('هذه الخانة تالفة ولا يمكن تحميلها.');
+        if (!confirm(`تحمّل «${sl.name}» (شهر ${sl.month})؟ تشغيلك الحالي يُستبدل.`)) return;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(full.state));
+        say('تم التحميل، تُعاد اللعبة...'); setTimeout(() => location.reload(), 600);
+      }),
+      actionBtn('احذف', () => { if (!confirm('تحذف هذه الخانة؟')) return; deleteSlot(sl.id); say('تم الحذف.'); draw(); }, true))) : [el('p', 'set-note', 'لا خانات بعد.')]));
   const ach = section('الإنجازات (' + got.size + '/' + ACHIEVEMENTS.length + ')', ...ACHIEVEMENTS.map((a) => el('p', 'set-note', (got.has(a.id) ? '🏅 ' : '🔒 ') + a.title + ': ' + a.desc)));
   const data = section('البيانات',
     actionBtn('صدّر حفظي (ملف)', () => {

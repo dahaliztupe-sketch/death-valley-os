@@ -1,12 +1,44 @@
 // الموظفون: الأدوار، السمات، توليد المرشحين، والوجوه التوليدية SVG.
+import { remember } from '../engine/relations.js';
 
+// V2: مسميات العصر الحالي. الرواتب مضبوطة بحيث يبقى متوسط القائمة 810$ كما كان،
+// فإضافة المسميات لا ترفع كتلة الرواتب ولا تُحرّك المعايرة.
 export const ROLES = [
   { id: 'dev', name: 'مطور', baseSalary: 900 },
   { id: 'design', name: 'مصمم', baseSalary: 750 },
   { id: 'marketing', name: 'تسويق', baseSalary: 700 },
   { id: 'sales', name: 'مبيعات', baseSalary: 700 },
   { id: 'legal', name: 'قانوني', baseSalary: 1000 },
+  { id: 'ai', name: 'مهندس ذكاء اصطناعي', baseSalary: 1200 },
+  { id: 'data', name: 'عالم بيانات', baseSalary: 1100 },
+  { id: 'analyst', name: 'محلل بيانات', baseSalary: 800 },
+  { id: 'devops', name: 'مهندس DevOps', baseSalary: 1000 },
+  { id: 'security', name: 'أمن سيبراني', baseSalary: 1050 },
+  { id: 'product', name: 'مدير منتج', baseSalary: 1150 },
+  { id: 'ux', name: 'باحث تجربة مستخدم', baseSalary: 800 },
+  { id: 'growth', name: 'نمو', baseSalary: 750 },
+  { id: 'cs', name: 'نجاح عملاء', baseSalary: 650 },
+  { id: 'ops', name: 'عمليات', baseSalary: 700 },
+  { id: 'accounting', name: 'محاسب', baseSalary: 700 },
+  { id: 'recruiting', name: 'توظيف', baseSalary: 700 },
+  { id: 'qa', name: 'ضمان جودة', baseSalary: 700 },
+  { id: 'content', name: 'محتوى', baseSalary: 550 },
+  { id: 'intern', name: 'متدرب', baseSalary: 300 },
 ];
+
+// V2: مستويات الهيكل. المتدرب رخيص وبطيء ويتعلم، والقائد يرفع إنتاجية من حوله ويكلّف أكثر.
+// multiplier على الراتب الأساسي، speed على سرعة إنجاز المهام، leadBonus أثر على الفريق كله.
+export const LEVELS = [
+  { id: 'intern', name: 'متدرب', salaryMult: 0.55, speed: 0.55, learns: 0.9, leadBonus: 0 },
+  { id: 'junior', name: 'موظف', salaryMult: 1.0, speed: 1.0, learns: 0.4, leadBonus: 0 },
+  { id: 'senior', name: 'موظف أول', salaryMult: 1.45, speed: 1.3, learns: 0.2, leadBonus: 0 },
+  { id: 'lead', name: 'قائد فريق', salaryMult: 1.9, speed: 1.15, learns: 0.1, leadBonus: 0.12 },
+  { id: 'manager', name: 'مدير', salaryMult: 2.6, speed: 0.9, learns: 0.05, leadBonus: 0.2 },
+];
+
+export function levelById(id) {
+  return LEVELS.find(l => l.id === id) || LEVELS[1];
+}
 
 export const TRAITS = [
   {
@@ -55,6 +87,8 @@ const MALE_NAMES = ['كريم', 'يوسف', 'عمر', 'طارق', 'مازن', '�
 const FEMALE_NAMES = ['ليلى', 'سارة', 'نور', 'مريم', 'هدى', 'جنى', 'ريم', 'سلمى', 'دانا', 'ياسمين', 'فرح', 'ملك'];
 const SURNAMES = ['الحداد', 'منصور', 'الشاذلي', 'عبد النور', 'السيد', 'قنديل', 'حلمي', 'بركات', 'الزيات', 'فوزي', 'عاشور', 'نصار'];
 
+export function levelName(id) { return levelById(id).name; }
+
 export function roleName(roleId) {
   return (ROLES.find(r => r.id === roleId) || ROLES[0]).name;
 }
@@ -75,6 +109,8 @@ export function genCandidate(rng, month, candidateCostMult = 1) {
     name: `${first} ${rng.pick(SURNAMES)}`,
     female,
     role: role.id,
+    // المستوى من المهارة وقت التوظيف: متدرب/موظف/موظف أول. القائد يُرقّى لاحقًا بقرار اللاعب.
+    level: skill >= 8 ? 'senior' : (skill >= 5 ? 'junior' : 'intern'),
     trait: trait.id,
     salary,
     skill,
@@ -175,4 +211,91 @@ export function chatLines(emp, avgSalaryForRole) {
   if (emp.ego > 70) lines.push('«نصف ما يعمل في هذا المنتج بسببي، وربما أكثر. أتمنى أن تلاحظ ذلك.»');
   if (t) lines.push(`«الناس يصفونني بـ"${t.name}"... ولهم في ذلك حديث طويل.»`);
   return lines;
+}
+
+// V2: برامج التدريب — الموظف يغيب عن العمل مدة البرنامج، ويعود بمهارة أعلى.
+export const TRAINING = [
+  { id: 'internal', name: 'تدريب داخلي على يد قائد', cost: 400, months: 1, gain: 1 },
+  { id: 'institute', name: 'معهد متخصص (4 أسابيع)', cost: 1500, months: 1, gain: 2 },
+  { id: 'corporate', name: 'برنامج شركة كبيرة (3 أشهر)', cost: 4000, months: 3, gain: 3 },
+  { id: 'conference', name: 'مؤتمر دولي وورشة', cost: 2200, months: 1, gain: 1, reputation: 1 },
+];
+
+export function trainingById(id) { return TRAINING.find((t) => t.id === id) || null; }
+
+// ترقية بقرار اللاعب: المستوى التالي يرفع الراتب بنسبة فرق المعامل، ويغيّر علاقته بك.
+export function promoteEmployee(state, empId) {
+  const emp = (state.employees || []).find((e) => e.id === empId);
+  if (!emp) return { ok: false, reason: 'not-found' };
+  const i = LEVELS.findIndex((l) => l.id === emp.level);
+  if (i < 0 || i >= LEVELS.length - 1) return { ok: false, reason: 'top' };
+  const from = LEVELS[i], to = LEVELS[i + 1];
+  emp.salary = Math.round((emp.salary * (to.salaryMult / from.salaryMult)) / 10) * 10;
+  emp.level = to.id;
+  emp.loyalty = Math.max(0, Math.min(100, emp.loyalty + 12));
+  emp.ego = Math.max(0, Math.min(100, emp.ego + 8));
+  emp.stress = Math.max(0, Math.min(100, emp.stress + 4));
+  remember(emp, 'promoted', state.month);
+  return { ok: true, level: to.id, salary: emp.salary };
+}
+
+// يرسل موظفًا للتدريب: يدفع الآن، ويغيب حتى الشهر المحدد، ويعود بمهارة أعلى.
+export function sendToTraining(state, empId, programId) {
+  const prog = trainingById(programId);
+  const emp = (state.employees || []).find((e) => e.id === empId);
+  if (!prog || !emp) return { ok: false, reason: 'not-found' };
+  if (emp.trainingUntil && emp.trainingUntil > state.month) return { ok: false, reason: 'already' };
+  if ((state.cash || 0) < prog.cost) return { ok: false, reason: 'cash' };
+  state.cash -= prog.cost;
+  if (typeof remember === 'function') remember(emp, 'trained', state.month);
+  emp.trainingUntil = state.month + prog.months;
+  emp.trainingGain = prog.gain;
+  emp.trainingName = prog.name;
+  if (prog.reputation) state.reputation = (state.reputation || 0) + prog.reputation;
+  return { ok: true, emp, prog };
+}
+
+// مخاطرة التدريب الشهرية: عائد من تدريب بلا ترقية ولا زيادة يفقد الثقة تدريجيًا، وقد يرحل.
+// تُنادى في نهاية كل شهر. تعيد قائمة الرسائل للسجل.
+export function trainingDrift(state) {
+  const out = [];
+  for (const e of [...(state.employees || [])]) {
+    if (!e.returnedAt) continue;
+    const promoted = e.returnLevel && LEVELS.findIndex((l) => l.id === e.level) > LEVELS.findIndex((l) => l.id === e.returnLevel);
+    const paid = typeof e.returnSalary === 'number' && e.salary > e.returnSalary;
+    if (promoted || paid) { delete e.returnedAt; delete e.returnLevel; delete e.returnSalary; continue; }
+    const waited = state.month - e.returnedAt;
+    if (waited < 2) continue;
+    e.loyalty = Math.max(0, e.loyalty - 6);
+    e.stress = Math.min(100, e.stress + 4);
+    if (waited === 2) out.push(`${e.name} عاد من التدريب ولا زيادة ولا ترقية — بدأ يسأل عن جدوى ما تعلّمه.`);
+    if (e.loyalty <= 22) {
+      state.employees = state.employees.filter((x) => x.id !== e.id);
+      out.push(`${e.name} استقال: دفع شهرًا من عمره في تدريب دفعته أنت، ولم يجد بعده ما يستحق البقاء.`);
+    }
+  }
+  return out;
+}
+
+// يُنادى في نهاية الشهر: من انتهى تدريبه يعود بمهارته الجديدة.
+export function tickTraining(state) {
+  const done = [];
+  for (const e of (state.employees || [])) {
+    if (e.trainingUntil && state.month >= e.trainingUntil) {
+      e.skill = Math.min(10, (e.skill || 5) + (e.trainingGain || 1));
+      // الترقية من المهارة لا تُنزل من رُقّي إلى قائد أو مدير بقرار اللاعب
+      const bySkill = e.skill >= 8 ? 'senior' : (e.skill >= 5 ? 'junior' : 'intern');
+      if (LEVELS.findIndex(l => l.id === bySkill) > LEVELS.findIndex(l => l.id === e.level)) e.level = bySkill;
+      e.justReturned = state.month;
+      // مخاطرة التدريب: يعود بمهارة أعلى، وبتوقع أعلى معها. من دفع ثمن مهارته ينتظر أن تُقرأ.
+      e.returnedAt = state.month;
+      e.returnLevel = e.level;
+      e.returnSalary = e.salary;
+      e.ego = Math.min(100, (e.ego || 0) + 8);
+      e.stress = Math.min(100, (e.stress || 0) + 8);
+      done.push(e);
+      delete e.trainingUntil; delete e.trainingGain; delete e.trainingName;
+    }
+  }
+  return done;
 }

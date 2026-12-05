@@ -542,3 +542,19 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 .pm-lb .pm-m2 { color: #c9d1d9; }
 .pm-lb .pm-m3 { color: #d08a4b; }
 .pm-lb .pm-rank { color: var(--neon); font-size: 0.85rem; }
+
+/* هوية الشركة وشرحها */
+.fp-logo { display: flex; justify-content: center; margin-bottom: 6px; }
+.co-brief { margin-bottom: 14px; }
+.co-brief-head { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.co-brief-title { display: flex; flex-direction: column; gap: 2px; }
+.co-brief-sub { font-size: 0.82rem; opacity: 0.8; }
+.co-brief-row { margin: 8px 0; }
+.co-brief-row b { color: var(--neon, #3dffa0); font-size: 0.85rem; }
+.co-brief-row p { margin: 2px 0 0; font-size: 0.88rem; line-height: 1.6; }
+.journey { margin-bottom: 14px; }
+.jr-row { margin: 6px 0; font-size: 0.9rem; }
+.jr-row.done b { color: var(--neon, #3dffa0); }
+.jr-row.cur b { color: #ffb03d; }
+.jr-row p { margin: 2px 0 0; font-size: 0.82rem; opacity: 0.85; }
+.jr-need { color: #ffb03d; }

@@ -65,6 +65,10 @@ export const CRISIS_CHOICE_TONES = {
   'shortcut-release': ['cheap', 'honor', 'bold'], 'debt-quake': ['honor', 'cheap', 'smart'],
   'first-review': ['honor', 'cautious', 'harsh'], 'refund-request': ['honor', 'smart', 'harsh'],
   'price-dilemma': ['smart', 'bold', 'cautious'],
+  // قصص الفريق: الخيار الغاضب وحده يُسجَّل نبرة (يفتح خيار «أطفئه» في حدث الساعات الإضافية)
+  'team-raise': [null, null, null, 'harsh'], 'team-poach': [null, null, null, 'bold'],
+  'team-intern': [null, null, null, 'harsh'], 'team-feud': [null, null, null, 'harsh'],
+
   'enterprise-questionnaire': ['honor', 'bold', 'cautious'], 'remote-drift': ['smart', 'cautious', 'harsh'],
   'camp-collide-1': ['honor', 'cheap', 'cautious'], 'camp-collide-2': ['honor', 'cautious', 'cheap'], 'camp-epilogue': ['honor', 'cautious', 'smart'],
   'camp-salma-1': ['honor', 'cheap', 'cautious'], 'camp-tariq-1': ['smart', 'bold', 'cautious'],

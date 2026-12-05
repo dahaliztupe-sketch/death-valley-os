@@ -1,0 +1,17 @@
+import { beginSession, touchSession, checkpointLine } from '../js/engine/session.js';
+import { newGame } from '../js/engine/state.js';
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.error('FAIL', m); } };
+const s = newGame({ founderName: 'ا', companyName: 'ب', backgroundId: 'dropout' });
+let r = beginSession(s, 1000);
+ok(r.first && r.n === 1 && s.session.startMonth === 1, 'أول جلسة');
+s.month = 8; s.cash += 5000; s.mrr = 2000; touchSession(s, 2000);
+r = beginSession(s, 3000);
+ok(!r.first && r.n === 2, 'الجلسة الثانية');
+ok(r.lines[0].indexOf('7 أشهر') > -1 && r.lines[0].indexOf('+$5,000') > -1, 'الملخص يذكر 7 أشهر و+5000: ' + r.lines[0]);
+ok(s.session.startMonth === 8, 'بداية الجلسة الجديدة');
+r = beginSession(s, 4000); ok(r.lines.every(l => l.indexOf('آخر جلسة') < 0), 'لا ملخص بلا أشهر جديدة');
+s.pendingCrisis = { id: 'x' }; ok(beginSession(s, 5000).lines.some(l => l.indexOf('أزمة') > -1), 'الأزمة المعلقة تُذكر');
+const old = newGame({ founderName: 'ا', companyName: 'ب', backgroundId: 'dropout' }); delete old.session; ok(beginSession(old).n === 1, 'حفظ قديم بلا session');
+const bad1 = newGame({ founderName: 'ا', companyName: 'ب', backgroundId: 'dropout' }); bad1.session = 'x'; ok(beginSession(bad1).n === 1, 'session تالف');
+const c = newGame({ founderName: 'ا', companyName: 'ب', backgroundId: 'dropout' }); c.month = 4; ok(checkpointLine(c) !== null, 'توقف بعد 3 أشهر'); c.month = 5; ok(checkpointLine(c) === null, 'لا توقف بعد 4');
+if (bad) process.exit(1); console.log('session ok');

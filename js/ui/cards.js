@@ -4,10 +4,17 @@ import { el, qs, fmtMoney } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
 import { hapticsOn } from '../lib/settings.js';
 import { openSettings } from './settings-ui.js';
+import { openWorld } from './worldui.js';
 import { computeRunway, avgLoyalty } from '../engine/state.js';
-import { portraitHTML, PORTRAIT_POS } from '../data/employees.js';
+import { portraitHTML, PORTRAIT_POS, roleName } from '../data/employees.js';
 import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
+import { STAGE_DECISIONS, stageMenu, stageView } from '../data/stagedecisions.js';
+import { monthSettlement } from '../data/settlements.js';
+import { bestAssignee, autoAssignTasks, unassignedTasks } from '../data/tasks.js';
+import { openMarket } from './marketui.js';
+import { journeyPosition } from '../data/journey.js';
+import { logoSvg } from '../data/logo.js';
 
 const OPTS = {
   launch_feature: ['أطلق الميزة المطلوبة', 0, '🚀'], marketing: ['احرق ميزانية على التسويق', 1, '📣'],
@@ -30,6 +37,10 @@ function scoreOpts(s) {
     layoff: emp > 2 && rw < 3 ? 30 : 0,
     rival_talk: (s.rivals || []).some(r => (r.relation || 0) >= 15) ? 25 : ((s.rivals || []).length ? 4 : 0),
   };
+  // V2 طور 5: قرارات لا تناسب المرحلة تُخفى من القائمة الأولى (تبقى في «قرارات أخرى»)
+  const idx = journeyPosition(s).index;
+  if (idx < 4) { sc.partnership = -50; sc.fundraise = Math.min(sc.fundraise, rw < 3 ? 40 : -50); }
+  if (idx >= 4) { sc.pivot = Math.min(sc.pivot, -50); }
   const keys = Object.keys(sc), k = s.month || 1;
   return keys.map((x, i) => [x, sc[x] + ((i * 7 + k * 13) % 11)]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
 }
@@ -116,7 +127,20 @@ export function initCards(opts) {
   const mus = qs('#music-btn'); if (mus) bar.append(mus);
   const gear = el('button', 'bar-btn', '⚙'); gear.type = 'button'; gear.setAttribute('aria-label', 'الإعدادات');
   gear.addEventListener('click', () => { sfx.click(); openSettings(S); });
-  bar.append(gear, open);
+  const mkt = el('button', 'bar-btn', 'السوق'); mkt.type = 'button';
+  mkt.setAttribute('aria-label', 'السوق: من ينافسك الآن');
+  mkt.addEventListener('click', () => { sfx.click(); vib(8); openMarket(S, { onAction: (cid, aid) => api.marketAct(cid, aid) }); });
+  const world = el('button', 'bar-btn', 'العالم'); world.type = 'button';
+  world.setAttribute('aria-label', 'العالم: خريطة المنافسين والزمن');
+  world.addEventListener('click', () => { sfx.click(); vib(8);
+    const ov = openWorld(S, {
+      onEndMonth: () => { const b = document.querySelector('#card-screen button.big-btn'); if (b) b.click(); },
+      onCompany: () => toggleDrawer(true),
+      onTeam: () => { toggleDrawer(true); const t = [...document.querySelectorAll('#drawer nav.tabs button')].find((x) => /فريق/.test(x.textContent || '')); if (t) t.click(); },
+      onMarket: () => openMarket(S, { onAction: (cid, aid) => api.marketAct(cid, aid) }),
+    });
+    document.body.append(ov); });
+  bar.append(gear, world, mkt, open);
   const head = el('div', 'drawer-head');
   const close = el('button', 'bar-btn', '✕ إغلاق'); close.type = 'button';
   close.addEventListener('click', () => { sfx.click(); toggleDrawer(false); });
@@ -174,17 +198,29 @@ let faceActors = null; // faceActors: معرّفات موظفين هم أطرا�
 let faceRival = null; // faceRival: معرّف المنافس طرف الأزمة الحالية، يُعرض وجه مؤسسه بشارة شركته
 let faceDefector = null; // faceDefector: موظف سابق يظهر بوجهه وشارة شركته الجديدة
 let faceWithFounder = false; // faceWithFounder: طرف واحد يقف مع المؤسس في بطاقة الأزمة (ثنائي)
+// V2 م9: هوية الشركة بدل وجه المؤسس. شعار اللاعب + شارة المرحلة، لا وجه ثابت.
+function esc(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function companyMark(tone) {
+  const s = S(), f = s.founder || {};
+  const pos = journeyPosition(s);
+  const stage = pos.current ? ('مرحلة ' + (pos.index + 1)) : 'ما بعد الرحلة';
+  const cls = tone === 'good' ? 'good' : tone === 'bad' ? 'bad' : 'sys';
+  return '<div class="co-mark co-mark-' + cls + '">' +
+    '<div class="co-mark-ring"></div>' +
+    '<div class="co-mark-logo">' + logoSvg(f.logo, 128) + '</div>' +
+    '<div class="co-mark-name">' + esc(f.company || 'شركتك') + '</div>' +
+    '<div class="co-mark-stage">' + esc(stage) + '</div>' +
+    '</div>';
+}
 function founderFace(tone) {
   const s = S();
   if (faceWho === 'all') return '<div class="face-quad">' + ['salma', 'tariq', 'rania', 'amin'].map(w => `<img src="assets/portraits/${w}.jpg" alt="">`).join('') + '</div>';
   if (faceWho) return `<img src="assets/portraits/${faceWho}.jpg" alt="" style="object-position:${PORTRAIT_POS[faceWho] || '50% 25%'}" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
-  let x = 'neutral';
-  if (tone === 'bad' && faceHint === 'legal' && !(s.mental < 25)) x = 'determined';
-  else if (tone === 'bad' && faceHint === 'product' && !(s.mental < 25)) x = 'neutral';
-  else if (tone === 'bad') x = (s.mental != null && s.mental < 25) ? 'broken' : 'stressed';
-  else if (tone === 'good') x = (s.mrr || 0) >= 5000 ? 'proud' : 'relieved';
-  else if ((s.mental != null && s.mental < 35) || (s.cash != null && s.cash < 3000)) x = 'determined';
-  return `<img src="assets/expr/founder-${x}.webp" alt="المؤسس" style="object-position:50% 42%" onerror="this.onerror=null;this.src='assets/portraits/founder-flux.jpg'">`;
+  return companyMark(tone);
 }
 
 function portrait(kind, tone) {
@@ -210,7 +246,7 @@ function portrait(kind, tone) {
     const emps = faceActors.map(id => (s.employees || []).find(e => e.id === id)).filter(Boolean);
     if (emps.length === 1) {
       if (faceWithFounder) {
-        html = '<div class="face-pair">' + `<div class="face-cell founder-cell" title="أنت">${founderFace('bad')}</div>` + `<div class="face-cell" title="${emps[0].name}">${portraitHTML(emps[0].face || { seed: 1 }, emps[0].stress || 20)}</div>` + '</div>' + `<div class="rival-tag actor-tag">أنت و${emps[0].name}</div>`;
+        html = '<div class="face-pair">' + `<div class="face-cell founder-cell" title="شركتك">${companyMark('bad')}</div>` + `<div class="face-cell" title="${emps[0].name}">${portraitHTML(emps[0].face || { seed: 1 }, emps[0].stress || 20)}</div>` + '</div>' + `<div class="rival-tag actor-tag">أنت و${emps[0].name}</div>`;
         box.dataset.who = `أنت و${emps[0].name}`;
         box.innerHTML = html; return box;
       }
@@ -310,6 +346,10 @@ const CRISIS_CATS = [
 ];
 // explicit overrides where the first-match regex order misfiles an event
 const CAT_OVERRIDE = {
+  'st-name-clash': 'legal', 'st-free-advice': 'people', 'st-launch-day-bug': 'product', 'st-copycat-launch': 'product',
+  'st-late-payer': 'money', 'st-discount-trap': 'money', 'st-first-resign': 'people', 'st-contract-clash': 'people',
+  'st-niche-whisper': 'product', 'st-big-churn': 'product', 'st-bank-call': 'money', 'st-profit-vs-growth': 'money',
+  'st-market-agent-trap': 'money', 'st-scale-break': 'people', 'st-board-rift': 'people', 'st-legacy-letter': 'people',
   'open-dropout': 'people', 'open-corporate': 'money', 'open-rich-kid': 'money',
   'payment-gateway-down': 'money', 'key-client-delay': 'money',
   'community-answer': 'product', 'karma-door': 'money',
@@ -377,17 +417,23 @@ function bindSwipe(card, choices, pick) {
 function decisionCard() {
   const s = S(), rw = computeRunway(s);
   const { body } = frame('founder', 'sys');
-  body.append(el('div', 'card-kicker', `الشهر ${s.month}`));
+  const pos = journeyPosition(s);
+  body.append(el('div', 'card-kicker', pos.current ? `الشهر ${s.month} · المرحلة: ${pos.current.name}` : `الشهر ${s.month}`));
   const rwt = rw === Infinity ? 'بلا حرق' : `${Math.max(0, Math.floor(rw))} شهر من السيولة`;
   body.append(el('p', 'card-headline', 'ما قرارك لهذا الشهر؟'));
   body.append(el('p', 'card-sub', `${fmtMoney(s.cash)} في الخزينة. ${rwt}.`));
+  if (pos.current) body.append(el('p', 'card-sub stage-goal', pos.current.goal));
+  taskBlock(body, s);
   ftueTip(body, s);
   const list = el('div', 'opt-list');
-  const shown = scoreOpts(s).slice(0, 3);
-  shown.forEach((k, i) => list.append(optBtn(k, i)));
+  const sd = pos.current ? stageMenu(s, pos.current.id, 2) : [];
+  const gen = scoreOpts(s).slice(0, 3 - sd.length);
+  let n = 0;
+  sd.forEach(d => list.append(stageBtn(d, n++)));
+  gen.forEach(k => list.append(optBtn(k, n++)));
   body.append(list);
   const more = el('button', 'ghost-btn', 'قرارات أخرى أو اكتب قرارك ▾'); more.type = 'button';
-  more.addEventListener('click', (ev) => { sfx.click(); showMore(body, more, ev.detail === 0, shown); });
+  more.addEventListener('click', (ev) => { sfx.click(); showMore(body, more, ev.detail === 0, gen, sd); });
   body.append(more);
 }
 
@@ -408,13 +454,101 @@ function optBtn(k, i) {
   const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
   const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', label), tagRow(k));
   b.append(el('span', 'opt-ico', String(i + 1)), col);
-  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); const why = whyFor(k, S()); act(() => api.submit(SUGGESTIONS[idx]), why); });
+  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); const why = whyFor(k, S()); submitWithGuard(SUGGESTIONS[idx], why); });
   return b;
 }
 
-function showMore(body, btn, fromKeyboard, shown = []) {
+function stageBtn(d, i) {
+  const v = stageView(d, S());
+  const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
+  const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', v.label), tagRow(null, v.tags));
+  b.append(el('span', 'opt-ico', v.ico || String(i + 1)), col);
+  b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); submitWithGuard(v.label); });
+  return b;
+}
+
+// V2 طور 7: مهام الشهر داخل تدفق البطاقة نفسها، لا خلف درج جانبي.
+// كل مهمة بضغطة واحدة تغيّر مسؤولها، وزر واحد يسند كل شيء.
+function taskBlock(body, s) {
+  const tasks = s.tasks || [];
+  if (!tasks.length) return;
+  const box = el('div', 'task-mini');
+  const done = tasks.filter((t) => t.assignee).length;
+  const head = el('div', 'task-mini-head');
+  head.append(el('span', 'task-mini-title', `مهام الشهر · ${done}/${tasks.length} مسندة`));
+  if (done < tasks.length) {
+    const auto = el('button', 'mini-btn', 'وزّع تلقائيًا');
+    auto.type = 'button';
+    auto.addEventListener('click', () => { sfx.click(); vib(12); api.autoAssign(); });
+    head.append(auto);
+  }
+  box.append(head);
+  const people = [{ id: 'founder', name: s.founder ? s.founder.name : 'المؤسس' }].concat((s.employees || []).map((e) => ({ id: e.id, name: e.name })));
+  for (const t of tasks) {
+    const row = el('div', 'task-mini-row');
+    row.append(el('span', 'task-mini-name', t.name));
+    const who = people.find((p) => p.id === t.assignee);
+    const btn = el('button', 'task-mini-who' + (who ? ' on' : ''), who ? who.name : 'بلا مسؤول');
+    btn.type = 'button';
+    btn.title = t.assignee ? 'المس لتغيير المسؤول' : 'المس لإسناد المهمة';
+    btn.addEventListener('click', () => {
+      sfx.click(); vib(10);
+      const ids = [null].concat(people.map((p) => p.id));
+      const next = ids[(ids.indexOf(t.assignee) + 1) % ids.length];
+      api.assign(t.id, next);
+    });
+    row.append(btn);
+    box.append(row);
+  }
+  body.append(box);
+}
+
+// V2 طور 7: لا ينهي الشهر ومهامك بلا مسؤول من غير سؤال. الحارس بطاقة، لا تحذير نصي.
+function submitWithGuard(text, why) {
+  const s = S();
+  const left = unassignedTasks(s);
+  if (!left.length) { act(() => api.submit(text), why); return; }
+  guardCard(text, left, why);
+}
+
+function guardCard(text, left, why) {
+  const s = S();
+  const { body } = frame('founder', 'bad');
+  body.append(el('div', 'card-kicker', `الشهر ${s.month} · تحقّق`));
+  body.append(el('p', 'card-headline', 'مهام بلا مسؤول'));
+  body.append(el('p', 'card-sub', `${left.length} مهام لن تتقدّم هذا الشهر إن مررته الآن. من يعملها؟`));
+  const list = el('div', 'task-mini');
+  for (const t of left) list.append(el('div', 'task-mini-row', t.name));
+  body.append(list);
+  const opts = el('div', 'opt-list');
+  const a = el('button', 'big-btn opt-a'); a.type = 'button';
+  { const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', 'وزّع تلقائيًا وواصل'), tagRow(null, 'morale↑ health↓')); a.append(el('span', 'opt-ico', '1'), col); }
+  a.addEventListener('click', () => { sfx.deal(); vib(20); act(() => { api.autoAssign(true); api.submit(text); }, why); });
+  const b = el('button', 'big-btn opt-b'); b.type = 'button';
+  { const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', 'أنهِ الشهر كما هو'), tagRow(null, 'pmf↓')); b.append(el('span', 'opt-ico', '2'), col); }
+  b.addEventListener('click', () => { sfx.deal(); vib(20); act(() => api.submit(text), why); });
+  opts.append(a, b); body.append(opts);
+}
+function settleCard(stl, s) {
+  const { body } = frame('founder', 'sys');
+  body.append(el('div', 'card-kicker', `الشهر ${s.month} · حسم الشهر`));
+  body.append(el('p', 'card-headline', stl.title));
+  body.append(el('p', 'card-sub', stl.sub));
+  const list = el('div', 'opt-list');
+  stl.branches.forEach((b, i) => {
+    const btn = el('button', `big-btn opt-${'abc'[i % 3]}`); btn.type = 'button';
+    const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', b.label), tagRow(null, b.tags));
+    btn.append(el('span', 'opt-ico', String(i + 1)), col);
+    btn.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); act(() => api.settle(b.label)); });
+    list.append(btn);
+  });
+  body.append(list);
+}
+
+function showMore(body, btn, fromKeyboard, shown = [], shownStage = []) {
   btn.remove();
   const sheet = el('div', 'more-sheet');
+  { const pos = journeyPosition(S()); const rest = pos.current ? (STAGE_DECISIONS[pos.current.id] || []).filter(d => !shownStage.includes(d)) : []; rest.forEach((d, i) => sheet.append(stageBtn(d, i))); }
   Object.keys(OPTS).filter(k => !shown.includes(k)).forEach((k, i) => sheet.append(optBtn(k, i)));
   const row = el('div', 'free-row'); const inp = el('input', 'free-input'); inp.id = 'free-input'; inp.placeholder = 'أو اكتب قرارك بجملة'; inp.maxLength = 200;
   const go = el('button', 'big-btn', 'نفّذ'); go.type = 'button';
@@ -425,9 +559,43 @@ function showMore(body, btn, fromKeyboard, shown = []) {
   if (fromKeyboard) { const first = sheet.querySelector('button.big-btn'); if (first) first.focus({ preventScroll: false }); }
 }
 
+// V2 طور 7ب: مرشح للتوظيف يظهر في تدفق الشهر نفسه، لا خلف درج الفريق. مرة واحدة في الشهر.
+function hireOffer(s) {
+  const cands = s.candidates || [];
+  if (!cands.length) return null;
+  if ((s.employees || []).length >= 4) return null;
+  const f = s.flags || {};
+  if (f.hireOfferMonth === s.month) return null;
+  const c = cands[0];
+  if ((s.cash || 0) < c.salary * 4) return null;
+  return c;
+}
+
+function hireCard(cand, s) {
+  const { body } = frame('founder', 'good');
+  body.append(el('div', 'card-kicker', `الشهر ${s.month} · فريق`));
+  body.append(el('p', 'card-headline', 'مرشح على الطاولة'));
+  body.append(el('p', 'card-sub', `${cand.name} · ${roleName(cand.role)} · مهارة ${cand.skill}/10 · راتب ${fmtMoney(cand.salary)}/شهر`));
+  body.append(el('p', 'card-sub', `لديك ${fmtMoney(s.cash)}. الراتب يُخصم كل شهر، والتوظيف بلا عمل يُسند يحرق سيولة.`));
+  const opts = el('div', 'opt-list');
+  const a = el('button', 'big-btn opt-a'); a.type = 'button';
+  { const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', 'وظّفه الآن'), tagRow(null, 'cash↓ morale↑')); a.append(el('span', 'opt-ico', '1'), col); }
+  a.addEventListener('click', () => { s.flags = s.flags || {}; s.flags.hireOfferMonth = s.month; sfx.deal(); vib(20); api.hire(cand.id); });
+  const b = el('button', 'big-btn opt-b'); b.type = 'button';
+  { const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', 'ليس الآن'), tagRow(null, 'cash↑')); b.append(el('span', 'opt-ico', '2'), col); }
+  b.addEventListener('click', () => { s.flags = s.flags || {}; s.flags.hireOfferMonth = s.month; sfx.click(); render(); });
+  opts.append(a, b); body.append(opts);
+}
+
 export function render() {
   if (!root || busy || queue.length) return;
   const s = S();
   if (!s || s.gameOver) { root.textContent = ''; return; }
-  if (s.pendingCrisis) crisisCard(); else decisionCard();
+  if (s.pendingCrisis) { crisisCard(); return; }
+  // V2 طور 8: بطاقة حسم الشهر تُعرض مرة واحدة في الشهر المستحق، قبل قرار الشهر.
+  const stl = monthSettlement(s);
+  if (stl && (!s.flags || s.flags.settleDone !== s.month)) { settleCard(stl, s); return; }
+  const cand = hireOffer(s);
+  if (cand) { hireCard(cand, s); return; }
+  decisionCard();
 }

@@ -78,3 +78,28 @@ export function taskMonthlyGain(assigneeSkill, traitSpeedMult, techDebt) {
   if (techDebt > 70) gain *= 0.5;
   return gain;
 }
+
+// V2 طور 7: الإسناد بضغطة. أفضل مُنفّذ = نفس الدور أولًا، ثم الأقل حملًا، ثم الأعلى مهارة.
+// بلا موظفين يعود المؤسس. دالة نقية على الحالة، بلا rng.
+export function bestAssignee(state, task) {
+  const emps = state.employees || [];
+  if (!emps.length) return 'founder';
+  const same = emps.filter((e) => e.role === task.role);
+  const pool = same.length ? same : emps;
+  const load = (e) => (state.tasks || []).filter((t) => t.assignee === e.id).length;
+  const sorted = pool.slice().sort((a, b) => (load(a) - load(b)) || ((b.skill || 0) - (a.skill || 0)));
+  return sorted[0].id;
+}
+
+export function unassignedTasks(state) {
+  return (state.tasks || []).filter((t) => !t.assignee);
+}
+
+// يوزّع كل مهمة بلا مسؤول ويعيد العدد الذي أُسند.
+export function autoAssignTasks(state) {
+  let n = 0;
+  for (const t of state.tasks || []) {
+    if (!t.assignee) { t.assignee = bestAssignee(state, t); n += 1; }
+  }
+  return n;
+}

@@ -51,3 +51,10 @@ wooden_table_02, plastic_monobloc_chair_01, sofa_02, sofa_03, mid_century_lounge
 - Files in assets/art/flux/: hero-salt-flat, portrait-founder, valley-night-camp, portrait-investor, war-room (bottom 8% cropped: the model drew a fake logo watermark).
 - Prompts: desert salt flat founder with neon container office; tired founder portrait with desert sunset; starry valley with tent camp; cold investor portrait vs neon city; abandoned startup office with red dead monitors. All "no text".
 - Status: art direction candidates, not yet wired into the game. Not human-reviewed for rights beyond the licence above.
+
+## V2: مصادر مفاهيم المراحل (طور 3)
+- ملاءمة السوق كمقياس: اختبار شون إيليس، نسبة «محبط جدًا» عند 40%+ كمؤشر. https://pmfsurvey.com/ (وتحفظ عليه: https://kromatic.com/blog/false-positives-and-product-market-fit/). الاستخدام: وصف مرحلة «ملاءمة السوق»، لا رقم بوابة اللعبة.
+- النمو الأسبوعي كمقياس لمرحلة التحقق: 5-7% أسبوعيًا جيد، 1% علامة أنك لم تفهم بعد. Paul Graham، Startup = Growth. https://www.paulgraham.com/growth.html. الاستخدام: وصف فقط.
+- التحدث إلى بعض المستخدمين قبل الـMVP وإطلاق شيء بسرعة: ملخصات Startup School (Michael Seibel). https://medium.com/@davegoldblatt/startup-school-reference-guide-for-lecture-3-how-to-plan-an-mvp-with-michael-seibel-578e672eae1 . ثانوي، يحتاج الرجوع للمحاضرة الأصلية.
+- الزمن بين الجولات: وسيط الفاصل بين البذرة والسلسلة A كان نحو 607 يومًا (حوالي 20 شهرًا) في بيانات Carta القديمة المذكورة هناك، ويتغير. https://carta.com/data/vc-step-up-multiple-q2-2024/ . لم أستخدمه في أي بوابة بعد؛ مرشح للطور القادم (جولة التمويل).
+- **كل أرقام بوابات اللعبة افتراضات تصميمية** (إيراد 1,000 / 8,000 / 30,000 / 80,000 دولار، 3 و4 موظفين، تقييم 5M، الشهر 48)، مضبوطة بقياس روبوتات (tools/journey-reach.mjs) لتتوزع المراحل على الشهور، وليست مأخوذة من مصدر واقعي.

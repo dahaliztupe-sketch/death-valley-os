@@ -211,3 +211,13 @@
   .hero-sub { font-size: 0.98rem; line-height: 1.75; margin-bottom: 1.2rem; }
   .hero-actions { margin-bottom: 0.8rem; }
 }
+
+/* مصمم الشعار */
+.logo-designer { border: 1px solid var(--neon-dim, #1d5a40); border-radius: 8px; padding: 0.6rem; margin: 0 0 0.9rem; }
+.logo-designer legend { font-size: 0.88rem; color: var(--text-dim); padding: 0 0.4rem; }
+.logo-preview { display: flex; justify-content: center; padding: 0.3rem 0 0.5rem; }
+.logo-row { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 6px; }
+.logo-opt { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); border: 1px solid #2a3a36; border-radius: 8px; cursor: pointer; padding: 4px; }
+.logo-opt.selected { border-color: var(--neon, #3dffa0); box-shadow: 0 0 10px rgba(61,255,160,0.25); }
+.logo-sw { display: block; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
+.logo-note { font-size: 0.78rem; color: var(--text-dim); margin: 0.3rem 0 0; }

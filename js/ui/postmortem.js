@@ -22,6 +22,7 @@ export function showPostmortem(state, report, handlers) {
       <div class="panel pm-stat"><div class="v">${fmtMoney(report.highestValuation)}</div><div class="k">أعلى تقييم</div></div>
       <div class="panel pm-stat"><div class="v">${fmtMoney(report.cashLeft)}</div><div class="k">سيولة متبقية</div></div>
       <div class="panel pm-stat"><div class="v">${report.brokenDreams}</div><div class="k">موظفًا مروا من هنا</div></div>
+      ${report.stake ? `<div class="panel pm-stat"><div class="v">${report.stake.founder}%</div><div class="k">حصتك: ${fmtMoney(report.stake.value)} من أعلى تقييم</div></div>` : ''}
     </div>
     ${report.victory ? '' : `<div class="pm-section">
       <h3>الخطأ القاتل</h3>

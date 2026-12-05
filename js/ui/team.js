@@ -1,8 +1,9 @@
 // لوحتا الفريق وسوق العمل + المحادثة الفردية.
 
 import { el, qs, fmtMoney } from '../lib/dom.js';
-import { portraitHTML, chatLines, roleName, traitById, ROLES, FOUNDER_PORTRAIT } from '../data/employees.js';
+import { portraitHTML, chatLines, roleName, levelName, traitById, ROLES, FOUNDER_PORTRAIT, TRAINING, sendToTraining, promoteEmployee, LEVELS } from '../data/employees.js';
 import { sfx } from '../lib/sfx.js';
+import { computeBurn } from '../engine/state.js';
 import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
 import { styleProfile } from '../engine/style.js';
 import { memoryLine, memoryLines, memoryEntries, relationshipLine, founderLine, founderMemoryLine, founderMemoryEntries } from '../engine/relations.js';
@@ -56,7 +57,7 @@ export function renderTeam(state, handlers) {
     card.innerHTML = `
       <div class="face">${portraitHTML(emp.face, emp.stress)}</div>
       <h3>${emp.name}</h3>
-      <div class="emp-role">${roleName(emp.role)} — منذ ${emp.months} شهر</div>
+      <div class="emp-role">${roleName(emp.role)} · ${levelName(emp.level)} — منذ ${emp.months} شهر</div>
       <span class="trait-badge" title="${t ? t.desc : ''}">${t ? t.name : ''}</span>
       ${statBar('مهارة', emp.skill * 10)}
       ${statBar('ولاء', emp.loyalty)}
@@ -66,13 +67,71 @@ export function renderTeam(state, handlers) {
       ${memoryLines(emp).shown.map(l => `<div class="emp-memory">${l}</div>`).join('')}
       ${memoryLines(emp).more > 0 ? `<details class="emp-archive"><summary>+${memoryLines(emp).more} ذكريات أقدم في هذا المكان — افتح الأرشيف</summary>${memoryEntries(emp).map(archLine).join('')}</details>` : ''}
       ${relationshipLine(state, emp) ? `<div class="emp-relation">${relationshipLine(state, emp)}</div>` : ''}
-      ${founderLine(state, emp) ? `<div class="emp-memory">${founderLine(state, emp)}</div>` : ''}`;
+      ${founderLine(state, emp) ? `<div class="emp-memory">${founderLine(state, emp)}</div>` : ''}
+      ${emp.trainingUntil ? `<div class="emp-memory">في ${emp.trainingName} حتى الشهر ${emp.trainingUntil} — غائب عن المهام.</div>` : ''}
+      ${emp.returnedAt && !emp.trainingUntil ? `<div class="emp-memory emp-warn">عاد من التدريب في الشهر ${emp.returnedAt} وينتظر ترقية أو زيادة — كل شهر بلا مقابل يأخذ من ولائه.</div>` : ''}`;
     const actions = el('div', 'emp-actions');
     const chat = el('button', 'mini-btn', 'محادثة 1:1');
     chat.addEventListener('click', () => { sfx.click(); handlers.onChat(emp); });
     const fire = el('button', 'mini-btn danger', `اطرد (${fmtMoney(emp.salary)})`);
     fire.addEventListener('click', () => { sfx.click(); handlers.onFire(emp); });
-    actions.append(chat, fire);
+    const li = LEVELS.findIndex((l) => l.id === emp.level);
+    if (li >= 0 && li < LEVELS.length - 1) {
+      const nxt = LEVELS[li + 1];
+      const promo = el('button', 'mini-btn', `رقّي`);
+      promo.addEventListener('click', () => {
+        sfx.click();
+        if (card.querySelector('.emp-promo-confirm')) return;
+        // تحذير الراتب قبل الترقية: كم يكلف الشهر، وكم شهر بقاء يأخذ منك
+        const from = LEVELS[li];
+        const newSalary = Math.round((emp.salary * (nxt.salaryMult / from.salaryMult)) / 10) * 10;
+        const burnNow = computeBurn(state);
+        const burnNext = burnNow + (newSalary - emp.salary);
+        const monthsNow = burnNow > 0 ? state.cash / burnNow : Infinity;
+        const monthsNext = burnNext > 0 ? state.cash / burnNext : Infinity;
+        const danger = monthsNext < 3;
+        const box = el('div', 'emp-promo-confirm');
+        box.append(el('div', 'emp-memory', `${emp.name} يصبح ${nxt.name} — راتبه الشهري من ${fmtMoney(emp.salary)} إلى ${fmtMoney(newSalary)}.`));
+        box.append(el('div', `emp-memory${danger ? ' emp-warn' : ''}`,
+          `الحرق الشهري من ${fmtMoney(burnNow)} إلى ${fmtMoney(burnNext)}، `
+          + `والأشهر المتبقية تنزل من ${Number.isFinite(monthsNow) ? monthsNow.toFixed(1) : '∞'} إلى ${Number.isFinite(monthsNext) ? monthsNext.toFixed(1) : '∞'}.`
+          + (danger ? ' بهذا الرقم لن يبقى لك سوى أشهر قليلة: الترقية قرار سيولة لا مجاملة.' : '')));
+        const yes = el('button', 'mini-btn danger', `أكّد الترقية (+${fmtMoney(newSalary - emp.salary)} شهريًا)`);
+        yes.addEventListener('click', () => {
+          sfx.click();
+          const r = promoteEmployee(state, emp.id);
+          renderTeam(state, handlers);
+          if (!r.ok) return;
+          const host2 = qs('#tab-team');
+          host2.insertBefore(el('p', 'empty-note', `${emp.name} صار ${nxt.name} براتب ${fmtMoney(r.salary)}. القائد يرفع من حوله، والراتب الشهري ارتفع معه.`), host2.firstChild);
+        });
+        const no = el('button', 'mini-btn', 'لا، ليس الآن');
+        no.addEventListener('click', () => { sfx.click(); box.remove(); });
+        box.append(yes, no);
+        card.append(box);
+      });
+      actions.append(promo);
+    }
+    const train = el('button', 'mini-btn', 'درّب');
+    train.addEventListener('click', () => {
+      sfx.click();
+      if (card.querySelector('.emp-train-menu')) return;
+      const menu = el('div', 'emp-train-menu');
+      for (const p of TRAINING) {
+        const b = el('button', 'mini-btn', `${p.name} — ${fmtMoney(p.cost)}، غياب ${p.months} شهر، مهارة +${p.gain}`);
+        b.addEventListener('click', () => {
+          const r = sendToTraining(state, emp.id, p.id);
+          menu.remove();
+          const note = el('div', 'emp-memory', r.ok
+            ? `${emp.name} بدأ ${p.name}، يعود بعد ${p.months} شهر بمهارة أعلى.`
+            : (r.reason === 'cash' ? 'السيولة لا تكفي لهذا البرنامج.' : (r.reason === 'already' ? 'هو في تدريب بالفعل.' : 'تعذر إرساله.')));
+          card.append(note);
+        });
+        menu.append(b);
+      }
+      card.append(menu);
+    });
+    actions.append(chat, train, fire);
     card.appendChild(actions);
     grid.appendChild(card);
   }
@@ -91,7 +150,7 @@ export function renderMarket(state, handlers) {
     card.innerHTML = `
       <div class="face">${portraitHTML(cand.face, cand.stress)}</div>
       <h3>${cand.name}</h3>
-      <div class="emp-role">${roleName(cand.role)}</div>
+      <div class="emp-role">${roleName(cand.role)} · ${levelName(cand.level)}</div>
       <span class="trait-badge" title="${t ? t.desc : ''}">${t ? t.name : ''}</span>
       ${statBar('مهارة', cand.skill * 10)}
       ${statBar('ولاء', cand.loyalty)}

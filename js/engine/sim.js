@@ -3,9 +3,18 @@
 import { checkAchievements, causeLine } from '../data/progress.js';
 import { founderTicker } from '../data/founders.js';
 import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
-import { computeBurn, computeValuation, avgLoyalty } from './state.js';
+import { computeBurn, computeValuation, avgLoyalty, founderLivingCost } from './state.js';
+import { rollScaleShock } from './difficulty.js';
+import { updateJourney } from '../data/journey.js';
+import { investorMeeting } from '../data/funding.js';
 import { genTaskOffers, taskMonthlyGain } from '../data/tasks.js';
-import { genCandidate, traitById } from '../data/employees.js';
+import { tickMarket } from '../data/market.js';
+import { tickTraining } from '../data/employees.js';
+
+// معامل ربط حصة السوق بالإيراد: القيم الافتراضية هي المعتمدة، وأدوات القياس تغيّرها مؤقتًا.
+export const SHARE_LINK = { factor: 11000, cap: 110 };
+export function setShareLink(factor, cap) { SHARE_LINK.factor = factor; SHARE_LINK.cap = cap; }
+import { genCandidate, traitById, levelById, trainingDrift } from '../data/employees.js';
 import { rollChaos, mitigateWithBooks, CHAOS_EVENTS } from '../data/events.js';
 import { rivalsTurn } from '../data/rivals.js';
 import { carryMonthly } from '../data/carry.js';
@@ -61,7 +70,15 @@ export function endMonth(state, rng) {
       if (!emp) { task.assignee = null; continue; }
       skill = emp.skill;
       const trait = traitById(emp.trait);
+      // السرعة الفردية من السمة والمهارة فقط: معامل سرعة المستوى كان يعاقب المتدربين مرتين
+      // (المهارة المنخفضة أصلًا تُبطئهم)، فأوقع المعايرة خارج نطاقها. المستوى يعمل عبر قيادة الفريق.
       speedMult = trait ? trait.speedMult : 1;
+      // قائد الفريق يرفع من حوله: أفضل قائد حاضر يضيف معموله لكل موظف آخر
+      const leadBoost = (state.employees || []).reduce((mx, x) => {
+        if (x.id === emp.id || (x.trainingUntil && x.trainingUntil > state.month)) return mx;
+        return Math.max(mx, levelById(x.level).leadBonus || 0);
+      }, 0);
+      speedMult *= 1 + leadBoost;
       emp.stress = clamp(emp.stress + task.difficulty * 3, 0, 100);
       if (emp.stress > 85) remember(emp, 'overworked', state.month);
     }
@@ -178,9 +195,16 @@ export function endMonth(state, rng) {
   scheduleEcho(state);
   for (const ec of dueEchoes(state)) { applyDeltas(state, ec.deltas); log.push(ec.line); }
 
+  // 4c) المستثمر (V2 طور 3ج): يراجع النمو كل ستة أشهر بعد الجولة
+  { if (state.flags.lastFundingNote) { log.push(state.flags.lastFundingNote); delete state.flags.lastFundingNote; }
+    const im = investorMeeting(state); if (im) { applyDeltas(state, im.deltas); log.push(im.line); } }
+
   // 5) المنافسون
   ticker.push(...rivalsTurn(state, rng));
   { const ft = founderTicker(state.month, levelOf(state.prog ? state.prog.xp : 0)); if (ft) ticker.push(ft); }
+
+  // 5b) صدمة الحجم (V2 طور 2): كلما كبرت الشركة زاد التعرض
+  { const sh = rollScaleShock(state, rng, founderLivingCost(state)); if (sh) { log.push(sh); ticker.push(sh); } }
 
   // 6) الفوضى
   const crisis = rollChaos(state, rng);
@@ -210,6 +234,22 @@ export function endMonth(state, rng) {
     log.push('المهندس البارز ظهر في سوق العمل: مهارة 9 وسعر أعلى 40%. الفرصة لهذا الشهر فقط.');
   }
   state.tasks.push(...genTaskOffers(state, rng));
+  // V2 طور 11: السوق يبني نفسه كل شهر. لا يمس اقتصاد اللاعب ولا يستهلك rng اللعبة.
+  { const before = (state.market && state.market.playerShare) || 0;
+    const mk = tickMarket(state);
+    if (mk && mk.line) log.push(mk.line);
+    // V2 طور 11: حصة السوق تتحرك بالإيراد، والإيراد يتبع الحصة — بسقف صغير حتى لا تبتلع المعايرة.
+    const after = (state.market && state.market.playerShare) || 0;
+    const dm = after - before;
+    if (Math.abs(dm) > 0.004) {
+      const bump = Math.max(-SHARE_LINK.cap, Math.min(SHARE_LINK.cap, Math.round(dm * SHARE_LINK.factor)));
+      if (bump) { applyDeltas(state, { mrr: bump }); log.push(bump > 0 ? `السوق: حصتك زادت، ودخل معها ${bump}$ إيراد.` : `السوق: حصتك نزلت، وخرج معها ${Math.abs(bump)}$ إيراد.`); }
+    } }
+  // V2: من انتهى تدريبه يعود بمهارته الجديدة (ويُكتب في السجل).
+  { const back = tickTraining(state);
+    for (const e of back) log.push(`عاد ${e.name} من ${e.trainingName || 'التدريب'} بمهارة ${e.skill}.`); }
+  // مخاطرة التدريب: من عاد ولم يُرقَّ ولم يُزَد راتبه يفقد الثقة، وقد يستقيل.
+  for (const line of trainingDrift(state)) log.push(line);
   state.tasks = state.tasks.slice(-7);
 
   // 8) التقييم والمرحلة
@@ -222,6 +262,7 @@ export function endMonth(state, rng) {
     log.push(`انتقلت الشركة إلى: ${names[state.stage]}.`);
   }
 
+  for (const st of updateJourney(state)) log.push(`مرحلة جديدة في رحلتك: «${st.name}» أنجزتها. ${st.goal}`);
   checkAchievements(state, log);
   state.month += 1;
   // انتقال الفصول: مكافأة صغيرة وهدف جديد
