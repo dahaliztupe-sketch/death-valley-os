@@ -145,6 +145,8 @@ export const PORTRAIT_POS = Object.fromEntries([...PORTRAITS.male, ...PORTRAITS.
 export const FOUNDER_PORTRAIT = { slug: 'founder', pos: '50% 40%' };
 
 export function portraitHTML(face, stress = 20) {
+  // حفظ قديم بلا وجه: صورة محايدة بدل انهيار اللوحة كلها
+  if (!face || typeof face !== 'object') face = { seed: 0 };
   const pool = face.hijab ? PORTRAITS.hijab : face.female ? PORTRAITS.female : PORTRAITS.male;
   const [slug, pos] = pool[Math.abs(face.seed || 0) % pool.length];
   const s = Math.max(0, Math.min(100, stress));

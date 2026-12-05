@@ -1,8 +1,19 @@
 // ترقية ملفات الحفظ القديمة إلى المخطط الحالي. كل خطوة ترفع نسخة واحدة وتكون آمنة للتكرار.
 import { rollStartSkill } from '../data/skills.js';
-export const CURRENT_SCHEMA = 5;
+export const CURRENT_SCHEMA = 6;
 
 const STEPS = {
+  // 5 -> 6: الحفظ القديم قد يخلو من مصفوفات تقرأها الواجهة (.length) فينهار عند أول رسم.
+  // نُكمل الشكل هنا مرة واحدة بدل مطاردة كل قارئ.
+  5: (s) => {
+    // employees ليست هنا: حفظ بلا قائمة فريق يبقى تالفًا ويُرفض كما كان (isPlayableState)
+    for (const k of ['tasks', 'candidates', 'newsLog', 'features', 'rivals', 'booksCollected', 'decisionsLog', 'marketLog']) {
+      if (!Array.isArray(s[k])) s[k] = [];
+    }
+    if (!s.stats || typeof s.stats !== 'object') s.stats = { hired: 0, fired: 0 };
+    if (Array.isArray(s.employees)) for (const e of s.employees) if (e && typeof e === 'object' && !e.face) e.face = { seed: 0 };
+    return s;
+  },
   // 4 -> 5: خطة التوزيع الشهرية
   4: (s) => { if (s.plan === undefined) s.plan = null; return s; },
   // 3 -> 4: المقاعد الوظيفية، مقعد المستشار، وسجل السوق

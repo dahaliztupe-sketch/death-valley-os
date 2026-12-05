@@ -21,3 +21,5 @@ ts	kind	label
 1796484900	stop	
 1796484917	start	item5: critical pass 5 panels at 360/390 + tab strip
 1796485205	stop	
+1796485292	start	hire->save->reload round trip (3 hires) + schema check
+1796485621	stop	

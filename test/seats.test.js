@@ -1,6 +1,6 @@
 // المقاعد الوظيفية: ثمانية دائمًا، المستوى الروماني من المهارة، حرق المستشار، ولا NaN بلا موظفين.
 // لا DOM حقيقي في Node، فنُركّب شجرة مصغّرة تكفي ما تستخدمه الوحدة: عناصر، نصوص، مستمعات نقر.
-import { renderSeats, seatLevelRoman, advisorBurn, SEATS, seatLabel } from '../js/ui/seats.js';
+import { renderSeats, seatLevelRoman, advisorBurn, SEATS, seatLabel, unseatedEmployees, seatSummaryText } from '../js/ui/seats.js';
 
 function makeNode(tag) {
   const node = {
@@ -213,6 +213,21 @@ const oneState = () => ({ month: 1, cash: 12000, employees: [emp('e1')], gameOve
   const holder = withClass(seatOf(root, 'tech'), 'seat-holder')[0];
   check('اسم الموظف نصّي كما هو', holder && holder.textContent === '<b>كريم</b>', holder && holder.textContent);
   check('لا عنصر b داخل الشجرة', (() => { let found = false; walk(root, (n) => { if (n.tagName === 'B') found = true; }); return !found; })());
+}
+
+// 13) الموظفون بلا مقعد: يُقال العدد بدل أن تُخفي البطاقات الفريق
+{
+  const st = { month: 4, employees: [emp('a1', { name: 'طارق' }), emp('a2', { name: 'هشام' }), emp('a3', { name: 'سارة' })], seats: {} };
+  check('ثلاثة بلا مقعد', unseatedEmployees(st).length === 3);
+  check('الملخّص يقول العدد', /3 على الرواتب بلا مقعد/.test(seatSummaryText(st)));
+  check('الملخّص يبقى صادقًا بلا فريق', !/بلا مقعد/.test(seatSummaryText({ employees: [], seats: {} })));
+  const one = { ...st, seats: { tech: 'a1' } };
+  check('بعد تعيين واحد يبقى اثنان', unseatedEmployees(one).length === 2 && /2 على الرواتب بلا مقعد/.test(seatSummaryText(one)));
+  const root = renderSeats(st, {});
+  const line = withClass(root, 'seat-unseated')[0];
+  check('السطر يظهر في اللوحة بأسماء الفريق', !!line && line.textContent.includes('طارق') && line.textContent.includes('عيّن موظفًا'));
+  const full = renderSeats({ ...st, seats: { tech: 'a1', product: 'a2', growth: 'a3' } }, {});
+  check('بلا موظفين غير معيّنين لا يظهر السطر', withClass(full, 'seat-unseated').length === 0);
 }
 
 if (failures) { console.error(failures + ' FAILURES'); process.exit(1); }

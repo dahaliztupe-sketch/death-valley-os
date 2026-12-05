@@ -86,6 +86,25 @@ function advisorEffectLine(adv) {
   return text ? `الأثر: ${text}` : 'أثره الرقمي غير محدد.';
 }
 
+// من على الرواتب وبلا مقعد: التوظيف لا يشغل مقعدًا بذاته، والفرق يجب أن يُقال
+// بدل أن تقول البطاقة «بلا أحد هنا» وعندك ثلاثة على الرواتب.
+export function unseatedEmployees(state) {
+  const seats = seatMap(state);
+  const seated = new Set(Object.values(seats).filter(Boolean));
+  return ((state && state.employees) || []).filter((e) => e && e.id && !seated.has(e.id));
+}
+
+// سطر ملخّص المقاعد كنص واحد قابل للاختبار بلا DOM.
+export function seatSummaryText(state) {
+  const seats = seatMap(state);
+  let filled = 0;
+  for (const seat of SEATS) if (employeeById(state, seats[seat.id])) filled += 1;
+  const adv = state ? state.advisor : null;
+  const unseated = unseatedEmployees(state).length;
+  return `${filled} من ${SEATS.length} مشغولة · ${SEATS.length - filled} فارغة · المستشار ${adv ? fmtMoney(advisorBurn(state)) + '/شهر' : 'غير موجود'}`
+    + (unseated ? ` · ${unseated} على الرواتب بلا مقعد` : '');
+}
+
 export function renderSeats(state, handlers) {
   const h = handlers || {};
   const seats = seatMap(state);
@@ -96,11 +115,13 @@ export function renderSeats(state, handlers) {
   root.setAttribute('role', 'group');
   root.setAttribute('aria-label', 'المقاعد الوظيفية');
 
-  let filled = 0;
-  for (const seat of SEATS) if (employeeById(state, seats[seat.id])) filled += 1;
   root.appendChild(el('h2', 'section-title', 'المقاعد'));
-  root.appendChild(el('p', 'seat-summary',
-    `${filled} من ${SEATS.length} مشغولة · ${SEATS.length - filled} فارغة · المستشار ${adv ? fmtMoney(advisorBurn(state)) + '/شهر' : 'غير موجود'}`));
+  root.appendChild(el('p', 'seat-summary', seatSummaryText(state)));
+  const unseated = unseatedEmployees(state);
+  if (unseated.length) {
+    root.appendChild(el('p', 'seat-unseated',
+      `${unseated.length} من فريقك على الرواتب وبلا مقعد (${unseated.map((e) => e.name).slice(0, 3).join('، ')}). اضغط «عيّن موظفًا» في المقعد الذي يناسب دوره.`));
+  }
   if (readOnly) root.appendChild(el('p', 'empty-note', 'انتهت الشركة. هذه اللوحة للقراءة فقط.'));
 
   const grid = el('div', 'cards-grid seats-grid');
