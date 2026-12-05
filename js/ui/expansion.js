@@ -27,7 +27,6 @@ export function renderExpansion(state, h = {}) {
     const liftChip = el('span', 'expand-delta is-pos', '+');
     liftChip.append(lift, document.createTextNode(' إيراد'));
     nums.append(liftChip);
-    nums.append(el('span', 'expand-risk', `مخاطرة ${m.risk}/3`));
     card.append(nums);
     card.append(el('p', 'expand-gate', m.used ? `مفتوح من الشهر ${(m.month || '')}` : (m.reason || 'متاح الآن')));
     const btn = el('button', 'expand-btn', m.used ? 'مفتوح' : (m.available ? 'افتح السوق' : 'غير متاح'));

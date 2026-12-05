@@ -1,10 +1,10 @@
 // خريطة التوسع العالمي: أسواق تُفتح بالمال وبشرط إيراد، وكل سوق يرفع الإيراد بنسبة
 // من إيرادك الحالي لا برقم مطلق. الكلفة والنسب افتراض تصميم في docs/DECISIONS.md.
 export const MARKETS = [
-  { id: 'gulf', name: 'الخليج', city: 'دبي', lon: 55.3, lat: 25.2, cost: 12000, lift: 0.18, risk: 1, gateMrr: 3000, note: 'سوق قريب: عملاء يدفعون بسرعة، ومنافسة أقل.' },
-  { id: 'northafrica', name: 'شمال أفريقيا', city: 'القاهرة', lon: 31.2, lat: 30.0, cost: 8000, lift: 0.12, risk: 2, gateMrr: 1500, note: 'سوقك الأول: كلفة أقل، وهامش أضيق.' },
-  { id: 'europe', name: 'أوروبا', city: 'برلين', lon: 13.4, lat: 52.5, cost: 30000, lift: 0.28, risk: 3, gateMrr: 9000, note: 'أسعار أعلى، وامتثال وحماية بيانات تكلف.' },
-  { id: 'seasia', name: 'جنوب شرق آسيا', city: 'سنغافورة', lon: 103.8, lat: 1.35, cost: 22000, lift: 0.22, risk: 3, gateMrr: 6000, note: 'نمو سريع، ومنافسون محليون رخيصون.' },
+  { id: 'gulf', name: 'الخليج', city: 'دبي', lon: 55.3, lat: 25.2, cost: 12000, lift: 0.18, gateMrr: 3000, note: 'سوق قريب: عملاء يدفعون بسرعة، ومنافسة أقل.' },
+  { id: 'northafrica', name: 'شمال أفريقيا', city: 'القاهرة', lon: 31.2, lat: 30.0, cost: 8000, lift: 0.12, gateMrr: 1500, note: 'سوقك الأول: كلفة أقل، وهامش أضيق.' },
+  { id: 'europe', name: 'أوروبا', city: 'برلين', lon: 13.4, lat: 52.5, cost: 30000, lift: 0.28, gateMrr: 9000, note: 'أسعار أعلى، وامتثال وحماية بيانات تكلف.' },
+  { id: 'seasia', name: 'جنوب شرق آسيا', city: 'سنغافورة', lon: 103.8, lat: 1.35, cost: 22000, lift: 0.22, gateMrr: 6000, note: 'نمو سريع، ومنافسون محليون رخيصون.' },
 ];
 
 export function marketsOf(state) {

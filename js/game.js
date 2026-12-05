@@ -59,6 +59,7 @@ import { renderBoard } from './ui/board.js';
 import { renderLife } from './ui/life.js';
 import { renderSeed } from './ui/seed.js';
 import { renderExpansion } from './ui/expansion.js';
+import { showGallery } from './ui/gallery.js';
 import { openMarket } from './engine/expansion.js';
 import { takeLifeMove } from './engine/life.js';
 import { boardVote, applyMotion } from './engine/board.js';
@@ -398,6 +399,10 @@ function mountSeats() {
 // ---------- إجراءات الإدارة ----------
 
 const handlers = {
+  onGallery() {
+    sfx.click();
+    showGallery(state, handlers);
+  },
   onOpenMarket(id) {
     const res = openMarket(state, id);
     if (!res.ok) { printInstant(res.reason, 'term-bad'); return; }

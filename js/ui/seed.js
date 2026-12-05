@@ -25,6 +25,10 @@ export function renderSeed(state, h = {}) {
   box.appendChild(el('p', 'seed-line', isValidSeedCode(code)
     ? 'الكود صالح للمشاركة: ستة أحرف من A-Z و2-9.'
     : 'هذا الكود ليس بالصيغة القياسية. لو شاركته بغير صيغته لا يعمل عند غيرك بنفس العالم.'));
+  const gal = el('button', 'seed-gallery', 'افتح المعرض');
+  gal.type = 'button';
+  gal.addEventListener('click', () => { if (typeof h.onGallery === 'function') h.onGallery(); });
+  box.append(gal);
   return box;
 }
 
