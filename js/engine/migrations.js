@@ -1,8 +1,10 @@
 // ترقية ملفات الحفظ القديمة إلى المخطط الحالي. كل خطوة ترفع نسخة واحدة وتكون آمنة للتكرار.
 import { rollStartSkill } from '../data/skills.js';
-export const CURRENT_SCHEMA = 4;
+export const CURRENT_SCHEMA = 5;
 
 const STEPS = {
+  // 4 -> 5: خطة التوزيع الشهرية
+  4: (s) => { if (s.plan === undefined) s.plan = null; return s; },
   // 3 -> 4: المقاعد الوظيفية، مقعد المستشار، وسجل السوق
   3: (s) => { s.seats = (s.seats && typeof s.seats === 'object' && !Array.isArray(s.seats)) ? s.seats : {}; if (s.advisor === undefined) s.advisor = null; if (!Array.isArray(s.marketLog)) s.marketLog = []; return s; },
   // 1 -> 2: نبرات القيادة، أعلام الأحداث، بيانات الأحداث المتكررة

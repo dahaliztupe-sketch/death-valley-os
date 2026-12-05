@@ -1,7 +1,8 @@
 // لوحة التوزيع: خمس وظائف، رؤوسها، وقوتها، وميزان مقابل أقوى منافس.
 // قراءة فقط هذه الخطوة: كل رقم يأتي من المحرك (js/engine/power.js)، والواجهة لا تحسب شيئًا.
-import { el } from '../lib/dom.js';
-import { FUNCTIONS, distributionOf, balance } from '../engine/power.js';
+import { el, fmtMoney } from '../lib/dom.js';
+import { countHeads } from '../lib/ar.js';
+import { FUNCTIONS, distributionOf, balance, PLANS, planById } from '../engine/power.js';
 import { marketSnapshot } from '../data/market.js';
 
 function strongestRival(state) {
@@ -12,7 +13,8 @@ function strongestRival(state) {
   } catch { return null; }
 }
 
-export function renderDistribution(state) {
+export function renderDistribution(state, handlers) {
+  const h = handlers || {};
   const d = distributionOf(state);
   const rival = strongestRival(state);
   const b = balance(state, rival);
@@ -32,7 +34,7 @@ export function renderDistribution(state) {
     const item = el('div', 'dist-row');
     const head = el('div', 'dist-head');
     head.append(el('span', 'dist-name', f.name));
-    head.append(el('span', 'dist-count', `${row.heads} ${row.heads === 1 ? 'رأس' : 'رؤوس'}`));
+    head.append(el('span', 'dist-count', countHeads(row.heads)));
     item.append(head);
     const track = el('div', 'dist-track');
     const fill = el('div', 'dist-fill');
@@ -59,6 +61,26 @@ export function renderDistribution(state) {
   legend.append(el('span', 'bl-theirs', `${rival ? rival.name : 'لا منافس'} ${b.theirs} (${b.theirsPct}%)`));
   bal.append(legend);
   root.append(bal);
+
+  // خطط التوزيع: كلفة معلنة وأثر واحد يُطبَّق عند حسم الشهر
+  const plans = el('div', 'plans');
+  const active = state.plan ? planById(state.plan.id) : null;
+  plans.append(el('div', 'plans-title', active ? `خطة هذا الشهر: ${active.name} · ${active.effect}` : 'خطة الشهر: لا شيء، الوزن كما هو'));
+  const grid = el('div', 'plans-grid');
+  for (const p of PLANS) {
+    const isActive = !!(state.plan && state.plan.id === p.id);
+    const affordable = (state.cash || 0) >= p.cost;
+    const btn = el('button', 'plan-btn' + (isActive ? ' on' : '') + (affordable || isActive ? '' : ' off'), `${p.name} · ${fmtMoney(p.cost)}`);
+    btn.type = 'button';
+    // خطة واحدة في الشهر: بعد إقرار خطة تُقفل البقية بدل أن تُرفض بصمت
+    if (isActive || !!state.plan || !affordable || (state && state.gameOver)) btn.disabled = true;
+    btn.title = p.effect;
+    btn.addEventListener('click', () => { if (typeof h.onPlan === 'function') h.onPlan(p.id); });
+    grid.append(btn);
+  }
+  plans.append(grid);
+  plans.append(el('p', 'plans-note', 'الكلفة تُخصم الآن، والأثر يُطبَّق مرة واحدة عند حسم الشهر. خطة واحدة في الشهر.'));
+  root.append(plans);
 
   root.append(el('p', 'dist-note',
     rival ? `أرقام المنافس من السوق: حصة ${rival.share}%، جودة ${rival.quality}، فئة ${rival.tier === 'big' ? 'كبيرة' : rival.tier === 'mid' ? 'متوسطة' : 'ناشئة'}.`

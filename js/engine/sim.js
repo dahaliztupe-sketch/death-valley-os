@@ -4,6 +4,7 @@ import { checkAchievements, causeLine } from '../data/progress.js';
 import { founderTicker } from '../data/founders.js';
 import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
 import { computeBurn, computeValuation, avgLoyalty, founderLivingCost } from './state.js';
+import { consumePlan } from './power.js';
 import { rollScaleShock } from './difficulty.js';
 import { updateJourney } from '../data/journey.js';
 import { investorMeeting } from '../data/funding.js';
@@ -109,6 +110,13 @@ export function endMonth(state, rng) {
   }
 
   // 2) الاقتصاد
+  { const fx = consumePlan(state);
+    if (fx) {
+      if (fx.deltas && Object.keys(fx.deltas).length) applyDeltas(state, fx.deltas);
+      if (fx.mrrPct) state.mrr = Math.max(0, Math.round(state.mrr * (1 + fx.mrrPct)));
+      if (fx.burnCut) state.flags.planBurnCut = fx.burnCut;
+      log.push(fx.line);
+    } }
   const buffs = new Set(state.booksCollected || []);
   const driftUp = buffs.has('crossing-chasm') ? 0.5 : 0;
   const churnMult = buffs.has('hooked') ? 0.9 : 1;
@@ -139,6 +147,7 @@ export function endMonth(state, rng) {
   if (state.month > 12) state.health = clamp(state.health + 0.7, 0, 100), state.mental = clamp(state.mental + 0.5, 0, 100); // جسم اعتاد الإيقاع: تعافٍ بطيء بعد السنة الأولى
   { const cf = carryMonthly(state); if (Object.keys(cf.deltas).length) applyDeltas(state, cf.deltas); log.push(...cf.lines); }
   state.flags.overworkBoost = 0;
+  state.flags.planBurnCut = 0;
   state.flags.resting = 0;
 
   // 4) الفريق: سمات وضغط وولاء

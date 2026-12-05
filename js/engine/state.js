@@ -53,6 +53,7 @@ export function newGame({ founderName, companyName, backgroundId, seedCode, why,
     seats: {},        // مقعد وظيفي → معرّف الموظف (js/ui/seats.js)
     advisor: null,    // مقعد المستشار المدفوع {name, cost, effect}
     marketLog: [],    // سجل السوق (js/ui/marketlog.js)
+    plan: null,       // خطة التوزيع السارية لهذا الشهر (js/engine/power.js)
     booksCollected: [],
     rivals: initRivals(rng),
     decisionsLog: [],
@@ -107,6 +108,7 @@ export function computeBurn(state) {
   let burn = salaries + server + office + founderLiving + growthOverhead + advisorCost;
   if (state.flags.costCut) burn = Math.round(burn * 0.85);
   if (state.flags.psychBuff) burn = Math.round(burn * 0.97);
+  if (state.flags.planBurnCut) burn = Math.round(burn * (1 - state.flags.planBurnCut));
   return burn;
 }
 

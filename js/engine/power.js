@@ -1,6 +1,7 @@
 // ميزان القوى والتوزيع: حساب خالص بلا DOM ولا تخزين، قابل للنقل إلى أي طبقة عرض.
 // خمس وظائف تجمع عشرة أدوار. كل موظف يقع في وظيفة واحدة، فمجموع الرؤوس = عدد الموظفين دائمًا.
 import { LEVELS } from '../data/employees.js';
+import { computeBurn } from './state.js';
 
 export const FUNCTIONS = [
   { id: 'tech', name: 'التقنية', roles: ['dev', 'devops', 'security', 'ai'] },
@@ -63,5 +64,52 @@ export function balance(state, row) {
       : mine > theirs ? 'تقدّم ضيق'
         : mine === theirs ? 'تكافؤ'
           : mine * 1.25 <= theirs ? 'تفوّق واضح عليك' : 'تأخّر ضيق';
-  return { mine, theirs, minePct, theirsPct: 100 - minePct, verdict };
+  // لا يُقال «أنت تكسب» وسيولتك تنفد: الميزان يقرأ المدرج معه.
+  let runway = Infinity;
+  try {
+    const burn = computeBurn(state);
+    const net = burn - (state.mrr || 0);
+    runway = net > 0 ? (state.cash || 0) / net : Infinity;
+  } catch { runway = Infinity; }
+  const cashCaveat = runway < 3
+    ? (Number.isFinite(runway) ? `المدرج ${runway.toFixed(1)} شهر فقط: القوة على الورق لا تدفع الرواتب.` : 'الحرق أعلى من الإيراد.')
+    : '';
+  const winning = mine > theirs;
+  const finalVerdict = cashCaveat && winning ? `${verdict} — لكن ${cashCaveat}` : verdict;
+  return { mine, theirs, minePct, theirsPct: 100 - minePct, verdict: finalVerdict, runway, cashCaveat };
+}
+
+// ── خطط التوزيع: توجيه وزن وظيفة واحدة لهذا الشهر بكلفة معلنة وأثر يُطبَّق في الحسم لا في الواجهة.
+export const PLANS = [
+  { id: 'tech', name: 'شدّ التقنية', cost: 600, effect: 'الدين التقني ينزل 6', deltas: { techDebt: -6 } },
+  { id: 'product', name: 'شدّ المنتج', cost: 600, effect: 'الملاءمة ترتفع 3', deltas: { pmf: 3 } },
+  { id: 'growth', name: 'شدّ النمو', cost: 800, effect: 'الإيراد يرتفع 3% هذا الشهر', mrrPct: 0.03 },
+  { id: 'data', name: 'شدّ البيانات', cost: 500, effect: 'الملاءمة ترتفع 2 والسمعة 1', deltas: { pmf: 2, reputation: 1 } },
+  { id: 'ops', name: 'شدّ العمليات', cost: 400, effect: 'الحرق ينزل 3% هذا الشهر', burnCut: 0.03 },
+];
+
+export function planById(id) {
+  for (const p of PLANS) if (p.id === id) return p;
+  return null;
+}
+
+// تنفيذ الخطة: تُخصم الكلفة الآن وتُسجّل الخطة للشهر. تعيد سببًا واضحًا عند الرفض.
+export function setPlan(state, id) {
+  const plan = planById(id);
+  if (!state || !plan) return { ok: false, reason: 'خطة غير معروفة' };
+  if (state.plan) return { ok: false, reason: 'خطة الشهر مُقرّة بالفعل: خطة واحدة في الشهر' };
+  if ((state.cash || 0) < plan.cost) return { ok: false, reason: `كلفتها ${plan.cost}$ وسيولتك ${Math.round(state.cash || 0)}$` };
+  state.cash = Math.round((state.cash || 0) - plan.cost);
+  state.plan = { id: plan.id, cost: plan.cost, month: state.month };
+  return { ok: true, plan };
+}
+
+// أثر الخطة يُقرأ مرة واحدة عند حسم الشهر ثم تُمسح. بلا خطة = لا أثر.
+export function consumePlan(state) {
+  if (!state || !state.plan) return null;
+  const plan = planById(state.plan.id);
+  state.plan = null;
+  if (!plan) return null;
+  const out = { deltas: Object.assign({}, plan.deltas || {}), mrrPct: plan.mrrPct || 0, burnCut: plan.burnCut || 0, line: `خطة التوزيع «${plan.name}»: ${plan.effect}.` };
+  return out;
 }

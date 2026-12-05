@@ -41,6 +41,7 @@ import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderSeats, seatLabel } from './ui/seats.js';
 import { openDrawerTab } from './ui/cards.js';
 import { renderDistribution } from './ui/distribution.js';
+import { setPlan } from './engine/power.js';
 import { mountBackdrop, refreshBackdrop, setBackdropPaused } from './ui/backdrop.js';
 import { renderTasks } from './ui/tasksui.js';
 import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt } from './engine/cloudsync.js';
@@ -315,7 +316,15 @@ function mountDistribution() {
   if (!page) return;
   const old = page.querySelector('.dist-panel');
   if (old) old.remove();
-  try { page.prepend(renderDistribution(state)); } catch (e) { console.warn('distribution', e); }
+  const distHandlers = {
+    onPlan(id) {
+      const r = setPlan(state, id);
+      if (!r.ok) { printInstant(`لم تُنفَّذ الخطة: ${r.reason}.`, 'term-bad'); persistAndRender(); return; }
+      printInstant(`خطة «${r.plan.name}» بـ${fmtMoney(r.plan.cost)}. أثرها يُطبَّق عند حسم الشهر.`, 'term-good');
+      persistAndRender();
+    },
+  };
+  try { page.prepend(renderDistribution(state, distHandlers)); } catch (e) { console.warn('distribution', e); }
 }
 
 function mountSeats() {
