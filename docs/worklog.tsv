@@ -7,3 +7,5 @@ ts	kind	label
 1796483385	stop	rival log + goals snapshot + mount fixes
 1796483390	start	push attempt (aborted before token)
 1796483560	stop	push attempt (aborted before token)
+1796483605	start	compare card + empty-market line + drawer padding
+1796483720	stop	compare card + empty-market line + drawer padding

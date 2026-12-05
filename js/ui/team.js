@@ -141,9 +141,16 @@ export function renderTeam(state, handlers) {
 export function renderMarket(state, handlers) {
   const host = qs('#tab-market');
   host.innerHTML = '';
+  const cands = Array.isArray(state.candidates) ? state.candidates : [];
+  // شهر بلا مرشحين: لا عنوان معلّق بلا شيء تحته، بل سطر يقول الحقيقة
+  if (!cands.length) {
+    host.appendChild(el('h2', 'section-title', 'سوق العمل هذا الشهر'));
+    host.appendChild(el('p', 'market-empty', 'لا مرشحين هذا الشهر. السوق يرسل طلبات جديدة مع بداية كل شهر.'));
+    return;
+  }
   host.appendChild(el('h2', 'section-title', 'سوق العمل هذا الشهر'));
   const grid = el('div', 'cards-grid');
-  for (const cand of state.candidates) {
+  for (const cand of cands) {
     const t = traitById(cand.trait);
     const affordable = state.cash >= cand.salary;
     const card = el('div', 'panel emp-card');

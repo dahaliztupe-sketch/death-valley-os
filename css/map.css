@@ -53,7 +53,7 @@ body.map-backdrop #drawer.open {
 #drawer .tabs .tab-btn:first-child { margin-inline-start: 0; }
 
 /* آخر عنصر في أي تبويب يجب أن يرتفع فوق الشريط السفلي */
-body.map-backdrop #drawer .drawer-body { padding-bottom: calc(var(--shell-bottom, 56px) + 26px); }
+body.map-backdrop #drawer .drawer-body { padding-bottom: calc(var(--shell-bottom, 56px) + 72px); }
 
 /* صف التبويبات: قسمان + سهم «المزيد» يظهر حين يبقى تبويب خارج الحافة.
    الشريط نفسه sticky بـ z-index 4، فالسهم يحتاج فوقه وإلا اختفى تحته. */

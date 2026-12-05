@@ -97,6 +97,19 @@ export function rivalPower(row) {
   return Math.round((quality * 1.2 + share * 3) * tierMult);
 }
 
+// مقارنة كاملة مع منافس: كل صف يقرأ حقلًا موجودًا في المحرّك أو في صف السوق، بلا رقم مخترع.
+const STAGE_NAME = { garage: 'المرآب', cowork: 'مساحة مشتركة', office: 'مكتب خاص', tower: 'البرج' };
+const TIER_NAME = { big: 'كبيرة', mid: 'متوسطة', startup: 'ناشئة' };
+export function comparison(state, row) {
+  if (!state || !row) return [];
+  return [
+    { key: 'power', label: 'القوة', mine: teamPower(state), theirs: rivalPower(row), unit: 'num' },
+    { key: 'fit', label: 'ملاءمة المنتج', mine: Math.round(Number(state.pmf) || 0), theirs: Math.round(Number(row.quality) || 0), unit: 'num' },
+    { key: 'cash', label: 'السيولة', mine: Math.round(Number(state.cash) || 0), theirs: Math.round(Number(row.cash) || 0), unit: 'money' },
+    { key: 'tier', label: 'الفئة', mine: STAGE_NAME[state.stage] || String(state.stage || '-'), theirs: TIER_NAME[row.tier] || String(row.tier || '-'), unit: 'text' },
+  ];
+}
+
 export function balance(state, row) {
   const mine = teamPower(state);
   const theirs = rivalPower(row);

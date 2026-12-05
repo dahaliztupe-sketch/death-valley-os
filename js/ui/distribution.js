@@ -2,7 +2,7 @@
 // قراءة فقط هذه الخطوة: كل رقم يأتي من المحرك (js/engine/power.js)، والواجهة لا تحسب شيئًا.
 import { el, fmtMoney } from '../lib/dom.js';
 import { countHeads, countNoun } from '../lib/ar.js';
-import { FUNCTIONS, distributionOf, balance, PLANS, planById, CAMPAIGN, campaignOf } from '../engine/power.js';
+import { FUNCTIONS, distributionOf, balance, comparison, PLANS, planById, CAMPAIGN, campaignOf } from '../engine/power.js';
 import { marketSnapshot } from '../data/market.js';
 
 function strongestRival(state) {
@@ -68,6 +68,29 @@ export function renderDistribution(state, handlers) {
   legend.append(el('span', 'bl-theirs', `${rival ? rival.name : 'لا منافس'} ${b.theirs} (${b.theirsPct}%)`));
   bal.append(legend);
   root.append(bal);
+
+  // مقارنة كاملة مع أقوى منافس: أربعة صفوف، كل رقم من المحرك أو من صف السوق
+  const cmp = rival ? comparison(state, rival) : [];
+  if (cmp.length) {
+    const table = el('div', 'compare');
+    table.append(el('div', 'compare-title', `مقارنة مع ${rival.name}`));
+    const head = el('div', 'compare-row compare-head');
+    head.append(el('span', 'compare-label', 'البند'));
+    head.append(el('span', 'compare-mine', 'أنت'));
+    head.append(el('span', 'compare-theirs', 'هم'));
+    table.append(head);
+    for (const r of cmp) {
+      const row = el('div', 'compare-row');
+      row.append(el('span', 'compare-label', r.label));
+      const mine = el('span', 'compare-mine' + (r.unit === 'text' ? '' : (r.mine >= r.theirs ? ' win' : ' lose')));
+      const theirs = el('span', 'compare-theirs' + (r.unit === 'text' ? '' : (r.theirs > r.mine ? ' win' : ' lose')));
+      if (r.unit === 'money') { mine.append(money(r.mine)); theirs.append(money(r.theirs)); }
+      else { mine.textContent = String(r.mine); theirs.textContent = String(r.theirs); }
+      row.append(mine, theirs);
+      table.append(row);
+    }
+    root.append(table);
+  }
 
   // خطط التوزيع: الكلفة والأثر ظاهران قبل الدفع، لا في tooltip
   const plans = el('div', 'plans');

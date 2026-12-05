@@ -45,3 +45,16 @@
 .campaign-note { margin: 0; font-size: 10.5px; line-height: 1.45; color: #7f938f; }
 .campaign-status { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 11px; border: 1px dashed rgba(125, 255, 178, .4); background: rgba(18, 40, 34, .55); color: #b9e7d2; font: 700 12px/1 system-ui, sans-serif; }
 .campaign-dot { color: #7dffb2; font-size: 9px; }
+
+/* مقارنة كاملة مع المنافس: أربعة صفوف، الفائز في كل صف ملوّن */
+.compare { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding: 9px 10px; border-radius: 13px; border: 1px solid rgba(115, 168, 154, .24); background: rgba(9, 18, 20, .72); }
+.compare-title { font: 700 11.5px/1.3 system-ui, sans-serif; color: #dbe7e3; margin-bottom: 2px; }
+.compare-row { display: grid; grid-template-columns: 1fr 62px 62px; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid rgba(115, 168, 154, .1); font: 500 11px/1.3 system-ui, sans-serif; color: #a8bdb7; }
+.compare-head { border-top: 0; color: #6f8a84; font-weight: 700; }
+.compare-mine, .compare-theirs { text-align: center; }
+.compare-mine.win { color: #7dffb2; font-weight: 700; }
+.compare-theirs.win { color: #ff8f8f; font-weight: 700; }
+.compare-mine.lose, .compare-theirs.lose { color: #9fb0ab; }
+.compare-mine .money, .compare-theirs .money { direction: ltr; unicode-bidi: isolate; }
+.market-empty { margin: 0; font: 500 11.5px/1.5 system-ui, sans-serif; color: #8fa6a0; }
+.harvest { padding-bottom: 14px; }

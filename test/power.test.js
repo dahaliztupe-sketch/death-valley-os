@@ -1,5 +1,5 @@
 // اختبار ميزان القوى: جمع الرؤوس، حدود النسب، وثبات الحساب بلا حالة.
-import { FUNCTIONS, functionOf, employeePower, distributionOf, teamPower, rivalPower, balance, PLANS, planById, setPlan, consumePlan, CAMPAIGN, startCampaign, campaignOf, campaignPower } from '../js/engine/power.js';
+import { FUNCTIONS, functionOf, employeePower, distributionOf, teamPower, rivalPower, balance, comparison, PLANS, planById, setPlan, consumePlan, CAMPAIGN, startCampaign, campaignOf, campaignPower } from '../js/engine/power.js';
 
 let pass = 0, fail = 0;
 const check = (name, ok) => { if (ok) { pass++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name); } };
@@ -71,6 +71,17 @@ const afterEnd = { cash: 5000, month: 6, mrr: 0, employees: [], flags: {}, stage
 check('بعد انتهاء المدة تعود القوة صفرًا بلا خطوة تنظيف', campaignOf(afterEnd) === null && campaignPower(afterEnd) === 0 && teamPower(afterEnd) === 0);
 const brokeCamp = { cash: 100, month: 2, mrr: 0, employees: [], flags: {}, stage: 'garage', features: [], booksCollected: [] };
 check('السيولة القليلة تمنع الإطلاق ولا تخصم شيئًا', startCampaign(brokeCamp).ok === false && brokeCamp.cash === 100 && !brokeCamp.campaign);
+
+// ── مقارنة المنافس: أربعة صفوف، كل رقم من حقل موجود في المحرّك أو في صف السوق
+const cmpState = { cash: 9000, month: 3, mrr: 0, pmf: 40, stage: 'cowork', employees: [{ role: 'dev', level: 'mid', skill: 6, salary: 2000 }], flags: {}, features: [], booksCollected: [] };
+const cmpRow = { quality: 55, share: 12, tier: 'mid', cash: 30000 };
+const cmp = comparison(cmpState, cmpRow);
+check('أربعة صفوف مقارنة', cmp.length === 4 && cmp.map((r) => r.key).join(',') === 'power,fit,cash,tier');
+check('القوة من المحرك لا من الواجهة', cmp[0].mine === teamPower(cmpState) && cmp[0].theirs === rivalPower(cmpRow));
+check('الملاءمة تقابل الجودة', cmp[1].mine === 40 && cmp[1].theirs === 55);
+check('السيولة من الطرفين', cmp[2].mine === 9000 && cmp[2].theirs === 30000);
+check('الفئة نصية من مرحلتك وفئة المنافس', cmp[3].mine === 'مساحة مشتركة' && cmp[3].theirs === 'متوسطة');
+check('بلا منافس لا صفوف', comparison(cmpState, null).length === 0);
 
 console.log(fail ? `power FAILED ${fail}` : `power ok ${pass}`);
 if (fail) process.exit(1);
