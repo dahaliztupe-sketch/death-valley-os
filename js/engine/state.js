@@ -54,6 +54,7 @@ export function newGame({ founderName, companyName, backgroundId, seedCode, why,
     advisor: null,    // مقعد المستشار المدفوع {name, cost, effect}
     marketLog: [],    // سجل السوق (js/ui/marketlog.js)
     plan: null,       // خطة التوزيع السارية لهذا الشهر (js/engine/power.js)
+    campaign: null,   // حملة النمو السارية {id, cost, power, from, until} (js/engine/power.js)
     booksCollected: [],
     rivals: initRivals(rng),
     decisionsLog: [],

@@ -1,6 +1,6 @@
 // ميزان القوى والتوزيع: حساب خالص بلا DOM ولا تخزين، قابل للنقل إلى أي طبقة عرض.
 // خمس وظائف تجمع عشرة أدوار. كل موظف يقع في وظيفة واحدة، فمجموع الرؤوس = عدد الموظفين دائمًا.
-import { LEVELS } from '../data/employees.js';
+import { LEVELS, ROLES } from '../data/employees.js';
 import { computeBurn } from './state.js';
 
 export const FUNCTIONS = [
@@ -26,6 +26,45 @@ export function employeePower(emp) {
   return Math.round(10 + idx * 6 + (Number.isFinite(skill) ? skill : 0) * 1.5);
 }
 
+// ── حملة النمو: كلفة تُدفع الآن، وقوة تُضاف لوظيفة النمو شهرين ثم تنتهي وحدها.
+// كل رقم مشتق من أرقام موجودة: الكلفة = أجر مسوّق الأساسي × شهرين، والقوة = قوة مسوّق
+// في الرتبة الوسطى بمهارة 5. لا رقم جديد يُخترع للحملة.
+const MARKETING_ROLE = ROLES.find((r) => r.id === 'marketing') || { baseSalary: 700 };
+export const CAMPAIGN = {
+  id: 'campaign',
+  name: 'حملة نمو',
+  months: 2,
+  cost: MARKETING_ROLE.baseSalary * 2,
+  power: employeePower({ level: LEVELS[Math.min(2, LEVELS.length - 1)].id, skill: 5 }),
+  fn: 'growth',
+};
+
+// الحملة السارية الآن أو null. الانتهاء بالمقارنة بالشهر، فلا حاجة إلى خطوة تنظيف.
+export function campaignOf(state) {
+  const c = state && state.campaign;
+  if (!c || typeof c.until !== 'number') return null;
+  return (Number(state.month) || 0) < c.until ? c : null;
+}
+
+export function campaignPower(state) {
+  const c = campaignOf(state);
+  return c ? (Number(c.power) || 0) : 0;
+}
+
+// إطلاق الحملة: تخصم الكلفة الآن وتُسجّل المدة. تعيد سببًا واضحًا عند الرفض.
+export function startCampaign(state) {
+  if (!state) return { ok: false, reason: 'لا حالة' };
+  const live = campaignOf(state);
+  if (live) return { ok: false, reason: `حملة سارية حتى الشهر ${live.until}` };
+  if ((state.cash || 0) < CAMPAIGN.cost) {
+    return { ok: false, reason: `كلفتها ${CAMPAIGN.cost}$ وسيولتك ${Math.round(state.cash || 0)}$` };
+  }
+  state.cash = Math.round((state.cash || 0) - CAMPAIGN.cost);
+  const month = Number(state.month) || 0;
+  state.campaign = { id: CAMPAIGN.id, cost: CAMPAIGN.cost, power: CAMPAIGN.power, from: month, until: month + CAMPAIGN.months };
+  return { ok: true, campaign: state.campaign };
+}
+
 export function distributionOf(state) {
   const out = {};
   for (const f of FUNCTIONS) out[f.id] = { id: f.id, name: f.name, heads: 0, power: 0, employees: [] };
@@ -37,6 +76,10 @@ export function distributionOf(state) {
     out[fid].power += p;
     out[fid].employees.push({ id: e.id, name: e.name, power: p });
   }
+  // قوة الحملة تُضاف إلى وظيفتها وتُعرض منفصلة كي يعرف اللاعب مصدرها.
+  const c = campaignOf(state);
+  const target = c && out[c.fn || 'growth'];
+  if (target) { target.campaign = Number(c.power) || 0; target.power += target.campaign; }
   return out;
 }
 

@@ -43,7 +43,7 @@ import { pushMarketLog } from './ui/marketlog.js';
 import { roleName } from './data/employees.js';
 import { openDrawerTab } from './ui/cards.js';
 import { renderDistribution } from './ui/distribution.js';
-import { setPlan } from './engine/power.js';
+import { setPlan, startCampaign, CAMPAIGN } from './engine/power.js';
 import { renderRivalMenu } from './ui/rivalmenu.js';
 import { mountBackdrop, refreshBackdrop, setBackdropPaused } from './ui/backdrop.js';
 import { renderTasks } from './ui/tasksui.js';
@@ -348,6 +348,12 @@ function mountDistribution() {
       const r = setPlan(state, id);
       if (!r.ok) { printInstant(`لم تُنفَّذ الخطة: ${r.reason}.`, 'term-bad'); persistAndRender(); return; }
       printInstant(`خطة «${r.plan.name}» بـ${fmtMoney(r.plan.cost)}. أثرها يُطبَّق عند حسم الشهر.`, 'term-good');
+      persistAndRender();
+    },
+    onCampaign() {
+      const r = startCampaign(state);
+      if (!r.ok) { printInstant(`لم تُطلق الحملة: ${r.reason}.`, 'term-bad'); persistAndRender(); return; }
+      printInstant(`أطلقت «${CAMPAIGN.name}» بـ${fmtMoney(r.campaign.cost)}: قوة النمو +${r.campaign.power} حتى الشهر ${r.campaign.until}.`, 'term-good');
       persistAndRender();
     },
   };

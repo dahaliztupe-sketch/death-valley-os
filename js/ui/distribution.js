@@ -2,7 +2,7 @@
 // قراءة فقط هذه الخطوة: كل رقم يأتي من المحرك (js/engine/power.js)، والواجهة لا تحسب شيئًا.
 import { el, fmtMoney } from '../lib/dom.js';
 import { countHeads, countNoun } from '../lib/ar.js';
-import { FUNCTIONS, distributionOf, balance, PLANS, planById } from '../engine/power.js';
+import { FUNCTIONS, distributionOf, balance, PLANS, planById, CAMPAIGN, campaignOf } from '../engine/power.js';
 import { marketSnapshot } from '../data/market.js';
 
 function strongestRival(state) {
@@ -91,6 +91,26 @@ export function renderDistribution(state, handlers) {
   plans.append(grid);
   plans.append(el('p', 'plans-note', 'الكلفة تُخصم الآن، والأثر يُطبَّق مرة واحدة عند حسم الشهر. خطة واحدة في الشهر.'));
   root.append(plans);
+
+  // حملة النمو: كلفة ومدة وقوة ظاهرة قبل الضغط، والمدة تنتهي وحدها
+  const camp = campaignOf(state);
+  const campBox = el('div', 'campaign');
+  campBox.append(el('div', 'campaign-title', CAMPAIGN.name));
+  const meta = el('div', 'campaign-meta');
+  meta.append(el('span', '', 'الكلفة '), money(CAMPAIGN.cost));
+  meta.append(el('span', '', ` · المدة ${CAMPAIGN.months} أشهر · `));
+  meta.append(el('span', 'campaign-power', `القوة +${CAMPAIGN.power} على النمو`));
+  campBox.append(meta);
+  const cbtn = el('button', 'campaign-btn', camp ? `سارية حتى الشهر ${camp.until}` : 'أطلق الحملة');
+  cbtn.type = 'button';
+  const canStart = !camp && (state.cash || 0) >= CAMPAIGN.cost && !state.gameOver;
+  if (!canStart) cbtn.disabled = true;
+  cbtn.addEventListener('click', () => { if (typeof h.onCampaign === 'function') h.onCampaign(); });
+  campBox.append(cbtn);
+  campBox.append(el('p', 'campaign-note', camp
+    ? `قوتها محسوبة في الميزان الآن، وتنتهي وحدها في الشهر ${camp.until} بلا إلغاء.`
+    : (state.cash || 0) < CAMPAIGN.cost ? 'السيولة لا تكفي كلفتها الآن.' : 'الكلفة تُخصم مرة واحدة، والقوة تظهر في الميزان حتى نهاية المدة.'));
+  root.append(campBox);
 
   root.append(el('p', 'dist-note',
     rival ? `أرقام المنافس من السوق: حصة ${rival.share}%، جودة ${rival.quality}، فئة ${rival.tier === 'big' ? 'كبيرة' : rival.tier === 'mid' ? 'متوسطة' : 'ناشئة'}.`

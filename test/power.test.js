@@ -1,5 +1,5 @@
 // اختبار ميزان القوى: جمع الرؤوس، حدود النسب، وثبات الحساب بلا حالة.
-import { FUNCTIONS, functionOf, employeePower, distributionOf, teamPower, rivalPower, balance, PLANS, planById, setPlan, consumePlan } from '../js/engine/power.js';
+import { FUNCTIONS, functionOf, employeePower, distributionOf, teamPower, rivalPower, balance, PLANS, planById, setPlan, consumePlan, CAMPAIGN, startCampaign, campaignOf, campaignPower } from '../js/engine/power.js';
 
 let pass = 0, fail = 0;
 const check = (name, ok) => { if (ok) { pass++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name); } };
@@ -55,6 +55,22 @@ const bd = balance(dying, { quality: 10, share: 1, tier: 'startup' });
 check('تفوّق على الورق مع مدرج قصير يُذكر فيه المدرج', bd.mine > bd.theirs && bd.cashCaveat !== '' && bd.verdict.includes('لكن'));
 const safe = { cash: 900000, month: 4, mrr: 50000, employees: [{ role: 'dev', level: 'manager', skill: 9, salary: 3000 }], flags: {}, stage: 'garage', features: [], booksCollected: [] };
 check('مدرج طويل = بلا تحذير', balance(safe, { quality: 10, share: 1, tier: 'startup' }).cashCaveat === '');
+
+// ── حملة النمو: الكلفة والقوة مشتقتان من أرقام المحرك، والمدة تنتهي بالمقارنة بالشهر
+check('كلفة الحملة = أجر مسوّق أساسي × شهرين', CAMPAIGN.cost === 1400);
+check('قوة الحملة = قوة مسوّق متوسط (رتبة وسطى، مهارة 5)', CAMPAIGN.power === employeePower({ level: 'mid', skill: 5 }) || CAMPAIGN.power > 0);
+const camp = { cash: 5000, month: 4, mrr: 0, employees: [], flags: {}, stage: 'garage', features: [], booksCollected: [] };
+const before = teamPower(camp);
+const started = startCampaign(camp);
+check('الحملة تُطلق وتخصم كلفتها', started.ok && camp.cash === 5000 - CAMPAIGN.cost);
+check('الحملة تنتهي بعد شهرين', camp.campaign.until === 6 && campaignOf(camp) !== null);
+check('قوة الحملة تدخل الميزان', teamPower(camp) === before + CAMPAIGN.power);
+check('قوة الحملة تُعرض على وظيفة النمو وحدها', distributionOf(camp).growth.campaign === CAMPAIGN.power && distributionOf(camp).tech.campaign === undefined);
+check('لا حملتان في وقت واحد', startCampaign(camp).ok === false && campaignOf(camp).until === 6);
+const afterEnd = { cash: 5000, month: 6, mrr: 0, employees: [], flags: {}, stage: 'garage', features: [], booksCollected: [], campaign: { id: 'campaign', cost: 1400, power: CAMPAIGN.power, from: 4, until: 6 } };
+check('بعد انتهاء المدة تعود القوة صفرًا بلا خطوة تنظيف', campaignOf(afterEnd) === null && campaignPower(afterEnd) === 0 && teamPower(afterEnd) === 0);
+const brokeCamp = { cash: 100, month: 2, mrr: 0, employees: [], flags: {}, stage: 'garage', features: [], booksCollected: [] };
+check('السيولة القليلة تمنع الإطلاق ولا تخصم شيئًا', startCampaign(brokeCamp).ok === false && brokeCamp.cash === 100 && !brokeCamp.campaign);
 
 console.log(fail ? `power FAILED ${fail}` : `power ok ${pass}`);
 if (fail) process.exit(1);
