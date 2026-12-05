@@ -3,6 +3,7 @@
 import { el, fmtMoney } from '../lib/dom.js';
 import { offerFor, capTableOf, roundsOf, fundingEligibility, ROUND_RULES } from '../engine/funding.js';
 import { computeValuation } from '../engine/state.js';
+import { showPitch } from './pitch.js';
 
 function money(n) {
   const span = el('span', 'money', fmtMoney(n));
@@ -36,6 +37,11 @@ export function renderFunding(state, h = {}) {
   }
   if (!rounds.length) table.appendChild(el('p', 'fund-cap-note', 'أنت تملك الشركة كلها. أي جولة تخصم من حصتك نهائيًا.'));
   box.appendChild(table);
+
+  const pitchBtn = el('button', 'fund-pitch', 'اعرض على المستثمر');
+  pitchBtn.type = 'button';
+  pitchBtn.addEventListener('click', () => { if (typeof h.onPitch === 'function') h.onPitch(); else showPitch(state); });
+  box.appendChild(pitchBtn);
 
   const offer = offerFor(state);
   if (offer) {

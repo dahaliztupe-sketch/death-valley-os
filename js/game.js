@@ -54,6 +54,7 @@ import { renderSkills } from './ui/skillshop.js';
 import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
 import { renderFunding } from './ui/funding.js';
+import { showPitch } from './ui/pitch.js';
 import { acceptOffer } from './engine/funding.js';
 import { logEvent } from './lib/sessionlog.js';
 import { loadRiskModel } from './engine/director.js';
@@ -386,6 +387,10 @@ function mountSeats() {
 // ---------- إجراءات الإدارة ----------
 
 const handlers = {
+  onPitch() {
+    sfx.click();
+    showPitch(state, handlers);
+  },
   onAcceptRound(offer) {
     const taken = acceptOffer(state, offer);
     if (!taken) return;

@@ -398,3 +398,35 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .fund-accept { min-height: 44px; border-radius: 12px; border: 0; background: #3dffa0; color: #061014; font-weight: 800; font-size: 15px; cursor: pointer; }
 .fund-accept:active { transform: translateY(1px); }
 .fund-offer-note { font-size: 11px; color: #ffb3b3; margin: 0; }
+
+/* العرض التقديمي */
+.pitch-overlay { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; background: rgba(2,6,8,.9); padding: 14px; }
+.pitch-card { width: min(440px, 96vw); max-height: 88vh; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: #08171a; border: 1px solid rgba(61,255,160,.3); box-shadow: 0 0 0 4px rgba(0,0,0,.6), inset 0 0 40px rgba(0,0,0,.5); }
+.pitch-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pitch-tag { font-size: 11px; letter-spacing: 1px; color: #3dffa0; font-weight: 800; }
+.pitch-close { min-height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #cfe9e2; font: inherit; font-size: 12px; }
+.pitch-body { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.pitch-slide-title { font-size: 15px; font-weight: 800; color: #eafff6; }
+.pitch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(10,18,22,.7); }
+.pitch-row-label { font-size: 13px; color: #8fb3ab; }
+.pitch-row-value, .pitch-row .money { font-size: 15px; font-weight: 800; color: #eafff6; }
+.pitch-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pitch-nav { min-height: 40px; padding: 0 14px; border-radius: 11px; border: 1px solid rgba(61,255,160,.3); background: transparent; color: #cfe9e2; font: inherit; font-size: 13px; }
+.pitch-nav.is-primary { background: #3dffa0; color: #061014; border: 0; font-weight: 800; }
+.pitch-nav:disabled { opacity: .35; }
+.pitch-counter { font-size: 12px; color: #8fb3ab; }
+.pitch-score { display: flex; align-items: baseline; gap: 8px; }
+.pitch-score-num { font-size: 34px; color: #3dffa0; }
+.pitch-score-of { font-size: 12px; color: #8fb3ab; }
+.pitch-verdict { margin-inline-start: auto; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.pitch-verdict.is-ready { background: rgba(61,255,160,.14); color: #3dffa0; }
+.pitch-verdict.is-close { background: rgba(255,205,90,.14); color: #ffcd5a; }
+.pitch-verdict.is-early { background: rgba(255,70,85,.14); color: #ff4655; }
+.pitch-parts { display: flex; flex-direction: column; gap: 6px; }
+.pitch-part { display: grid; grid-template-columns: 1fr 90px 54px; align-items: center; gap: 8px; }
+.pitch-part-label { font-size: 12px; color: #cfe9e2; }
+.pitch-part-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; display: block; }
+.pitch-part-bar i { display: block; height: 100%; background: #3dffa0; }
+.pitch-part-value, .pitch-part .money { font-size: 12px; font-weight: 800; color: #eafff6; text-align: end; }
+.pitch-note { font-size: 12px; color: #a9cfc6; margin: 0; line-height: 1.6; }
+.fund-pitch { min-height: 42px; border-radius: 12px; border: 1px solid rgba(61,255,160,.4); background: rgba(61,255,160,.08); color: #3dffa0; font: inherit; font-weight: 800; font-size: 14px; }

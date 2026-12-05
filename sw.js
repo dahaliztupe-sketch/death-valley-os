@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '356c0aa3f6bb';
+const VERSION = '3dc077af1f5a';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -89,6 +89,7 @@ const FILES = [
  "js/engine/legacy.js",
  "js/engine/migrations.js",
  "js/engine/parser.js",
+ "js/engine/pitch.js",
  "js/engine/power.js",
  "js/engine/relations.js",
  "js/engine/session.js",
@@ -124,6 +125,7 @@ const FILES = [
  "js/ui/hud.js",
  "js/ui/marketlog.js",
  "js/ui/marketui.js",
+ "js/ui/pitch.js",
  "js/ui/postmortem.js",
  "js/ui/rivalmenu.js",
  "js/ui/scene.js",
