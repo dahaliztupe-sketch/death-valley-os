@@ -55,6 +55,8 @@ import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
 import { renderFunding } from './ui/funding.js';
 import { showPitch } from './ui/pitch.js';
+import { renderBoard } from './ui/board.js';
+import { boardVote, applyMotion } from './engine/board.js';
 import { acceptOffer } from './engine/funding.js';
 import { logEvent } from './lib/sessionlog.js';
 import { loadRiskModel } from './engine/director.js';
@@ -195,6 +197,7 @@ function renderCompany() {
   // لوحة الحصاد مكانها تبويب الشركة: ثلاثة مسارات من 100 وأربعة ترتيبات
   try { host.appendChild(renderHarvest(state, {})); } catch (e) { console.warn('harvest', e); }
   try { host.appendChild(renderFunding(state, handlers)); } catch (e) { console.warn('funding', e); }
+  try { host.appendChild(renderBoard(state, handlers)); } catch (e) { console.warn('board', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
@@ -387,6 +390,21 @@ function mountSeats() {
 // ---------- إجراءات الإدارة ----------
 
 const handlers = {
+  onBoardMotion(motionId) {
+    const v = boardVote(state, motionId);
+    if (!v || !v.passed) return;
+    const res = applyMotion(state, motionId);
+    if (!res) return;
+    sfx.click();
+    // المال في نص عربي يحتاج عزل اتجاه، وإلا قلبه RTL
+    const line = res.kind === 'sell'
+      ? 'المجلس أقر البيع. الرحلة تنتهي باستحواذ.'
+      : res.kind === 'cut'
+        ? `خُفض الحرق: دخل ${fmtMoney(res.cashDelta)} وخسر كل من بقي خمس نقاط ولاء.`
+        : `زاد الإنفاق على النمو: خرج ${fmtMoney(Math.abs(res.cashDelta))} وارتفعت الملاءمة ثلاث نقاط.`;
+    printInstant(line, motionId === 'cut' ? 'term-bad' : 'term-good');
+    renderAll();
+  },
   onPitch() {
     sfx.click();
     showPitch(state, handlers);

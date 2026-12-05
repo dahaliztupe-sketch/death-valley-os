@@ -430,3 +430,27 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .pitch-part-value, .pitch-part .money { font-size: 12px; font-weight: 800; color: #eafff6; text-align: end; }
 .pitch-note { font-size: 12px; color: #a9cfc6; margin: 0; line-height: 1.6; }
 .fund-pitch { min-height: 42px; border-radius: 12px; border: 1px solid rgba(61,255,160,.4); background: rgba(61,255,160,.08); color: #3dffa0; font: inherit; font-weight: 800; font-size: 14px; }
+
+/* المجلس */
+.board { display: flex; flex-direction: column; gap: 8px; }
+.board-none, .board-next, .board-motion-effect, .board-motion-why { font-size: 12px; color: #8fb3ab; margin: 0; line-height: 1.6; }
+.board-seats { display: flex; flex-direction: column; gap: 6px; }
+.board-seat { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: rgba(10,18,22,.65); }
+.board-seat.is-founder { border: 1px solid rgba(61,255,160,.25); }
+.board-seat-name { font-size: 14px; color: #eafff6; }
+.board-seat-tag { font-size: 12px; color: #3dffa0; }
+.board-trust { display: grid; grid-template-columns: 70px 1fr 34px; align-items: center; gap: 8px; }
+.board-trust-label { font-size: 12px; color: #8fb3ab; }
+.board-trust-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; display: block; }
+.board-trust-bar i { display: block; height: 100%; background: #3dffa0; }
+.board-trust-bar i.mid { background: #ffcd5a; }
+.board-trust-bar i.low { background: #ff4655; }
+.board-trust-num { font-size: 13px; color: #eafff6; text-align: end; }
+.board-motions { display: flex; flex-direction: column; gap: 8px; }
+.board-motion { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(8,20,24,.7); border: 1px solid rgba(255,255,255,.06); }
+.board-motion-name { font-size: 14px; font-weight: 800; color: #eafff6; }
+.board-motion-tally { display: flex; gap: 10px; font-size: 12px; }
+.board-yes { color: #3dffa0; }
+.board-no { color: #ff8a95; }
+.board-btn { min-height: 40px; border-radius: 11px; border: 0; background: #3dffa0; color: #061014; font: inherit; font-weight: 800; font-size: 13px; }
+.board-btn.is-lost { background: rgba(255,255,255,.08); color: #8fb3ab; }

@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '3dc077af1f5a';
+const VERSION = 'f1d6a7668ae9';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -79,6 +79,7 @@ const FILES = [
  "js/download3d.js",
  "js/engine/accounts.js",
  "js/engine/achievements.js",
+ "js/engine/board.js",
  "js/engine/cloud.js",
  "js/engine/cloudsync.js",
  "js/engine/difficulty.js",
@@ -115,6 +116,7 @@ const FILES = [
  "js/scene3d-office.js",
  "js/scene3d.js",
  "js/ui/backdrop.js",
+ "js/ui/board.js",
  "js/ui/cards.js",
  "js/ui/codex.js",
  "js/ui/distribution.js",

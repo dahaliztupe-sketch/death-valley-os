@@ -54,6 +54,7 @@ export function showPitch(state, handlers = {}) {
     }
     counter.textContent = `${i + 1} من ${slides.length}`;
     prev.disabled = i === 0;
+    next.style.display = '';
     next.textContent = i === slides.length - 1 ? 'المراجعة' : 'التالي ›';
   };
 
@@ -82,7 +83,8 @@ export function showPitch(state, handlers = {}) {
     body.append(el('p', 'pitch-note', `أضعف بندين: ${review.weak.map((w) => w.label).join(' و')}. هذه هي أول جملة يقولها المستثمر.`));
     counter.textContent = 'المراجعة';
     prev.disabled = false;
-    next.textContent = 'إغلاق';
+    // زر إغلاق واحد فقط: «إغلاق» أعلى الشاشة. زر التالي يختفي في المراجعة.
+    next.style.display = 'none';
   };
 
   prev.addEventListener('click', () => { if (i > 0) { i -= 1; renderSlide(); } });
