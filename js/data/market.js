@@ -204,27 +204,48 @@ export const COMP_ACTIONS = [
   },
 ];
 
+// سعر الاستحواذ من الحصة لا من رقم ثابت: نقدّر إيراد السوق السنوي من حصتك أنت،
+// ثم نضرب حصة الهدف فيه، ثم نضيف مضاعفًا بحسب جودة الشركة (1.45 إلى 1.7).
+// الحدود (50 ألف إلى 20 مليون) تمنع أن يتحول السعر إلى رقم فلكي حين تكون حصتك صغيرة جدًا.
+export function acquirePrice(state, c) {
+  const ps = Math.max(0.005, playerShare(state));
+  const marketAnnual = Math.min(20000000, Math.max(50000, ((state.mrr || 0) / ps) * 12));
+  const targetAnnual = marketAnnual * c.share;
+  const mult = 1.2 + (c.quality || 5) / 20;
+  return Math.max(500, Math.round((targetAnnual * mult) / 100) * 100);
+}
+
 // V2 طور 12: الاستحواذ — تبتلع منافسًا فتدخل حصته إليك ويختفي من السوق.
 // السعر من حصته وجودته؛ والشرط: سيولة كافية وعلاقة ليست عداءً صريحًا (العدو لا يبيع لك).
+// الرفض له كلفة: أتعاب مستشارين وسمعة، والهدف يصبح عدوًا صريحًا بعد أن رُفض عرضك أمام السوق.
 COMP_ACTIONS.push({
   id: 'acquire',
   label: 'استحوذ على الشركة',
   tags: 'cash↓↓ mrr↑',
-  cost: (s, c) => Math.round((c.share * 600000 + c.quality * 250) / 100) * 100,
+  cost: (s, c) => acquirePrice(s, c),
   why: (s, c) => {
-    if (c.stance === 'hostile') return 'عدوّ لك: لن يبيع';
+    if (c.stance === 'hostile') return 'عدوّ لك: لن يبيع — وأي عرض يكلّفك أتعابًا وسمعة';
     if (c.tier === 'big') return 'كبيرة جدًا على استحواذك الآن';
     return '';
   },
   apply: (s, c) => {
-    const price = Math.round((c.share * 600000 + c.quality * 250) / 100) * 100;
+    const price = acquirePrice(s, c);
+    // القبول ليس مضمونًا: صديق يقبل بخصم، وغريب بسمعة أقل من 25 يرفض ويكلّفك أتعابًا.
+    const rep = s.reputation || 0;
+    if (c.stance !== 'friendly' && rep < 25) {
+      const fee = Math.max(200, Math.round((price * 0.02) / 100) * 100);
+      c.stance = 'hostile';
+      return { deltas: { cash: -fee, reputation: -1 }, severity: 'bad',
+        narrative: `رفضت «${c.name}» عرضك: سمعة ${rep} لا تكفي ليجلس معك على طاولة. الأتعاب (${fee}$) خرجت، والرفض انتشر، وصارت عدوًا صريحًا.` };
+    }
     const m = initMarket(s);
     const gained = Math.round(c.share * 5000) / 10000;
     m.shareBoost = Math.min(0.24, (m.shareBoost || 0) + gained);
     c.share = 0; c.alive = false; c.note = 'استحوذت عليها'; c.replaced = true;
     m.deaths += 1;
-    return { deltas: { cash: -price, reputation: 2 }, severity: 'good',
-      narrative: `وقّعت شراء «${c.name}». فريقها وأرقامها صارت لك، وخرج اسم من السوق إلى الأبد.` };
+    const finalPrice = c.stance === 'friendly' ? Math.round((price * 0.9) / 100) * 100 : price;
+    return { deltas: { cash: -finalPrice, reputation: 2 }, severity: 'good',
+      narrative: `وقّعت شراء «${c.name}» بـ${finalPrice}$. فريقها وأرقامها صارت لك، وخرج اسم من السوق إلى الأبد.` };
   },
 });
 
@@ -245,7 +266,18 @@ export function applyMarketAction(state, compId, actionId) {
   if (used === state.month) return null;
   const cost = a.cost(state, c);
   if ((state.cash || 0) < cost) return null;
-  if (a.why(state, c)) return null;
+  const blocked = a.why(state, c);
+  if (blocked) {
+    // محاولة استحواذ مرفوضة: أتعاب 2% من السعر (200$ على الأقل) وسمعة ناقصة، والهدف يصير عدوًا.
+    if (a.id === 'acquire') {
+      const fee = Math.max(200, Math.round((cost * 0.02) / 100) * 100);
+      c.stance = 'hostile';
+      state.flags.marketAct[compId] = state.month;
+      return { deltas: { cash: -fee, reputation: -1 }, severity: 'bad',
+        narrative: `رفضت «${c.name}» عرضك. الأتعاب خرجت من خزينتك (${fee}$)، والرفض انتشر: من رُفض عرضه أمام السوق يصير عدوًا، وسعره في المرة القادمة أعلى.` };
+    }
+    return null;
+  }
   const res = a.apply(state, c);
   state.flags.marketAct[compId] = state.month;
   return res;
@@ -258,7 +290,7 @@ export function actionState(state, c) {
   return COMP_ACTIONS.map((a) => {
     const cost = a.cost(state, c);
     const why = used ? 'استُخدم هذا الشهر' : (a.why(state, c) || ((state.cash || 0) < cost ? 'السيولة لا تكفي' : ''));
-    return { id: a.id, label: a.label, tags: a.tags, cost, disabled: !!why, why };
+    return { id: a.id, label: a.label, tags: a.tags, cost, disabled: !!why, why, enemy: c.stance === 'hostile' };
   });
 }
 
