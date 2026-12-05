@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = 'b1920fbaed91';
+const VERSION = '00e570efb103';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -37,6 +37,7 @@ const FILES = [
  "css/game.css",
  "css/landing.css",
  "css/main.css",
+ "css/shell.css",
  "game.html",
  "index.html",
  "js/cloud-config.js",
@@ -110,10 +111,12 @@ const FILES = [
  "js/ui/globe.js",
  "js/ui/harvest.js",
  "js/ui/hud.js",
+ "js/ui/marketlog.js",
  "js/ui/marketui.js",
  "js/ui/postmortem.js",
  "js/ui/scene.js",
  "js/ui/settings-ui.js",
+ "js/ui/shell.js",
  "js/ui/skillshop.js",
  "js/ui/storage-notice.js",
  "js/ui/tasksui.js",
