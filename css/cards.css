@@ -272,7 +272,7 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .mkt-move.down { color: #ff5a5a; }
 .mkt-acts { display: flex; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
 .mkt-act { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; padding: 5px 6px; border-radius: 10px; border: 1px solid rgba(61,255,160,.35); background: rgba(61,255,160,.10); color: #dff6ea; cursor: pointer; }
-.mkt-act-lbl { font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mkt-act-lbl { font-size: 10.5px; font-weight: 800; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.25; max-width: 100%; }
 .mkt-act-cost { font-size: 9.5px; font-weight: 800; color: #ffd28a; }
 .mkt-act:active { transform: translateY(1px); }
 .mkt-act.off { border-color: rgba(255,255,255,.10); background: rgba(255,255,255,.03); color: #6c817b; cursor: not-allowed; }
