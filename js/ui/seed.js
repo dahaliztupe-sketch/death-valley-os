@@ -17,7 +17,7 @@ export function renderSeed(state, h = {}) {
       await navigator.clipboard.writeText(code);
       copy.textContent = 'تم النسخ ✓';
       setTimeout(() => { copy.textContent = 'انسخ'; }, 1600);
-    } catch (e) { copy.textContent = 'تعذّر النسخ'; }
+    } catch (e) { copy.textContent = 'تعذّر النسخ، انسخه يدويًا.'; }
   });
   row.append(copy);
   box.appendChild(row);

@@ -85,7 +85,7 @@ export function showPostmortem(state, report, handlers) {
       const top = await cloud.topScores(10);
       let box = card.querySelector('.pm-lb');
       if (!box) { box = el('div', 'pm-section pm-lb'); card.insertBefore(box, card.querySelector('.pm-seed')); }
-      if (top === null) { box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><p>تعذّر جلب اللوحة الآن. جرّب بعد قليل.</p>'; return; }
+      if (top === null) { box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><p>تعذّر جلب لوحة الصدارة الآن. تحقّق من الشبكة ثم جرّب بعد قليل.</p>'; return; }
       if (!top.length) { box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><p>لا نتائج بعد. كن أول من يصمد.</p>'; return; }
       const medal = (i) => i < 3 ? `<span class="pm-medal pm-m${i + 1}" aria-hidden="true">◆</span> ` : '';
       box.innerHTML = '<h3>لوحة الصدارة (نتائج غير موثقة)</h3><ol>' + top.map((t, i) => {

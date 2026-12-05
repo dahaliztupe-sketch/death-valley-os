@@ -64,7 +64,7 @@ export function showGallery(state, h = {}) {
       a.click();
       dl.textContent = 'تم التنزيل ✓';
       setTimeout(() => { dl.textContent = 'نزّل البطاقة'; }, 1600);
-    } catch (e) { dl.textContent = 'تعذّر التنزيل'; }
+    } catch (e) { dl.textContent = 'تعذّر التنزيل، جرّب ثانية.'; }
   });
   row.append(dl);
   body.append(row);

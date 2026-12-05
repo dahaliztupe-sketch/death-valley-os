@@ -102,7 +102,7 @@ export function seatSummaryText(state) {
   for (const seat of SEATS) if (employeeById(state, seats[seat.id])) filled += 1;
   const adv = state ? state.advisor : null;
   const unseated = unseatedEmployees(state).length;
-  return `${filled} من ${SEATS.length} مشغولة · ${SEATS.length - filled} فارغة · المستشار ${adv ? fmtMoney(advisorBurn(state)) + '/شهر' : 'غير موجود'}`
+  return `${filled} من ${SEATS.length} مشغولة · ${SEATS.length - filled} فارغة · المستشار ${adv ? fmtMoney(advisorBurn(state)) + '/شهر' : 'شاغر'}`
     + (unseated ? ` · ${unseated} على الرواتب بلا مقعد` : '');
 }
 

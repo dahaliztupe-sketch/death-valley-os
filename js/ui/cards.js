@@ -179,15 +179,29 @@ export function initCards(opts) {
   const tabButtons = [...tabs.querySelectorAll('button[data-tab]')];
   const byKey = {};
   for (const b of tabButtons) byKey[b.dataset.tab] = b;
-  const SECTIONS = [['الآن', ['terminal', 'team', 'distribution', 'market']],
-                    ['الشركة', ['product', 'skills', 'company']]];
+  // قرار المستخدم (10:32): الشريط السفلي صار يحمل القيادة/الفريق/التوزيع/السوق، فبقيت
+  // هذه الأقسام مكررة داخل الدرج. أُسقطت من الشريط، وبقي الدرج لملف الشركة وحده،
+  // وعنوان المجموعة صار «ملف الشركة» بدل «الشركة» الذي كان يتكرر مع اسم التبويب نفسه.
+  // أزرار الأقسام المكررة تبقى في DOM داخل حاوية مخفية: الشريط السفلي ينقرها برمجيًا
+  // عبر SHELL_TAB_MAP، وحذفها كان سيقطع التنقل من الشريط السفلي.
+  const SECTIONS = [['ملف الشركة', ['product', 'skills', 'company']]];
+  const PARKED_TABS = ['terminal', 'team', 'distribution', 'market'];
   tabs.textContent = '';
+  const parked = el('div', 'tabs-parked');
+  parked.hidden = true;
+  parked.setAttribute('aria-hidden', 'true');
+  for (const k of PARKED_TABS) if (byKey[k]) parked.append(byKey[k]);
   for (const [label, keys] of SECTIONS) {
     const g = el('div', 'tab-group');
     g.append(el('span', 'tab-sec', label));
     for (const k of keys) if (byKey[k]) g.append(byKey[k]);
     tabs.append(g);
   }
+  tabs.append(parked);
+  // مجموعة واحدة بقيت بعد إسقاط المكرر: فاصل العنوان بلا معنى، يُخفى.
+  tabs.classList.toggle('single-group', SECTIONS.length === 1);
+  // ما يُقاس للأسهم هو التبويبات الظاهرة فقط؛ المخفية عرضها صفر وتُفسد حساب «مقطوع».
+  const strip = tabButtons.filter(b => !PARKED_TABS.includes(b.dataset.tab));
   const tabsRow = el('div', 'tabs-row');
   // سهمان: واحد على الحافة اليسرى (RTL: نهاية الشريط) وواحد على اليمنى للرجوع.
   const more = el('button', 'tabs-more', '‹'); more.type = 'button';
@@ -197,7 +211,7 @@ export function initCards(opts) {
     sfx.click();
     const box = tabs.getBoundingClientRect();
     // RTL: النهاية عند الحافة اليسرى. أول تبويب لم يظهر كاملًا هو التالي.
-    const hidden = tabButtons.find(b => b.getBoundingClientRect().left < box.left - 1);
+    const hidden = strip.find(b => b.getBoundingClientRect().left < box.left - 1);
     if (hidden) hidden.scrollIntoView({ inline: 'start', block: 'nearest' });
   });
   const back = el('button', 'tabs-back', '›'); back.type = 'button';
@@ -206,15 +220,15 @@ export function initCards(opts) {
   back.addEventListener('click', () => {
     sfx.click();
     const box = tabs.getBoundingClientRect();
-    const prev = [...tabButtons].reverse().find(b => b.getBoundingClientRect().right > box.right + 1);
+    const prev = [...strip].reverse().find(b => b.getBoundingClientRect().right > box.right + 1);
     if (prev) prev.scrollIntoView({ inline: 'end', block: 'nearest' });
   });
   tabsRow.append(tabs, more, back);
   // القياس من الشاشة لا من scrollWidth: هل آخر تبويب خارج الحافة فعلًا؟
   const syncMore = () => {
     const box = tabs.getBoundingClientRect();
-    const last = tabButtons[tabButtons.length - 1];
-    const first = tabButtons[0];
+    const last = strip[strip.length - 1];
+    const first = strip[0];
     const cut = !!last && last.getBoundingClientRect().left < box.left - 1;
     const gone = !!first && first.getBoundingClientRect().right > box.right + 1;
     tabsRow.classList.toggle('has-more', cut);
@@ -223,7 +237,7 @@ export function initCards(opts) {
   tabs.addEventListener('scroll', syncMore, { passive: true });
   window.addEventListener('resize', syncMore);
   // التبويب الفعّال يظهر كاملًا عند فتح الدرج: «سوق العمل» كان يُفتح مقصوصًا على 360
-  const activeTab = tabs.querySelector('.tab-btn.active') || tabButtons[0];
+  const activeTab = tabs.querySelector('.tab-btn.active') || strip[0];
   if (activeTab) { try { activeTab.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch { /* تجاهل */ } }
   syncMore();
   drawer.append(head, tabsRow);
@@ -242,7 +256,6 @@ export function initCards(opts) {
   drawer.append(body);
   // منطقة الخطر إجراء على الشركة لا على كل تبويب: مكانها آخر تبويب الشركة.
   (sideSlot || body).append(danger);
-  const t = tabs.querySelector('[data-tab=terminal]'); if (t) t.textContent = 'السجل';
   // RTL: البداية عند الحافة اليمنى. أي تمرير لاحق يذهب يسارًا فقط.
   const resetTabScroll = () => { tabs.scrollLeft = tabs.scrollWidth; };
   resetTabScroll();

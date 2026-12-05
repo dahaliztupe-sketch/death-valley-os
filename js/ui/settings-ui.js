@@ -100,7 +100,7 @@ export function openSettings(getState) {
         box.append(el('p', 'set-note', 'احفظ تقدمك السحابي بحساب كي لا يضيع عند مسح المتصفح أو تغيير الجهاز. كلمة المرور تذهب إلى Google/Firebase فقط ولا نخزنها.'));
         const em = el('input', 'set-input'); em.type = 'email'; em.autocomplete = 'email'; em.placeholder = 'البريد'; em.setAttribute('aria-label', 'البريد الإلكتروني'); em.dir = 'ltr';
         const pw = el('input', 'set-input'); pw.type = 'password'; pw.autocomplete = 'current-password'; pw.placeholder = 'كلمة المرور (8 أحرف أو أكثر)'; pw.setAttribute('aria-label', 'كلمة المرور'); pw.dir = 'ltr';
-        const msg = (r) => say(r.ok ? 'تم.' : ({ 'invalid-input': 'تحقق من البريد وأن كلمة المرور 8 أحرف أو أكثر.', 'no-session': 'لا توجد جلسة سحابية بعد. العب شهرًا ثم جرّب.', EMAIL_EXISTS: 'هذا البريد مسجل. استخدم «ادخل بحسابي».', INVALID_LOGIN_CREDENTIALS: 'بريد أو كلمة مرور غير صحيحة.' }[r.reason] || ('تعذر: ' + r.reason)));
+        const msg = (r) => say(r.ok ? 'تم.' : ({ 'invalid-input': 'تحقّق من البريد. كلمة المرور 8 أحرف أو أكثر.', 'no-session': 'لا توجد جلسة سحابية بعد. العب شهرًا ثم جرّب.', EMAIL_EXISTS: 'هذا البريد مسجل. استخدم «ادخل بحسابي».', INVALID_LOGIN_CREDENTIALS: 'بريد أو كلمة مرور غير صحيحة.' }[r.reason] || 'تعذّر الآن. جرّب بعد قليل.'));
         box.append(em, pw,
           actionBtn('اربط تقدمي بهذا الحساب (جديد)', async () => { say('...'); let r = await acct.link(em.value.trim(), pw.value);
             if (!r.ok && r.reason === 'no-session') {
@@ -124,7 +124,7 @@ export function openSettings(getState) {
       const raw = localStorage.getItem(SAVE_KEY); if (!raw) return say('لا يوجد تشغيل لحفظه بعد.');
       const name = prompt('اسم الخانة (مثال: محاولة الخليج)'); if (!name) return;
       const r = writeSlot('s' + Date.now(), name, raw);
-      say(r.ok ? 'تم حفظ الخانة.' : 'تعذر الحفظ على هذا المتصفح.');
+      say(r.ok ? 'تم حفظ الخانة.' : 'تعذّر الحفظ على هذا المتصفح.');
       draw();
     }),
     ...(slotList.length ? slotList.map((sl) => el('div', 'set-row',

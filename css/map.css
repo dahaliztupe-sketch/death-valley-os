@@ -62,6 +62,7 @@ body.map-backdrop #drawer .drawer-body { padding-bottom: calc(var(--shell-bottom
 .tab-group { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .tab-sec { display: inline-flex; align-items: center; gap: 6px; font: 700 10px/1 system-ui, sans-serif; color: #6d8f88; letter-spacing: .04em; white-space: nowrap; }
 .tab-sec::after { content: ''; width: 1px; height: 12px; background: #1e3330; }
+.tabs.single-group .tab-sec::after { content: none; }
 .tabs-row.has-more .tabs-more { display: block; }
 
 /* حاوية الشريط الجانبي داخل تبويب الشركة: فاصل يفصله عن سجل الشركة */

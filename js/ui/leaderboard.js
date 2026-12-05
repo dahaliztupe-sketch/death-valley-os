@@ -23,7 +23,7 @@ export function renderLeaderboard({ host, cloud = createCloud(), limit = 20, sta
 
   const paint = (kind, rows, ownFp) => {
     list.textContent = '';
-    if (kind === 'error') { list.append(el('p', 'lb-note', 'تعذر جلب اللوحة. تحقق من الشبكة وأعد المحاولة.')); return; }
+    if (kind === 'error') { list.append(el('p', 'lb-note', 'تعذّر جلب لوحة الصدارة الآن. تحقّق من الشبكة ثم جرّب بعد قليل.')); return; }
     if (kind === 'empty') { list.append(el('p', 'lb-note', 'لا أحد على اللوحة بعد. كن الأول.')); return; }
     rows.forEach((r) => {
       const mine = ownFp && r.fp && r.fp === ownFp;

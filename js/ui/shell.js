@@ -9,7 +9,7 @@ export const SHELL_TABS = [
   { id: 'team', label: 'الفريق', icon: 'team' },
   { id: 'distribution', label: 'التوزيع', icon: 'distribution' },
   { id: 'market', label: 'السوق', icon: 'market' },
-  { id: 'growth', label: 'النمو', icon: 'growth' },
+  { id: 'growth', label: 'المنتج', icon: 'growth' },
 ];
 
 const iconCache = new Map();
