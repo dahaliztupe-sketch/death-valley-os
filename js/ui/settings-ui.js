@@ -11,6 +11,8 @@ import { setSync } from '../engine/cloudsync.js';
 import { clearSave } from '../engine/state.js';
 import { listSlots, writeSlot, readSlot, deleteSlot } from '../engine/storage.js';
 import { renderScene } from './scene.js';
+import { renderLeaderboard } from './leaderboard.js';
+import { cloudAvailable } from '../engine/cloudsync.js';
 
 const SAVE_KEY = 'dvos_save_v1';
 export function applyAudioSettings() { const s = getSettings(); setMusicVolume(s.music); setSfxVolume(s.sfx); setAmbientVolume(s.ambient); }
@@ -178,11 +180,17 @@ export function openSettings(getState) {
     el('p', 'set-note', 'الخطوط والصور والصوت: مجانية أو مولّدة داخل اللعبة. القصة غير صريحة وفيها مخارج دائمًا.'),
   );
   const rst = actionBtn('أعد الإعدادات الافتراضية', () => { resetSettings(); dlg.remove(); back.remove(); document.removeEventListener('keydown', onKey); openSettings(getState); }, false);
+  const board = (() => {
+    if (!cloudAvailable()) return el('div');
+    const sec = section('المتصدرون');
+    renderLeaderboard({ host: sec });
+    return sec;
+  })();
   dlg.append(head,
     section('الصوت', slider('الموسيقى', 'music'), slider('المؤثرات', 'sfx'), slider('الأجواء', 'ambient')),
     section('العرض', seg('حجم النص', 'text', [['m', 'عادي'], ['l', 'كبير'], ['xl', 'أكبر']]), seg('الحركة', 'motion', [['auto', 'حسب الجهاز'], ['reduce', 'مخفّضة']]), seg('تباين عالٍ', 'contrast', [[false, 'إيقاف'], [true, 'تشغيل']]), gfxRow(getState, say)),
     section('اللمس', seg('الاهتزاز', 'haptics', [[true, 'تشغيل'], [false, 'إيقاف']])),
-    account, ach, data, help, about, el('div', 'set-foot'), status);
+    account, board, ach, data, help, about, el('div', 'set-foot'), status);
   dlg.lastChild.previousSibling.append(rst);
   back.append(dlg); document.body.append(back); close.focus();
 }

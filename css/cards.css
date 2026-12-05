@@ -545,3 +545,15 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .exit-reasons { margin: 0; padding-inline-start: 18px; font-size: 12px; color: #ffcd5a; line-height: 1.7; }
 .exit-btn { min-height: 38px; border-radius: 10px; border: 0; background: rgba(61,255,160,.16); color: #3dffa0; font: inherit; font-weight: 800; font-size: 13px; }
 .exit-btn.is-armed { background: #ff4655; color: #fff; }
+
+/* المتصدرون */
+.lb { display: flex; flex-direction: column; gap: 8px; }
+.lb-note { font-size: 12px; color: #8fb3ab; margin: 0; line-height: 1.6; }
+.lb-list { display: flex; flex-direction: column; gap: 4px; }
+.lb-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(8,20,24,.7); border: 1px solid rgba(255,255,255,.06); }
+.lb-rank { min-width: 22px; font-weight: 800; color: #ffcd5a; font-size: 13px; }
+.lb-mid { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.lb-alias { font-size: 13px; font-weight: 800; color: #eafff6; }
+.lb-meta { font-size: 11px; color: #8fb3ab; }
+.lb-row .money { font-size: 13px; font-weight: 800; color: #3dffa0; }
+.lb-btn { min-height: 38px; border-radius: 10px; border: 0; background: rgba(61,255,160,.16); color: #3dffa0; font: inherit; font-weight: 800; font-size: 13px; }
