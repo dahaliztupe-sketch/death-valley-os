@@ -13,7 +13,7 @@ function project(lon, lat, lon0, lat0) {
 export function createGlobe(canvas, opts) {
   const o = opts || {};
   const ctx = canvas.getContext('2d');
-  let lon0 = o.lon || 30, lat0 = o.lat || 22, spin = true, raf = null, last = 0;
+  let lon0 = o.lon || 30, lat0 = o.lat || 22, spin = true, raf = null, last = 0, paused = false;
   const dpr = Math.min(2, (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1));
   let nodes = [];
 
@@ -98,6 +98,7 @@ export function createGlobe(canvas, opts) {
   }
 
   function loop(t) {
+    if (paused) { raf = null; return; }
     const dt = last ? Math.min(60, t - last) : 16; last = t;
     if (spin) lon0 = (lon0 + dt * 0.008) % 360;
     draw();
@@ -145,6 +146,9 @@ export function createGlobe(canvas, opts) {
   return {
     setNodes(list) { nodes = list || []; },
     stop() { if (raf) cancelAnimationFrame(raf); raf = null; spin = false; },
+    // إيقاف الرسم مع بقاء الكرة في مكانها (لتوفير المعالج عندما يغطيها شيء بالكامل)
+    pause() { paused = true; if (raf) cancelAnimationFrame(raf); raf = null; },
+    resume() { if (!paused) return; paused = false; last = 0; if (!raf) raf = requestAnimationFrame(loop); },
     redraw: draw,
   };
 }

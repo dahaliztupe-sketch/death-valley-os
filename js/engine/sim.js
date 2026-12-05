@@ -132,7 +132,7 @@ export function endMonth(state, rng) {
   addXp(state, 25);
 
   // 3) انجراف المؤشرات الطبيعي
-  state.pmf = clamp(state.pmf - 1.25 - (state.month > 24 ? 0.9 : 0) + driftUp, 0, 100); // بعد السنتين: السوق يتحرك والمنتج يشيخ
+  state.pmf = clamp(state.pmf - 1.25 - (state.month > 24 ? 0.9 : 0) + driftUp + (state.advisor ? 2 : 0), 0, 100); // المستشار: +2 ملاءمة شهريًا مقابل كلفته // بعد السنتين: السوق يتحرك والمنتج يشيخ
   if (!state.flags.costCut) state.techDebt = clamp(state.techDebt + 1, 0, 100);
   if (state.flags.costCut) state.flags.costCut -= 1;
   if (state.flags.fundingWinter) state.flags.fundingWinter -= 1;

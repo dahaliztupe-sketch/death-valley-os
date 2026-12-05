@@ -95,3 +95,16 @@ body.shell-mounted #hud .vitals { display: none; }
 
 /* مساحة أسفل المحتوى حتى لا يغطيه الشريط السفلي */
 body.shell-mounted .layout { padding-bottom: calc(var(--shell-bottom) + 10px); }
+
+/* حشو سفلي يتجاوز قواعد cards.css لأنها تُحمَّل بعد هذا الملف */
+body.shell-mounted .layout,
+body.shell-mounted.card-mode .layout { padding-bottom: calc(var(--shell-bottom) + 12px); }
+body.shell-mounted .card-screen {
+  padding-bottom: calc(var(--shell-bottom) + 44px);
+  scroll-padding-bottom: calc(var(--shell-bottom) + 44px);
+}
+/* 320px: أيقونات بلا نصوص حتى لا تزدحم الستة */
+@media (max-width: 340px) {
+  .shell-tab { gap: 0; padding: 6px 0; }
+  .shell-tab-icon, .shell-tab-icon svg { width: 22px; height: 22px; }
+}

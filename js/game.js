@@ -38,6 +38,9 @@ import { JOURNEY, journeyPosition } from './data/journey.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
+import { renderSeats, seatLabel } from './ui/seats.js';
+import { openDrawerTab } from './ui/cards.js';
+import { mountBackdrop, refreshBackdrop, setBackdropPaused } from './ui/backdrop.js';
 import { renderTasks } from './ui/tasksui.js';
 import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt } from './engine/cloudsync.js';
 import { createAccounts } from './engine/accounts.js';
@@ -251,11 +254,65 @@ function renderAll() {
   renderLibrary();
   renderCompany();
   renderTeam(state, handlers);
+  mountSeats();
+  try { refreshBackdrop(); } catch { /* الخريطة ليست حرجة */ }
+  syncBackdropPause();
   renderMarket(state, handlers);
   renderTasks(state, handlers);
   renderCloudPanel();
   renderSkills(state, (msg) => { saveGame(state); printInstant(msg, 'term-sys'); renderAll(); });
   renderCards();
+}
+
+// ---------- المقاعد: معالجات منفصلة عن معالجات المهام ----------
+const ADVISOR = { name: 'مستشار خارجي', cost: 900, effect: '+2 ملاءمة سوق شهريًا مقابل كلفته' };
+
+const seatHandlers = {
+  onAssign(seatId, empId) {
+    const emp = state.employees.find((e) => e.id === empId);
+    if (!emp) return;
+    state.seats = state.seats || {};
+    state.seats[seatId] = emp.id;
+    printInstant(`${emp.name} جلس في مقعد ${seatLabel(seatId)}.`, 'term-sys');
+    persistAndRender();
+  },
+  onVacate(seatId) {
+    if (!state.seats || !state.seats[seatId]) return;
+    delete state.seats[seatId];
+    printInstant(`مقعد ${seatLabel(seatId)} صار فارغًا. الفراغ يعود إلى الأنظمة التي كان يسدّها.`, 'term-sys');
+    persistAndRender();
+  },
+  onHireAdvisor() {
+    if (state.advisor) return;
+    if (state.cash < ADVISOR.cost) {
+      printInstant(`المستشار يطلب ${fmtMoney(ADVISOR.cost)} شهريًا وسيولتك ${fmtMoney(state.cash)}. لا.`, 'term-bad');
+      return;
+    }
+    state.advisor = { ...ADVISOR };
+    printInstant(`استعنت بمستشار بـ${fmtMoney(ADVISOR.cost)}/شهر. ${ADVISOR.effect}.`, 'term-good');
+    persistAndRender();
+  },
+  onDismissAdvisor() {
+    if (!state.advisor) return;
+    state.advisor = null;
+    printInstant('أنهيت الاستعانة بالمستشار. الحرق نزل، والملاءمة ستتوقف عن الدعم الشهري.', 'term-sys');
+    persistAndRender();
+  },
+};
+
+// الكرة تُوقف الرسم فقط حين يغطيها شيء بالكامل (إعدادات، شاشة العالم، تقرير النهاية).
+// الورقة 72% تُبقي 28% ظاهرة، فالكرة تبقى تدور — وهي الحركة المطلوبة.
+function syncBackdropPause() {
+  const full = document.querySelector('#world-screen, .set-back, .postmortem-ov, #game-over');
+  setBackdropPaused(!!full);
+}
+
+function mountSeats() {
+  const page = qs('#tab-team');
+  if (!page) return;
+  const old = page.querySelector('.seats-panel');
+  if (old) old.remove();
+  try { page.appendChild(renderSeats(state, seatHandlers)); } catch (e) { console.warn('seats', e); }
 }
 
 // ---------- إجراءات الإدارة ----------
@@ -585,10 +642,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     onTab: (id) => {
       const target = SHELL_TAB_MAP[id];
       if (!target) return;
+      // وضع البطاقات: الصفحات تعيش داخل الدرج، فلا بد من فتحه على التبويب المطلوب
+      if (openDrawerTab(target)) return;
       const btn = qs(`.tab-btn[data-tab="${target}"]`);
       if (btn) btn.click();
     },
   });
+  // الخريطة خلفية دائمة للقيادة: تُركَّب مرة واحدة ولا تُفتح ولا تُغلق
+  mountBackdrop(() => state);
   document.body.classList.add('shell-mounted');
 
   renderAll();

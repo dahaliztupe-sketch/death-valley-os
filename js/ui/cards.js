@@ -103,6 +103,16 @@ function whyFor(k, s) {
 let api = null, S = null, queue = [], busy = false, root = null, drawer = null, last = null;
 const vib = (p) => { try { if (hapticsOn() && navigator.vibrate) navigator.vibrate(p); } catch { /* ignore */ } };
 
+// فتح الدرج على تبويب بعينه من خارج هذه الوحدة (يستخدمه شريط الهيكل السفلي).
+export function openDrawerTab(tabKey) {
+  if (!drawer) return false;
+  toggleDrawer(true);
+  const t = drawer.querySelector(`nav.tabs button[data-tab="${tabKey}"]`)
+    || [...drawer.querySelectorAll('nav.tabs button')].find((x) => (x.textContent || '').includes(tabKey));
+  if (t) { t.click(); return true; }
+  return false;
+}
+
 export function cardModeOn() { return document.body.classList.contains('card-mode'); }
 
 // اعتراض سطور الطرفية وتحويلها إلى «لقطات» تُعرض واحدة تلو الأخرى

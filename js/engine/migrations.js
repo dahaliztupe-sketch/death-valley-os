@@ -1,8 +1,10 @@
 // ترقية ملفات الحفظ القديمة إلى المخطط الحالي. كل خطوة ترفع نسخة واحدة وتكون آمنة للتكرار.
 import { rollStartSkill } from '../data/skills.js';
-export const CURRENT_SCHEMA = 3;
+export const CURRENT_SCHEMA = 4;
 
 const STEPS = {
+  // 3 -> 4: المقاعد الوظيفية، مقعد المستشار، وسجل السوق
+  3: (s) => { s.seats = (s.seats && typeof s.seats === 'object' && !Array.isArray(s.seats)) ? s.seats : {}; if (s.advisor === undefined) s.advisor = null; if (!Array.isArray(s.marketLog)) s.marketLog = []; return s; },
   // 1 -> 2: نبرات القيادة، أعلام الأحداث، بيانات الأحداث المتكررة
   // 2 -> 3: المهارات والخبرة والأدوات (المهارة الابتدائية تُشتق من كود العالم)
   2: (s) => { s.prog = s.prog || { xp: Math.min(400, (s.month || 1) * 20), skills: [rollStartSkill(s.seedCode || 'AAAAAA')], tools: [], startSkill: null }; s.prog.startSkill = s.prog.startSkill || s.prog.skills[0]; return s; },

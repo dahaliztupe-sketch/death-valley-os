@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '00e570efb103';
+const VERSION = '4b5b1a48adba';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -37,6 +37,8 @@ const FILES = [
  "css/game.css",
  "css/landing.css",
  "css/main.css",
+ "css/map.css",
+ "css/seats.css",
  "css/shell.css",
  "game.html",
  "index.html",
@@ -105,6 +107,7 @@ const FILES = [
  "js/lib/vvh.js",
  "js/scene3d-office.js",
  "js/scene3d.js",
+ "js/ui/backdrop.js",
  "js/ui/cards.js",
  "js/ui/codex.js",
  "js/ui/gauges.js",
@@ -115,6 +118,7 @@ const FILES = [
  "js/ui/marketui.js",
  "js/ui/postmortem.js",
  "js/ui/scene.js",
+ "js/ui/seats.js",
  "js/ui/settings-ui.js",
  "js/ui/shell.js",
  "js/ui/skillshop.js",

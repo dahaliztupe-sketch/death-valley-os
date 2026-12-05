@@ -1,0 +1,34 @@
+/* الخريطة خلفية دائمة للقيادة + لوحات تنزلق من الأسفل تغطي 72%. */
+body.map-backdrop { background: #04080a; }
+#world-bg {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: calc(var(--shell-top, 84px) + 6px);
+  background:
+    radial-gradient(62% 42% at 50% 16%, rgba(0,255,196,.10), transparent 72%),
+    radial-gradient(90% 60% at 50% 110%, rgba(0,255,196,.05), transparent 70%),
+    #04080a;
+  pointer-events: none;
+}
+#world-bg .wb-holder { width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: center; }
+#world-bg .wb-canvas { display: block; filter: drop-shadow(0 0 22px rgba(0,255,196,.16)); }
+
+/* لوحة القيادة: ورقة من الأسفل على 72% من الشاشة، والخريطة ظاهرة فوقها */
+body.map-backdrop #card-screen {
+  position: fixed; inset-inline: 0; bottom: 0; top: auto;
+  height: 72dvh; max-height: 72dvh; min-height: 0;
+  margin: 0; padding: 12px 12px calc(var(--shell-bottom, 56px) + 14px);
+  border-radius: 22px 22px 0 0;
+  border: 0; border-top: 1px solid rgba(115,168,154,.34);
+  background: #0a1416;
+  box-shadow: 0 -20px 44px rgba(0,0,0,.62);
+  z-index: 52; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  transition: height .24s ease;
+}
+body.map-backdrop #card-screen .card { margin: 0 auto; }
+body.map-backdrop #card-screen::before {
+  content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  width: 42px; height: 4px; border-radius: 999px; background: rgba(115,168,154,.45);
+}
+/* الدرج نفسه ورقة 72% فوق الخريطة */
+body.map-backdrop #drawer.open { height: 72dvh; max-height: 72dvh; }

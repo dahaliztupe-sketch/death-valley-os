@@ -21,7 +21,7 @@ const SPOTS = [
   [-122.4, 37.8], [-99.1, 19.4], [-46.6, -23.5], [77.2, 28.6], [103.8, 1.35], [139.7, 35.7],
   [151.2, -33.9], [37.6, 55.8], [12.5, 41.9], [18.4, -33.9],
 ];
-function spotFor(id, i) {
+export function spotFor(id, i) {
   let h = 0;
   for (let k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) % 9973;
   return SPOTS[(h + i) % SPOTS.length];
