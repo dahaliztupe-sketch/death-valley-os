@@ -38,7 +38,7 @@ body.card-mode .game { height: 100vh; height: 100dvh; }
 .card-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, #04080a 40%); justify-content: center; }
 .bar-btn, .card-bar #music-btn { min-height: 46px; padding: 0 16px; border-radius: 14px; border: 2px solid #3dffa0; background: #071410; color: #b9ffdc; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #12804f; }
 .card-bar #music-btn { font-size: 12px; }
-.drawer { position: fixed; inset: 0; z-index: 30; background: #04080a; transform: translateY(102%); transition: transform .25s ease; display: flex; flex-direction: column; padding: 10px 12px; width: 100%; max-width: 700px; margin: 0 auto; }
+.drawer { position: fixed; inset: 0; z-index: 30; background: #04080a; transform: translateY(102%); transition: transform .25s ease; display: flex; flex-direction: column; padding: 10px 12px calc(66px + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 700px; margin: 0 auto; }
 .drawer.open { transform: none; }
 .drawer-head { display: flex; justify-content: flex-end; padding-bottom: 8px; }
 .drawer-body { flex: 1; overflow-y: auto; min-height: 0; display: block; }

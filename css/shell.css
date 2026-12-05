@@ -69,8 +69,9 @@
   position: fixed; bottom: 0; inset-inline: 0; direction: rtl;
   height: calc(56px + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-inline: 3px;
   display: grid; grid-template-columns: repeat(6, 1fr);
-  background: linear-gradient(0deg, rgba(4,8,10,.98), rgba(4,8,10,.86));
+  background: #04080a;
   border-top: 1px solid rgba(115,168,154,.20);
 }
 .shell-tab {
