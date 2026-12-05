@@ -1,6 +1,6 @@
 // المقاعد الوظيفية: ثمانية دائمًا، المستوى الروماني من المهارة، حرق المستشار، ولا NaN بلا موظفين.
 // لا DOM حقيقي في Node، فنُركّب شجرة مصغّرة تكفي ما تستخدمه الوحدة: عناصر، نصوص، مستمعات نقر.
-import { renderSeats, seatLevelRoman, advisorBurn, SEATS, seatLabel, unseatedEmployees, seatSummaryText } from '../js/ui/seats.js';
+import { renderSeats, seatLevelRoman, advisorBurn, SEATS, seatLabel, unseatedEmployees, seatSummaryText, autoSeatFor, freeSeatOf } from '../js/ui/seats.js';
 
 function makeNode(tag) {
   const node = {
@@ -228,6 +228,34 @@ const oneState = () => ({ month: 1, cash: 12000, employees: [emp('e1')], gameOve
   check('السطر يظهر في اللوحة بأسماء الفريق', !!line && line.textContent.includes('طارق') && line.textContent.includes('عيّن موظفًا'));
   const full = renderSeats({ ...st, seats: { tech: 'a1', product: 'a2', growth: 'a3' } }, {});
   check('بلا موظفين غير معيّنين لا يظهر السطر', withClass(full, 'seat-unseated').length === 0);
+}
+
+// 14) الإسناد التلقائي عند التوظيف (قرار المستخدم 17:50)
+{
+  const st = { month: 3, employees: [], seats: {} };
+  const dev = { id: 'd1', name: 'مطور', role: 'dev' };
+  st.employees.push(dev);
+  const seat1 = autoSeatFor(st, dev);
+  check('المطور يجلس في مقعد التقنية', seat1 === 'tech' && st.seats.tech === 'd1');
+  const ux = { id: 'u1', name: 'باحث', role: 'ux' };
+  st.employees.push(ux);
+  const seat2 = autoSeatFor(st, ux);
+  check('باحث التجربة يجلس في أول مقعد من وظيفة المنتج', seat2 === 'product' && st.seats.product === 'u1');
+  // مقعد واحد فقط لكل وظيفة هنا: المنتج مشغول الآن، والتصميم ما زال فارغًا
+  const designer = { id: 'g1', name: 'مصمم', role: 'design' };
+  st.employees.push(designer);
+  check('المصمم يأخذ مقعد التصميم الفارغ', autoSeatFor(st, designer) === 'design');
+  // بلا مقعد مناسب: كل مقاعد التقنية مشغولة
+  const dev2 = { id: 'd2', name: 'مطور ثانٍ', role: 'dev' };
+  st.employees.push(dev2);
+  check('لا مقعد مناسب → null والموظف يبقى بلا مقعد', autoSeatFor(st, dev2) === null && !Object.values(st.seats).includes('d2'));
+  check('التوظيف لم يُمنع: الموظف في القائمة', st.employees.some((e) => e.id === 'd2'));
+  check('التسريح يفرّغ المقعد', freeSeatOf(st, 'd1') === 'tech' && !st.seats.tech);
+  check('تسريح موظف بلا مقعد لا يمسّ أحدًا', freeSeatOf(st, 'd2') === null && st.seats.product === 'u1');
+  // الحفظ والتحميل يحافظان على الإسناد
+  const round = JSON.parse(JSON.stringify(st));
+  check('الإسناد يبقى بعد الحفظ والتحميل', round.seats.product === 'u1' && !round.seats.tech);
+  check('بلا حالة لا انهيار', autoSeatFor(null, dev) === null && freeSeatOf(null, 'd1') === null && autoSeatFor(st, null) === null);
 }
 
 if (failures) { console.error(failures + ' FAILURES'); process.exit(1); }

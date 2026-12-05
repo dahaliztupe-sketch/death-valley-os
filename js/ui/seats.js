@@ -5,6 +5,7 @@
 
 import { el, fmtMoney } from '../lib/dom.js';
 import { roleName, LEVELS } from '../data/employees.js';
+import { functionOf } from '../engine/power.js';
 import { sfx } from '../lib/sfx.js';
 
 // ثمانية مقاعد وظيفية. المقعد ليس دورًا جديدًا: كل مقعد يسمّي دوره في js/data/employees.js
@@ -103,6 +104,31 @@ export function seatSummaryText(state) {
   const unseated = unseatedEmployees(state).length;
   return `${filled} من ${SEATS.length} مشغولة · ${SEATS.length - filled} فارغة · المستشار ${adv ? fmtMoney(advisorBurn(state)) + '/شهر' : 'غير موجود'}`
     + (unseated ? ` · ${unseated} على الرواتب بلا مقعد` : '');
+}
+
+// الإسناد التلقائي عند التوظيف: أول مقعد فاضي وظيفته تطابق وظيفة الدور.
+// لا يمنع التوظيف إن لم يوجد مقعد: يعيد null ويبقى الموظف «بلا مقعد».
+// لا يُستدعى عند التحميل — الحفظ القديم يبقى كما هو (قرار المستخدم 17:50).
+export function autoSeatFor(state, emp) {
+  if (!state || !emp || !emp.role) return null;
+  const seats = seatMap(state);
+  const fn = functionOf(emp.role);
+  for (const seat of SEATS) {
+    if (seats[seat.id]) continue;
+    if (functionOf(seat.role) === fn) { seats[seat.id] = emp.id; return seat.id; }
+  }
+  return null;
+}
+
+// التسريح يفرّغ المقعد: أي مقعد يحمل معرّف الموظف يُحذف.
+export function freeSeatOf(state, empId) {
+  if (!state || !empId) return null;
+  const seats = seatMap(state);
+  let freed = null;
+  for (const seat of SEATS) {
+    if (seats[seat.id] === empId) { delete seats[seat.id]; freed = seat.id; }
+  }
+  return freed;
 }
 
 export function renderSeats(state, handlers) {

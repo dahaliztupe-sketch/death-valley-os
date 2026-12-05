@@ -23,3 +23,5 @@ ts	kind	label
 1796485205	stop	
 1796485292	start	hire->save->reload round trip (3 hires) + schema check
 1796485621	stop	
+1796486112	start	auto-seat: import fix + onHire/onFire wiring + 11 tests + 3 screenshots + calibration re-run
+1796486334	stop	

@@ -38,7 +38,7 @@ import { JOURNEY, journeyPosition } from './data/journey.js';
 import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
-import { renderSeats, seatLabel } from './ui/seats.js';
+import { renderSeats, seatLabel, autoSeatFor, freeSeatOf } from './ui/seats.js';
 import { pushMarketLog, renderMarketLog } from './ui/marketlog.js';
 import { roleName } from './data/employees.js';
 import { openDrawerTab } from './ui/cards.js';
@@ -388,11 +388,16 @@ const handlers = {
     state.cash -= 0; // أول راتب يُخصم في حسم الشهر
     state.candidates = state.candidates.filter(c => c.id !== cand.id);
     state.employees.push({ ...cand });
-    onHire(state, state.employees[state.employees.length - 1]);
+    const hired = state.employees[state.employees.length - 1];
+    // قرار المستخدم 17:50: التوظيف يشغل أول مقعد فاضي وظيفته تطابق الدور.
+    // بلا مقعد مناسب يمر التوظيف ويبقى «بلا مقعد» — لا نمنع أحدًا.
+    const seatId = autoSeatFor(state, hired);
+    onHire(state, hired);
     state.stats.hired += 1;
     // سجل السوق يُكتب عند الحركة نفسها، لا عند عرض الشاشة.
     pushMarketLog(state, { kind: 'hire', month: state.month, count: 1, cost: cand.salary, note: `${cand.name} · ${roleName(cand.role)}` });
-    printInstant(`انضم ${cand.name} (${cand.role === 'dev' ? 'مطور' : ''}) إلى الشركة براتب ${fmtMoney(cand.salary)}/شهر.`, 'term-good');
+    printInstant(`انضم ${cand.name} (${cand.role === 'dev' ? 'مطور' : ''}) إلى الشركة براتب ${fmtMoney(cand.salary)}/شهر.`
+      + (seatId ? ` جلس في مقعد ${seatLabel(seatId)}.` : ' لم يجد مقعدًا يناسب دوره، فهو بلا مقعد.'), 'term-good');
     sfx.deal();
     persistAndRender();
   },
@@ -403,6 +408,7 @@ const handlers = {
     }
     state.cash -= emp.salary;
     state.employees = state.employees.filter(e => e.id !== emp.id);
+    freeSeatOf(state, emp.id); // التسريح يفرّغ مقعده
     for (const e of state.employees) e.loyalty = clamp(e.loyalty - 6, 0, 100);
     onFireWitness(state);
     state.stats.fired += 1;
