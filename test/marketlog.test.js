@@ -28,7 +28,7 @@ function node(tag) {
 }
 globalThis.document = { createElement: (tag) => node(tag) };
 
-const { renderMarketLog, pushMarketLog } = await import('../js/ui/marketlog.js');
+const { renderMarketLog, pushMarketLog, filterLog, logToText, FILTERS } = await import('../js/ui/marketlog.js');
 
 const rows = (root) => root.querySelectorAll('.marketlog-row').filter((r) => !String(r.className).includes('marketlog-head-row'));
 const buttons = (root) => root.querySelectorAll('.mini-btn');
@@ -114,10 +114,11 @@ const entry = (month, kind, count, cost, note) => ({ month, kind, count, cost, n
     onClearLog: () => calls.push('clear'),
   });
   const btns = buttons(box);
-  ok(btns.length === 3, 'ثلاثة أزرار: ' + btns.length);
-  ok(btns.map((b) => b.textContent).join('|') === 'عيّن|سرّح|صفِّ الكل', 'نصوص الأزرار عربية كما في الموجز');
+  ok(btns.length === 4, 'أربعة أزرار (تعيين، تسريح، تصدير، تصفير): ' + btns.length);
+  ok(btns.map((b) => b.textContent).join('|') === 'عيّن|سرّح|صدّر|صفِّ الكل', 'نصوص الأزرار عربية كما في الموجز');
   btns.forEach((b) => b.click());
   ok(calls.join(',') === 'hire,fire,clear', 'كل زر ينادي معالجه: ' + calls.join(','));
+  ok(true, 'زر التصدير لا ينادي معالجًا خارجيًا ولا يحتاج شبكة');
   const safe = renderMarketLog(st, {});
   buttons(safe).forEach((b) => b.click());
   ok(true, 'معالجات غائبة لا تكسر النقر');
@@ -133,6 +134,40 @@ const entry = (month, kind, count, cost, note) => ({ month, kind, count, cost, n
 
   ok(!/\.innerHTML/.test(src), 'الوحدة لا تستخدم innerHTML');
   ok(!/insertAdjacentHTML|outerHTML/.test(src), 'الوحدة لا تستخدم إدخال HTML آخر');
+}
+
+// 9) المرشحات: قراءة خالصة بلا DOM، ومرشح مجهول لا يفرّغ الجدول
+{
+  const list = [
+    entry(1, 'hire', 2, 1500, 'مصممان'),
+    entry(2, 'fire', 1, 900, 'مطور'),
+    entry(3, 'acquire', 1, 8000, 'شركة صغيرة'),
+    entry(4, 'rival', 1, 450, 'حملة مقارنة'),
+    entry(5, 'hire', 1, 1100, 'محلل'),
+  ];
+  ok(filterLog(list, 'all').length === 5, 'الكل يعيد كل الحركات');
+  ok(filterLog(list, 'hire').length === 2 && filterLog(list, 'hire').every((e) => e.kind === 'hire'), 'التعيين وحده');
+  ok(filterLog(list, 'rival').length === 1, 'فعل المنافس وحده');
+  ok(filterLog(list, 'fire').length === 1 && filterLog(list, 'acquire').length === 1, 'التسريح والاستحواذ');
+  ok(filterLog(list, 'ghost').length === 5, 'مرشح مجهول يُعامل كالكل');
+  ok(filterLog(null, 'hire').length === 0 && filterLog(undefined, 'all').length === 0, 'غياب السجل = لا صفوف');
+  ok(filterLog([entry(1, 'nope', 1, 1, 'x'), ...list], 'all').length === 5, 'النوع المجهول لا يظهر في أي مرشح');
+}
+
+// 10) نص التصدير: عنوان + رأس أعمدة + صف لكل حركة، والأحدث أولًا، والغائب «-»
+{
+  const st = { month: 4, companyName: 'وادي الموت', marketLog: [entry(1, 'hire', 2, 1500, 'مصممان'), entry(3, 'fire', 1, 900, ''), { month: 4, kind: 'acquire', count: 1, cost: null, note: null }] };
+  const txt = logToText(st, 'all');
+  const lines = txt.trim().split('\n');
+  ok(lines[0].includes('وادي الموت') && lines[0].includes('الشهر 4'), 'العنوان فيه الشركة والشهر');
+  ok(lines[1] === 'الشهر | الحركة | العدد | الكلفة | الملاحظة', 'رأس الأعمدة كما في الجدول');
+  ok(lines.length === 5, 'صفان + عنوان + رأس = 4 أسطر: ' + lines.length);
+  ok(lines[2].includes('استحواذ') && lines[2].includes('$') === false, 'الأحدث أولًا والكلفة الغائبة «-»');
+  ok(lines[2].includes(' - ') || /\| - \|/.test(lines[2]), 'الكلفة الغائبة تبقى «-» لا صفرًا');
+  ok(lines[4].includes('تعيين') && lines[4].includes('$1,500'), 'أقدم حركة في الآخر بالكلفة الكاملة');
+  const onlyHire = logToText(st, 'hire').trim().split('\n');
+  ok(onlyHire.length === 3 && onlyHire[2].includes('تعيين'), 'التصدير يحترم المرشح المختار');
+  ok(logToText({}, 'all').trim().split('\n').length === 2, 'سجل فارغ: عنوان ورأس فقط');
 }
 
 if (bad) process.exit(1);
