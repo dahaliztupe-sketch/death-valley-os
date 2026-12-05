@@ -376,3 +376,25 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .marketlog[data-filter="acquire"] .marketlog-row:not(.marketlog-head-row):not(.marketlog-acquire),
 .marketlog[data-filter="rival"] .marketlog-row:not(.marketlog-head-row):not(.marketlog-rival) { display: none; }
 .marketlog .empty-note { margin: 2px 0; font-size: 10.5px; color: #7f938f; }
+
+/* التمويل: جدول الحصص وعرض الجولة */
+.funding { display: flex; flex-direction: column; gap: 10px; }
+.fund-top { display: flex; gap: 10px; }
+.fund-val, .fund-count { flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(12,22,26,.7); border: 1px solid rgba(61,255,160,.14); }
+.fund-val-label { font-size: 12px; color: #8fb3ab; }
+.fund-val .money, .fund-count b { font-size: 18px; font-weight: 800; color: #eafff6; }
+.fund-cap { display: flex; flex-direction: column; gap: 6px; }
+.fund-cap-title { font-size: 13px; font-weight: 800; color: #8fb3ab; }
+.fund-cap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(10,18,22,.65); }
+.fund-cap-row.is-founder { border: 1px solid rgba(61,255,160,.25); }
+.fund-cap-name { font-size: 14px; color: #eafff6; }
+.fund-cap-pct { font-weight: 800; color: #3dffa0; }
+.fund-cap-note, .fund-none { font-size: 12px; color: #8fb3ab; margin: 0; line-height: 1.6; }
+.fund-offer { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(8,26,20,.75); border: 1px solid rgba(61,255,160,.28); }
+.fund-offer-name { font-weight: 800; color: #eafff6; }
+.fund-offer-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #cfe9e2; }
+.fund-offer-row.is-key b { color: #3dffa0; font-size: 16px; }
+.fund-offer-term { font-size: 12px; color: #a9cfc6; margin: 0; line-height: 1.6; }
+.fund-accept { min-height: 44px; border-radius: 12px; border: 0; background: #3dffa0; color: #061014; font-weight: 800; font-size: 15px; cursor: pointer; }
+.fund-accept:active { transform: translateY(1px); }
+.fund-offer-note { font-size: 11px; color: #ffb3b3; margin: 0; }

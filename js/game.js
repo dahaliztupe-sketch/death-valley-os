@@ -53,6 +53,8 @@ import { createAccounts } from './engine/accounts.js';
 import { renderSkills } from './ui/skillshop.js';
 import { SKILLS, TIERS, skillById, ensureProg } from './data/skills.js';
 import { showPostmortem } from './ui/postmortem.js';
+import { renderFunding } from './ui/funding.js';
+import { acceptOffer } from './engine/funding.js';
 import { logEvent } from './lib/sessionlog.js';
 import { loadRiskModel } from './engine/director.js';
 import { installStyleDirector } from './engine/style.js';
@@ -191,6 +193,7 @@ function renderCompany() {
   renderCompanyBrief(host);
   // لوحة الحصاد مكانها تبويب الشركة: ثلاثة مسارات من 100 وأربعة ترتيبات
   try { host.appendChild(renderHarvest(state, {})); } catch (e) { console.warn('harvest', e); }
+  try { host.appendChild(renderFunding(state, handlers)); } catch (e) { console.warn('funding', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
@@ -383,6 +386,14 @@ function mountSeats() {
 // ---------- إجراءات الإدارة ----------
 
 const handlers = {
+  onAcceptRound(offer) {
+    const taken = acceptOffer(state, offer);
+    if (!taken) return;
+    sfx.click();
+    printInstant(`أخذت ${taken.name}: دخل ${fmtMoney(taken.raise)} مقابل ${taken.pct}% من الشركة.`
+      + (taken.boardSeat ? ' وللمستثمر مقعد في المجلس.' : ''), 'term-good');
+    renderAll();
+  },
   onHire(cand) {
     if (state.cash < cand.salary) return;
     state.cash -= 0; // أول راتب يُخصم في حسم الشهر

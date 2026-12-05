@@ -1,40 +1,51 @@
-import { FUNDING_EVENTS, capTable, offerFor, investorMeeting, founderStakeValue } from '../js/data/funding.js';
-import { CHAOS_EVENTS, resolveCrisisChoice } from '../js/data/events.js';
-import { createRng } from '../js/lib/rng.js';
-import { newGame, rngFor } from '../js/engine/state.js';
-let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.error('FAIL', m); } };
-const mk = () => { const s = newGame({ founderName: 'ا', companyName: 'ب', backgroundId: 'dropout', seedCode: 'F1' }); s.month = 10; s.pmf = 50; s.mrr = 3000; return s; };
-const ev = FUNDING_EVENTS[0];
-ok(CHAOS_EVENTS.some(e => e.id === 'seed-offer'), 'الحدث مسجل في CHAOS_EVENTS');
-let s = mk();
-ok(ev.when(s), 'مؤهل عند ملاءمة 40+ وإيراد 2000+');
-s.mrr = 500; ok(!ev.when(s), 'غير مؤهل بإيراد ضعيف'); s.mrr = 3000;
-s.pmf = 20; ok(!ev.when(s), 'غير مؤهل بملاءمة ضعيفة'); s.pmf = 50;
-s.flags.fundingCooldown = 8; ok(!ev.when(s), 'فترة تبريد 6 أشهر بعد الرفض'); s.flags.fundingCooldown = 3; ok(ev.when(s), 'تبريد منتهٍ');
-// قبول
-s = mk(); const cash0 = s.cash; const o = offerFor(s, 15);
-ok(o.cash > 0 && o.post === o.pre + o.cash && Math.abs(o.cash / o.post - 0.15) < 0.01, 'حساب الجولة: المستثمر ~15% من ما بعد التمويل');
-let r = resolveCrisisChoice(s, rngFor(s), 'seed-offer', 0);
-ok(r && r.deltas.cash === o.cash, 'القبول يضيف المبلغ المعروض');
-ok(capTable(s).founder === 85 && capTable(s).investors === 15, 'جدول الحصص 85/15');
-ok(!ev.when(s), 'لا عرض ثانٍ بعد جولة');
-// رفض
-s = mk(); r = resolveCrisisChoice(s, rngFor(s), 'seed-offer', 2);
-ok(capTable(s).founder === 100 && s.flags.fundingCooldown === s.month, 'الرفض لا يغيّر الحصص ويبدأ التبريد');
-// تفاوض: مئة محاولة، النتيجتان ممكنتان والحصة 100 أو 90 فقط
-let got = { win: 0, lose: 0 };
-for (let i = 0; i < 100; i++) { const t = mk(); const rg = createRng(1000 + i * 7919); resolveCrisisChoice(t, rg, 'seed-offer', 1); const f = capTable(t).founder; ok(f === 90 || f === 100, 'تفاوض: حصة غير متوقعة ' + f); if (f === 90) got.win++; else got.lose++; }
-ok(got.win > 20 && got.lose > 20, 'التفاوض خطر حقيقي: ' + JSON.stringify(got));
-// حفظ قديم بلا equity
-ok(capTable(mk()).founder === 100, 'بلا equity = 100%');
-// اجتماع المستثمر
-s = mk(); ok(investorMeeting(s) === null, 'لا اجتماع بلا جولة');
-resolveCrisisChoice(s, rngFor(s), 'seed-offer', 0);
-ok(investorMeeting(s) === null, 'لا اجتماع قبل ستة أشهر');
-s.month += 6; s.mrr = 3000 * 1.3; let m = investorMeeting(s);
-ok(m && m.deltas.mental > 0, 'نمو 30% يرضيه');
-ok(investorMeeting(s) === null, 'الاجتماع التالي بعد ستة أشهر أخرى');
-s.month += 6; s.mrr = s.mrr * 1.05; m = investorMeeting(s);
-ok(m && m.deltas.mental < 0 && m.deltas.reputation < 0, 'نمو 5% يخيّبه');
-ok(founderStakeValue(s, 1000000) === 850000, 'حصة المؤسس 85% من مليون');
-if (bad) process.exit(1); console.log('funding ok', JSON.stringify(got));
+// التمويل: الحصة حساب، والقيود بوابات، والحفظ يحمل جدول الحصص.
+import { offerFor, acceptOffer, capTableOf, fundingEligibility, ROUND_RULES } from '../js/engine/funding.js';
+import { computeValuation } from '../js/engine/state.js';
+
+let failures = 0;
+const check = (name, ok) => { if (ok) console.log('PASS ' + name); else { failures++; console.error('FAIL ' + name); } };
+
+const base = () => ({ month: 9, mrr: 5000, pmf: 45, cash: 60000, features: ['a'], reputation: 5, booksCollected: [] });
+
+const st = base();
+const offer = offerFor(st);
+check('عرض موجود عند تجاوز البوابات', !!offer);
+check('التقييم قبل الجولة = computeValuation', offer.pre === computeValuation(st));
+check('الحصة = raise ÷ (pre + raise)', Math.abs(offer.pct - (offer.raise / (offer.pre + offer.raise)) * 100) < 0.06);
+check('تقييم بعد الجولة = pre + raise', offer.post === offer.pre + offer.raise);
+
+const cashBefore = st.cash;
+acceptOffer(st, offer);
+check('السيولة زادت بالمبلغ بالضبط', st.cash === cashBefore + offer.raise);
+check('الجولة سُجلت بشهرها', st.rounds.length === 1 && st.rounds[0].month === 9);
+
+const cap = capTableOf(st);
+check('جدول الحصص يبدأ بالمؤسس', cap[0].kind === 'founder');
+check('مجموع الحصص 100', Math.abs(cap.reduce((s, r) => s + r.pct, 0) - 100) < 0.2);
+check('حصة المؤسس = 100 − حصة المستثمر', Math.abs(cap[0].pct - (100 - offer.pct)) < 0.2);
+
+// الحفظ والتحميل
+const loaded = JSON.parse(JSON.stringify(st));
+check('الحفظ يحمل جدول الحصص', JSON.stringify(capTableOf(loaded)) === JSON.stringify(cap));
+check('الحفظ يحمل الجولات', loaded.rounds.length === 1 && loaded.rounds[0].raise === offer.raise);
+
+// التبريد
+const soon = JSON.parse(JSON.stringify(st)); soon.month = 10;
+check('لا جولة قبل انقضاء التبريد', offerFor(soon) === null);
+const later = JSON.parse(JSON.stringify(st)); later.month = 12;
+check('جولة ثانية بعد التبريد', !!offerFor(later));
+later.rounds.push(acceptOffer(later, offerFor(later)));
+check('لا ثالثة بعد الحد الأقصى', offerFor(later) === null && later.rounds.length === ROUND_RULES.maxRounds);
+
+// البوابات
+check('لا عرض قبل الشهر السادس', offerFor({ ...base(), month: 5 }) === null);
+check('لا عرض بإيراد أقل من الحد', offerFor({ ...base(), mrr: 1000 }) === null);
+check('لا عرض بملاءمة أقل من الحد', offerFor({ ...base(), pmf: 20 }) === null);
+check('سبب الغياب مقروء', fundingEligibility({ ...base(), mrr: 0 }).reason.length > 0);
+
+// حفظ قديم بلا rounds لا ينهار
+const oldSave = base();
+check('حفظ قديم بلا rounds: لا عرض ولا انهيار', offerFor(oldSave) !== null && capTableOf(oldSave).length === 1);
+
+if (failures) { console.error(failures + ' FAILURES'); process.exit(1); }
+console.log('funding ok');
