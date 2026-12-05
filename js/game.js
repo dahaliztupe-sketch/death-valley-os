@@ -58,6 +58,8 @@ import { showPitch } from './ui/pitch.js';
 import { renderBoard } from './ui/board.js';
 import { renderLife } from './ui/life.js';
 import { renderSeed } from './ui/seed.js';
+import { renderExpansion } from './ui/expansion.js';
+import { openMarket } from './engine/expansion.js';
 import { takeLifeMove } from './engine/life.js';
 import { boardVote, applyMotion } from './engine/board.js';
 import { acceptOffer } from './engine/funding.js';
@@ -203,6 +205,7 @@ function renderCompany() {
   try { host.appendChild(renderBoard(state, handlers)); } catch (e) { console.warn('board', e); }
   try { host.appendChild(renderLife(state, handlers)); } catch (e) { console.warn('life', e); }
   try { host.appendChild(renderSeed(state, handlers)); } catch (e) { console.warn('seed', e); }
+  try { host.appendChild(renderExpansion(state, handlers)); } catch (e) { console.warn('expand', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
@@ -395,6 +398,13 @@ function mountSeats() {
 // ---------- إجراءات الإدارة ----------
 
 const handlers = {
+  onOpenMarket(id) {
+    const res = openMarket(state, id);
+    if (!res.ok) { printInstant(res.reason, 'term-bad'); return; }
+    sfx.click();
+    printInstant(`فتحت سوق ${res.market.name} بكلفة ${fmtMoney(res.market.cost)}: الإيراد من ${fmtMoney(res.mrrBefore)} إلى ${fmtMoney(res.mrrAfter)}.`, 'term-good');
+    renderAll();
+  },
   onLifeMove(id) {
     const res = takeLifeMove(state, id);
     if (!res.ok) { printInstant(res.reason, 'term-bad'); return; }
