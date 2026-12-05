@@ -155,18 +155,30 @@ export function initCards(opts) {
   const close = el('button', 'bar-btn', '✕ إغلاق'); close.type = 'button';
   close.addEventListener('click', () => { sfx.click(); toggleDrawer(false); });
   head.append(close);
-  const mem = el('button', 'bar-btn', 'امسح ذاكرة الوادي'); mem.type = 'button';
+  // زر المسح ليس إجراءً عاديًا: مكانه آخر الدرج تحت عنوان «منطقة الخطر»، ويحتاج تأكيدين.
+  const danger = el('div', 'drawer-danger');
+  danger.append(el('div', 'danger-title', 'منطقة الخطر'));
+  const mem = el('button', 'bar-btn danger-btn', 'امسح ذاكرة الوادي'); mem.type = 'button';
   mem.title = 'يمسح ما تتذكره الشخصيات من تشغيلاتك السابقة (على هذا الجهاز فقط)';
+  let armTimer = null;
+  const disarm = () => { mem.classList.remove('armed'); mem.textContent = 'امسح ذاكرة الوادي'; clearTimeout(armTimer); armTimer = null; };
   mem.addEventListener('click', () => {
-    if (!confirm('تمسح ذاكرة الوادي؟ ستنسى سلمى وطارق ورانيا وأمين ما فعلته في تشغيلاتك السابقة. لن يتأثر تشغيلك الحالي ولا لوحة الصدارة.')) return;
-    sfx.click(); resetLegacy(); activateLegacy(); mem.textContent = 'تم المسح ✓';
+    if (!mem.classList.contains('armed')) {
+      mem.classList.add('armed');
+      mem.textContent = 'اضغط مرة أخرى للتأكيد';
+      armTimer = setTimeout(disarm, 4000);
+      return;
+    }
+    if (!confirm('تمسح ذاكرة الوادي؟ ستنسى سلمى وطارق ورانيا وأمين ما فعلته في تشغيلاتك السابقة. لن يتأثر تشغيلك الحالي ولا لوحة الصدارة.')) { disarm(); return; }
+    sfx.click(); resetLegacy(); activateLegacy(); mem.textContent = 'تم المسح ✓'; mem.classList.remove('armed');
   });
-  head.append(mem);
+  danger.append(mem);
   const tabs = qs('nav.tabs'); const body = el('div', 'drawer-body');
   drawer.append(head, tabs);
   for (const p of document.querySelectorAll('.tab-page')) body.append(p);
   for (const a of document.querySelectorAll('aside.side')) body.append(a);
   drawer.append(body);
+  body.append(danger);
   const t = tabs.querySelector('[data-tab=terminal]'); if (t) t.textContent = 'السجل';
   const main = qs('main.layout'); main.textContent = ''; main.append(root);
   document.body.append(bar, drawer);
