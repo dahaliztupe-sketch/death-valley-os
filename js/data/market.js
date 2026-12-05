@@ -208,11 +208,17 @@ export const COMP_ACTIONS = [
 // ثم نضرب حصة الهدف فيه، ثم نضيف مضاعفًا بحسب جودة الشركة (1.45 إلى 1.7).
 // الحدود (50 ألف إلى 20 مليون) تمنع أن يتحول السعر إلى رقم فلكي حين تكون حصتك صغيرة جدًا.
 export function acquirePrice(state, c) {
-  const ps = Math.max(0.005, playerShare(state));
-  const marketAnnual = Math.min(20000000, Math.max(50000, ((state.mrr || 0) / ps) * 12));
-  const targetAnnual = marketAnnual * c.share;
+  // السعر من حجمك أنت أولًا: ثلاث سنوات من إيرادك السنوي، مضروبة في نسبة حجم الهدف إلى حجمك.
+  // (النسخة الأولى قدّرت إيراد السوق من حصتك، فأنتجت أسعارًا بعشرات الملايين لا يملكها لاعب في الشهر 14.)
+  // الحصة تصل من مصدرين: كسر (0.089) من كائن السوق، أو نسبة (8.9) من لقطة السوق التي تعرضها الواجهة.
+  // بلا التوحيد هنا كان السعر المعروض يتضخم مئة مرة عن السعر الذي يُخصم فعلًا.
+  const norm = (v) => (v > 1 ? v / 100 : v);
+  const ps = Math.max(0.02, norm(playerShare(state)));
+  const base = Math.max(20000, (state.mrr || 0) * 12 * 3);
+  const ratio = Math.max(0.05, norm(c.share) / ps);
   const mult = 1.2 + (c.quality || 5) / 20;
-  return Math.max(500, Math.round((targetAnnual * mult) / 100) * 100);
+  const price = base * ratio * (mult / 2);
+  return Math.max(500, Math.min(20000000, Math.round(price / 100) * 100));
 }
 
 // V2 طور 12: الاستحواذ — تبتلع منافسًا فتدخل حصته إليك ويختفي من السوق.
