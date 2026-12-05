@@ -40,6 +40,7 @@ import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderSeats, seatLabel } from './ui/seats.js';
 import { openDrawerTab } from './ui/cards.js';
+import { renderDistribution } from './ui/distribution.js';
 import { mountBackdrop, refreshBackdrop, setBackdropPaused } from './ui/backdrop.js';
 import { renderTasks } from './ui/tasksui.js';
 import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt } from './engine/cloudsync.js';
@@ -255,6 +256,7 @@ function renderAll() {
   renderCompany();
   renderTeam(state, handlers);
   mountSeats();
+  mountDistribution();
   try { refreshBackdrop(); } catch { /* الخريطة ليست حرجة */ }
   syncBackdropPause();
   renderMarket(state, handlers);
@@ -305,6 +307,15 @@ const seatHandlers = {
 function syncBackdropPause() {
   const full = document.querySelector('#world-screen, .set-back, .postmortem-ov, #game-over');
   setBackdropPaused(!!full);
+}
+
+// لوحة التوزيع: تبويب مستقل، وكل أرقامها من المحرك
+function mountDistribution() {
+  const page = qs('#tab-distribution');
+  if (!page) return;
+  const old = page.querySelector('.dist-panel');
+  if (old) old.remove();
+  try { page.prepend(renderDistribution(state)); } catch (e) { console.warn('distribution', e); }
 }
 
 function mountSeats() {
@@ -635,7 +646,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // هيكل الجوال: رأس وشريط سفلي بستة أماكن. الأماكن غير الموجودة بعد تُترك بلا فعل.
-  const SHELL_TAB_MAP = { command: 'terminal', company: 'company', team: 'team', distribution: null, market: 'market', growth: 'product' };
+  const SHELL_TAB_MAP = { command: 'terminal', company: 'company', team: 'team', distribution: 'distribution', market: 'market', growth: 'product' };
   await mountShell({
     getState: () => state,
     active: 'command',

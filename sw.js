@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = 'e1661ca201a0';
+const VERSION = 'aaea9ead2ab3';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -32,6 +32,7 @@ const FILES = [
  "content/content.json",
  "content/risk-model.json",
  "css/cards.css",
+ "css/distribution.css",
  "css/download.css",
  "css/fonts.css",
  "css/game.css",
@@ -85,6 +86,7 @@ const FILES = [
  "js/engine/legacy.js",
  "js/engine/migrations.js",
  "js/engine/parser.js",
+ "js/engine/power.js",
  "js/engine/relations.js",
  "js/engine/session.js",
  "js/engine/sim.js",
@@ -110,6 +112,7 @@ const FILES = [
  "js/ui/backdrop.js",
  "js/ui/cards.js",
  "js/ui/codex.js",
+ "js/ui/distribution.js",
  "js/ui/gauges.js",
  "js/ui/globe.js",
  "js/ui/harvest.js",
