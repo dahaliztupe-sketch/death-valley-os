@@ -115,9 +115,14 @@
 /* ===== نافذة التأسيس — شاشة CRT ===== */
 .modal {
   position: fixed; inset: 0; z-index: 90; display: flex;
-  align-items: center; justify-content: center;
+  align-items: flex-start; justify-content: center;
+  overflow-y: auto; padding: 8px 0;
   background: rgba(2, 4, 6, 0.86);
 }
+/* البطاقة تُوسّط نفسها عبر margin:auto فتُوسَّط حين تتسع، وتُمرَّر حين تزيد عن النافذة */
+.modal > .modal-card { margin: auto; }
+/* هامش تمرير: زر البدء لا يلتصق بحافة النافذة عند scrollIntoView على الشاشات القصيرة */
+.modal-card #btn-start { scroll-margin-bottom: 14px; }
 .modal-card {
   position: relative;
   width: min(490px, 92vw);
