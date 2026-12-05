@@ -32,6 +32,19 @@ export function codeToSeed(code) {
   return (n >>> 0) || null;
 }
 
+// كود العالم: ستة أحرف من الأبجدية أعلاه. ما ليس كذلك يُرفض بدل أن يُحوَّل
+// إلى بذرة مخبوزة بالهاش فيظن اللاعب أن الكود الذي كتبه هو الذي حكم العالم.
+export function normalizeSeedCode(code) {
+  return String(code == null ? '' : code).toUpperCase().replace(/\s+/g, '');
+}
+
+export function isValidSeedCode(code) {
+  const clean = normalizeSeedCode(code);
+  if (clean.length !== 6) return false;
+  for (const ch of clean) if (CODE_ALPHABET.indexOf(ch) === -1) return false;
+  return true;
+}
+
 export function randomSeed() {
   return (Math.random() * 0xffffffff) >>> 0;
 }

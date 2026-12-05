@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '8a6d0672c6f2';
+const VERSION = '8d0400d6dae4';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -134,6 +134,7 @@ const FILES = [
  "js/ui/rivalmenu.js",
  "js/ui/scene.js",
  "js/ui/seats.js",
+ "js/ui/seed.js",
  "js/ui/settings-ui.js",
  "js/ui/shell.js",
  "js/ui/skillshop.js",

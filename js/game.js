@@ -57,6 +57,7 @@ import { renderFunding } from './ui/funding.js';
 import { showPitch } from './ui/pitch.js';
 import { renderBoard } from './ui/board.js';
 import { renderLife } from './ui/life.js';
+import { renderSeed } from './ui/seed.js';
 import { takeLifeMove } from './engine/life.js';
 import { boardVote, applyMotion } from './engine/board.js';
 import { acceptOffer } from './engine/funding.js';
@@ -201,6 +202,7 @@ function renderCompany() {
   try { host.appendChild(renderFunding(state, handlers)); } catch (e) { console.warn('funding', e); }
   try { host.appendChild(renderBoard(state, handlers)); } catch (e) { console.warn('board', e); }
   try { host.appendChild(renderLife(state, handlers)); } catch (e) { console.warn('life', e); }
+  try { host.appendChild(renderSeed(state, handlers)); } catch (e) { console.warn('seed', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');

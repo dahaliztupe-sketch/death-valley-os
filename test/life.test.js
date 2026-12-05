@@ -1,6 +1,7 @@
 // الحياة الشخصية: بوابات وأثر مرة واحدة، والحفظ يحملها.
 import { lifeOptions, takeLifeMove, LIFE_MOVES } from '../js/engine/life.js';
 import { newGame } from '../js/engine/state.js';
+import { deltaTone } from '../js/ui/life.js';
 
 let failures = 0;
 const check = (name, ok) => { if (ok) console.log('PASS ' + name); else { failures++; console.error('FAIL ' + name); } };
@@ -41,6 +42,11 @@ check('الإجازة ترفع الصحة والذهن', res.ok && r3.health ===
 check('الإجازة تجمّد مهام المؤسس', r3.flags.resting === 1);
 check('قرار غير موجود لا يمرّ', takeLifeMove(r3, 'x').ok === false);
 check('لا انهيار بلا flags', (() => { try { lifeOptions({ month: 1, cash: 0, health: 100, mental: 100 }); return true; } catch (e) { return false; } })());
+
+// لون الأثر حسب الإشارة (طلب المراجع 19:16)
+check('الأثر السلبي أحمر', deltaTone(-8) === 'is-neg' && deltaTone(-1) === 'is-neg');
+check('الأثر الإيجابي أخضر', deltaTone(10) === 'is-pos' && deltaTone(2) === 'is-pos');
+check('كل أثر سلبي في الأبواب الثلاثة أحمر', LIFE_MOVES.every((m) => m.health >= 0 || deltaTone(m.health) === 'is-neg') && LIFE_MOVES.every((m) => m.mental >= 0 || deltaTone(m.mental) === 'is-neg'));
 
 if (failures) { console.error(failures + ' FAILURES'); process.exit(1); }
 console.log('life ok');

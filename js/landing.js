@@ -1,3 +1,4 @@
+import { isValidSeedCode } from './lib/rng.js';
 // صفحة الهبوط وإعداد الشركة.
 
 import './lib/polyfill.js';
@@ -73,6 +74,11 @@ function start() {
   const err = qs('#setup-error');
   if (founder.length < 2) { err.textContent = 'اكتب اسم المؤسس.'; return; }
   if (company.length < 2) { err.textContent = 'اكتب اسم الشركة.'; return; }
+  // الكود يُفحص قبل التأسيس: كود غير صالح كان يُحوَّل بذرةً مخبوزة بهاش مختلف
+  if (seed && !isValidSeedCode(seed)) {
+    err.textContent = 'كود العالم ستة أحرف من A-Z و2-9 بلا مسافات. اتركه فارغًا ليُولَّد لك.';
+    return;
+  }
   sfx.deal();
   localStorage.setItem('dvos_setup', JSON.stringify({
     founderName: founder,
