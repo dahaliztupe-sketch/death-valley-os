@@ -31,4 +31,9 @@ body.map-backdrop #card-screen::before {
   width: 42px; height: 4px; border-radius: 999px; background: rgba(115,168,154,.45);
 }
 /* الدرج نفسه ورقة 72% فوق الخريطة */
-body.map-backdrop #drawer.open { height: 72dvh; max-height: 72dvh; }
+body.map-backdrop #drawer.open {
+  top: auto; bottom: 0; height: 72dvh; max-height: 72dvh;
+  z-index: 58; background: #0a1416;
+  border-top: 1px solid rgba(115,168,154,.34);
+  border-radius: 22px 22px 0 0;
+}

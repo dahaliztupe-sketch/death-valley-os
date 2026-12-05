@@ -312,7 +312,7 @@ function mountSeats() {
   if (!page) return;
   const old = page.querySelector('.seats-panel');
   if (old) old.remove();
-  try { page.appendChild(renderSeats(state, seatHandlers)); } catch (e) { console.warn('seats', e); }
+  try { page.prepend(renderSeats(state, seatHandlers)); } catch (e) { console.warn('seats', e); }
 }
 
 // ---------- إجراءات الإدارة ----------
