@@ -189,8 +189,10 @@ await cdp.eval(`document.activeElement && document.activeElement.blur && documen
 await sleep(1000);
 const box = await cdp.eval(`(() => { const r = document.querySelector('#btn-start').getBoundingClientRect();
   return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), vh: innerHeight }; })()`);
-if (box.bottom > box.vh) {
-  await cdp.eval(`(() => { const c = document.querySelector('#setup-modal .modal-card'); c.scrollTop = c.scrollHeight; return c.scrollTop; })()`);
+if (box.bottom > box.vh || box.top < 0) {
+  // التمرير يستهدف الزر نفسه: الحاوية القابلة للتمرير تختلف بين الأجهزة،
+  // وفشل api34 في التشغيل #47 كان لأن تمرير .modal-card لم يحرّك شيئًا.
+  await cdp.eval(`(() => { const b = document.querySelector('#btn-start'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'end', inline: 'nearest' }); return true; })()`);
   await sleep(800);
 }
 const box2 = await cdp.eval(`(() => { const r = document.querySelector('#btn-start').getBoundingClientRect();
