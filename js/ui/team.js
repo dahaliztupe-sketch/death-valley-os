@@ -3,6 +3,7 @@
 import { el, qs, fmtMoney } from '../lib/dom.js';
 import { portraitHTML, chatLines, roleName, levelName, traitById, ROLES, FOUNDER_PORTRAIT, TRAINING, sendToTraining, promoteEmployee, LEVELS } from '../data/employees.js';
 import { sfx } from '../lib/sfx.js';
+import { computeBurn } from '../engine/state.js';
 import { leadershipProfile, TONE_LABELS } from '../data/reactions.js';
 import { styleProfile } from '../engine/style.js';
 import { memoryLine, memoryLines, memoryEntries, relationshipLine, founderLine, founderMemoryLine, founderMemoryEntries } from '../engine/relations.js';
@@ -76,14 +77,37 @@ export function renderTeam(state, handlers) {
     const li = LEVELS.findIndex((l) => l.id === emp.level);
     if (li >= 0 && li < LEVELS.length - 1) {
       const nxt = LEVELS[li + 1];
-      const promo = el('button', 'mini-btn', `رقّي إلى ${nxt.name}`);
+      const promo = el('button', 'mini-btn', `رقّي`);
       promo.addEventListener('click', () => {
         sfx.click();
-        const r = promoteEmployee(state, emp.id);
-        renderTeam(state, handlers);
-        if (!r.ok) return;
-        const host2 = qs('#tab-team');
-        host2.insertBefore(el('p', 'empty-note', `${emp.name} صار ${nxt.name} براتب ${fmtMoney(r.salary)}. القائد يرفع من حوله، والراتب الشهري ارتفع معه.`), host2.firstChild);
+        if (card.querySelector('.emp-promo-confirm')) return;
+        // تحذير الراتب قبل الترقية: كم يكلف الشهر، وكم شهر بقاء يأخذ منك
+        const from = LEVELS[li];
+        const newSalary = Math.round((emp.salary * (nxt.salaryMult / from.salaryMult)) / 10) * 10;
+        const burnNow = computeBurn(state);
+        const burnNext = burnNow + (newSalary - emp.salary);
+        const monthsNow = burnNow > 0 ? state.cash / burnNow : Infinity;
+        const monthsNext = burnNext > 0 ? state.cash / burnNext : Infinity;
+        const danger = monthsNext < 3;
+        const box = el('div', 'emp-promo-confirm');
+        box.append(el('div', 'emp-memory', `${emp.name} يصبح ${nxt.name} — راتبه الشهري من ${fmtMoney(emp.salary)} إلى ${fmtMoney(newSalary)}.`));
+        box.append(el('div', `emp-memory${danger ? ' emp-warn' : ''}`,
+          `الحرق الشهري من ${fmtMoney(burnNow)} إلى ${fmtMoney(burnNext)}، `
+          + `والأشهر المتبقية تنزل من ${Number.isFinite(monthsNow) ? monthsNow.toFixed(1) : '∞'} إلى ${Number.isFinite(monthsNext) ? monthsNext.toFixed(1) : '∞'}.`
+          + (danger ? ' بهذا الرقم لن يبقى لك سوى أشهر قليلة: الترقية قرار سيولة لا مجاملة.' : '')));
+        const yes = el('button', 'mini-btn danger', `أكّد الترقية (+${fmtMoney(newSalary - emp.salary)} شهريًا)`);
+        yes.addEventListener('click', () => {
+          sfx.click();
+          const r = promoteEmployee(state, emp.id);
+          renderTeam(state, handlers);
+          if (!r.ok) return;
+          const host2 = qs('#tab-team');
+          host2.insertBefore(el('p', 'empty-note', `${emp.name} صار ${nxt.name} براتب ${fmtMoney(r.salary)}. القائد يرفع من حوله، والراتب الشهري ارتفع معه.`), host2.firstChild);
+        });
+        const no = el('button', 'mini-btn', 'لا، ليس الآن');
+        no.addEventListener('click', () => { sfx.click(); box.remove(); });
+        box.append(yes, no);
+        card.append(box);
       });
       actions.append(promo);
     }
