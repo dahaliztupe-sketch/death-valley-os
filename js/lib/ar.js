@@ -9,9 +9,10 @@ export function countHeads(n) {
 }
 
 // نفس القاعدة لأي معدود مذكّر في اللوحة (موظف مثلًا).
-export function countNoun(n, one, two, few, many) {
+// zero: صيغة الصفر حين يختلف جمعها عن صيغة 11+ («لا موظفين» لا «لا موظفًا»).
+export function countNoun(n, one, two, few, many, zero) {
   const v = Math.max(0, Math.round(Number(n) || 0));
-  if (v === 0) return `لا ${many}`;
+  if (v === 0) return zero || `لا ${many}`;
   if (v === 1) return one;
   if (v === 2) return two;
   if (v <= 10) return `${v} ${few}`;

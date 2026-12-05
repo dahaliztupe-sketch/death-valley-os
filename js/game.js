@@ -17,7 +17,7 @@ import {
 import { classify } from './engine/parser.js';
 import { STAGE_INTENT_BY_TEXT } from './data/stagedecisions.js';
 import { autoAssignTasks } from './data/tasks.js';
-import { applyMarketAction } from './data/market.js';
+import { applyMarketAction, marketSnapshot } from './data/market.js';
 import { OUTCOMES } from './data/decisions.js';
 import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES } from './data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
@@ -39,6 +39,8 @@ import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderSeats, seatLabel } from './ui/seats.js';
+import { pushMarketLog } from './ui/marketlog.js';
+import { roleName } from './data/employees.js';
 import { openDrawerTab } from './ui/cards.js';
 import { renderDistribution } from './ui/distribution.js';
 import { setPlan } from './engine/power.js';
@@ -181,6 +183,9 @@ function renderCompany() {
   const host = qs('#tab-company');
   const valuation = computeValuation(state);
   const runway = computeRunway(state);
+  // الشريط الجانبي للشركة يسكن هذا التبويب: نخرجه قبل التفريغ ونعيده في النهاية.
+  const sideSlot = host.querySelector('.company-side-slot');
+  if (sideSlot) sideSlot.remove();
   host.innerHTML = '';
   renderCompanyBrief(host);
   renderJourney(host);
@@ -217,6 +222,7 @@ function renderCompany() {
     host.appendChild(c);
   }
   renderCodex(host, state);
+  if (sideSlot) host.appendChild(sideSlot);
 }
 
 function renderCloudPanel() {
@@ -366,6 +372,8 @@ const handlers = {
     state.employees.push({ ...cand });
     onHire(state, state.employees[state.employees.length - 1]);
     state.stats.hired += 1;
+    // سجل السوق يُكتب عند الحركة نفسها، لا عند عرض الشاشة.
+    pushMarketLog(state, { kind: 'hire', month: state.month, count: 1, cost: cand.salary, note: `${cand.name} · ${roleName(cand.role)}` });
     printInstant(`انضم ${cand.name} (${cand.role === 'dev' ? 'مطور' : ''}) إلى الشركة براتب ${fmtMoney(cand.salary)}/شهر.`, 'term-good');
     sfx.deal();
     persistAndRender();
@@ -380,6 +388,7 @@ const handlers = {
     for (const e of state.employees) e.loyalty = clamp(e.loyalty - 6, 0, 100);
     onFireWitness(state);
     state.stats.fired += 1;
+    pushMarketLog(state, { kind: 'fire', month: state.month, count: 1, cost: emp.salary, note: `${emp.name} · تعويض شهر` });
     printInstant(`طردت ${emp.name} بتعويض شهر. الفريق شاهد وسجّل.`, 'term-bad');
     persistAndRender();
   },
@@ -632,6 +641,12 @@ function marketAction(compId, actionId) {
   if (!state) return null;
   const res = applyMarketAction(state, compId, actionId);
   if (!res) return null;
+  if (actionId === 'acquire') {
+    const row = (marketSnapshot(state).rows || []).find(r => r.id === compId);
+    const spent = Math.abs(res.deltas && res.deltas.cash ? res.deltas.cash : 0);
+    pushMarketLog(state, { kind: 'acquire', month: state.month, count: 1, cost: spent,
+      note: row ? `${row.name} · ${res.severity === 'good' ? 'تم الشراء' : 'رفضت العرض'}` : (res.severity === 'good' ? 'تم الشراء' : 'رفضت العرض') });
+  }
   applyDecisionDeltas(state, res.deltas, { intent: 'market_' + actionId });
   printInstant(res.narrative, res.severity === 'bad' ? 'term-bad' : 'term-good');
   saveGame(state);

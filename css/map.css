@@ -55,8 +55,25 @@ body.map-backdrop #drawer.open {
 /* آخر عنصر في أي تبويب يجب أن يرتفع فوق الشريط السفلي */
 body.map-backdrop #drawer .drawer-body { padding-bottom: calc(var(--shell-bottom, 56px) + 26px); }
 
-/* صف التبويبات: سهم «المزيد» يظهر حين يبقى شيء خارج الشاشة */
+/* صف التبويبات: قسمان + سهم «المزيد» يظهر حين يبقى تبويب خارج الحافة.
+   الشريط نفسه sticky بـ z-index 4، فالسهم يحتاج فوقه وإلا اختفى تحته. */
 .tabs-row { position: relative; display: flex; align-items: center; }
-.tabs-row nav.tabs { flex: 1 1 auto; min-width: 0; }
-.tabs-more { display: none; position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); width: 26px; height: 34px; border: 0; border-radius: 10px; background: linear-gradient(270deg, #04080a 60%, rgba(4,8,10,0)); color: #9ed0c4; font: 700 16px/1 system-ui, sans-serif; }
+.tabs-row nav.tabs { flex: 1 1 auto; min-width: 0; gap: 10px; }
+.tab-group { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.tab-sec { display: inline-flex; align-items: center; gap: 6px; font: 700 10px/1 system-ui, sans-serif; color: #6d8f88; letter-spacing: .04em; white-space: nowrap; }
+.tab-sec::after { content: ''; width: 1px; height: 12px; background: #1e3330; }
 .tabs-row.has-more .tabs-more { display: block; }
+
+/* حاوية الشريط الجانبي داخل تبويب الشركة: فاصل يفصله عن سجل الشركة */
+.company-side-slot { margin-top: 16px; padding-top: 12px; border-top: 1px solid #16241f; }
+
+/* سهمان صريحان على حافتي الشريط: شريحة معدنية لا تدرّج شفاف، فيُقرأ أن هناك المزيد */
+.tabs-more, .tabs-back { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 30px; height: 34px; display: none; align-items: center; justify-content: center; border: 1px solid #24413c; border-radius: 999px; background: #0a1412; color: #9fe3d2; font: 700 17px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
+/* موضع فيزيائي: الزر نفسه dir=ltr كي لا يُقلب السهم، فالخصائص المنطقية تنقلب معه */
+.tabs-more { left: 0; }
+.tabs-back { right: 0; }
+.tabs-more:active, .tabs-back:active { background: #12241f; }
+.tabs-row.has-more .tabs-more, .tabs-row.has-back .tabs-back { display: flex; }
+.tabs-row.has-more nav.tabs { -webkit-mask-image: linear-gradient(to left, #000 86%, transparent 100%); mask-image: linear-gradient(to left, #000 86%, transparent 100%); }
+.tabs-row.has-back nav.tabs { -webkit-mask-image: linear-gradient(to right, #000 86%, transparent 100%); mask-image: linear-gradient(to right, #000 86%, transparent 100%); }
+.tabs-row.has-more.has-back nav.tabs { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%); }

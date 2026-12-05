@@ -1,7 +1,7 @@
 // لوحة التوزيع: خمس وظائف، رؤوسها، وقوتها، وميزان مقابل أقوى منافس.
 // قراءة فقط هذه الخطوة: كل رقم يأتي من المحرك (js/engine/power.js)، والواجهة لا تحسب شيئًا.
 import { el, fmtMoney } from '../lib/dom.js';
-import { countHeads } from '../lib/ar.js';
+import { countHeads, countNoun } from '../lib/ar.js';
 import { FUNCTIONS, distributionOf, balance, PLANS, planById } from '../engine/power.js';
 import { marketSnapshot } from '../data/market.js';
 
@@ -33,7 +33,7 @@ export function renderDistribution(state, handlers) {
 
   root.appendChild(el('h2', 'section-title', 'التوزيع'));
   root.appendChild(el('p', 'dist-summary',
-    `${(state.employees || []).length} موظفًا على ${FUNCTIONS.length} وظائف · مجموع القوة ${b.mine}`));
+    `${countNoun((state.employees || []).length, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'لا موظفين')} على ${FUNCTIONS.length} وظائف · مجموع القوة ${b.mine}`));
 
   const list = el('div', 'dist-list');
   for (const f of FUNCTIONS) {

@@ -174,25 +174,75 @@ export function initCards(opts) {
   });
   danger.append(mem);
   const tabs = qs('nav.tabs'); const body = el('div', 'drawer-body');
-  // صف التبويبات: الشريط يمرّر، وسهم صغير يقول إن هناك المزيد بدل قطع رمز
+  // صف التبويبات: قسمان («الآن» للمتابعة اليومية، «الشركة» لملف الشركة) في شريط واحد يمرّر،
+  // وسهم على الحافة يقول إن هناك تبويبًا مخفيًا بدل قطع رمز بلا إشارة.
+  const tabButtons = [...tabs.querySelectorAll('button[data-tab]')];
+  const byKey = {};
+  for (const b of tabButtons) byKey[b.dataset.tab] = b;
+  const SECTIONS = [['الآن', ['terminal', 'team', 'distribution', 'market']],
+                    ['الشركة', ['product', 'skills', 'company']]];
+  tabs.textContent = '';
+  for (const [label, keys] of SECTIONS) {
+    const g = el('div', 'tab-group');
+    g.append(el('span', 'tab-sec', label));
+    for (const k of keys) if (byKey[k]) g.append(byKey[k]);
+    tabs.append(g);
+  }
   const tabsRow = el('div', 'tabs-row');
+  // سهمان: واحد على الحافة اليسرى (RTL: نهاية الشريط) وواحد على اليمنى للرجوع.
   const more = el('button', 'tabs-more', '‹'); more.type = 'button';
   more.setAttribute('aria-label', 'مزيد من التبويبات');
-  more.addEventListener('click', () => { sfx.click(); tabs.scrollLeft -= 140; });
-  tabsRow.append(tabs, more);
-  const syncMore = () => { tabsRow.classList.toggle('has-more', tabs.scrollWidth > tabs.clientWidth + 4); };
-  tabs.addEventListener('scroll', syncMore);
+  more.setAttribute('dir', 'ltr'); // السهم اتجاه لا نص: لا يُقلب مع RTL
+  more.addEventListener('click', () => {
+    sfx.click();
+    const box = tabs.getBoundingClientRect();
+    // RTL: النهاية عند الحافة اليسرى. أول تبويب لم يظهر كاملًا هو التالي.
+    const hidden = tabButtons.find(b => b.getBoundingClientRect().left < box.left - 1);
+    if (hidden) hidden.scrollIntoView({ inline: 'start', block: 'nearest' });
+  });
+  const back = el('button', 'tabs-back', '›'); back.type = 'button';
+  back.setAttribute('aria-label', 'رجوع في التبويبات');
+  back.setAttribute('dir', 'ltr');
+  back.addEventListener('click', () => {
+    sfx.click();
+    const box = tabs.getBoundingClientRect();
+    const prev = [...tabButtons].reverse().find(b => b.getBoundingClientRect().right > box.right + 1);
+    if (prev) prev.scrollIntoView({ inline: 'end', block: 'nearest' });
+  });
+  tabsRow.append(tabs, more, back);
+  // القياس من الشاشة لا من scrollWidth: هل آخر تبويب خارج الحافة فعلًا؟
+  const syncMore = () => {
+    const box = tabs.getBoundingClientRect();
+    const last = tabButtons[tabButtons.length - 1];
+    const first = tabButtons[0];
+    const cut = !!last && last.getBoundingClientRect().left < box.left - 1;
+    const gone = !!first && first.getBoundingClientRect().right > box.right + 1;
+    tabsRow.classList.toggle('has-more', cut);
+    tabsRow.classList.toggle('has-back', gone);
+  };
+  tabs.addEventListener('scroll', syncMore, { passive: true });
   window.addEventListener('resize', syncMore);
-  setTimeout(syncMore, 50);
   drawer.append(head, tabsRow);
   for (const p of document.querySelectorAll('.tab-page')) body.append(p);
-  for (const a of document.querySelectorAll('aside.side')) body.append(a);
+  // الشريط الجانبي للشركة (المؤسس + المكتبة) يعيش داخل تبويب الشركة، لا أسفل كل تبويب.
+  // يوضع في حاوية ثابتة لأن renderCompany يفرّغ التبويب في كل رسم.
+  // التبويبات صارت الآن داخل body غير الموصول بالصفحة، فالبحث يجب أن يكون داخله.
+  const companyPage = body.querySelector('#tab-company');
+  const companySide = document.querySelector('aside.side-left');
+  let sideSlot = null;
+  if (companyPage) {
+    sideSlot = el('div', 'company-side-slot');
+    if (companySide) sideSlot.append(companySide);
+    companyPage.append(sideSlot);
+  }
   drawer.append(body);
-  body.append(danger);
+  // منطقة الخطر إجراء على الشركة لا على كل تبويب: مكانها آخر تبويب الشركة.
+  (sideSlot || body).append(danger);
   const t = tabs.querySelector('[data-tab=terminal]'); if (t) t.textContent = 'السجل';
   // RTL: البداية عند الحافة اليمنى. أي تمرير لاحق يذهب يسارًا فقط.
   const resetTabScroll = () => { tabs.scrollLeft = tabs.scrollWidth; };
   resetTabScroll();
+  setTimeout(syncMore, 60);
   tabs.addEventListener('click', resetTabScroll);
   const main = qs('main.layout'); main.textContent = ''; main.append(root);
   document.body.append(bar, drawer);
