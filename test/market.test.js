@@ -12,6 +12,10 @@ const mk = (seed) => newGame({ founderName: 'ا', companyName: 'ب', backgroundI
   const names = new Set(m.competitors.map((c) => c.name));
   ok(names.size === m.competitors.length, 'أسماء المنافسين فريدة');
   ok(m.competitors.every((c) => c.share > 0 && SEGMENTS.some((x) => x.id === c.segment)), 'كل منافس بشريحة وحصة');
+  const snap = marketSnapshot(s);
+  ok(snap.rows.length > 0 && snap.rows.every((r) => Number.isFinite(r.cash) && r.cash >= 0), 'صف السوق يحمل سيولة المنافس');
+  const byId = new Map(m.competitors.map((c) => [c.id, c]));
+  ok(snap.rows.every((r) => byId.has(r.id) && r.cash === Math.round(byId.get(r.id).cash)), 'السيولة في الصف هي سيولة المحرّك لا رقم آخر');
 }
 
 // الحتمية: نفس البذرة ونفس الشهر تعطيان نفس اللقطة مرتين

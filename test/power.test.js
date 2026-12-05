@@ -82,6 +82,10 @@ check('الملاءمة تقابل الجودة', cmp[1].mine === 40 && cmp[1].t
 check('السيولة من الطرفين', cmp[2].mine === 9000 && cmp[2].theirs === 30000);
 check('الفئة نصية من مرحلتك وفئة المنافس', cmp[3].mine === 'مساحة مشتركة' && cmp[3].theirs === 'متوسطة');
 check('بلا منافس لا صفوف', comparison(cmpState, null).length === 0);
+// صف بلا سيولة: null لا صفر — الواجهة تعرض «—» بدل أن تدّعي أنهم مفلسون
+const noCash = comparison(cmpState, { quality: 55, share: 12, tier: 'mid' })[2];
+check('صف بلا سيولة يعطي null لا صفرًا', noCash.theirs === null && noCash.mine === 9000);
+check('سيولة صفر معلنة تبقى صفرًا', comparison(cmpState, { quality: 55, share: 12, tier: 'mid', cash: 0 })[2].theirs === 0);
 
 console.log(fail ? `power FAILED ${fail}` : `power ok ${pass}`);
 if (fail) process.exit(1);

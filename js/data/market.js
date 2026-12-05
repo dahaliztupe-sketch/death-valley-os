@@ -157,6 +157,8 @@ export function marketSnapshot(state) {
     id: c.id, name: c.name, founder: c.founder, segment: segmentById(c.segment).name,
     share: Math.round(c.share * 1000) / 10, price: c.price, quality: Math.round(c.quality),
     move: Math.round((c.lastMove || 0) * 1000) / 10, months: c.months,
+    // السيولة تُمرَّر لأن الواجهة تقارنها: بلا هذا الحقل تعرض المقارنة $0 كذبًا
+    cash: Math.round(Number(c.cash) || 0),
     tier: c.tier || 'startup', stance: c.stance || 'neutral',
   }));
   rows.sort((a, b) => b.share - a.share);

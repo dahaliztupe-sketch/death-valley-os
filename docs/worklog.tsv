@@ -9,3 +9,4 @@ ts	kind	label
 1796483560	stop	push attempt (aborted before token)
 1796483605	start	compare card + empty-market line + drawer padding
 1796483720	stop	compare card + empty-market line + drawer padding
+1796483897	start	compare: rival cash from market row + 4 tests

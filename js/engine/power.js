@@ -102,10 +102,14 @@ const STAGE_NAME = { garage: 'المرآب', cowork: 'مساحة مشتركة', 
 const TIER_NAME = { big: 'كبيرة', mid: 'متوسطة', startup: 'ناشئة' };
 export function comparison(state, row) {
   if (!state || !row) return [];
+  // سيولة المنافس: صف السوق صار يحملها؛ وإن غابت فـnull (تُعرض «—») لا صفرًا مزعومًا
+  const rawCash = row.cash;
+  const rivalCash = (rawCash === null || rawCash === undefined || rawCash === '' || !Number.isFinite(Number(rawCash)))
+    ? null : Math.round(Number(rawCash));
   return [
     { key: 'power', label: 'القوة', mine: teamPower(state), theirs: rivalPower(row), unit: 'num' },
     { key: 'fit', label: 'ملاءمة المنتج', mine: Math.round(Number(state.pmf) || 0), theirs: Math.round(Number(row.quality) || 0), unit: 'num' },
-    { key: 'cash', label: 'السيولة', mine: Math.round(Number(state.cash) || 0), theirs: Math.round(Number(row.cash) || 0), unit: 'money' },
+    { key: 'cash', label: 'السيولة', mine: Math.round(Number(state.cash) || 0), theirs: rivalCash, unit: 'money' },
     { key: 'tier', label: 'الفئة', mine: STAGE_NAME[state.stage] || String(state.stage || '-'), theirs: TIER_NAME[row.tier] || String(row.tier || '-'), unit: 'text' },
   ];
 }

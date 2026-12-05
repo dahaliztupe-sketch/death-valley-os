@@ -82,10 +82,14 @@ export function renderDistribution(state, handlers) {
     for (const r of cmp) {
       const row = el('div', 'compare-row');
       row.append(el('span', 'compare-label', r.label));
+      // قيمة غائبة (null) تُعرض «—» بلا لون فوز أو خسارة: لا ندّعي رقمًا لا نملكه
+      const noTheirs = r.unit !== 'text' && r.theirs === null;
       const mine = el('span', 'compare-mine' + (r.unit === 'text' ? '' : (r.mine >= r.theirs ? ' win' : ' lose')));
-      const theirs = el('span', 'compare-theirs' + (r.unit === 'text' ? '' : (r.theirs > r.mine ? ' win' : ' lose')));
-      if (r.unit === 'money') { mine.append(money(r.mine)); theirs.append(money(r.theirs)); }
-      else { mine.textContent = String(r.mine); theirs.textContent = String(r.theirs); }
+      const theirs = el('span', 'compare-theirs' + (r.unit === 'text' || noTheirs ? '' : (r.theirs > r.mine ? ' win' : ' lose')));
+      if (r.unit === 'money') {
+        mine.append(money(r.mine));
+        if (noTheirs) theirs.textContent = '—'; else theirs.append(money(r.theirs));
+      } else { mine.textContent = String(r.mine); theirs.textContent = String(r.theirs); }
       row.append(mine, theirs);
       table.append(row);
     }
