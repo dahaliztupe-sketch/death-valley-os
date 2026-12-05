@@ -114,10 +114,11 @@ const entry = (month, kind, count, cost, note) => ({ month, kind, count, cost, n
     onClearLog: () => calls.push('clear'),
   });
   const btns = buttons(box);
-  ok(btns.length === 4, 'أربعة أزرار (تعيين، تسريح، تصدير، تصفير): ' + btns.length);
-  ok(btns.map((b) => b.textContent).join('|') === 'عيّن|سرّح|صدّر|صفِّ الكل', 'نصوص الأزرار عربية كما في الموجز');
+  // لوحة السجل للقراءة: زر واحد فقط، التصدير. لا تعيين ولا تسريح من هنا.
+  ok(btns.length === 1, 'زر واحد فقط في لوحة السجل: ' + btns.length);
+  ok(btns[0].textContent === 'صدّر السجل', 'الزر الوحيد هو التصدير: ' + btns[0].textContent);
   btns.forEach((b) => b.click());
-  ok(calls.join(',') === 'hire,fire,clear', 'كل زر ينادي معالجه: ' + calls.join(','));
+  ok(calls.length === 0, 'لا زر ينادي معالج توظيف أو تسريح: ' + calls.join(','));
   ok(true, 'زر التصدير لا ينادي معالجًا خارجيًا ولا يحتاج شبكة');
   const safe = renderMarketLog(st, {});
   buttons(safe).forEach((b) => b.click());
@@ -160,6 +161,10 @@ const entry = (month, kind, count, cost, note) => ({ month, kind, count, cost, n
   const txt = logToText(st, 'all');
   const lines = txt.trim().split('\n');
   ok(lines[0].includes('وادي الموت') && lines[0].includes('الشهر 4'), 'العنوان فيه الشركة والشهر');
+  // اسم الشركة من الحالة الحقيقية (founder.company)، و«شركتك» احتياطية فقط
+  const named = logToText({ month: 2, founder: { company: 'ميزان' }, marketLog: [entry(2, 'hire', 1, 900, 'مطور')] }, 'all');
+  ok(named.split('\n')[0].includes('ميزان'), 'الترويسة تقرأ اسم الشركة من founder.company');
+  ok(logToText({ month: 2, marketLog: [] }, 'all').split('\n')[0].includes('شركتك'), 'بلا اسم: «شركتك» احتياطية');
   ok(lines[1] === 'الشهر | الحركة | العدد | الكلفة | الملاحظة', 'رأس الأعمدة كما في الجدول');
   ok(lines.length === 5, 'صفان + عنوان + رأس = 4 أسطر: ' + lines.length);
   ok(lines[2].includes('استحواذ') && lines[2].includes('$') === false, 'الأحدث أولًا والكلفة الغائبة «-»');

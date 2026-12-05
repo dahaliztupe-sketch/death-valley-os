@@ -19,12 +19,13 @@ const KINDS = {
 const COLUMNS = ['الشهر', 'الحركة', 'العدد', 'الكلفة', 'الملاحظة'];
 
 // المرشحات: كل نوع معروف + «الكل». الترتيب ثابت حتى لا تتحرك الأزرار بين الرسمات.
+// label كامل للشاشات الواسعة، وshort للهواتف الضيقة حتى تُحمل الشرائح الخمس في صف واحد بلا قصّ
 export const FILTERS = [
-  { id: 'all', label: 'الكل' },
-  { id: 'hire', label: 'تعيين' },
-  { id: 'fire', label: 'تسريح' },
-  { id: 'acquire', label: 'استحواذ' },
-  { id: 'rival', label: 'فعل منافس' },
+  { id: 'all', label: 'الكل', short: 'الكل' },
+  { id: 'hire', label: 'تعيين', short: 'تعيين' },
+  { id: 'fire', label: 'تسريح', short: 'تسريح' },
+  { id: 'acquire', label: 'استحواذ', short: 'استحواذ' },
+  { id: 'rival', label: 'فعل منافس', short: 'منافس' },
 ];
 
 // المرشح المختار يبقى بين الرسمات (اللعبة تعيد رسم اللوحة كل شهر)
@@ -41,7 +42,8 @@ export function filterLog(entries, filterId) {
 export function logToText(state, filterId) {
   const s = state || {};
   const rows = filterLog(logOf(s), filterId || 'all').slice().reverse();
-  const title = `سجل السوق — ${s.companyName || 'شركتك'} — ${monthText(s.month)}`;
+  const company = (s.founder && s.founder.company) || s.companyName || 'شركتك';
+  const title = `سجل السوق — ${company} — ${monthText(s.month)}`;
   const body = rows.map((e) => [
     monthText(e.month),
     KINDS[e.kind].label,
@@ -149,7 +151,8 @@ export function renderMarketLog(state, handlers) {
   chips.setAttribute('aria-label', 'تصفية سجل السوق');
   for (const f of FILTERS) {
     const n = filterLog(entries, f.id).length;
-    const chip = el('button', 'marketlog-chip' + (f.id === activeFilter ? ' on' : ''), f.label);
+    const chip = el('button', 'marketlog-chip' + (f.id === activeFilter ? ' on' : ''));
+    chip.append(el('span', 'chip-label', f.label), el('span', 'chip-label-short', f.short || f.label));
     chip.type = 'button';
     chip.setAttribute('data-f', f.id);
     chip.setAttribute('aria-pressed', f.id === activeFilter ? 'true' : 'false');
@@ -183,15 +186,14 @@ export function renderMarketLog(state, handlers) {
     return box;
   }
 
-  const acts = el('div', 'marketlog-acts');
+  // لوحة السجل للقراءة: لا تعيين ولا تسريح من هنا (مكانهم سوق العمل والفريق).
+  // صف الأدوات يحمل التصدير وحده، ومساحة النقر 40px على الأقل.
+  const acts = el('div', 'marketlog-tools');
   acts.append(
-    actionButton('عيّن', 'marketlog-hire', h.onHire),
-    actionButton('سرّح', 'marketlog-fire danger', h.onFire),
-    actionButton('صدّر', 'marketlog-export', () => {
+    actionButton('صدّر السجل', 'marketlog-export', () => {
       // يصدّر ما تراه العين الآن: المرشح الحالي نفسه
       downloadText(`سجل-السوق-الشهر-${Number(s.month) || 1}.txt`, logToText(s, activeFilter));
     }),
-    actionButton('صفِّ الكل', 'marketlog-clear', h.onClearLog),
   );
   box.append(acts);
   return box;
