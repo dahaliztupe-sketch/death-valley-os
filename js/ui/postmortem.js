@@ -105,7 +105,8 @@ export function showPostmortem(state, report, handlers) {
       box.append(el('h3', '', 'انشر نتيجتي'));
       box.append(el('p', 'pm-pub-note', `سيُرفع: ${PUBLISH_FIELDS}`));
       const nm = el('input', 'pm-pub-input');
-      nm.type = 'text'; nm.maxLength = 20; nm.value = ''; // الافتراضي فارغ: لا نسرق اسمًا حقيقيًا ولا نقترح هوية
+      nm.type = 'text'; nm.maxLength = 20; nm.value = '';
+      nm.placeholder = 'اسم مستعار (حتى 20 حرفًا)'; // الافتراضي فارغ: لا نسرق اسمًا حقيقيًا ولا نقترح هوية
       nm.setAttribute('aria-label', 'الاسم المستعار في اللوحة');
       const say = el('p', 'pm-pub-note', '');
       const go = el('button', 'btn-3d btn-primary', 'انشر نتيجتي');
