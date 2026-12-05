@@ -126,6 +126,11 @@ const entry = (month, kind, count, cost, note) => ({ month, kind, count, cost, n
 // 8) لا innerHTML مع بيانات المستخدم: كل النص عبر textContent
 {
   const src = readFileSync(new URL('../js/ui/marketlog.js', import.meta.url), 'utf8');
+  const stRival = { marketLog: [] };
+  pushMarketLog(stRival, entry(6, 'rival', 1, 450, 'نور تك · حملة مقارنة'));
+  ok(stRival.marketLog.length === 1 && stRival.marketLog[0].kind === 'rival', 'فعل المنافس يُقبل ويُكتب في السجل');
+  ok(stRival.marketLog[0].cost === 450 && /نور تك/.test(stRival.marketLog[0].note), 'فعل المنافس يحمل كلفته واسمه');
+
   ok(!/\.innerHTML/.test(src), 'الوحدة لا تستخدم innerHTML');
   ok(!/insertAdjacentHTML|outerHTML/.test(src), 'الوحدة لا تستخدم إدخال HTML آخر');
 }

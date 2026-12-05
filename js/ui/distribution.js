@@ -101,12 +101,19 @@ export function renderDistribution(state, handlers) {
   meta.append(el('span', '', ` · المدة ${CAMPAIGN.months} أشهر · `));
   meta.append(el('span', 'campaign-power', `القوة +${CAMPAIGN.power} على النمو`));
   campBox.append(meta);
-  const cbtn = el('button', 'campaign-btn', camp ? `سارية حتى الشهر ${camp.until}` : 'أطلق الحملة');
-  cbtn.type = 'button';
-  const canStart = !camp && (state.cash || 0) >= CAMPAIGN.cost && !state.gameOver;
-  if (!canStart) cbtn.disabled = true;
-  cbtn.addEventListener('click', () => { if (typeof h.onCampaign === 'function') h.onCampaign(); });
-  campBox.append(cbtn);
+  // الحملة السارية ليست إجراءً: سطر حالة، لا زر معطّل يشبه زرًا متاحًا.
+  if (camp) {
+    const status = el('div', 'campaign-status');
+    status.append(el('span', 'campaign-dot', '●'));
+    status.append(el('span', '', `سارية حتى الشهر ${camp.until}`));
+    campBox.append(status);
+  } else {
+    const cbtn = el('button', 'campaign-btn', 'أطلق الحملة');
+    cbtn.type = 'button';
+    if ((state.cash || 0) < CAMPAIGN.cost || state.gameOver) cbtn.disabled = true;
+    cbtn.addEventListener('click', () => { if (typeof h.onCampaign === 'function') h.onCampaign(); });
+    campBox.append(cbtn);
+  }
   campBox.append(el('p', 'campaign-note', camp
     ? `قوتها محسوبة في الميزان الآن، وتنتهي وحدها في الشهر ${camp.until} بلا إلغاء.`
     : (state.cash || 0) < CAMPAIGN.cost ? 'السيولة لا تكفي كلفتها الآن.' : 'الكلفة تُخصم مرة واحدة، والقوة تظهر في الميزان حتى نهاية المدة.'));

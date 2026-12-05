@@ -5,6 +5,7 @@ import { founderTicker } from '../data/founders.js';
 import { applyHqStage, hqMonthlyFx } from '../data/hq.js';
 import { computeBurn, computeValuation, avgLoyalty, founderLivingCost } from './state.js';
 import { consumePlan } from './power.js';
+import { snapshotGoals } from './goals.js';
 import { rollScaleShock } from './difficulty.js';
 import { updateJourney } from '../data/journey.js';
 import { investorMeeting } from '../data/funding.js';
@@ -274,6 +275,7 @@ export function endMonth(state, rng) {
   for (const st of updateJourney(state)) log.push(`مرحلة جديدة في رحلتك: «${st.name}» أنجزتها. ${st.goal}`);
   checkAchievements(state, log);
   state.month += 1;
+  snapshotGoals(state); // لقطة أهداف الشهر الجديد تُحفظ مع الحفظ
   // انتقال الفصول: مكافأة صغيرة وهدف جديد
   { const act = ACTS.find(a => a.from === state.month);
     if (act && act.id > 1 && state.month <= HORIZON) {

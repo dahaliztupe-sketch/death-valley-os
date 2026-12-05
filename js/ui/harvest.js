@@ -1,26 +1,14 @@
 // شاشة الحصاد: ثلاثة مسارات للنصر من 100 وأربعة ترتيبات أمام المنافسين.
 
 import { el, fmtMoney, clamp } from '../lib/dom.js';
-import { computeValuation, computeRunway } from '../engine/state.js';
+import { goalScores, goalsDelta } from '../engine/goals.js';
 
 const num = (v) => (Number.isFinite(v) ? v : 0);
 const pct = (v) => Math.round(clamp(num(v), 0, 100));
 
 // المخرج: التقييم مقابل 8 ملايين (عتبة الاستحواذ في الفصول).
 // الأثر: ملاءمة المنتج والسمعة والميزات. الاستقلال: المدرج المالي والإيراد.
-export function harvestScores(state) {
-  const val = num(computeValuation(state));
-  const exit = pct((val / 8000000) * 100);
-
-  const features = (state.features || []).length;
-  const impact = pct(num(state.pmf) * 0.5 + num(state.reputation) * 0.3 + Math.min(100, features * 10) * 0.2);
-
-  const rw = computeRunway(state);
-  const runwayPart = rw === Infinity ? 1 : clamp(num(rw) / 24, 0, 1); // 24 شهرًا = كامل
-  const mrrPart = clamp(num(state.mrr) / 50000, 0, 1);
-  const independence = pct(runwayPart * 70 + mrrPart * 30);
-  return { exit, impact, independence };
-}
+export const harvestScores = goalScores;
 
 function rankAmong(mine, others) {
   const r = 1 + others.filter((o) => num(o) > mine).length;
@@ -76,6 +64,13 @@ export function renderHarvest(state, handlers = {}) {
   root.appendChild(scoreRow('المخرج', s.exit));
   root.appendChild(scoreRow('الأثر', s.impact));
   root.appendChild(scoreRow('الاستقلال', s.independence));
+  // اللقطة المحفوظة تعطي معنى للمقارنة: كم تحرّك كل مسار منذ الشهر الماضي
+  const d = goalsDelta(state);
+  if (d) {
+    const sign = (n) => (n > 0 ? `+${n}` : String(n));
+    root.appendChild(el('p', 'harvest-delta',
+      `منذ الشهر الماضي: المخرج ${sign(d.exit)} · الأثر ${sign(d.impact)} · الاستقلال ${sign(d.independence)}`));
+  }
 
   const total = 1 + (state.rivals || []).length;
   root.appendChild(el('h3', '', 'الترتيب أمام المنافسين'));
@@ -89,8 +84,11 @@ export function renderHarvest(state, handlers = {}) {
 
   if (state.gameOver) root.appendChild(el('p', 'harvest-verdict', verdict(state, s)));
 
-  const close = el('button', 'btn', 'إغلاق');
-  close.addEventListener('click', () => { if (handlers.onClose) handlers.onClose(); });
-  root.appendChild(close);
+  // زر الإغلاق يخصّ فتح اللوحة كنافذة؛ داخل تبويب لا معنى له فلا يُرسم.
+  if (handlers.onClose) {
+    const close = el('button', 'btn', 'إغلاق');
+    close.addEventListener('click', () => { handlers.onClose(); });
+    root.appendChild(close);
+  }
   return root;
 }

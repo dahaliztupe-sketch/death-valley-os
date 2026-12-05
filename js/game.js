@@ -17,7 +17,7 @@ import {
 import { classify } from './engine/parser.js';
 import { STAGE_INTENT_BY_TEXT } from './data/stagedecisions.js';
 import { autoAssignTasks } from './data/tasks.js';
-import { applyMarketAction, marketSnapshot } from './data/market.js';
+import { applyMarketAction, marketSnapshot, compActionById } from './data/market.js';
 import { OUTCOMES } from './data/decisions.js';
 import { SETTLE_INTENT_BY_TEXT, SETTLE_OUTCOMES } from './data/settlements.js';
 import { endMonth, applyDecisionDeltas } from './engine/sim.js';
@@ -39,10 +39,11 @@ import { renderScene } from './ui/scene.js';
 import { renderCodex, renderFounders } from './ui/codex.js';
 import { renderTeam, renderMarket, openChat } from './ui/team.js';
 import { renderSeats, seatLabel } from './ui/seats.js';
-import { pushMarketLog } from './ui/marketlog.js';
+import { pushMarketLog, renderMarketLog } from './ui/marketlog.js';
 import { roleName } from './data/employees.js';
 import { openDrawerTab } from './ui/cards.js';
 import { renderDistribution } from './ui/distribution.js';
+import { renderHarvest } from './ui/harvest.js';
 import { setPlan, startCampaign, CAMPAIGN } from './engine/power.js';
 import { renderRivalMenu } from './ui/rivalmenu.js';
 import { mountBackdrop, refreshBackdrop, setBackdropPaused } from './ui/backdrop.js';
@@ -188,6 +189,8 @@ function renderCompany() {
   if (sideSlot) sideSlot.remove();
   host.innerHTML = '';
   renderCompanyBrief(host);
+  // لوحة الحصاد مكانها تبويب الشركة: ثلاثة مسارات من 100 وأربعة ترتيبات
+  try { host.appendChild(renderHarvest(state, {})); } catch (e) { console.warn('harvest', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
@@ -269,6 +272,7 @@ function renderAll() {
   syncBackdropPause();
   renderMarket(state, handlers);
   renderTasks(state, handlers);
+  mountMarketLog(); // بعد renderMarket: هو من يفرّغ تبويب السوق
   renderCloudPanel();
   renderSkills(state, (msg) => { saveGame(state); printInstant(msg, 'term-sys'); renderAll(); });
   renderCards();
@@ -336,6 +340,14 @@ function openRivalSheet(node) {
   if (!panel) return;
   wrap.append(panel);
   document.body.append(wrap);
+}
+
+function mountMarketLog() {
+  const page = qs('#tab-market');
+  if (!page) return;
+  const old = page.querySelector('.marketlog');
+  if (old) old.remove();
+  try { page.prepend(renderMarketLog(state, {})); } catch (e) { console.warn('marketlog', e); }
 }
 
 function mountDistribution() {
@@ -647,11 +659,16 @@ function marketAction(compId, actionId) {
   if (!state) return null;
   const res = applyMarketAction(state, compId, actionId);
   if (!res) return null;
+  const row = (marketSnapshot(state).rows || []).find(r => r.id === compId);
+  const spent = Math.abs(res.deltas && res.deltas.cash ? res.deltas.cash : 0);
   if (actionId === 'acquire') {
-    const row = (marketSnapshot(state).rows || []).find(r => r.id === compId);
-    const spent = Math.abs(res.deltas && res.deltas.cash ? res.deltas.cash : 0);
     pushMarketLog(state, { kind: 'acquire', month: state.month, count: 1, cost: spent,
       note: row ? `${row.name} · ${res.severity === 'good' ? 'تم الشراء' : 'رفضت العرض'}` : (res.severity === 'good' ? 'تم الشراء' : 'رفضت العرض') });
+  } else {
+    // سجل أفعال المنافس: كل فعل غير الاستحواذ يُكتب باسم المنافس وفعله وكلفته.
+    const act = compActionById(actionId);
+    pushMarketLog(state, { kind: 'rival', month: state.month, count: 1, cost: spent,
+      note: `${row ? row.name : compId} · ${act ? act.label : actionId}` });
   }
   applyDecisionDeltas(state, res.deltas, { intent: 'market_' + actionId });
   printInstant(res.narrative, res.severity === 'bad' ? 'term-bad' : 'term-good');

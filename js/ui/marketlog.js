@@ -13,6 +13,7 @@ const KINDS = {
   hire: { label: 'تعيين', cls: 'hire' },
   fire: { label: 'تسريح', cls: 'fire' },
   acquire: { label: 'استحواذ', cls: 'acquire' },
+  rival: { label: 'فعل منافس', cls: 'rival' },
 };
 
 const COLUMNS = ['الشهر', 'الحركة', 'العدد', 'الكلفة', 'الملاحظة'];

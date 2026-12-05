@@ -43,3 +43,5 @@
 .campaign-btn { min-height: 34px; border-radius: 11px; border: 1px solid #2f6f5e; background: linear-gradient(180deg, #1c4638, #123026); color: #d9fbe9; font: 700 12.5px/1 system-ui, sans-serif; }
 .campaign-btn:disabled { opacity: .55; }
 .campaign-note { margin: 0; font-size: 10.5px; line-height: 1.45; color: #7f938f; }
+.campaign-status { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 11px; border: 1px dashed rgba(125, 255, 178, .4); background: rgba(18, 40, 34, .55); color: #b9e7d2; font: 700 12px/1 system-ui, sans-serif; }
+.campaign-dot { color: #7dffb2; font-size: 9px; }

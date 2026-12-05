@@ -325,3 +325,19 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .emp-train-menu{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .emp-promo-confirm{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:8px;border:1px solid rgba(255,190,80,.45);border-radius:10px;background:rgba(60,40,10,.35)}
 .emp-warn{color:#ffb347;font-weight:700}
+
+/* سجل السوق: جدول من 12 صفًا في تبويب السوق، أول صفوفه أعلاه */
+.marketlog { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; padding: 10px; border-radius: 14px; border: 1px solid rgba(115, 168, 154, .26); background: rgba(9, 18, 20, .72); }
+.marketlog-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.marketlog-title .section-title { margin: 0; font-size: 13px; }
+.marketlog-month { font: 600 10.5px/1 system-ui, sans-serif; color: #7f938f; }
+.marketlog-row { display: grid; grid-template-columns: 58px 62px 34px 74px 1fr; gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid rgba(115, 168, 154, .12); font: 500 10.5px/1.3 system-ui, sans-serif; color: #b7c9c4; }
+.marketlog-head-row { border-top: 0; color: #6f8a84; font-weight: 700; }
+.marketlog-cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marketlog-cell:nth-child(4) { direction: ltr; text-align: right; }
+.marketlog-hire .marketlog-cell:nth-child(2) { color: #7dffb2; }
+.marketlog-fire .marketlog-cell:nth-child(2) { color: #ff8f8f; }
+.marketlog-acquire .marketlog-cell:nth-child(2) { color: #ffd479; }
+.marketlog-rival .marketlog-cell:nth-child(2) { color: #9ed0c4; }
+.marketlog-acts { display: flex; gap: 6px; margin-top: 6px; }
+.marketlog .empty-note { margin: 2px 0; font-size: 10.5px; color: #7f938f; }
