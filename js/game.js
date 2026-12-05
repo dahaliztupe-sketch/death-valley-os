@@ -56,6 +56,8 @@ import { showPostmortem } from './ui/postmortem.js';
 import { renderFunding } from './ui/funding.js';
 import { showPitch } from './ui/pitch.js';
 import { renderBoard } from './ui/board.js';
+import { renderLife } from './ui/life.js';
+import { takeLifeMove } from './engine/life.js';
 import { boardVote, applyMotion } from './engine/board.js';
 import { acceptOffer } from './engine/funding.js';
 import { logEvent } from './lib/sessionlog.js';
@@ -198,6 +200,7 @@ function renderCompany() {
   try { host.appendChild(renderHarvest(state, {})); } catch (e) { console.warn('harvest', e); }
   try { host.appendChild(renderFunding(state, handlers)); } catch (e) { console.warn('funding', e); }
   try { host.appendChild(renderBoard(state, handlers)); } catch (e) { console.warn('board', e); }
+  try { host.appendChild(renderLife(state, handlers)); } catch (e) { console.warn('life', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
@@ -390,6 +393,19 @@ function mountSeats() {
 // ---------- إجراءات الإدارة ----------
 
 const handlers = {
+  onLifeMove(id) {
+    const res = takeLifeMove(state, id);
+    if (!res.ok) { printInstant(res.reason, 'term-bad'); return; }
+    sfx.click();
+    const m = res.move;
+    const parts = [];
+    if (m.cash) parts.push(`دخل ${fmtMoney(m.cash)}`);
+    if (m.health) parts.push(`صحة ${m.health > 0 ? '+' : ''}${m.health}`);
+    if (m.mental) parts.push(`ذهن ${m.mental > 0 ? '+' : ''}${m.mental}`);
+    if (m.pmf) parts.push('ملاءمة +2');
+    printInstant(`${m.name}: ${parts.join('، ')}.`, m.cash ? 'term-good' : 'term-bad');
+    renderAll();
+  },
   onBoardMotion(motionId) {
     const v = boardVote(state, motionId);
     if (!v || !v.passed) return;

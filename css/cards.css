@@ -454,3 +454,18 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .board-no { color: #ff8a95; }
 .board-btn { min-height: 40px; border-radius: 11px; border: 0; background: #3dffa0; color: #061014; font: inherit; font-weight: 800; font-size: 13px; }
 .board-btn.is-lost { background: rgba(255,255,255,.08); color: #8fb3ab; }
+
+/* الحياة الشخصية */
+.life { display: flex; flex-direction: column; gap: 8px; }
+.life-note, .life-gate { font-size: 12px; color: #8fb3ab; margin: 0; line-height: 1.6; }
+.life-move { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(8,20,24,.7); border: 1px solid rgba(255,255,255,.06); }
+.life-move.is-off { opacity: .6; }
+.life-move.is-used { border-color: rgba(255,70,85,.3); }
+.life-move-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.life-move-name { font-size: 14px; font-weight: 800; color: #eafff6; }
+.life-used-tag { font-size: 11px; color: #ff8a95; }
+.life-move-line { font-size: 12px; color: #a9cfc6; margin: 0; line-height: 1.6; }
+.life-deltas { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #3dffa0; }
+.life-delta { background: rgba(61,255,160,.08); padding: 2px 8px; border-radius: 999px; }
+.life-btn { min-height: 40px; border-radius: 11px; border: 0; background: #3dffa0; color: #061014; font: inherit; font-weight: 800; font-size: 13px; }
+.life-btn:disabled { background: rgba(255,255,255,.08); color: #8fb3ab; }
