@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '0b99971e4b34';
+const VERSION = 'eef64780368b';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -109,6 +109,7 @@ const FILES = [
  "js/game.js",
  "js/landing.js",
  "js/lib/ar.js",
+ "js/lib/cardicons.js",
  "js/lib/clip.js",
  "js/lib/dom.js",
  "js/lib/music.js",

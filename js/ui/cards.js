@@ -7,6 +7,7 @@ import { openSettings } from './settings-ui.js';
 import { openWorld } from './worldui.js';
 import { computeRunway, avgLoyalty } from '../engine/state.js';
 import { portraitHTML, PORTRAIT_POS, roleName } from '../data/employees.js';
+import { cardIconSvg } from '../lib/cardicons.js';
 import { rivalIdentity } from '../data/rivals.js';
 import { SUGGESTIONS } from '../data/decisions.js';
 import { STAGE_DECISIONS, stageMenu, stageView } from '../data/stagedecisions.js';
@@ -571,7 +572,11 @@ function stageBtn(d, i) {
   const v = stageView(d, S());
   const b = el('button', `big-btn opt-${'abc'[i % 3]}`); b.type = 'button';
   const col = el('span', 'opt-col'); col.append(el('span', 'opt-lbl', v.label), tagRow(null, v.tags));
-  b.append(el('span', 'opt-ico', v.ico || String(i + 1)), col);
+  // الأيقونة SVG مضمّن لا رمز تعبيري: الرموز تعتمد على خط النظام وتظهر مربعًا فارغًا على بعض الأجهزة.
+  const ico = el('span', 'opt-ico');
+  const icoSvg = v.ico ? cardIconSvg(v.ico) : null;
+  if (icoSvg) ico.innerHTML = icoSvg; else ico.textContent = String(i + 1);
+  b.append(ico, col);
   b.addEventListener('click', () => { try { localStorage.setItem('dvos_ftue_done', '1'); } catch {} sfx.deal(); vib(20); submitWithGuard(v.label); });
   return b;
 }

@@ -29,7 +29,8 @@ body.card-mode .game { height: 100vh; height: 100dvh; }
 .opt-b { background: linear-gradient(180deg, #8fe9ff, #3aa8ff); border-color: #e3f8ff; color: #04202e; box-shadow: 0 5px 0 #1b6aa8, 0 0 18px rgba(90,200,255,.35); }
 .opt-c { background: linear-gradient(180deg, #ffa9c9, #ff6aa6); border-color: #ffe3ee; color: #35091e; box-shadow: 0 5px 0 #a8305f, 0 0 18px rgba(255,120,170,.35); }
 .opt-list, .more-sheet, .choice-row { display: flex; flex-direction: column; gap: 12px; }
-.opt-ico { width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.25); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; } .opt-lbl { flex: 1; text-align: start; }
+.opt-ico { width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.25); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+.opt-ico svg { width: 17px; height: 17px; display: block; } .opt-lbl { flex: 1; text-align: start; }
 .ghost-btn { background: none; border: 2px dashed #3a5a50; color: #9fe8c7; border-radius: 14px; padding: 10px; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
 .free-row { display: flex; gap: 8px; } .free-input { flex: 1; min-width: 0; width: 100%; min-height: 48px; border-radius: 14px; border: 2px solid #3a5a50; background: #05090b; color: #e6f3ee; padding: 0 12px; font: inherit; font-size: 16px; }
 .swipe-hint { text-align: center; font-size: 12px; color: #6f9488; }
