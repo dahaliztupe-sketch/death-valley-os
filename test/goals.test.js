@@ -24,6 +24,19 @@ check('الفرق يُحسب بين اللقطتين', !!d && d.impact > 0 && d.
 check('بلا سابقة لا فرق', goalsDelta({ goals: st.goals, goalsPrev: null }) === null);
 check('حالة غائبة لا تكسر اللقطة', snapshotGoals(null) === null && goalsDelta(null) === null);
 
+// مسار المخرج: القمة لا الحاضر (قرار المستخدم 17:37)
+{
+  const peak = { ...base(), highestValuation: 4000000, mrr: 0, pmf: 0, reputation: 0, cash: 12000 };
+  const atPeak = goalScores(peak).exit;
+  check('القمة تُقرأ: 4M من 8M = 50', atPeak === 50);
+  const fallen = { ...peak, mrr: 0, pmf: 0, reputation: 0, cash: 500, features: [] };
+  check('بعد الهبوط يبقى المسار على القمة', goalScores(fallen).exit === 50);
+  const higher = { ...peak, highestValuation: 8000000 };
+  check('قمة أعلى ترفع المسار إلى 100', goalScores(higher).exit === 100);
+  const noPeak = { ...base(), highestValuation: undefined, mrr: 0, pmf: 0, reputation: 0 };
+  check('بلا قمة مسجلة يُقرأ التقييم الحالي', goalScores(noPeak).exit === goalScores({ ...noPeak, highestValuation: 0 }).exit);
+}
+
 // المسارات الثلاثة عند النهاية
 {
   const p = pathSummary(st);

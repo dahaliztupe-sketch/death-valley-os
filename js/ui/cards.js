@@ -222,6 +222,10 @@ export function initCards(opts) {
   };
   tabs.addEventListener('scroll', syncMore, { passive: true });
   window.addEventListener('resize', syncMore);
+  // التبويب الفعّال يظهر كاملًا عند فتح الدرج: «سوق العمل» كان يُفتح مقصوصًا على 360
+  const activeTab = tabs.querySelector('.tab-btn.active') || tabButtons[0];
+  if (activeTab) { try { activeTab.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch { /* تجاهل */ } }
+  syncMore();
   drawer.append(head, tabsRow);
   for (const p of document.querySelectorAll('.tab-page')) body.append(p);
   // الشريط الجانبي للشركة (المؤسس + المكتبة) يعيش داخل تبويب الشركة، لا أسفل كل تبويب.
@@ -243,7 +247,13 @@ export function initCards(opts) {
   const resetTabScroll = () => { tabs.scrollLeft = tabs.scrollWidth; };
   resetTabScroll();
   setTimeout(syncMore, 60);
-  tabs.addEventListener('click', resetTabScroll);
+  // النقر على تبويب يُظهره كاملًا: «الشركة» آخر الشريط وكان يُفتح مقصوصًا على 360
+  tabs.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('.tab-btn') : null;
+    if (btn) { try { btn.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch { resetTabScroll(); } }
+    else resetTabScroll();
+    setTimeout(syncMore, 60);
+  });
   const main = qs('main.layout'); main.textContent = ''; main.append(root);
   document.body.append(bar, drawer);
   render();

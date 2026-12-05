@@ -8,7 +8,8 @@ const pct = (v) => Math.round(clamp(num(v), 0, 100));
 
 // المخرج: التقييم مقابل 8 ملايين. الأثر: الملاءمة والسمعة والميزات. الاستقلال: المدرج والإيراد.
 export function goalScores(state) {
-  const val = num(computeValuation(state));
+  // مسار المخرج يقيس القمة لا الحاضر: تقييم وصل 4M ثم نزل لا يمحو ما وصل إليه اللاعب.
+  const val = Math.max(num(computeValuation(state)), num(state && state.highestValuation));
   const exit = pct((val / 8000000) * 100);
   const features = (state.features || []).length;
   const impact = pct(num(state.pmf) * 0.5 + num(state.reputation) * 0.3 + Math.min(100, features * 10) * 0.2);
