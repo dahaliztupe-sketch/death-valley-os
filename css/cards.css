@@ -534,3 +534,14 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .hostile-btn:disabled { background: rgba(255,255,255,.08); color: #8fb3ab; }
 .hostile-move.is-warn { border-color: rgba(255,70,85,.35); }
 .hostile-move.is-warn .hostile-btn { background: transparent; border: 1px solid rgba(255,70,85,.55); color: #ff8b93; }
+
+/* الخروج */
+.exit { display: flex; flex-direction: column; gap: 8px; }
+.exit-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(8,20,24,.7); border: 1px solid rgba(255,255,255,.06); }
+.exit-name { font-size: 14px; font-weight: 800; color: #eafff6; }
+.exit-num { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; color: #8fb3ab; }
+.exit-num .money { font-size: 16px; font-weight: 800; color: #ffcd5a; }
+.exit-note { font-size: 12px; color: #8fb3ab; margin: 0; line-height: 1.6; }
+.exit-reasons { margin: 0; padding-inline-start: 18px; font-size: 12px; color: #ffcd5a; line-height: 1.7; }
+.exit-btn { min-height: 38px; border-radius: 10px; border: 0; background: rgba(61,255,160,.16); color: #3dffa0; font: inherit; font-weight: 800; font-size: 13px; }
+.exit-btn.is-armed { background: #ff4655; color: #fff; }

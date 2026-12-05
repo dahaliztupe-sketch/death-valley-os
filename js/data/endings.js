@@ -48,6 +48,11 @@ export const ENDING_TEXT = {
     title: 'الإقالة من مجلسك',
     narrative: 'لم تُفلس ولم ينهرك أحد. جلس المجلس على الطرف الآخر من الطاولة، ونظر إلى المدرج والحرق ثم إليك، وقال الجملة التي تسمعها الشركات قبل أن تتعلمها: لم نعد نثق في هذه القيادة. صوت واحد من المستثمر الذي أدخلته أنت. خرجت من شركتك من الباب الذي دخلت منه، والشركة تكمل بلا من يعرف لماذا بدأت.',
   },
+  ipo: {
+    title: 'الاكتتاب العام',
+    victory: true,
+    narrative: 'قرع الجرس في بورصة، ورقمك صار سطرًا يتحدث عنه الناس كل صباح. المال الذي دخل لم يكن لكله، والمراقبة التي جاءت ليست ضيفًا. صرت شركة عامة: كل ربع سنة محاكمة، وكل وعد مكتوب. خرجت من الوادي بأعلى صوت، ودفعت الثمن بالحرية.',
+  },
   survivor: {
     title: 'الإرث: خمس سنوات في الوادي',
     victory: true,
@@ -66,6 +71,7 @@ export function checkEndings(state) {
   }
   // نهايتا انتصار: استحواذ عند تقييم مرتفع أو قبول عرض شراء، ونجاة عند إكمال سنتين.
   if (state.flags && state.flags.boardFired) return { type: 'fired', ...ENDING_TEXT.fired };
+  if (state.flags && state.flags.ipoFiled) return { type: 'ipo', ...ENDING_TEXT.ipo };
   if (state.flags && state.flags.acceptedBuyout) return { type: 'acquired', ...ENDING_TEXT.acquired };
   // الأفق الطويل: لا استحواذ تلقائي بالتقييم؛ العروض تأتي كأحداث يقرر اللاعب فيها. (للنسخة القصيرة: أعد السطر month>=14 && valuation>=8M)
   if (HORIZON <= 24 && state.month >= 14 && state.highestValuation >= 8000000) return { type: 'acquired', ...ENDING_TEXT.acquired };

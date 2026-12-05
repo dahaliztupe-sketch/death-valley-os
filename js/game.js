@@ -61,6 +61,8 @@ import { renderSeed } from './ui/seed.js';
 import { renderExpansion } from './ui/expansion.js';
 import { showGallery } from './ui/gallery.js';
 import { renderHostile } from './ui/hostile.js';
+import { renderExit } from './ui/exit.js';
+import { takeAcquisition, fileIpo } from './engine/exit.js';
 import { defendHostile } from './engine/hostile.js';
 import { openMarket } from './engine/expansion.js';
 import { takeLifeMove } from './engine/life.js';
@@ -210,6 +212,7 @@ function renderCompany() {
   try { host.appendChild(renderSeed(state, handlers)); } catch (e) { console.warn('seed', e); }
   try { host.appendChild(renderExpansion(state, handlers)); } catch (e) { console.warn('expand', e); }
   try { host.appendChild(renderHostile(state, handlers)); } catch (e) { console.warn('hostile', e); }
+  try { host.appendChild(renderExit(state, handlers)); } catch (e) { console.warn('exit', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
@@ -407,6 +410,13 @@ const handlers = {
     if (!res.ok) { printInstant(res.reason, 'term-bad'); return; }
     sfx.click();
     printInstant(`${res.move.name}: الضغط من ${res.before} إلى ${res.after}.`, id === 'ignore' ? 'term-bad' : 'term-good');
+    persistAndRender();
+  },
+  onExit(kind) {
+    const res = kind === 'buy' ? takeAcquisition(state) : fileIpo(state);
+    if (!res.ok) { printInstant(res.reason, 'term-bad'); return; }
+    if (kind === 'buy') printInstant(`بعت الشركة لـ«${res.offer.buyer}» بـ${res.offer.price}$. الجولة تنتهي مع الشهر القادم.`, 'term-good');
+    else printInstant(`فتحت ملف الاكتتاب بتقييم ${res.gate.price}$. السوق العام يفتح أبوابه.`, 'term-good');
     persistAndRender();
   },
   onGallery() {
