@@ -6,8 +6,8 @@ import { onQuitEcho } from '../engine/relations.js';
 // الوجه يُرسم من مخزون البورتريهات نفسه مع شارة باسم الشركة لتمييزه عن الموظفين.
 export function initRivals(rng) {
   return [
-    { id: 'namou', name: 'نمو', aggression: 0.7, cash: 80000, pmf: 45, lastMove: 'توسعت في السوق الخليجي', steals: 0, relation: 0, founder: 'جاد', face: { seed: 6 } },
-    { id: 'qafza', name: 'قفزة', aggression: 0.5, cash: 45000, pmf: 35, lastMove: 'أطلقت عروض أسعار مجانية', steals: 0, relation: 0, founder: 'ريم', face: { seed: 3, female: true } },
+    { id: 'namou', name: 'نماء', aggression: 0.7, cash: 80000, pmf: 45, lastMove: 'توسعت في السوق الخليجي', steals: 0, relation: 0, founder: 'جاد', face: { seed: 6 } },
+    { id: 'qafza', name: 'وثبة', aggression: 0.5, cash: 45000, pmf: 35, lastMove: 'أطلقت عروض أسعار مجانية', steals: 0, relation: 0, founder: 'ريم', face: { seed: 3, female: true } },
     { id: 'madar', name: 'مدار', aggression: 0.9, cash: 120000, pmf: 55, lastMove: 'عيّنت مدير منتجات من عملاق تقني', steals: 0, relation: 0, founder: 'سامر', face: { seed: 9 } },
   ];
 }

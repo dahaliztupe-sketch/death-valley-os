@@ -1,5 +1,5 @@
 // مولَّد بواسطة tools/build-sw.mjs — لا تعدله يدويًا.
-const VERSION = '31c5ddc1ec23';
+const VERSION = '101f1b6d6c69';
 const SHELL = 'dvos-shell-' + VERSION;
 const RUNTIME = 'dvos-runtime-v1';
 const FILES = [
@@ -50,6 +50,7 @@ const FILES = [
  "js/data/books.js",
  "js/data/campaign.js",
  "js/data/carry.js",
+ "js/data/conames.js",
  "js/data/dark.js",
  "js/data/decisions.js",
  "js/data/echoes.js",

@@ -2,6 +2,8 @@
 // لا خادم، لا شبكة، لا بيانات لاعبين: كل شيء يُحسب من بذرة اللعبة ورقم الشهر.
 // لا يستهلك rng اللعبة إطلاقًا (مولّد مستقل)، حتى لا تتغير المعايرة القائمة.
 
+import { companyNameFor } from './conames.js';
+
 export const SEGMENTS = [
   { id: 'cafes', name: 'مقاهي ومطاعم صغيرة', size: 4200, pay: 35, growth: 12 },
   { id: 'shops', name: 'متاجر تجزئة', size: 6100, pay: 60, growth: 8 },
@@ -38,9 +40,17 @@ export function playerShare(state) {
   return Math.min(0.42, (pmf / 100) * 0.24 + Math.min(0.18, mrr / 70000));
 }
 
-function makeCompetitor(r, id, taken) {
-  let name = CO_NAMES[0], tries = 0;
-  do { name = CO_NAMES[Math.floor(r() * CO_NAMES.length)]; tries += 1; } while (taken.indexOf(name) >= 0 && tries < 40);
+// مولّد أسماء منفصل: الاسم لا يسحب من مولّد أرقام السوق، فتبقى أرقام السوق كما هي.
+// العدّاد القديم وحالة الأسماء لكل سوق على حدة (لا على مستوى الوحدة)،
+// وإلا تسرّبت الحالة بين سوقين في نفس العملية وتغيّرت الأرقام.
+function makeCompetitor(r, id, taken, tag, legacyPool) {
+  // عدد السحوب من مولّد السوق يجب أن يبقى كما كان بالضبط، وإلا تغيّرت أرقام السوق كلها.
+  // لذلك نُبقي حلقة العدّ على المخزون القديم (CO_NAMES) كما هي، ونأخذ الاسم المعروض من المولّد الجديد.
+  const pool = legacyPool || [];
+  let legacy = CO_NAMES[0], tries = 0;
+  do { legacy = CO_NAMES[Math.floor(r() * CO_NAMES.length)]; tries += 1; } while (pool.indexOf(legacy) >= 0 && tries < 40);
+  pool.push(legacy);
+  const name = companyNameFor(String(tag || 'DVOS') + ':' + id, taken);
   const seg = SEGMENTS[Math.floor(r() * SEGMENTS.length)];
   const cash0 = Math.round(20000 + r() * 200000);
   const share0 = 0.03 + r() * 0.06;
@@ -69,8 +79,10 @@ export function initMarket(state) {
   const n = 10 + Math.floor(r() * 5);
   const comps = [];
   const taken = [];
-  for (let i = 0; i < n; i++) { const c = makeCompetitor(r, i, taken); taken.push(c.name); comps.push(c); }
-  state.market = { competitors: comps, month: state.month || 1, births: 0, deaths: 0, nextId: n, playerShare: playerShare(state) };
+  const legacyPool = [];
+  const nameTag = String(state.seedCode || 'DVOS');
+  for (let i = 0; i < n; i++) { const c = makeCompetitor(r, i, taken, nameTag, legacyPool); taken.push(c.name); comps.push(c); }
+  state.market = { competitors: comps, month: state.month || 1, births: 0, deaths: 0, nextId: n, playerShare: playerShare(state), legacyPool, nameTag };
   return state.market;
 }
 
@@ -114,14 +126,14 @@ export function tickMarket(state) {
   let entrants = 0;
   while (aliveNow() < FLOOR) {
     const taken = m.competitors.map((x) => x.name);
-    const fresh = makeCompetitor(r, m.nextId++, taken);
+    const fresh = makeCompetitor(r, m.nextId++, taken, m.nameTag, m.legacyPool);
     fresh.share = 0.03 + r() * 0.03;
     m.competitors.push(fresh); entrants += 1;
     if (!notable) notable = `دخل «${fresh.name}» السوق بمنتج في ${segmentById(fresh.segment).name}.`;
   }
   if (aliveNow() < CAP && r() < 0.1) {
     const taken = m.competitors.map((x) => x.name);
-    const fresh = makeCompetitor(r, m.nextId++, taken);
+    const fresh = makeCompetitor(r, m.nextId++, taken, m.nameTag, m.legacyPool);
     fresh.share = 0.02 + r() * 0.03;
     m.competitors.push(fresh); entrants += 1;
     if (!notable) notable = `وافد جديد: «${fresh.name}» في ${segmentById(fresh.segment).name}.`;
