@@ -27,7 +27,7 @@
   mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
 }
 
-.shell-company { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.shell-company { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .shell-logo {
   width: 28px; height: 28px; border-radius: 7px;
   display: grid; place-items: center;
@@ -37,7 +37,7 @@
 }
 .shell-company-name {
   font: 600 12px/1.2 system-ui, sans-serif; color: #e6efec;
-  max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 10px;
 }
 
 .shell-month {
@@ -88,3 +88,10 @@
 }
 
 body.shell-mounted { padding-top: var(--shell-top); padding-bottom: var(--shell-bottom); }
+
+/* إخفاء شرائح المؤشرات القديمة: الهيكل يعرضها، فلا تتكرر */
+body.shell-mounted #hud .hud-stat,
+body.shell-mounted #hud .vitals { display: none; }
+
+/* مساحة أسفل المحتوى حتى لا يغطيه الشريط السفلي */
+body.shell-mounted .layout { padding-bottom: calc(var(--shell-bottom) + 10px); }

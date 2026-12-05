@@ -5,6 +5,7 @@ import './lib/vvh.js';
 import { qs, qsa, el, fmtMoney, clamp } from './lib/dom.js';
 import { restoreIfMissing } from './engine/storage.js';
 import { showStorageNotice } from './ui/storage-notice.js';
+import { mountShell } from './ui/shell.js';
 import { initAudio, sfx, startAmbient, setAmbientPhase, getCtx } from './lib/sfx.js';
 import { commitRun } from './engine/legacy.js';
 import { evaluateAch } from './engine/achievements.js';
@@ -575,6 +576,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       qsa('.tab-page').forEach(p => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
     });
   });
+
+  // هيكل الجوال: رأس وشريط سفلي بستة أماكن. الأماكن غير الموجودة بعد تُترك بلا فعل.
+  const SHELL_TAB_MAP = { command: 'terminal', company: 'company', team: 'team', distribution: null, market: 'market', growth: 'product' };
+  await mountShell({
+    getState: () => state,
+    active: 'command',
+    onTab: (id) => {
+      const target = SHELL_TAB_MAP[id];
+      if (!target) return;
+      const btn = qs(`.tab-btn[data-tab="${target}"]`);
+      if (btn) btn.click();
+    },
+  });
+  document.body.classList.add('shell-mounted');
 
   renderAll();
   await boot();

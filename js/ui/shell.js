@@ -1,6 +1,7 @@
 // هيكل الشاشة: رأس (مؤسس يساراً، شعار يميناً، شريحة الشهر) + شريط موارد + شريط سفلي بستة أماكن.
 // لا يمس المحرّك: يقرأ الحالة ويعرضها، ويبلّغ عن لمس التبويب عبر onTab.
 import { el, fmtMoney, clamp } from '../lib/dom.js';
+import { computeRunway } from '../engine/state.js';
 
 export const SHELL_TABS = [
   { id: 'command', label: 'القيادة', icon: 'command' },
@@ -21,7 +22,8 @@ export function initials(name) {
 }
 
 export function runwayText(state) {
-  const rw = state.runway;
+  let rw = state.runway;
+  if (rw === undefined) { try { rw = computeRunway(state); } catch (e) { rw = undefined; } }
   if (rw === Infinity) return '∞';
   if (typeof rw !== 'number' || !Number.isFinite(rw)) return '—';
   return `${Math.max(0, Math.round(rw))}ش`;
