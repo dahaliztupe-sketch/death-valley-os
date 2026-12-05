@@ -62,6 +62,7 @@ import { renderExpansion } from './ui/expansion.js';
 import { showGallery } from './ui/gallery.js';
 import { renderHostile } from './ui/hostile.js';
 import { renderExit } from './ui/exit.js';
+import { renderAdMarket } from './ui/admarket.js';
 import { takeAcquisition, fileIpo } from './engine/exit.js';
 import { defendHostile } from './engine/hostile.js';
 import { openMarket } from './engine/expansion.js';
@@ -213,6 +214,7 @@ function renderCompany() {
   try { host.appendChild(renderExpansion(state, handlers)); } catch (e) { console.warn('expand', e); }
   try { host.appendChild(renderHostile(state, handlers)); } catch (e) { console.warn('hostile', e); }
   try { host.appendChild(renderExit(state, handlers)); } catch (e) { console.warn('exit', e); }
+  try { host.appendChild(renderAdMarket(state, { shared: cloudAvailable() })); } catch (e) { console.warn('admarket', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');

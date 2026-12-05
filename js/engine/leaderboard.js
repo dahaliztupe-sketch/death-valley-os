@@ -29,6 +29,7 @@ export function leaderboardRows(scores, limit = LEADER_LIMIT) {
       ending: endingTitle(s.ending),
       endingKey: String(s.ending || ''),
       seed: clean(s.seed).slice(0, 16),
+      fp: String(s.fp || ''),
     }))
     .sort((a, b) => b.valuation - a.valuation || b.months - a.months)
     .slice(0, Math.max(1, Math.min(LEADER_LIMIT, limit)))

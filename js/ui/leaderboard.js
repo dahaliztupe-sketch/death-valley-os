@@ -2,6 +2,7 @@
 import { el, fmtMoney } from '../lib/dom.js';
 import { createCloud } from '../engine/cloud.js';
 import { leaderboardRows, leaderboardState } from '../engine/leaderboard.js';
+import { runFingerprint } from '../engine/cloud.js';
 
 function money(n) {
   const s = el('span', 'money', fmtMoney(n));
@@ -10,7 +11,7 @@ function money(n) {
   return s;
 }
 
-export function renderLeaderboard({ host, cloud = createCloud(), limit = 20 } = {}) {
+export function renderLeaderboard({ host, cloud = createCloud(), limit = 20, state = null } = {}) {
   const box = el('div', 'panel lb');
   box.appendChild(el('h3', '', 'المتصدرون'));
   const note = el('p', 'lb-note', 'أسماء مستعارة وأرقام فقط: لا بريد ولا معرّف جهاز.');
@@ -20,15 +21,16 @@ export function renderLeaderboard({ host, cloud = createCloud(), limit = 20 } = 
   host.appendChild(box);
   if (!cloud.enabled) { note.textContent = 'اللوحة غير متاحة الآن.'; return box; }
 
-  const paint = (state, rows) => {
+  const paint = (kind, rows, ownFp) => {
     list.textContent = '';
-    if (state === 'error') { list.append(el('p', 'lb-note', 'تعذر جلب اللوحة. تحقق من الشبكة وأعد المحاولة.')); return; }
-    if (state === 'empty') { list.append(el('p', 'lb-note', 'لا أحد على اللوحة بعد. كن الأول.')); return; }
+    if (kind === 'error') { list.append(el('p', 'lb-note', 'تعذر جلب اللوحة. تحقق من الشبكة وأعد المحاولة.')); return; }
+    if (kind === 'empty') { list.append(el('p', 'lb-note', 'لا أحد على اللوحة بعد. كن الأول.')); return; }
     rows.forEach((r) => {
-      const row = el('div', 'lb-row');
+      const mine = ownFp && r.fp && r.fp === ownFp;
+      const row = el('div', 'lb-row' + (mine ? ' is-me' : ''));
       row.append(el('span', 'lb-rank', String(r.rank)));
       const mid = el('div', 'lb-mid');
-      mid.append(el('span', 'lb-alias', r.alias), el('span', 'lb-meta', `${r.months} شهرًا · ${r.ending}`));
+      mid.append(el('span', 'lb-alias', r.alias + (mine ? ' · أنت' : '')), el('span', 'lb-meta', `${r.months} شهرًا · ${r.ending}`));
       row.append(mid, money(r.valuation));
       list.append(row);
     });
@@ -39,7 +41,9 @@ export function renderLeaderboard({ host, cloud = createCloud(), limit = 20 } = 
   const load = async () => {
     btn.disabled = true; btn.textContent = '...';
     const res = await cloud.topScores(limit);
-    paint(leaderboardState(res), leaderboardRows(res, limit));
+    let ownFp = null;
+    if (state) { try { ownFp = await runFingerprint(state); } catch { ownFp = null; } }
+    paint(leaderboardState(res), leaderboardRows(res, limit), ownFp);
     btn.disabled = false; btn.textContent = 'حدّث اللوحة';
   };
   btn.addEventListener('click', load);

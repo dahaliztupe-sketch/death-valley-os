@@ -4,7 +4,8 @@ import { el, qs, fmtMoney } from '../lib/dom.js';
 import { sfx } from '../lib/sfx.js';
 import { exportLog } from '../lib/sessionlog.js';
 import { makeClip } from '../lib/clip.js';
-import { createCloud, scoreEntry, runFingerprint } from '../engine/cloud.js';
+import { createCloud, runFingerprint } from '../engine/cloud.js';
+import { publishScore, PUBLISH_FIELDS } from '../engine/publish.js';
 import { pathSummary } from '../engine/goals.js';
 
 export function showPostmortem(state, report, handlers) {
@@ -97,14 +98,32 @@ export function showPostmortem(state, report, handlers) {
       }
     };
     mk('شاهد لوحة الصدارة', '', async () => { await renderLB(await runFingerprint(state)); });
-    const lb = mk('أرسل نتيجتي للصدارة', 'btn-primary', async () => {
-      const name = (window.prompt('الاسم الذي يظهر في اللوحة (حتى 20 حرفًا):', state.founder.name) || '').trim();
-      if (!name) return;
-      lb.textContent = 'جارٍ الإرسال...';
-      const fp = await runFingerprint(state);
-      const r = await cloud.submitScore(scoreEntry(state, report.endingType || '', name, fp));
-      lb.textContent = r.ok ? 'أُرسلت' : (r.status === 403 ? 'لديك نتيجة أعلى محفوظة' : 'تعذر الإرسال');
-      await renderLB(fp);
+    // نشر صريح: يُعرض ما سيُرفع أولًا، والرفع لا يحدث إلا بنقرة «انشر نتيجتي» (js/engine/publish.js).
+    const lb = mk('أرسل نتيجتي للصدارة', 'btn-primary', () => {
+      if (card.querySelector('.pm-publish')) return;
+      const box = el('div', 'pm-section pm-publish');
+      box.append(el('h3', '', 'انشر نتيجتي'));
+      box.append(el('p', 'pm-pub-note', `سيُرفع: ${PUBLISH_FIELDS}`));
+      const nm = el('input', 'pm-pub-input');
+      nm.type = 'text'; nm.maxLength = 20; nm.value = String(state.founder.name || '').slice(0, 20);
+      nm.setAttribute('aria-label', 'الاسم المستعار في اللوحة');
+      const say = el('p', 'pm-pub-note', '');
+      const go = el('button', 'btn-3d btn-primary', 'انشر نتيجتي');
+      go.type = 'button';
+      const cancel = el('button', 'btn-3d', 'إلغاء');
+      cancel.type = 'button';
+      cancel.addEventListener('click', () => box.remove());
+      go.addEventListener('click', async () => {
+        go.disabled = true; say.textContent = 'جارٍ الرفع...';
+        const r = await publishScore({ cloud, state, ending: report.endingType || '', alias: nm.value, consent: true });
+        if (!r.ok) { say.textContent = r.reason === 'alias-required' ? 'اكتب اسمًا مستعارًا أولًا.' : 'تعذر الرفع الآن.'; go.disabled = false; return; }
+        say.textContent = r.ok && r.status === 403 ? 'لديك نتيجة أعلى محفوظة، لم تُستبدل.' : 'نُشرت نتيجتك.';
+        box.querySelectorAll('input,button').forEach((b) => { b.disabled = true; });
+        await renderLB(r.fingerprint || await runFingerprint(state));
+      });
+      const row = el('div', 'pm-pub-row'); row.append(nm, go, cancel);
+      box.append(row, say);
+      card.insertBefore(box, card.querySelector('.pm-seed'));
     });
   }
   mk('انسخ سجل الجلسة (للاختبار)', '', () => { const t = exportLog(); if (navigator.clipboard) navigator.clipboard.writeText(t); });

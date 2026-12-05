@@ -183,7 +183,7 @@ export function openSettings(getState) {
   const board = (() => {
     if (!cloudAvailable()) return el('div');
     const sec = section('المتصدرون');
-    renderLeaderboard({ host: sec });
+    renderLeaderboard({ host: sec, state: getState() });
     return sec;
   })();
   dlg.append(head,

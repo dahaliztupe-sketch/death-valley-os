@@ -2,6 +2,7 @@
 // خمس وظائف تجمع عشرة أدوار. كل موظف يقع في وظيفة واحدة، فمجموع الرؤوس = عدد الموظفين دائمًا.
 import { LEVELS, ROLES } from '../data/employees.js';
 import { computeBurn } from './state.js';
+import { campaignCost } from './admarket.js';
 
 // كل دور في data/employees.js له وظيفة صريحة. الأدوار التي كانت تسقط في الافتراضي
 // (ux, product, growth, content, cs, qa, ops, accounting, recruiting, intern) كانت تُعرض
@@ -59,12 +60,14 @@ export function startCampaign(state) {
   if (!state) return { ok: false, reason: 'لا حالة' };
   const live = campaignOf(state);
   if (live) return { ok: false, reason: `حملة سارية حتى الشهر ${live.until}` };
-  if ((state.cash || 0) < CAMPAIGN.cost) {
-    return { ok: false, reason: `كلفتها ${CAMPAIGN.cost}$ وسيولتك ${Math.round(state.cash || 0)}$` };
+  // كلفة السوق المشترك: تزيد مع عدد المعلنين، وبلا سوق مشترك تبقى الكلفة الأساسية.
+  const cost = campaignCost(state, state.flags && state.flags.adMarket);
+  if ((state.cash || 0) < cost) {
+    return { ok: false, reason: `كلفتها ${cost}$ وسيولتك ${Math.round(state.cash || 0)}$` };
   }
-  state.cash = Math.round((state.cash || 0) - CAMPAIGN.cost);
+  state.cash = Math.round((state.cash || 0) - cost);
   const month = Number(state.month) || 0;
-  state.campaign = { id: CAMPAIGN.id, cost: CAMPAIGN.cost, power: CAMPAIGN.power, from: month, until: month + CAMPAIGN.months };
+  state.campaign = { id: CAMPAIGN.id, cost, power: CAMPAIGN.power, from: month, until: month + CAMPAIGN.months };
   return { ok: true, campaign: state.campaign };
 }
 

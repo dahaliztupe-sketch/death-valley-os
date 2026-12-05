@@ -19,6 +19,15 @@ service cloud.firestore {
         && request.resource.data.valuation > resource.data.valuation;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
+    // سوق الإعلانات المشترك: قراءة عامة، وكتابة بحقول محددة فقط (لا أسماء ولا معرّفات).
+    match /admarket/{month} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['campaigns', 'month'])
+        && request.resource.data.campaigns is number && request.resource.data.campaigns >= 0 && request.resource.data.campaigns <= 100
+        && request.resource.data.month is int && request.resource.data.month >= 0 && request.resource.data.month <= 60;
+      allow delete: if false;
+    }
     match /saves/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow delete: if signedIn() && request.auth.uid == uid;
