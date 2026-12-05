@@ -174,7 +174,17 @@ export function initCards(opts) {
   });
   danger.append(mem);
   const tabs = qs('nav.tabs'); const body = el('div', 'drawer-body');
-  drawer.append(head, tabs);
+  // صف التبويبات: الشريط يمرّر، وسهم صغير يقول إن هناك المزيد بدل قطع رمز
+  const tabsRow = el('div', 'tabs-row');
+  const more = el('button', 'tabs-more', '‹'); more.type = 'button';
+  more.setAttribute('aria-label', 'مزيد من التبويبات');
+  more.addEventListener('click', () => { sfx.click(); tabs.scrollLeft -= 140; });
+  tabsRow.append(tabs, more);
+  const syncMore = () => { tabsRow.classList.toggle('has-more', tabs.scrollWidth > tabs.clientWidth + 4); };
+  tabs.addEventListener('scroll', syncMore);
+  window.addEventListener('resize', syncMore);
+  setTimeout(syncMore, 50);
+  drawer.append(head, tabsRow);
   for (const p of document.querySelectorAll('.tab-page')) body.append(p);
   for (const a of document.querySelectorAll('aside.side')) body.append(a);
   drawer.append(body);

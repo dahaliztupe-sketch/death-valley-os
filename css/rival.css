@@ -1,6 +1,7 @@
 /* قائمة أفعال المنافس: ورقة فوق الخريطة، بلا ظلال ولا فلاتر */
-.rival-wrap { position: fixed; inset-inline: 0; bottom: 0; z-index: 59; display: flex; justify-content: center; }
-.rival-sheet { width: 100%; max-width: 560px; max-height: 62dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px calc(var(--shell-bottom, 56px) + 16px); border-radius: 20px 20px 0 0; border-top: 1px solid rgba(115,168,154,.34); background: #0a1416; }
+/* لا تغطي بطاقة قرار الشهر: الورقة تعيش في الشريط الظاهر من الخريطة فوق البطاقة */
+.rival-wrap { position: fixed; inset-inline: 0; top: calc(var(--shell-top, 84px) + 4px); bottom: auto; z-index: 51; display: flex; justify-content: center; height: calc(28dvh - var(--shell-top, 84px)); min-height: 150px; }
+.rival-sheet { width: 100%; max-width: 560px; max-height: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px calc(var(--shell-bottom, 56px) + 16px); border-radius: 16px; border: 1px solid rgba(115,168,154,.34); background: rgba(10,20,22,.97); margin: 0 8px; }
 .rival-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rival-name { font: 700 15px/1.2 system-ui, sans-serif; color: #e6efec; }
 .rival-close { min-height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(115,168,154,.35); background: rgba(9,18,20,.9); color: #cfe9e2; font: 600 12px/1 system-ui, sans-serif; }

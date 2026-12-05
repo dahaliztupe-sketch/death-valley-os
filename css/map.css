@@ -54,3 +54,9 @@ body.map-backdrop #drawer.open {
 
 /* آخر عنصر في أي تبويب يجب أن يرتفع فوق الشريط السفلي */
 body.map-backdrop #drawer .drawer-body { padding-bottom: calc(var(--shell-bottom, 56px) + 26px); }
+
+/* صف التبويبات: سهم «المزيد» يظهر حين يبقى شيء خارج الشاشة */
+.tabs-row { position: relative; display: flex; align-items: center; }
+.tabs-row nav.tabs { flex: 1 1 auto; min-width: 0; }
+.tabs-more { display: none; position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%); width: 26px; height: 34px; border: 0; border-radius: 10px; background: linear-gradient(90deg, #04080a 60%, rgba(4,8,10,0)); color: #9ed0c4; font: 700 16px/1 system-ui, sans-serif; }
+.tabs-row.has-more .tabs-more { display: block; }
