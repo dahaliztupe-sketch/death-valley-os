@@ -513,3 +513,24 @@ html.hi-contrast .impact-chip { background: #000 !important; color: #fff !import
 .gallery-actions { display: flex; }
 .gallery-dl { min-height: 42px; flex: 1; border-radius: 11px; border: 0; background: #3dffa0; color: #061014; font: inherit; font-weight: 800; font-size: 14px; }
 .seed-gallery { min-height: 40px; border-radius: 11px; border: 1px solid rgba(61,255,160,.35); background: rgba(61,255,160,.08); color: #3dffa0; font: inherit; font-weight: 800; font-size: 13px; }
+
+/* الاستحواذ العدائي */
+.hostile { display: flex; flex-direction: column; gap: 8px; }
+.hostile-none, .hostile-note, .hostile-kind, .hostile-move-note, .hostile-move-effect { font-size: 12px; color: #8fb3ab; margin: 0; line-height: 1.6; }
+.hostile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.hostile-name { font-size: 15px; font-weight: 800; color: #eafff6; }
+.hostile-power { font-size: 12px; color: #ffcd5a; }
+.hostile-bar { height: 9px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; display: block; }
+.hostile-bar i { display: block; height: 100%; background: #3dffa0; }
+.hostile-bar i.mid { background: #ffcd5a; }
+.hostile-bar i.low { background: #ff4655; }
+.hostile-num { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #8fb3ab; }
+.hostile-num b { color: #eafff6; font-size: 14px; }
+.hostile-move { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 12px; background: rgba(8,20,24,.7); border: 1px solid rgba(255,255,255,.06); }
+.hostile-move.is-off { opacity: .6; }
+.hostile-move-head { display: flex; align-items: baseline; justify-content: space-between; }
+.hostile-move-name { font-size: 14px; font-weight: 800; color: #eafff6; }
+.hostile-btn { min-height: 38px; border-radius: 10px; border: 0; background: #3dffa0; color: #061014; font: inherit; font-weight: 800; font-size: 13px; }
+.hostile-btn:disabled { background: rgba(255,255,255,.08); color: #8fb3ab; }
+.hostile-move.is-warn { border-color: rgba(255,70,85,.35); }
+.hostile-move.is-warn .hostile-btn { background: transparent; border: 1px solid rgba(255,70,85,.55); color: #ff8b93; }

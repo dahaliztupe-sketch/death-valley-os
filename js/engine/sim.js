@@ -22,6 +22,7 @@ import { rivalsTurn } from '../data/rivals.js';
 import { carryMonthly } from '../data/carry.js';
 import { checkEndings, ACTS, actOf, HORIZON } from '../data/endings.js';
 import { boardReview } from './board.js';
+import { hostileReview } from './hostile.js';
 import { clamp } from '../lib/dom.js';
 import { scheduleEcho, dueEchoes } from '../data/echoes.js';
 import { modifyDeltas, monthlyPassives, addXp, levelOf } from '../data/skills.js';
@@ -287,6 +288,10 @@ export function endMonth(state, rng) {
   // 8.5) اجتماع المجلس: قد يُقيل المؤسس قبل فحص النهايات
   const board = boardReview(state);
   if (board) log.push(board.line);
+
+  // 8.6) الاستحواذ العدائي: ضغط بلغ حده = بيع مفروض
+  const hostile = hostileReview(state);
+  if (hostile) log.push(hostile.line);
 
   // 9) النهايات
   const ending = checkEndings(state);

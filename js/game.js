@@ -60,6 +60,8 @@ import { renderLife } from './ui/life.js';
 import { renderSeed } from './ui/seed.js';
 import { renderExpansion } from './ui/expansion.js';
 import { showGallery } from './ui/gallery.js';
+import { renderHostile } from './ui/hostile.js';
+import { defendHostile } from './engine/hostile.js';
 import { openMarket } from './engine/expansion.js';
 import { takeLifeMove } from './engine/life.js';
 import { boardVote, applyMotion } from './engine/board.js';
@@ -207,6 +209,7 @@ function renderCompany() {
   try { host.appendChild(renderLife(state, handlers)); } catch (e) { console.warn('life', e); }
   try { host.appendChild(renderSeed(state, handlers)); } catch (e) { console.warn('seed', e); }
   try { host.appendChild(renderExpansion(state, handlers)); } catch (e) { console.warn('expand', e); }
+  try { host.appendChild(renderHostile(state, handlers)); } catch (e) { console.warn('hostile', e); }
   renderJourney(host);
   host.appendChild(el('h2', 'section-title', 'سجل الشركة'));
   const grid = el('div', 'cards-grid');
@@ -399,6 +402,13 @@ function mountSeats() {
 // ---------- إجراءات الإدارة ----------
 
 const handlers = {
+  onHostileMove(id) {
+    const res = defendHostile(state, id);
+    if (!res.ok) { printInstant(res.reason, 'term-bad'); return; }
+    sfx.click();
+    printInstant(`${res.move.name}: الضغط من ${res.before} إلى ${res.after}.`, id === 'ignore' ? 'term-bad' : 'term-good');
+    persistAndRender();
+  },
   onGallery() {
     sfx.click();
     showGallery(state, handlers);
