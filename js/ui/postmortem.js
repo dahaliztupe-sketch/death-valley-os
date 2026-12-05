@@ -99,13 +99,13 @@ export function showPostmortem(state, report, handlers) {
     };
     mk('شاهد لوحة الصدارة', '', async () => { await renderLB(await runFingerprint(state)); });
     // نشر صريح: يُعرض ما سيُرفع أولًا، والرفع لا يحدث إلا بنقرة «انشر نتيجتي» (js/engine/publish.js).
-    const lb = mk('أرسل نتيجتي للصدارة', 'btn-primary', () => {
+    const lb = mk('أرسل نتيجتي للصدارة', '', () => { // الزر الأساسي الوحيد في الشاشة هو «شارك النتيجة»
       if (card.querySelector('.pm-publish')) return;
       const box = el('div', 'pm-section pm-publish');
       box.append(el('h3', '', 'انشر نتيجتي'));
       box.append(el('p', 'pm-pub-note', `سيُرفع: ${PUBLISH_FIELDS}`));
       const nm = el('input', 'pm-pub-input');
-      nm.type = 'text'; nm.maxLength = 20; nm.value = String(state.founder.name || '').slice(0, 20);
+      nm.type = 'text'; nm.maxLength = 20; nm.value = ''; // الافتراضي فارغ: لا نسرق اسمًا حقيقيًا ولا نقترح هوية
       nm.setAttribute('aria-label', 'الاسم المستعار في اللوحة');
       const say = el('p', 'pm-pub-note', '');
       const go = el('button', 'btn-3d btn-primary', 'انشر نتيجتي');

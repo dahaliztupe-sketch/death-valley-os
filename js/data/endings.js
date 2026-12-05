@@ -89,6 +89,7 @@ const ADVICE = {
   family: 'الأسرة لا تنتظر الإطلاق. اتصال واحد مؤجل قد يصير ندمًا طويلًا. القرب من أهلك مؤشر أداء لا يظهر في أي لوحة.',
   threat: 'التهديد لا يُحل بالصمت ولا بالدفع. أبلغ الجهات المختصة مبكرًا، وتحقق ممن يقدم المال قبل أن تقبله.',
   fired: 'الثقة رأس مال لا يظهر في أي جدول. من يجلس في مجلسك يقرأ المدرج قبل أن يقرأ خطتك.',
+  ipo: 'السوق العام لا يشتري منك الصبر. كل ربع سنة محاكمة، ومن يعد وعدًا علنًا يُحاسب عليه بالورقة. اخرج منه بشركة أقوى لا بخطاب أجمل.',
   survivor: 'النجاة ليست خط النهاية، هي بداية اللعبة الحقيقية. حافظ على ما أبقاك حيًا: انضباط الحرق وقربك من العميل.',
 };
 
@@ -116,12 +117,13 @@ export function buildPostmortem(state, ending, valuation) {
   const fired = (state.stats && state.stats.fired) || 0;
   const hired = (state.stats && state.stats.hired) || 0;
 
+  const endingName = ending.title || 'نهاية غير معروفة';
   const shareText =
-    `شركتي «${state.founder.company}» صمدت ${state.month} شهرًا في Death Valley OS قبل نهايتها: ${ending.title}. ` +
+    `شركتي «${state.founder.company}» صمدت ${state.month} شهرًا في Death Valley OS قبل نهايتها: ${endingName}. ` +
     `أعلى تقييم وصلت له: ${valuation}. الخطأ القاتل: ${fatalMistake ? fatalMistake.text : 'لا شيء يُذكر'}. هل تصمد أطول مني؟ كود عالمي: ${state.seedCode}`;
 
   return {
-    endingTitle: ending.title,
+    endingTitle: endingName,
     victory: !!ending.victory,
     narrative: ending.narrative,
     months: Math.max(0, state.month - 1), // الشهر يزيد قبل فحص النهاية: الأشهر المكتملة = month-1
@@ -131,7 +133,7 @@ export function buildPostmortem(state, ending, valuation) {
     brokenDreams: hired,
     fatalMistake: fatalMistake ? { month: fatalMistake.month, text: fatalMistake.text } : null,
     pivotal: pivotal.map(p => ({ month: p.month, text: p.text })),
-    advice: ADVICE[ending.type],
+    advice: ADVICE[ending.type] || 'لا نصيحة محفوظة لهذه النهاية. المحرك يحكم، والتقرير لا يخترع.',
     shareText,
     seedCode: state.seedCode,
   };

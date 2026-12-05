@@ -579,3 +579,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 .jr-row.cur b { color: #ffb03d; }
 .jr-row p { margin: 2px 0 0; font-size: 0.82rem; opacity: 0.85; }
 .jr-need { color: #ffb03d; }
+
+/* شاشة النهاية: أزرار في عمود واحد بعرض كامل، وزر أساسي واحد فقط */
+.pm-actions { flex-direction: column; align-items: stretch; gap: 8px; }
+.pm-actions .btn-3d { width: 100%; }
+.pm-actions .btn-primary { order: -1; }
