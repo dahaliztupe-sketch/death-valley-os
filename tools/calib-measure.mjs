@@ -23,13 +23,13 @@ export function pressureFlags(trace, ending) {
   };
 }
 
-export function measurePolicy(policy, N = 400) {
+export function measurePolicy(policy, N = 400, { hiring = 'auto' } = {}) {
   if (!POLICIES[policy]) throw new Error('سياسة غير معروفة: ' + policy);
   const counts = Object.fromEntries(PRESSURE_KEYS.map((k) => [k, 0]));
   const endings = {};
   let failed = 0, survived60 = 0;
   for (let i = 0; i < N; i++) {
-    const r = playRun({ seedCode: seedFor(i), backgroundId: BACKGROUNDS[i % BACKGROUNDS.length].id, policy });
+    const r = playRun({ seedCode: seedFor(i), backgroundId: BACKGROUNDS[i % BACKGROUNDS.length].id, policy, hiring });
     const type = r.ending || 'timeout';
     endings[type] = (endings[type] || 0) + 1;
     if (r.months > 60) survived60++;
@@ -40,7 +40,7 @@ export function measurePolicy(policy, N = 400) {
   }
   const pct = (n) => +(100 * n / Math.max(1, failed)).toFixed(1);
   return {
-    policy, n: N, failed, endings,
+    policy, hiring, n: N, failed, endings,
     survival60: +(100 * survived60 / N).toFixed(1),
     pct: Object.fromEntries(PRESSURE_KEYS.map((k) => [k, pct(counts[k])])),
   };

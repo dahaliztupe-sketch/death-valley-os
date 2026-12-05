@@ -48,6 +48,23 @@ export const POLICIES = {
   reckless: (state, rng) => rng.pick(['أعمل بلا نوم طوال الشهر', 'العبها قذرة: إشاعة عن المنافس', 'توسع إلى سوق خليجي', 'اطلب جولة تمويل من المستثمرين', 'أحرق ميزانية على حملة تسويقية']),
 };
 
+// سياسات التوظيف: كل سياسة قرارها في التوظيف، لا قاعدة واحدة للجميع.
+// auto = القاعدة القديمة (تشغيل بلا سياسة توظيف)، فيبقى سلوك الاختبارات القديمة كما هو.
+export const HIRING = {
+  auto: (state) => state.employees.length < 4 && state.cash > 8000 && state.cash > (state.candidates[0] ? state.candidates[0].salary * 5 : Infinity),
+  none: () => false,
+  cautious: (state) => {
+    const c = state.candidates[0];
+    if (!c) return false;
+    return state.employees.length < 4 && state.cash > c.salary * 8;
+  },
+  eager: (state) => {
+    const c = state.candidates[0];
+    if (!c) return false;
+    return state.employees.length < 7 && state.cash > c.salary * 2;
+  },
+};
+
 // روبوت المتجر: يشتري أرخص مهارة متاحة ثم أداة، بشرط أن يبقى له سيولة تكفي ~4 أشهر حرقًا
 function botShop(state) {
   const burn = computeBurn(state);
@@ -58,7 +75,7 @@ function botShop(state) {
   if (opts[0]) buy(state, opts[0][0], opts[0][1]);
 }
 
-export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths = 62, skillMode = 'start', startSkill = null, crisisPick = null, tick = null }) {
+export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths = 62, skillMode = 'start', startSkill = null, crisisPick = null, tick = null, hiring = 'auto' }) {
   const state = newGame({ founderName: 'روبوت', companyName: 'محاكاة', backgroundId: backgroundId || BACKGROUNDS[0].id, seedCode });
   if (skillMode === 'none') { state.prog.skills = []; state.prog.tools = []; }
   if (startSkill) state.prog.skills = [startSkill];
@@ -82,7 +99,8 @@ export function playRun({ seedCode, backgroundId, policy = 'random', maxMonths =
         state.decisionsLog.push({ month: state.month, text: b.label, intent: b.id, deltas: o.deltas });
         state.flags = state.flags || {}; state.flags.settleDone = state.month;
       } }
-    if (state.cash > 8000 && state.candidates[0] && state.employees.length < 4 && state.cash > state.candidates[0].salary * 5) {
+    const hireFn = typeof hiring === 'function' ? hiring : (HIRING[hiring] || HIRING.auto);
+    if (state.candidates[0] && hireFn(state)) {
       state.employees.push({ ...state.candidates[0] }); state.candidates.shift();
       onHire(state, state.employees[state.employees.length - 1]);
     }
