@@ -19,13 +19,18 @@ service cloud.firestore {
         && request.resource.data.valuation > resource.data.valuation;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
-    // سوق الإعلانات المشترك: قراءة عامة، وكتابة بحقول محددة فقط (لا أسماء ولا معرّفات).
+    // سوق الإعلانات المشترك: قراءة عامة، وكتابة بحقلين فقط (لا أسماء ولا معرّفات).
+    // النمو محدود: كل كتابة تزيد الحملات بمقدار محدود، فلا يستطيع لاعب واحد رفع السوق كله بكتابة واحدة.
+    function adFields(d) {
+      return d.keys().hasOnly(['campaigns', 'month'])
+        && d.campaigns is number && d.campaigns >= 0
+        && d.month is int && d.month >= 0 && d.month <= 60;
+    }
     match /admarket/{month} {
       allow read: if true;
-      allow create, update: if signedIn()
-        && request.resource.data.keys().hasOnly(['campaigns', 'month'])
-        && request.resource.data.campaigns is number && request.resource.data.campaigns >= 0 && request.resource.data.campaigns <= 100
-        && request.resource.data.month is int && request.resource.data.month >= 0 && request.resource.data.month <= 60;
+      allow create: if signedIn() && adFields(request.resource.data) && request.resource.data.campaigns <= 3;
+      allow update: if signedIn() && adFields(request.resource.data)
+        && request.resource.data.campaigns <= resource.data.campaigns + 3;
       allow delete: if false;
     }
     match /saves/{uid} {

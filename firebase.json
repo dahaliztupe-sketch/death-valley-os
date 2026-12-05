@@ -46,5 +46,8 @@
       }
     ],
     "site": "death-valley-os"
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }

@@ -1,0 +1,40 @@
+# نشر قواعد Firestore — تشغيل يدوي فقط، بموافقة صريحة من صاحب المشروع.
+# لا يمسّ الاستضافة ولا الوظائف. نفس مصادقة deploy-hosting (OIDC بلا مفاتيح).
+name: firestore-rules
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: new-project-96549
+  SERVICE_ACCOUNT: hosting-deploy@new-project-96549.iam.gserviceaccount.com
+  WIF_PROVIDER: projects/800713103689/locations/global/workloadIdentityPools/github-pool/providers/github-actions
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: فحص القواعد نصيًا
+        run: |
+          test -f firestore.rules
+          grep -q "allow write: if true" firestore.rules && { echo "قاعدة مفتوحة للكتابة"; exit 1; } || true
+          node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'))"
+
+      - name: مصادقة Google بلا مفتاح (OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+
+      - name: انشر القواعد فقط
+        run: npx --yes firebase-tools@13 deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive
