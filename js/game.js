@@ -42,6 +42,7 @@ import { renderSeats, seatLabel } from './ui/seats.js';
 import { openDrawerTab } from './ui/cards.js';
 import { renderDistribution } from './ui/distribution.js';
 import { setPlan } from './engine/power.js';
+import { renderRivalMenu } from './ui/rivalmenu.js';
 import { mountBackdrop, refreshBackdrop, setBackdropPaused } from './ui/backdrop.js';
 import { renderTasks } from './ui/tasksui.js';
 import { autoSave, fetchCloudSave, cloudAvailable, syncOn, setSync, lastSyncAt } from './engine/cloudsync.js';
@@ -311,6 +312,26 @@ function syncBackdropPause() {
 }
 
 // لوحة التوزيع: تبويب مستقل، وكل أرقامها من المحرك
+// قائمة المنافس: تُفتح من لمس علامة على الكرة، وتُغلق بزر أو بعد الفعل
+function closeRivalSheet() {
+  const old = qs('#rival-wrap');
+  if (old) old.remove();
+}
+
+function openRivalSheet(node) {
+  if (!node || node.me) return;
+  closeRivalSheet();
+  const wrap = el('div', 'rival-wrap');
+  wrap.id = 'rival-wrap';
+  const panel = renderRivalMenu(state, node, {
+    onClose: closeRivalSheet,
+    onAction: (compId, actionId) => { marketAction(compId, actionId); closeRivalSheet(); },
+  });
+  if (!panel) return;
+  wrap.append(panel);
+  document.body.append(wrap);
+}
+
 function mountDistribution() {
   const page = qs('#tab-distribution');
   if (!page) return;
@@ -669,7 +690,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     },
   });
   // الخريطة خلفية دائمة للقيادة: تُركَّب مرة واحدة ولا تُفتح ولا تُغلق
-  mountBackdrop(() => state);
+  mountBackdrop(() => state, { onNode: openRivalSheet });
   document.body.classList.add('shell-mounted');
 
   renderAll();

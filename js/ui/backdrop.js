@@ -7,7 +7,7 @@ import { marketSnapshot } from '../data/market.js';
 
 let root = null, globe = null, getStateFn = null, paused = false;
 
-export function mountBackdrop(getState) {
+export function mountBackdrop(getState, handlers) {
   if (root) return root;
   getStateFn = getState;
   root = el('div', '');
@@ -19,7 +19,7 @@ export function mountBackdrop(getState) {
   holder.append(canvas);
   root.append(holder);
   document.body.append(root);
-  globe = createGlobe(canvas, { lon: 30, lat: 22 });
+  globe = createGlobe(canvas, { lon: 30, lat: 22, onNode: handlers && handlers.onNode });
   document.body.classList.add('map-backdrop');
   attachParallax();
   return root;
