@@ -22,8 +22,11 @@ export function initials(name) {
 }
 
 export function runwayText(state) {
-  let rw = state.runway;
-  if (rw === undefined) { try { rw = computeRunway(state); } catch (e) { rw = undefined; } }
+  // computeRunway هو المصدر الوحيد: الحقل المحفوظ state.runway يمكن أن يكون قديمًا
+  // (يُكتب مرة عند الإقلاع ثم لا يُحدَّث بعد توظيف)، فكان الشريط يقرأ ∞ واللوحة تقرأ 47.
+  let rw;
+  try { rw = computeRunway(state); } catch (e) { rw = state.runway; }
+  if (rw === undefined) rw = state.runway;
   if (rw === Infinity) return '∞';
   if (typeof rw !== 'number' || !Number.isFinite(rw)) return '—';
   return `${Math.max(0, Math.round(rw))}ش`;
@@ -39,6 +42,23 @@ async function icon(name, base) {
   } catch (e) {
     return '';
   }
+}
+
+// الشريط العلوي يُرسم مرة واحدة عند الإقلاع، فأي تغيير حالة (توظيف، تسريح، شهر)
+// يترك أرقامه قديمة. تُنادى من updateHUD بعد كل رسم.
+export function refreshShellStrip(state) {
+  const strip = typeof document !== 'undefined' && document.querySelector('.shell-strip');
+  if (!strip) return;
+  const set = (i, text) => {
+    const c = strip.children[i];
+    const v = c && c.querySelector('.shell-chip-value');
+    if (v && v.textContent !== text) v.textContent = text;
+  };
+  if (!state) return;
+  set(0, String(Math.round(state.reputation || 0)));
+  set(1, runwayText(state));
+  set(2, fmtMoney(state.mrr || 0));
+  set(3, fmtMoney(state.cash || 0));
 }
 
 function chip(label, value, known) {

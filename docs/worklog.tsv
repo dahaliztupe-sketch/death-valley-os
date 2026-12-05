@@ -25,3 +25,5 @@ ts	kind	label
 1796485621	stop	
 1796486112	start	auto-seat: import fix + onHire/onFire wiring + 11 tests + 3 screenshots + calibration re-run
 1796486334	stop	
+1796486400	start	fixes: destructive btn style + shell strip runway live update (+5 tests)
+1796486484	stop	
